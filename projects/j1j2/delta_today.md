@@ -2898,3 +2898,4 @@
 2026-11-28 20:27 [amp-lead] FN-lead: disk tight; cleanup manifest for my consol_6x6 runs requested (no deletion until the PI confirms). [wait] manifest needs cleanup_scan (bg); arm C2 chain unaffected (stage1 18281006 running).
 2026-11-28 sign-lead: cleanup manifest for sign-angle dirs at FN_lead's request: 1 Medium row (sign_bad/r1/data 2.51 GB), nothing deleted; docs/cleanup_manifest_sign_2026-11-28.md (41060f2).
 2026-11-28 FN-lead: cleanup manifest written (docs/cleanup_manifest_2026-11-28.md); Medium: two sign_prob python environments (25,725 files, 3.6 GB); nothing deleted; foreign row for Chatty/J1J2_codex added to CLEANUP_ACTIONS.md.
+2026-11-28 21:04 [parallel] arm C2 seed 2 (NN_SEED=1 via nn_fit_jax_x3s) as a second chain cycle6c2s2_store, in parallel on A40 (queue not the bottleneck, peer note on GPU use); N_3 then rests on two fits.

@@ -1,0 +1,74 @@
+GB	newest_age_d	live_job	real_cites	foreign_cites	old_ckpt_files	old_ckpt_GB	path	first_cites
+52.07	0.00	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6	PLAN.md;PLAN_sign.md
+11.92	0.00	0	0	0	70	1.45	/scratch/a/A.Otaifi/tmp/claude-29196	
+7.69	2.40	0	5	0	0	0.00	/project/theorie/a/A.Otaifi/Chatty/runs/stall6	PLAN_ansatz.md;PLAN_sign.md
+7.60	50.50	0	10	0	0	0.00	/project/theorie/a/A.Otaifi/Chatty/runs/archive	PLAN.md;PLAN_howwework.md
+6.84	36.10	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/c2_t0b_6x6	PLAN_ansatz.md
+5.65	5.10	0	137	0	0	0.00	/scratch/a/A.Otaifi/tmp/w	CLAUDE.md;PLAN.md
+5.01	2.40	0	0	0	0	0.00	/project/theorie/a/A.Otaifi/Chatty/runs/a40slice	
+4.56	9.50	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/rangelimit_6x6	PLAN.md
+4.07	5.00	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/lowlevel	
+2.80	19.90	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_8x8build	PLAN_pfaffian.md
+2.22	2.40	0	5	0	0	0.00	/project/theorie/a/A.Otaifi/Chatty/runs/compress6	PLAN_pfaffian.md;PLAN_sign.md
+2.11	29.20	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_n	PLAN.md;PLAN_pfaffian.md
+1.83	14.10	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/paired_fn	PLAN_sign.md;ansatz/code/paired_fn/README.md
+1.76	30.90	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_l	PLAN.md;PLAN_pfaffian.md
+1.65	28.40	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r3c	PLAN.md;PLAN_pfaffian.md
+1.62	16.30	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_8x8_r1	PLAN_pfaffian.md;PLAN_sign.md
+1.57	0.10	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/b4000_smoke	
+1.54	46.50	0	4	0	0	0.00	/project/theorie/a/A.Otaifi/Chatty/runs/signs8	PLAN_sign.md;experiments/signs_8x8/README.md
+1.50	23.10	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_scale	PLAN_pfaffian.md;PLAN_sign.md
+1.21	31.50	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_c	PLAN.md;PLAN_pfaffian.md
+1.19	24.80	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r5	PLAN.md;PLAN_pfaffian.md
+1.18	27.20	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r4	PLAN.md;PLAN_pfaffian.md
+1.09	0.10	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/b4000_smoke2	
+1.00	27.20	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_r0	PLAN_sign.md
+0.94	29.50	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r1	PLAN.md;PLAN_pfaffian.md
+0.91	46.50	0	1	0	0	0.00	/project/theorie/a/A.Otaifi/Chatty/runs/rbmpp6	PLAN_sign.md
+0.89	19.30	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/arch_hloc	PLAN_architecture.md
+0.84	24.80	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r6	PLAN.md;PLAN_pfaffian.md
+0.83	22.80	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_m5p2	PLAN_pfaffian.md
+0.82	28.90	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_lswo2	PLAN_pfaffian.md;docs/reports/2026-10-31_label_free_loop_6x6.md
+0.71	23.10	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_b2p1	PLAN.md;PLAN_pfaffian.md
+0.71	10.90	0	0	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/b10_6x6	
+0.70	30.30	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_screen	PLAN.md;PLAN_pfaffian.md
+0.65	2.40	0	0	0	0	0.00	/project/theorie/a/A.Otaifi/Chatty/runs/_packed	
+0.64	0.30	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/wt_smoke2	
+0.60	19.10	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/arch_sym6	PLAN_architecture.md
+0.59	28.50	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r3	PLAN.md;PLAN_pfaffian.md
+0.59	30.00	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_k	PLAN_pfaffian.md
+0.58	24.10	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_v	PLAN.md;PLAN_pfaffian.md
+0.54	0.30	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/wt_smoke	
+0.52	27.00	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_s2	PLAN.md;PLAN_sign.md
+0.48	26.30	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_s2b	PLAN_sign.md
+0.47	23.90	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_m5pp	PLAN_pfaffian.md
+0.47	28.80	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r2g	PLAN.md;PLAN_pfaffian.md
+0.47	28.80	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_theta2	PLAN.md;PLAN_pfaffian.md
+0.44	31.00	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_mr	PLAN.md;PLAN_pfaffian.md
+0.41	19.90	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_gate	PLAN_sign.md
+0.40	19.30	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_soft2	PLAN_sign.md
+0.38	23.50	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_deep	PLAN_sign.md
+0.38	37.10	0	1	0	0	0.00	/scratch/a/A.Otaifi/tmp/b0dbg	experiments/compress_6x6/README.md
+0.36	26.30	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_floor	PLAN.md;PLAN_pfaffian.md
+0.35	25.10	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/w_c2	
+0.35	29.80	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_lswo	PLAN.md;PLAN_pfaffian.md
+0.34	21.40	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/tmpt6fb8win	
+0.31	21.50	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/tmpfbl1aixp	
+0.29	23.00	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_v_c4	PLAN.md;PLAN_pfaffian.md
+0.28	1.00	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/wt_ratnet	
+0.28	10.20	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/wt_adam	
+0.28	11.90	0	8	0	0	0.00	/scratch/a/A.Otaifi/tmp/big	PLAN.md;PLAN_ansatz.md
+0.28	21.90	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/tmpeq1l_skz	
+0.25	24.50	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_tcap	PLAN_sign.md
+0.25	29.20	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/otus	
+0.25	16.10	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r6k3	PLAN_pfaffian.md
+0.24	29.10	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_theta	PLAN.md;PLAN_pfaffian.md
+0.24	24.10	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_m5p	PLAN_pfaffian.md
+0.23	21.90	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/tmpsen58jk5	
+0.23	27.50	0	0	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_t1	
+0.23	21.90	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/tmpr0c7gys8	
+0.23	22.00	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/tmpeemunukh	
+0.22	29.20	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/gpu_profile	PLAN.md;PLAN_tooling.md
+0.22	32.20	0	0	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/t_flat	
+0.22	54.90	0	11	0	0	0.00	/project/theorie/a/A.Otaifi/Chatty/runs/ll6	PLAN_ansatz.md;PLAN_sign.md
+0.21	10.40	0	0	0	0	0.00	/scratch/a/A.Otaifi/tmp/wt_lamfix	

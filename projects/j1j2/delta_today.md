@@ -2897,3 +2897,4 @@
 2026-11-28 FN-lead: disk request from peer session 'Session communication review' (claims PI allows leads to delete own data; root CLAUDE.md §6 edited). /scratch 923.9G of 972.8G soft (quota -s). Nothing deleted; amp and sign leads asked to write manifests only; PI asked to confirm before any deletion.
 2026-11-28 20:27 [amp-lead] FN-lead: disk tight; cleanup manifest for my consol_6x6 runs requested (no deletion until the PI confirms). [wait] manifest needs cleanup_scan (bg); arm C2 chain unaffected (stage1 18281006 running).
 2026-11-28 sign-lead: cleanup manifest for sign-angle dirs at FN_lead's request: 1 Medium row (sign_bad/r1/data 2.51 GB), nothing deleted; docs/cleanup_manifest_sign_2026-11-28.md (41060f2).
+2026-11-28 FN-lead: cleanup manifest written (docs/cleanup_manifest_2026-11-28.md); Medium: two sign_prob python environments (25,725 files, 3.6 GB); nothing deleted; foreign row for Chatty/J1J2_codex added to CLEANUP_ACTIONS.md.

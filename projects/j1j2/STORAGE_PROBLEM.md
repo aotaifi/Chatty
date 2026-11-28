@@ -2402,3 +2402,7 @@ ARM C2 (THE STORED LOOP WITH c2 AS AN INPUT), REGISTERED (amplitude lead 2026-11
   Prediction (mine): N_3 0.50-0.62 (60%); 80% inside the margin. Risk: L rising as the target falls (the c2 share of d may change per round).
   Cost: 2 fits (~35 min each, full A40) + 3 stages (~1 h each). About 4 h serial.
   Status: paper check DONE (model, measured L_0); data check DONE (c6_c2 re-read).
+  Addendum (PI's job rules, 11-28):
+    Cheaper route considered: the round model (N_3 0.54 at constant L). It cannot say whether L stays flat as the target falls, which is what the chains measure.
+    Early stop: N_1 - N(T_1) >= 0.20 in a chain -> cancel its remaining jobs (the model then puts N_3 above the margin).
+    Seed 2 runs in parallel (cycle6c2s2_store).

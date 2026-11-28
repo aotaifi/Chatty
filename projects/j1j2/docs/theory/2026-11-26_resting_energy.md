@@ -307,3 +307,17 @@ N(copy with c2) = 0.689e-6, exact T_1 0.594, old copy 0.820, start 0.946. L_0 = 
 My stop rule was 75%: missed by two points on one round, one fit seed. Judgment: the route stays open; the stop
 rule is applied to the three-round chain, where the bar is N_3 <= 0.665. Open: c2 costs z^2 evaluations per
 amplitude at 8x8 unless the inner hop is replaced by a stand-in network (untested).
+
+## Stored loop with c2 input, three rounds: stop rule fires (2026-11-29 01:10)
+
+Source: `runs/j1j2/consol_6x6/cycle6c2_store/stage1-3.json` (md5 7d5e0723, 167e8007, bb8bbd91) and the job's N_3 log
+line (job 18295375), read by me. One fit seed.
+N rounds 0-3 (1e-6/site): 0.946 / 0.689 / 0.732 / 0.770. Exact round from each stored start: 0.594 / 0.513 / 0.572.
+Copy loss per round: 0.094 / 0.219 / 0.198 [derived]. From round 2 on the copy loses more than the round gains
+(gain 0.176 and 0.160), so the stored energy rises. N_3 0.770 misses the margin 0.665 and equals the loop without
+c2 (0.774). My band 0.55-0.68 and the amp lead's 0.50-0.62 both missed; my named risk (L rising) is what happened.
+Not diagnosed yet: why L is 0.094 in round 0 and 0.2 afterwards. Candidate term: c2_k for k >= 1 is computed from
+the stored chi_k, so the copy's own error enters its input (round 0's input came from the well-fitted chi_0).
+Best stored state at 6x6 is therefore after one round: 0.689 (start 0.946; s2 baseline at round 0: 1.375).
+Recommendation to the PI (his call): close "stored loop over several rounds" as the route to the 8x8 goal; take the
+one-round version to 8x8 (R1 sign + one stored round with c1 and c2 inputs + Lanczos alpha + FN).

@@ -2900,3 +2900,5 @@
 2026-11-28 FN-lead: cleanup manifest written (docs/cleanup_manifest_2026-11-28.md); Medium: two sign_prob python environments (25,725 files, 3.6 GB); nothing deleted; foreign row for Chatty/J1J2_codex added to CLEANUP_ACTIONS.md.
 2026-11-28 21:04 [parallel] arm C2 seed 2 (NN_SEED=1 via nn_fit_jax_x3s) as a second chain cycle6c2s2_store, in parallel on A40 (queue not the bottleneck, peer note on GPU use); N_3 then rests on two fits.
 2026-11-28 21:06 [amp-lead] PI GPU-use rules applied: seed-2 chain via tools/submit.sh, --time 1.3x measured, early stop at L_1 >= 0.20, cheaper-route line in the ARM C2 block.
+2026-11-28 21:07:28 [early_stop] cycle6c2_store N_1 = 6.886197e-07, L_0 = 9.4336e-08 < 0.20e-6: chain continues
+2026-11-28 21:11 [amp-lead] C2 fit1 18281007 pending ~4.5 h (cip-cl-nv01 full, earliest free ~7 h, a 4-GPU job ahead; slices 26 GB host < 43 GB fit). Chain owner told to run fits on Paderborn H100 express (cap 4 H100-h) as duplicates, first start wins.

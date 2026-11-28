@@ -1,0 +1,20 @@
+GB	newest_age_d	live_job	real_cites	foreign_cites	old_ckpt_files	old_ckpt_GB	path	first_cites
+18.19	1.00	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/ref2hop	PLAN.md
+6.28	0.00	0	0	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/cycle2_samp	
+5.87	0.60	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/cycle6f_store	PLAN.md
+2.94	0.00	0	0	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/cycle6_store	
+2.85	2.00	0	0	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/cycle1	
+1.95	2.30	0	4	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/round2	PLAN.md;PLAN_pfaffian.md
+1.49	1.00	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/cycle5_r1	PLAN_sign.md
+1.46	1.30	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/cycle3_gate	PLAN_sign.md
+1.41	1.30	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/cycle4_extend	PLAN_sign.md
+1.41	0.40	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6_cap	PLAN.md
+1.35	2.10	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/signdepth	PLAN.md;PLAN_sign.md
+0.98	1.50	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/flipcurve	PLAN_sign.md
+0.95	1.50	0	0	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/cycle2_ssign	
+0.94	0.20	0	0	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/cycle6c2_store	
+0.86	1.90	0	0	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/gammascan	
+0.82	0.30	0	0	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6_c2	
+0.70	0.50	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6_where	PLAN.md
+0.70	0.40	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6_lam	PLAN.md
+0.32	1.00	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/flipcurve24	PLAN_sign.md

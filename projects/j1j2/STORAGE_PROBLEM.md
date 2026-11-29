@@ -2503,3 +2503,16 @@ STAND-IN FOR THE INNER HOP, RESULT (amplitude lead 2026-11-29; jobs 18303692 (fi
   ARM C2 SEED 2 (cycle6c2s2_store/result.json md5 f3e9fd51): N(chi_k) 0.946 / 0.695 / 0.745 / 0.764; L_k 0.101 / 0.227 / 0.183.
     Two seeds: N_3 = 0.770 and 0.764 (spread 0.006): between, reproducible. Flags and E_var grow round by round in both: 75.9k to 285k / 275k flags; E_var 1.66 to 3.5 / 3.4.
     Fits ran on the cip A40 and the Paderborn H100 (express quota ~8 H100-min left this month).
+
+DOES ROUND 1 MISS ROUND 0's STEP?, RESULT (amplitude lead 2026-11-29; job 18305411; runs/j1j2/consol_6x6/c6_reach1/nnw.json md5 b75cb1cb, re-read)
+  NESTING CONFIRMED. R2_w(d_1 | columns), sample / S, k16 and k64:
+    base_1: -0.02/-0.01 and 0.03/0.04.
+    + c1_0: 0.39/0.37 and 0.40/0.39.
+    + c2_0: 0.12/0.15 and 0.15/0.18.
+    + c1_0 + c2_0: 0.63/0.64 and 0.60/0.60.
+    + chi_1: 0.02/0.01 and 0.06/0.05.
+  Gate passes: the known case (+ d_1) gives 0.90-0.93; the shuffled c2_0 never raises R2 (-0.02 to -0.04).
+  My prediction (c2_0 adds >= 0.3, 60%) was half right: the previous round's step is the missing part, but mostly through its c1 part, and both together reach 0.6.
+  Reading: round 1's copy error is the previous round's step (c1_0 + c2_0), which chi_1 holds and round 1's inputs do not.
+    The stored loop needs every earlier round's step columns, or the exact z^(2k) chain. One round is the depth a fixed-reach input set can carry.
+    This agrees with FN-lead's recommendation to close "several stored rounds".

@@ -2931,3 +2931,5 @@
 2026-11-29 04:35 [amp-lead] C2 seed 2 done: N_3 0.764 (seed 0 0.770), spread 0.006; same pattern. [wait] combined report needs c6_reach1 (18303687).
 2026-11-29 04:48 VERDICT job 18304914: TIMEOUT [/project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6_reach1/ANALYSIS.md]
 2026-11-29 04:50 [amp-lead] c6_reach1 timed out twice (41 min limit too short for 7 sets; node hang on compute4); partial (not quotable): +c1_0 ~0.39, +c2_0 ~0.15, +chi_1 ~0.02. Resubmit OK at 1:15 with gate sets first. [wait] combined report needs the rerun.
+2026-11-29 05:48 VERDICT job 18305411: COMPLETED, GATE PASS. Known case base1+d1 R2 0.90–0.93 (≥0.9 ok, all 4 sets/k); shuffled-c2_0 control −0.018 to −0.043 (no rise, ok).; NEXT: none matches, lead must decide. The gate output has only the pass/fail lines and no R2 values for +c2_0, +c1_0 or +chi_1, so the brief's branches (≥0.3, ≥ [/project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6_reach1/ANALYSIS.md]
+2026-11-29 05:49 [amp-lead] c6_reach1: nesting confirmed (+c1_0 0.39, +c1_0+c2_0 0.62, +chi_1 0.04; gate pass). Reported with c6_sh (L_0 0.176) and C2 seed 2 (0.764) to FN-lead.

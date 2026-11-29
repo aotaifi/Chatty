@@ -39,7 +39,7 @@ d=chi2-T2; log(f'd range [{d.min():.4g},{d.max():.4g}] c2_0 [{c20.min():.4g},{c2
 rng=np.random.default_rng(11); SM=np.sort(rng.choice(D,200000,replace=False)); Q=np.union1d(S,SM); log(f'|sample|={len(SM)} |Q|={len(Q)} overlap {len(S)+len(SM)-len(Q)}')
 inS=np.searchsorted(Q,S); inM=np.searchsorted(Q,SM)
 perm=np.random.default_rng(7).permutation(D)
-COLS=[('base1',[]),('base1+c2_0',[c20]),('base1+c1_0',[c10]),('base1+chi_1',[chi1]),('base1+c2_0+c1_0',[c20,c10]),('base1+d1',[d]),('base1+c2_0shuf',[c20[perm]])]
+COLS=[('base1',[]),('base1+d1',[d]),('base1+c2_0shuf',[c20[perm]]),('base1+c2_0',[c20]),('base1+c1_0',[c10]),('base1+chi_1',[chi1]),('base1+c2_0+c1_0',[c20,c10])]   # gate sets first
 KS=[16,64]; KM=max(KS)+1; res=dict(S=len(S),n_sample=len(SM),den=den)
 def wR2(dv,dh,ww): 
     db=(ww*dv).sum()/ww.sum(); return float(1-(ww*(dv-dh)**2).sum()/(ww*(dv-db)**2).sum())

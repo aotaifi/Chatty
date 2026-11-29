@@ -2468,6 +2468,19 @@ ONE STORED ROUND AT 8x8: COST, 6x6 CHECK, PASS/KILL (amplitude lead 2026-11-29, 
       With the stand-in and no alpha (14x cost, sigma ~1.9e-5), the round must gain >= 4e-5/site over the baseline. The 11-09 8x8 one-round record (PLAN l.566, a different R1) gained 4.65e-5 bare at p=0, which does not reach the p=1 baseline.
     My view: worth one 6x6 stand-in fit before any 8x8 spend (30%: L_0 <= 0.12 with a reach-0 stand-in); 8x8 pass at equal compute 15%.
   Not covered: the R1 sign's own cost and benefit at 8x8 (sign lead); walker-count needs for the stand-in variance; the 4x4 known case of the counting (z^L/L! vs measured).
+  SIGN LINE (sign lead 2026-11-29):
+    Reach [exact]: S_R1(y) reads the amplitude A at the neighbours of y, so reach(S) = reach(A) + 1; from lG(B) that is 2, as assumed.
+      Ungated, the FN local energy needs S at all z neighbours of the walker: reach 3, ~14x the p=1 baseline (same counting).
+      Gated (R1 only where decade(y) <= -5, else sgn(M1)): 1.02% of neighbour states are gated at 8x8 (step23), ~1.3 per walker step,
+      so the sign adds ~1.3 reach-2 evaluations per step, ~1.3x the p=1 baseline step. Inside the reach-4 guide this is already counted (c2 reads S_R1).
+    Sampling cost: R1 is deterministic, so it adds no variance of its own. Measured at 8x8, gated: sd_pair 1.9e-6 (B_R1) against 2.9e-6 (B_M1); the random-flip control gives 4.3e-5.
+    Gain over sgn(M1), measured, 8x8, p=0, gated, sign from the refit amplitude: +1.06(0.55)e-6/site, i.e. none (step23/B_R1, job 18237615).
+      Cause (a): the refit amplitude carries the round with R^2 0.25 (diag_ac).
+    Gain with an exact-quality round [derived bound, approx]: on gated rows the gain is at most the e*-mass R1 flips.
+      The random-flip control with the same count moves E by 2.2(1.2)e-5, so the gated gain is <~ 2e-5/site. That is below the 4e-5 the stand-in route needs.
+      Ungated, the 8x8 mass is not measured. At 6x6, R1 on an exact round keeps 0.76 of the attainable sign gain (0.55 at its self-consistent fixed point; selfcons_b).
+    p=1: not measured at either size. [conj, 60%] the alpha step removes part of the nodal error first, so the sign's gain at p=1 is below its p=0 gain.
+    Net for the decision: the sign alone cannot pay for the one-round version at 8x8; whatever pays must come from the amplitude (c1, c2), with the gated sign costing ~1.3x on top.
 
 STAND-IN FOR THE INNER HOP, 6x6 ONE FIT (OPTIMISTIC VERSION), REGISTERED (amplitude lead 2026-11-29, before the run; FN-lead's go)
   As c6_c2's C2 fit (round 0, width 64, 80k steps, same z, mapP0 l_part), except that columns 12-13 are computed on the shadow sigma_0 = proj0/tables/t_L2h.npy (z-only, built from length-2 moments) instead of on chi_0:

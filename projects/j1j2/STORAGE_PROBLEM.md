@@ -2411,3 +2411,28 @@ S-AMP (STORED AMPLITUDE AT SIGN T, NO c2 INPUT), RESULT (amplitude lead 2026-11-
   N(chi_k), 1e-6/site: 0.951 / 0.840 / 0.830 / 0.818. q_k 0.32 / 0.04 / 0.04. MISSED its 0.60 line. Exact chain (cycle1 arm A): 0.603 / 0.452 / 0.373.
   The same stall as arm C at near-exact sign T (C: 0.820 / 0.801 / 0.774). This independently confirms that the copy, without the f_J (c2) input, is the term, whatever the sign.
   Superseded by arm C2 (c2 input). The CPU numpy fits took 13.5-14.7 h each.
+
+ARM C2, RESULT (amplitude lead 2026-11-29; runs/j1j2/consol_6x6/cycle6c2_store/result.json md5 7ceaf01e, re-read; fit1 ran on Paderborn H100)
+  N_3 = 0.770e-6: BETWEEN (pass <= 0.665, kill >= 0.90). My prediction (0.50-0.62, 60%) MISSED. This is no better than arm C (0.774).
+  Per round, N(chi_k): 0.946 / 0.689 / 0.732 / 0.770, rising after round 1.
+  N(T_{k+1}): 0.594 / 0.513 / 0.572.  L_k: 0.094 / 0.219 / 0.198.  Fit val: 1.28e-6 / 2.59e-6 / 2.59e-6.
+  R1 flags on lG: 75,936 / 121,295 / 232,850.
+  Seed 2 so far (cycle6c2s2_store): N_1 0.695, N_2 0.745. The same pattern.
+  Reading: c2 removes the copy loss in round 0 only. From round 1 on, L and the fit error return to arm C's level (0.2, 2.6e-6).
+  Diagnosis [equation]: T_{k+1} = chi_k + c1_k + c2_k. The round-k fit sees (z, sh_k, c1_k, c2_k), so it must rebuild chi_k from these.
+    chi_0 = x1 was reachable from round-0 inputs (c6_reach: + chi_0 adds 0.0).
+    chi_1 = F_0(z, sh_0, c1_0, c2_0) carries round 0's sharp f_J features (c2_0). Round 1's inputs do not hold them, unless c2_1 ~ c2_0.
+    This is NESTING, the problem foreseen on 11-23 ('ROUND >= 7 AT FLAT COST'): each stored round carries features of an input the next fit does not see.
+    Storing chi_k + its own step exactly (a residual chain) is the exact round, at z^(2k) cost.
+
+DOES ROUND 1 MISS ROUND 0's STEP?, REGISTERED (amplitude lead 2026-11-29, before the run; existing tables, NNw method as c6_reach)
+  d_1 = chi_2 - T_2 (cycle6c2_store fit1 table minus map1/lA_next). base_1 = fit1's 13 inputs (z, mapP1 l_part, c1_1, c2_1).
+  R2_w(d_1 | base_1), and with each of these added: c2_0; c1_0; chi_1; c2_0 + c1_0.
+  Known case: base_1 + d_1 gives R2 >= 0.9. Broken: shuffled c2_0. It must not RAISE R2 by more than 0.03; a fall, as in c6_reach, is harmless.
+  Decision:
+    + c2_0 (or c1_0) adds >= 0.3: the previous round's step is the missing part, so nesting is confirmed.
+      Then the design question goes to FN-lead: accumulate step columns (shadow-computed, flat cost) or a different storage form.
+    + chi_1 adds >= 0.3 but neither step column does: another part of chi_1 is unreachable. Report.
+    Nothing adds >= 0.1: the residual is spread over many hops. Report.
+  Prediction (mine, 60%): + c2_0 adds >= 0.3. Cost ~1 h CPU.
+  Status: paper check DONE (equation above); data check DONE (cycle6c2 result re-read).

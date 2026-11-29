@@ -2568,3 +2568,28 @@ HOW LONG IS THE COPY'S MEMORY?, REGISTERED (amplitude lead 2026-11-29, before th
     A chain that carries columns can pass memory further. A clean test of the PI's hypothesis needs the same check on a carried chain (after c6_carry).
   Cost ~1 h CPU.
   Status: paper check DONE (nesting result + the equation chi_k = F_{k-1}(inputs_{k-1})); data check DONE (cycle6c2 result re-read).
+
+CARRY ROUND 0's STEP INTO ROUND 1's COPY, RESULT (amplitude lead 2026-11-29; runs/j1j2/consol_6x6/c6_carry/result.json md5 cd7eaff4, re-read)
+  N = 0.5206e-6 (T_2 0.5132): L_1 = 0.0074, q_2 = 0.958. PASS (q >= 0.75) by a wide margin.
+  Fit val 2.9e-7, against 2.6e-6 without the carried columns. Known case chi_2 rel 0. Table md5 ede2f406.
+  Predictions missed in the good direction: mine L_1 0.07-0.12; FN-lead's <= 0.12.
+  Reading [exact in structure]: chi_1 = net_0(z, sh_0, c1_0, c2_0).
+    Given c1_0 and c2_0 again, round 1's net can rebuild chi_1, and it adds c1_1 + c2_1 from its own columns.
+    So carrying all earlier step columns makes the stored amplitude a running sum, ln A_k ~ ln B + sum_j s_j, whose copy is nearly exact.
+    Nesting moves from the fit into the cost of evaluating the columns.
+
+THREE ROUNDS WITH CARRY, ARMS m=1 AND all, REGISTERED (amplitude lead 2026-11-29, before the run; FN-lead's objective)
+  Start chi_1 = arm C2 fit0 (2c500225). Round 1 = the c6_carry fit (seed 0), shared by both arms: m=1 and all coincide at round 1.
+  Round 2:
+    arm all: inputs z, sh_2, c_2, c_1, c_0;
+    arm m=1: z, sh_2, c_2, c_1.
+  Grade N_3 under S_R1. Two seeds per arm; seed 1 refits round 1 too.
+  Objective: N_3 <= 0.665 and every q_k >= 0.75. Kill for short memory: m=1 worse than all by > 0.05 at round 3.
+  Predictions:
+    FN-lead: all 0.42-0.50 (60%); m=1 within 0.03 of all (55%).
+    Mine: all 0.40-0.50 (60%). I DISAGREE on m=1 and give it 25% to land within 0.03, for this reason:
+      chi_2 = F_1(c_1, c_0) ~ chi_1 + s_1 with chi_1 = F_0(c_0), so chi_2 depends on c_0 as strongly as chi_1 did, and that dependence carried R2 0.62 in c6_reach1.
+      Dropping c_0 at round 2 repeats arm C2's round-1 loss (~0.2). In the running-sum form the memory is long by construction.
+    My m=1 prediction: N_3 0.60-0.75.
+  Cost: 4 chains x (stage2 ~1 h, fit2 ~35 min, stage3 ~1 h), plus 1 round-1 refit for seed 1. In parallel on A40, ~3 h wall.
+  Status: paper check DONE (equation above); data check DONE (c6_carry re-read).

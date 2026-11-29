@@ -376,3 +376,11 @@ Correction (2026-11-29, after the PI asked which sum): the 17:45 wording "total 
 runs over the antiparallel bonds of one configuration (~N J1 + ~N J2 bonds, ~128 at 8x8), each term O(1), total E_L
 of order N. The step uses only E_L - E, which is small against the total near an eigenstate; a subset of m bonds
 misses by ~sqrt(z - m) x (term spread), larger than E_L - E. Same conclusion, correct scaling.
+
+## 2026-11-29 Stand-in for the whole inner sum: predictions registered before the run (PI go-ahead)
+
+Spec (PI): "if you are sure of the idea go ahead yes" = estimate the whole inner sum with a small trained network.
+Arm 1: sigma_0 trained on bond log-ratios replaces exact inner ratios in c1, c2; bar L_0 <= 0.12 (exact 0.094, none 0.226,
+earlier optimistic stand-in 0.176). Prediction: 0.11-0.16, pass 40%. Broken version: shuffled ratios must fail.
+Arm 2 (if arm 1 in 0.12-0.18): add exact (ratio - stand-in ratio) on a fixed z/4 bond subset. Prediction: pass 55%.
+Kill for the route: arm 2 >= 0.18. Owner: amp lead.

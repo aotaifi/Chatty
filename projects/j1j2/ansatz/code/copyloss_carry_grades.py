@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """copyloss_carry_grades.py RUN DAT : STORAGE_PROBLEM.md 'CARRY ROUND 0's STEP INTO ROUND 1's COPY, REGISTERED'. Grades only.
 Grade = round_map.py 'start' N (head of the unmodified source exec'd under a sign, then search(lA,'start')), as copyloss_grades.py.
-Order: S_R1 chi_1 (known case 8.2017896e-07, stop if rel > 1e-6), then S_R1 SH.
+Order: S_R1 chi_2 (cycle6c2 fit1 t_R, known case 7.324971e-07, stop if rel > 1e-6), then S_R1 CARRY (L_1 = N - 5.132481e-07, q_2 = (6.886197e-07 - N)/(6.886197e-07 - 5.132481e-07)).
 L_0 = N - 5.9428352e-07 (N(T_1) under S_R1), L_s2 = N - 9.2773858e-07 (N(T_1) under s2), both from the registered numbers."""
 import os, sys, json, time, hashlib, gc, traceback
 sys.dont_write_bytecode = True

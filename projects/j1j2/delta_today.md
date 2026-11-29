@@ -2946,3 +2946,5 @@
 2026-11-29 FN-lead: registered hypothesis (40%): subsample the inner hop of the step columns (cost z*m), safe because FN is variational for any guide; 6x6 test and record check asked of amp lead.
 2026-11-29 15:19 [amp-lead] registered TRUNCATED INNER SUMS (FN-lead hypothesis; J1-only, hashed z/4, z/8; no collision in TRIED_IDEAS/recall). Runs after the carry chains.
 2026-11-29 15:19 [wait] N_3 of the carry arms (m=1, all; 2 seeds) needs the c6k chains; memory R2 needs c6_mem; truncated-sum L_0 needs c6_trunc. The paper steps they feed (8x8 cost paragraph, truncation folded in) are written; next paper step depends on which arm wins.
+2026-11-29 15:33 VERDICT job 18310417: COMPLETED, KNOWN PASS (xn step 1 = c6_carry x5: train 9.21082e-02, val 5.03565e-02); BROKEN PASS ×2 (NN_SEED=1 and column order both differ); done, exit 0.; NEXT: PASS -> submit the four c6k chains (lead's OK required).  [/project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6k_xn_check/ANALYSIS.md]
+2026-11-29 15:44 VERDICT job 18310550: FAILED [/project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6_trunc/cols/ANALYSIS.md]

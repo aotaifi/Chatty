@@ -81,7 +81,7 @@ stats = {}; w = n * np.exp(2 * (lA0 - lA0.max())); w = w / w.sum()
 for r in RULES:
     stats[r] = dict(mean_m_over_z=float(mz[r].mean()), nweighted_mean_m_over_z=float((n * mz[r]).sum() / n.sum()), psi2_weighted_mean_m_over_z=float((w * mz[r]).sum()))
     log(f'rule {r}: mean m/z {stats[r]["mean_m_over_z"]:.5f} (n-weighted {stats[r]["nweighted_mean_m_over_z"]:.5f}, |chi|^2 n-weighted {stats[r]["psi2_weighted_mean_m_over_z"]:.5f})')
-fJ_ref, nb_ref = fJ_and_VsK(lG, Ep); c2_ref = CJ * fJ_ref
+fJ_ref, _vk, nb_ref = fJ_and_VsK(lG, Ep); c2_ref = CJ * fJ_ref
 res = dict(alpha=al, Eprime=Ep, E=E, chi0=CHI0, S_R1=SR1, stats=stats, rmap_sha=RMAP_SHA, sec=None, nbad_ref=nb_ref)
 for r in RULES:
     lgN = lanc(lA0, EL[r] - E, al); fj, nb = fJ_nb(lgN, lG, Ep); c2 = CJ * fj

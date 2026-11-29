@@ -2945,3 +2945,4 @@
 2026-11-29 15:18 [parallel] paper CARRIED COLUMNS AT 8x8: exact z^(2k); running sum with stand-in ~14k x baseline p=1 per walker step (round 3 ~40x, needs gain > 6.5e-5 at equal compute); validating fit = sigma_0 trained on bond log-ratios, pass L_0 <= 0.12. [wait] N_3 of the carry arms needs the c6k chains.
 2026-11-29 FN-lead: registered hypothesis (40%): subsample the inner hop of the step columns (cost z*m), safe because FN is variational for any guide; 6x6 test and record check asked of amp lead.
 2026-11-29 15:19 [amp-lead] registered TRUNCATED INNER SUMS (FN-lead hypothesis; J1-only, hashed z/4, z/8; no collision in TRIED_IDEAS/recall). Runs after the carry chains.
+2026-11-29 15:19 [wait] N_3 of the carry arms (m=1, all; 2 seeds) needs the c6k chains; memory R2 needs c6_mem; truncated-sum L_0 needs c6_trunc. The paper steps they feed (8x8 cost paragraph, truncation folded in) are written; next paper step depends on which arm wins.

@@ -496,3 +496,22 @@ themselves; corr(c2 from stand-in, exact c2) = -0.002. Agrees with the step back
 failing copy. Arm 2 not run (its pooled rho 0.017 is under its own 0.05 line; affordable at 8x8 only in round 0).
 Open, running at the amp lead: tolerance curve (exact ratios + iid noise of size 0.004-0.14) = the ratio error any cheap source
 must reach. Cost is not binding (spin-only stand-in ~600x cheaper than a base evaluation); accuracy is.
+
+## 2026-11-29 Tolerance curve (c6_tol) and what it does NOT say about 8x8 (HYPOTHESIS, derived, unvalidated)
+
+Verified from c6_tol/grade_rows/result_*.json: exact round with step columns computed from ratios + iid noise, no fit:
+N = 0.594 (no noise), 0.670 (noise label 0.003; amp lead's measured eps 0.0043), 1.141 (0.01; eps 0.014), 5.25 (0.03), 52.4 (0.1).
+Loss ~ c eps^2 with c ~ 4e-3/site (0.076e-6 at eps 0.0043). Amp lead recommends closing stand-ins cheaper than the amplitude.
+My reading: the loss c eps^2 is set by the noise alone: the column c1 = ln|1 + alpha(E_L - E)| turns ratio noise eps into
+log-amplitude noise ~ alpha sqrt(z) eps x (term size), whatever the amplitude's own quality. The GAIN of a round is not fixed:
+it scales with the current error N. A noisy source is useful iff c eps^2 < Delta (the round's gain):
+  eps_max ~ sqrt(Delta / c).
+6x6: Delta = 0.35e-6 -> eps_max ~ 0.009 (measured: 0.0043 loses 22%, 0.014 loses everything). The 6x6 base is within 2e-6
+relative of exact; its own ratio error is ~1.5%, better than any fit. This testbed is HARDER for copies than the target.
+8x8: one stored round gained 4.65e-5/site bare (PLAN l.566, 11-09) -> eps_max ~ 0.009 x sqrt(4.65e-5/0.35e-6) ~ 0.10, if c per
+site is the same at 8x8 [assumption]. The amplitude-trained shadow reached 0.067; the spin-only stand-in 0.54.
+So: not closed. The claim to test is the scaling, at 6x6, from a deliberately worse start.
+Test (CPU, amp lead's c6_tol machinery): repeat the noise curve from a degraded chi_0 with N ~ 3-6e-5 (e.g. an early base
+checkpoint or |B|^p), same noise levels. Predictions: c within a factor 2 of 4e-3 (65%); at eps 0.014 the round keeps > 80% of its
+(larger) gain (60%); at eps 0.045 it keeps > 50% (45%). Kill: c grows in proportion to N (then tolerance does not relax and the
+route closes for 8x8 too).

@@ -2468,3 +2468,13 @@ ONE STORED ROUND AT 8x8: COST, 6x6 CHECK, PASS/KILL (amplitude lead 2026-11-29, 
       With the stand-in and no alpha (14x cost, sigma ~1.9e-5), the round must gain >= 4e-5/site over the baseline. The 11-09 8x8 one-round record (PLAN l.566, a different R1) gained 4.65e-5 bare at p=0, which does not reach the p=1 baseline.
     My view: worth one 6x6 stand-in fit before any 8x8 spend (30%: L_0 <= 0.12 with a reach-0 stand-in); 8x8 pass at equal compute 15%.
   Not covered: the R1 sign's own cost and benefit at 8x8 (sign lead); walker-count needs for the stand-in variance; the 4x4 known case of the counting (z^L/L! vs measured).
+
+STAND-IN FOR THE INNER HOP, 6x6 ONE FIT (OPTIMISTIC VERSION), REGISTERED (amplitude lead 2026-11-29, before the run; FN-lead's go)
+  As c6_c2's C2 fit (round 0, width 64, 80k steps, same z, mapP0 l_part), except that columns 12-13 are computed on the shadow sigma_0 = proj0/tables/t_L2h.npy (z-only, built from length-2 moments) instead of on chi_0:
+    c1_sh = mapP0/l_part.npy;  c2_sh = mapP0/lA_next.npy - t_L2h - mapP0/l_part.npy.
+    Known case: c2_sh = 1.307 * mapP0/fJG.npy to ~1e-10.
+  OPTIMISTIC: sigma_0 reads moments of reach 2, not the spins alone. An honest reach-0 stand-in would be a spin-only network fitted to chi_0, which is not built.
+  Pass: L_0 <= 0.12 (the stand-in keeps c2's gain). Kill: L_0 >= 0.20 (no better than fit0 without c2). Between: report.
+  Prediction (mine, 45%): L_0 0.12-0.17. The shadow error enters c2 at first order in chi_0 - sigma_0 ('ROUND >= 7 AT FLAT COST').
+  Cost: one A40 fit + one grade, ~1 h.
+  Status: paper check DONE (the 8x8 cost block above, the 11-23 shadow derivation); data check DONE (c6_c2 re-read).

@@ -2436,3 +2436,35 @@ DOES ROUND 1 MISS ROUND 0's STEP?, REGISTERED (amplitude lead 2026-11-29, before
     Nothing adds >= 0.1: the residual is spread over many hops. Report.
   Prediction (mine, 60%): + c2_0 adds >= 0.3. Cost ~1 h CPU.
   Status: paper check DONE (equation above); data check DONE (cycle6c2 result re-read).
+
+ONE STORED ROUND AT 8x8: COST, 6x6 CHECK, PASS/KILL (amplitude lead 2026-11-29, paper only, FN-lead's request; sign-lead line pending)
+  Counting rule [exact algebra, 'WORD-MOMENT INPUTS' l.1017]: an input built from words of length L (L hops) costs ~ z^L / L! distinct base evaluations per amplitude (z ~ 128 at 8x8).
+    The FN local energy adds one hop to the guide's reach; a Lanczos alpha on the guide adds one more.
+  Measured anchor (PLAN l.108-114, M1 RBM+PP, results/m1_8x8):
+    FN p=0 (reach 1) 0.4 H100-h; FN p=1 (reach 2) 7.9 H100-h. That is x20 for one hop, against z/2 = 64 by counting: fast ratio updates make each extra evaluation ~3x cheaper.
+    Baseline: sgn(M1) + p=1 + FN = -0.498946(5) at 7.9 H100-h.
+  (1) Reach of the one-round guide, with chi_0 = the M1 base (reach 0). Each step is [exact] given the round map.
+    c1 = ln|1 + alpha(E_L[B] - E)|: reach 1.
+    R1 sign from lG(B): reach 2.
+    c2 = 1.307 f_J(lG, S_R1): reach 3.
+    The 6x6 network's own inputs (moments up to length 2, shadow step): reach 2-3.
+    So chi_1 = net(moments, c1, c2) has reach 3, and the guide S_R1 chi_1 also has reach 3.
+    The FN local energy then needs reach 4, and adding the Lanczos alpha needs reach 5. The baseline p=1 needs reach 2.
+    Extra cost per walker step, by counting / 3 (the anchor's discount):
+      reach 4: z^4/4! / (z^2/2!) / 3 ~ 450x;  reach 5 ~ 1.1e4x.
+    At equal H100-h the error bar grows by sqrt of that: ~21x (1.1e-4/site) or ~100x (5e-4/site), against the baseline's 5e-6.
+    Exact c1 + c2 at 8x8 is therefore unaffordable at equal compute unless the one round gains > 2e-4/site over the baseline, i.e. at or below DMRG (-0.4992). I give that < 5%.
+  (2) Stand-in for the inner hop: compute c1 and c2 from a reach-0 network sigma (a function of the spins alone), not from the moments.
+      Then c1 has reach 1, c2 reach 2, and chi_1 reach 2 if its other inputs are reach-0 features too.
+      FN local energy: reach 3, ~ z/3/3 ~ 14x the baseline; with alpha: reach 4, ~450x.
+    6x6 check in one fit, CAN be done:
+      - fit round 0 as c6_c2, but with c1 and c2 computed on a stand-in table: c1_sh = mapP0/l_part; c2_sh = mapP0/lA_next - proj0 table - mapP0/l_part;
+      - grade under S_R1. Pass L_0 <= 0.12. Cost ~1 h on an A40.
+      Caveat: proj0 is a z-only fit, and z there means length-2 moments (reach 2), so this is an optimistic proxy for a reach-0 sigma.
+      The honest version needs a reach-0 stand-in (e.g. the 6x6 ViT/CNN class): one more fit.
+  (3) Pass/kill at equal total H100-h against -0.498946(5):
+      Pass: E_FN(one round) <= -0.498946 - 2 sigma_both.
+      Kill: E_FN >= -0.498946, or sigma at equal compute > |expected gain| / 2.
+      With the stand-in and no alpha (14x cost, sigma ~1.9e-5), the round must gain >= 4e-5/site over the baseline. The 11-09 8x8 one-round record (PLAN l.566, a different R1) gained 4.65e-5 bare at p=0, which does not reach the p=1 baseline.
+    My view: worth one 6x6 stand-in fit before any 8x8 spend (30%: L_0 <= 0.12 with a reach-0 stand-in); 8x8 pass at equal compute 15%.
+  Not covered: the R1 sign's own cost and benefit at 8x8 (sign lead); walker-count needs for the stand-in variance; the 4x4 known case of the counting (z^L/L! vs measured).

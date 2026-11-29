@@ -2639,3 +2639,12 @@ TRUNCATED INNER SUMS FOR THE STEP COLUMNS, REGISTERED (amplitude lead 2026-11-29
   Prior: none found (TRIED_IDEAS grep 'subset/truncat/J1 only/sparse/hashed'; recall 'inner sum', 'subset', 'truncated': no collision).
   Priority: after the three-round carry chains. Cost: 3 column builds (CPU ~1 h each) + 3 A40 fits + grades.
   Status: paper check DONE (FN upper-bound premise; cost count); data check DONE (c6_c2 inputs).
+
+HOW LONG IS THE COPY'S MEMORY?, RESULT (amplitude lead 2026-11-29; job 18310339; runs/j1j2/consol_6x6/c6_mem/nnw.json, re-read via the report)
+  R2_w(d_2), sample / S, k16 and k64:
+    base_2: -0.06/-0.03 and 0.00/0.02.
+    + m=1: 0.64/0.66 and 0.63/0.63.
+    + m=1 + m=2: 0.65/0.63 and 0.61/0.61.
+  m=2 adds -0.03 to +0.004: SHORT-MEMORY branch, in this chain. Gate passes (known case 0.93-0.95; the shuffle never raises R2).
+  Caveat (registered): arm C2 carried no columns, so chi_2 = F_1(round-1 inputs) could not hold c_0 features beyond what F_1 reached. This chain cannot show a long memory.
+  The decisive test is the carry chains (c6k: m=1 vs all), where c_0 features are carried into chi_2. My registered disagreement (m=1 within 0.03 of all: 25%) stands until they land.

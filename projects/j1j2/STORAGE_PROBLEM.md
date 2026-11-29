@@ -2551,3 +2551,20 @@ WHAT CARRYING EARLIER STEPS COSTS AT 8x8, PAPER (amplitude lead 2026-11-29, whil
     Exact carrying fixes nesting at z^(2k) cost. Flat carrying turns nesting into a per-column copy loss, which is the round-0 loss in every round.
     Whether that beats the baseline at 8x8 rests on one number: how much of a step a fixed-reach column network keeps.
     A 6x6 test exists: fit c^1_0 and c^2_0 as networks of reach-0 or z features, and feed them in place of the exact columns.
+
+HOW LONG IS THE COPY'S MEMORY?, REGISTERED (amplitude lead 2026-11-29, before the run; the PI's short-memory hypothesis via FN-lead, Mori-Zwanzig arXiv:2311.09524; existing tables, kNN as c6_reach1)
+  d_2 = chi_3 - T_3 (cycle6c2 fit2 t_R, md5 84e4f97d; map2/lA_next, md5 3a8af982). base_2 = z (map2), mapP2 l_part, c1_2, c2_2.
+  Column sets:
+    base_2;
+    + m=1 (c1_1, c2_1);
+    + m=1 + m=2 (also c1_0, c2_0);
+    known case: base_2 + d_2;
+    broken: base_2 + shuffled c1_1 (must not raise R2 by more than 0.03).
+  Decision:
+    m=2 adds < 0.1 over m=1: short memory. One carried step suffices, and the cost is flat in k with a constant factor.
+    m=2 adds >= 0.1: long memory. Every round must carry all earlier steps.
+  FN-lead: m=1 gives most of it, m=2 adds < 0.1 (55%).
+  Mine: the same, at 65%. Caveat: in arm C2 no fit carried anything, so chi_2 = F_1(round-1 inputs) can hold c_0 features only as far as F_1 reached them. This chain is biased toward short memory.
+    A chain that carries columns can pass memory further. A clean test of the PI's hypothesis needs the same check on a carried chain (after c6_carry).
+  Cost ~1 h CPU.
+  Status: paper check DONE (nesting result + the equation chi_k = F_{k-1}(inputs_{k-1})); data check DONE (cycle6c2 result re-read).

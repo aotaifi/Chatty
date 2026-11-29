@@ -468,3 +468,19 @@ What would change the failing term (not run): sample only the residual of a per-
 E^_L = sum_all rho~_b + (z/m) sum_sampled (rho_b - rho~_b); the noise then scales with the stand-in's error, not with E_L's terms.
 Positivity needs alpha x (that noise) << 1. This is the stochastic form of the amp lead's stand-in arm 2 and waits on arm 1's
 measured per-bond error.
+
+## 2026-11-29 19:30 Three stored rounds with the steps carried (c6k): works when ALL earlier steps are carried; memory is long
+
+N per round, units 1e-6/site (N_3 from the four stage3 logs; all_s0 full line verified in its log):
+| chain | N_0 | N_1 | N_2 | N_3 (two seeds) |
+| exact rounds | 0.946 | 0.594 | 0.448 | 0.368 |
+| stored, all earlier steps carried | 0.946 | 0.689 | 0.521 | 0.448 / 0.459 |
+| stored, only the last step carried | 0.946 | 0.689 | 0.521 | 0.593 / 0.600 |
+| stored, nothing carried (C2 chain) | 0.946 | 0.689 | 0.732 | 0.770 |
+Per-round kept share, "all" seed 0: 0.73, 0.96, 0.78 (L_k 0.094, 0.007, 0.021). Bar N_3 <= 0.665: met by both arms; bar every
+q_k >= 0.75: missed by round 1 (0.73, the known round-1 copy) -> formally 'objective missed'.
+Predictions: "all" in 0.42-0.50 (60%): HIT. m=1 within 0.03 of all (55%): MISSED by 0.14; my kill line for short memory (m=1 worse
+by > 0.05) fired: the copy needs every earlier step, as the amp lead said (he gave m=1 25%). c6_mem's 'short memory' was the
+biased test it was registered as.
+Meaning: stored with all steps carried, the loop runs one round behind the exact one (N_3 stored = N_2 exact) and still falls.
+The input list grows by two columns per round, and each column costs the exact step: this is the running-sum form, not storage.

@@ -836,6 +836,6 @@ Passed over: more width or steps (c6_cap a8030866, null), over-relaxing the stor
 Passed over: more truncation rules (same cancelling sum); larger copy network (width 128, 3x steps: no change).
 
 ## Cockpit
-- STATUS (in progress, high): At 6x6 the stored loop's second round now keeps 96% of its gain (error 0.52e-6 per site against 0.51 exact) once the network is also given the previous round's step; without it the round lost ground. The sign rule needs no network.
-- NEXT (in progress, high): Run the three-round stored loop with the previous step carried each round, and measure whether one round of memory is enough.
-- NEXT (open, high): Work out what the step inputs cost per configuration at 8x8; at 6x6 they are read from exact tables.
+- STATUS (in progress, high): At 6x6 three stored rounds work when the network is given every earlier step (0.45 against 0.37 exact); with only the last step it falls back to 0.60, so the cost of those step inputs at 8x8 is the whole problem.
+- NEXT (in progress, high): Find a cheap source for the step inputs: trained stand-in (first arm expected to fail), then sampling only the stand-in's error.
+- NEXT (open, medium): Measure an exact last step on top of each stored copy at 6x6, the design that costs the same as the baseline.

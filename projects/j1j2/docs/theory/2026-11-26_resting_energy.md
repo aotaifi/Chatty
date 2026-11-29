@@ -449,3 +449,22 @@ updates nodes from the walk through a basis; from memory, unverified).
 Exact test, 4x4 (minutes, CPU): energies of H_FN[S, A_0], H_FN[S, A_1 exact], Hbar[m] for m = z, z/2, z/4, 1 with rbar computed
 from the sampling distribution, and the fixed-subset version. Predictions: bound never violated (75%); Hbar[z/4] keeps >= 50% of the
 exact round's gain (35%); fixed-subset keeps < 20% (70%). Kill: Hbar[z/2] keeps < 25%, or any Hbar below E_0.
+
+## 2026-11-29 Noisy sign-flip potential, exact 4x4 check: REFUTED AS STATED (kill line fired)
+
+Verified by me from runs/j1j2/noisy_vsf_4x4/result.json (md5 6169d4c3; E_0 -8.457923351395 reproduced, known case 7e-15):
+Marshall sign, A_0 = |psi|^0.5: E_FN - E_0 = 0.02068/site; exact round 0.00991/site (gain 0.01077/site).
+Share of that gain kept, noisy version (fixed-subset control): m = n/2: -0.90 (0.42); n/4: -3.0 (-0.37); n/8: -4.9 (-1.2).
+One case below E_0 (Lanczos form, m = 1: -0.0103/site). My predictions: bound never violated (75%) MISSED; z/4 keeps >= 50% (35%)
+MISSED; fixed subset keeps < 20% (70%): mixed (0.42 at n/2, negative below).
+Cause, as an equation: the bound needs E[1/D^] >= 1/E[D^], true only for D^ > 0. The useful step is
+D(x) = A_0(x) (1 + alpha (E_L(x) - E)) with |alpha| of order 0.2-0.3 (best Lambda = -3.2): it is non-positive on 2296 of 12870
+rows even with NO noise, and the spread of a subsampled E_L (~ z/sqrt(m) x term size) exceeds |1/alpha|, so the estimate changes
+sign on 21-43% of draws; rbar_xy rbar_yx then falls to 0.2-0.5 and the bound is gone. Same term as c6_trunc: the cancelling sum
+E_L, now as noise instead of bias. The linearity argument itself (noise averages in G) is not what failed.
+Caveats: 4x4 with a deliberately poor amplitude (gain 1e-2/site, far from the 6x6 regime of 1e-6); the worker's fallback rule for
+non-positive draws is not the method; no error bars on the Monte Carlo averages.
+What would change the failing term (not run): sample only the residual of a per-bond stand-in,
+E^_L = sum_all rho~_b + (z/m) sum_sampled (rho_b - rho~_b); the noise then scales with the stand-in's error, not with E_L's terms.
+Positivity needs alpha x (that noise) << 1. This is the stochastic form of the amp lead's stand-in arm 2 and waits on arm 1's
+measured per-bond error.

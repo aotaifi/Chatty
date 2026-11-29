@@ -2918,3 +2918,4 @@
 2026-11-29 03:02 [amp-lead] paper block ONE STORED ROUND AT 8x8 written (exact c1+c2 reach 4-5: ~450-1.1e4x baseline p=1 per walker step; reach-0 stand-in ~14x without alpha; 6x6 one-fit check designed, not run).
 2026-11-29 FN-lead: 8x8 one-round cost block recorded (exact c2: ~450x baseline; stand-in ~14x, needs >= 4e-5/site gain; amp lead's 8x8 pass odds 15%). 6x6 stand-in fit ordered; no 8x8 spend; put to the PI.
 2026-11-29 03:03 [amp-lead] registered STAND-IN FOR THE INNER HOP (optimistic shadow c1/c2, one fit); FN-lead go, no 8x8 spend.
+2026-11-29 03:04 [amp-lead] sign lead added SIGN LINE to the 8x8 one-round block (7195655): R1 reach 2, gated ~1.3x baseline, 8x8 p=0 gain +1.1(0.6)e-6 (none), exact-round bound ~2e-5 < 4e-5 bar: the amplitude must pay.

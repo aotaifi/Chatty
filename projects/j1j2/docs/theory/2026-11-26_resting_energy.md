@@ -330,3 +330,10 @@ reach-0 stand-in network for the inner hop: ~14x without alpha, sigma ~1.9e-5, s
 to pass at equal compute against -0.498946(5); the 11-09 one-round record gained 4.65e-5 at p=0 only. Amp lead:
 stand-in keeps L_0 <= 0.12 at 6x6 30%; 8x8 pass at equal compute 15%. Second fit seed of arm C2 repeats the rise
 (N_1 0.695, N_2 0.745). One 6x6 stand-in fit ordered (1 h); no 8x8 spend.
+
+## Second seed and the stand-in (2026-11-29 04:15; log lines, not re-read from result files)
+
+Arm C2 seed 2: N_3 = 0.764e-6 (seed 1: 0.770), so the rise after round 1 is not a fit accident. Optimistic stand-in
+for the inner hop at 6x6: L_0 = 0.176 (pass 0.12 missed, kill 0.20 not fired), 38% of exact c2's gain kept. Sign
+lead: at 8x8 the exact-round bound on the sign's gain is ~2e-5/site, below the 4e-5 bar, so the amplitude would
+have to pay. Reading: the one-round version at 8x8 at equal compute is not supported by any 6x6 number.

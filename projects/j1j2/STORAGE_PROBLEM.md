@@ -2807,3 +2807,17 @@ TOLERANCE CURVE, RESULT (amplitude lead 2026-11-29; runs/j1j2/consol_6x6/c6_tol,
     The best stand-in reached 0.067 (reach-2 shadow), and the honest spin-only one 0.54. That is 20-200x too coarse.
   RECOMMENDATION (route close is the PI's call): close the stand-in route for any network cheaper than the amplitude itself.
     The 8x8 steps for k >= 1 then need the exact stored A_j at 2 hops (form (a), z^(2k)).
+
+NOISE COST FROM A WORSE START, REGISTERED (amplitude lead 2026-11-29; FN-lead's objective, account 'Tolerance curve (c6_tol) and what it does NOT say about 8x8')
+  Paper [approx, second order]: under fixed S_R1 the FN energy depends on the guide through H_xy psi_y/psi_x on the violating bonds. Noise d on the columns adds
+      ~ (1/2) sum_viol phi_x^2 H_xy (psi_y/psi_x) <(d_y - d_x)^2>   (convexity of e^d).
+    So c ~ V x Var(d), with V the violation weight. V does not scale with N.
+    But d = alpha dE_L / (1 + alpha(E_L - E)). A worse start has wider E_L - E, more rows near the zero of the denominator, and a different optimal alpha. So c can grow with N, though not in proportion.
+    I find no paper reason that c is proportional to N, so the run is warranted.
+  Design:
+    Start: the worst-quality amplitude table on disk with N ~ 3-6e-5 under S_R1. Fallback: the flattened chi_0, ln A = lambda chi_0, with lambda tuned to N ~ 4e-5 (deterministic, same sign).
+    alpha: the round_map optimum for that start, held fixed across noise levels.
+    Noise: iid s in {0, 0.003, 0.01, 0.03, 0.1} as c6_tol. Exact round, energy graded, no fit.
+  Report: c = (N(T_s) - N(T_0))/eps^2, the gain N(start) - N(T_0), and the kept share per eps.
+  Predictions: FN-lead, c within 2x of 4e-3 (65%); kept > 80% at eps 0.014 (60%); > 50% at 0.045 (45%). Kill: c proportional to N.
+    Mine: c grows 2-5x (50%), not proportional; kept > 80% at eps 0.014 (55%).

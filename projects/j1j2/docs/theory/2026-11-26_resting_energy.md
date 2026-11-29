@@ -420,3 +420,32 @@ variables), it adds nothing (my odds for this: 60%); (b) R1 needs amplitude rati
 hidden variables; if these cannot be had without noise that flips the rule, it fails.
 Record check: recall(j1j2; Boltzmann, hidden, Trotter, imaginary time, closed under): no earlier try. Related record 10-27:
 "Krylov works because it is linear in psi; copies fail through log psi" - same direction (stay linear, do not refit).
+
+## 2026-11-29 Step-closed class worked on paper: kill (a) fires, and a different door opens (NOISY SIGN-FLIP POTENTIAL)
+
+(1) Kill (a) FIRED [derived]. In the sign-free basis the fixed-node step is f_{k+1}(x) = sum_y G_xy f_k(y), G = Lambda - H~_FN >= 0.
+Writing f_k as a sum over hidden variables gives f_k(x) = sum over paths x_0..x_k=x of prod G * f_0(x_0): the hidden variables ARE
+the walker's path. The hidden-unit construction of arXiv:1802.09558 for H_FN is the fixed-node walk (or reptation QMC) itself. No gain.
+
+(2) What the derivation exposed [derived, NOT checked numerically; my confidence in the bound 75%, in a useful gain 30%].
+E_FN depends on the guide amplitude only through the sign-flip potential: V_sf(x) = sum_{y: violating} |H_xy| r_xy, r_xy = A(y)/A(x).
+Importance sampling by a guide g is a similarity transform: g sets the variance, not the answer. So the cheap lossy network can
+stay the guide, and the accurate amplitude is needed only inside V_sf.
+G is LINEAR in V_sf. If each visit to x draws a fresh, independent estimate r^_xy, the expected path weight is the product of
+expected entries, so the walk samples exactly Hbar = H_FN[S; rbar], rbar_xy = E[r^_xy]. Noise averages out; it is not a wrong function
+(which is what a fixed truncation was, c6_trunc).
+Bound: <phi|Hbar - H|phi> = sum_{violating pairs} |H_xy| ( rbar_xy phi_x^2 + rbar_yx phi_y^2 - 2 s phi_x phi_y ) >= 0 iff rbar_xy rbar_yx >= 1.
+With r^_xy = N^_y / D^_x from independent unbiased positive estimates of A(y), A(x): E[1/D^] >= 1/E[D^] (Jensen), so the product is >= 1.
+Hbar is still an upper bound; the price of noise is a looser bound, of order (relative variance of D^) x V_sf.
+Use: A = one or more rounds applied to the cheap guide, estimated by sampling m neighbours per visit instead of all z:
+cost z*m per walker step for one round (m^k nested for k rounds) against z^2/2 for the baseline's exact step.
+Requirements: fixed deterministic sign S (R1 from the cheap guide; noise in S is NOT covered by the bound); the discrete
+Lambda - H form or fresh noise per time slice (continuous-time waiting times are nonlinear in V_sf); estimates must stay positive.
+Main risk, as an equation: the useful step is 1 + alpha(E_L - E), which is near zero on some rows; there relvar(D^) is large and
+the Jensen price may eat the gain. The fixed-node step with large Lambda has all-positive terms (no cancellation) but is a small step.
+Record check: PLAN l.333 'sampled inner steps in G' (10-28) was a sampled OPTIMISER of the network (failed on gradient SNR); no
+collision: here nothing is trained. Not found in TRIED_IDEAS. Literature not yet searched (self-healing DMC, Reboredo-Hood-Kent 2009,
+updates nodes from the walk through a basis; from memory, unverified).
+Exact test, 4x4 (minutes, CPU): energies of H_FN[S, A_0], H_FN[S, A_1 exact], Hbar[m] for m = z, z/2, z/4, 1 with rbar computed
+from the sampling distribution, and the fixed-subset version. Predictions: bound never violated (75%); Hbar[z/4] keeps >= 50% of the
+exact round's gain (35%); fixed-subset keeps < 20% (70%). Kill: Hbar[z/2] keeps < 25%, or any Hbar below E_0.

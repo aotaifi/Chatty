@@ -2974,3 +2974,6 @@
 2026-11-29 17:46 [parallel] paper step while c6_si builds: arm 2 (exact-ratio correction on a z/4 subset) costs ~z^2/4 x arm 1 per amplitude for rounds j >= 1, since exact A_j reaches 2j hops. Only round 0 is cheap (A_0 = base). Recorded under the stand-in block; this gates arm 2 before any run.
 2026-11-29 17:47 [amp-lead] FN-lead objective 'one exact round on a stored copy' registered. Existing N_T: arm C 0.594/0.546/0.539, C2 0.594/0.513/0.572 (s1 0.518/0.581). A worker is filling the chi_3 column, the c1-only column and the broken arm (c6_ex1, nice). [wait] the report to FN-lead needs c6_ex1, c6_si and c6k.
 2026-11-29 FN-lead: PI 'aim high, no cheap solutions'; registered hypothesis (30%): step-closed guide class via hidden variables (arXiv:1802.09558, abstract) made sign-free by R1; kill tests on paper in the account. Memory feedback_diagnose_before_kill appended.
+2026-11-29 17:53 VERDICT job 18310670: STALLED [/project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6k_m1_s0/ANALYSIS.md]
+2026-11-29 17:53 VERDICT job 18310677: STALLED [/project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6k_m1_s1/ANALYSIS.md]
+2026-11-29 FN-lead: paper work on the step-closed class: kill (a) fired (construction = the FN walk); new hypothesis NOISY SIGN-FLIP POTENTIAL registered with predictions (account); 4x4 exact check briefed to a worker.

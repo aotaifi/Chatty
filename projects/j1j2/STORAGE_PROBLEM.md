@@ -2500,3 +2500,6 @@ STAND-IN FOR THE INNER HOP, RESULT (amplitude lead 2026-11-29; jobs 18303692 (fi
   Val 1.89e-6 (C2 1.28e-6, fit0 2.71e-6). Known cases: c2_sh = 1.307 fJG to 3.6e-15; chi_1 rel 0. GRADCHECK 2.7e-7.
   Consequence for the 8x8 block: the stand-in route costs ~14x the baseline per walker step and keeps under 40% of one round's copy gain at 6x6.
     The 15% pass estimate for the one-round 8x8 version falls to ~5% in my view.
+  ARM C2 SEED 2 (cycle6c2s2_store/result.json md5 f3e9fd51): N(chi_k) 0.946 / 0.695 / 0.745 / 0.764; L_k 0.101 / 0.227 / 0.183.
+    Two seeds: N_3 = 0.770 and 0.764 (spread 0.006): between, reproducible. Flags and E_var grow round by round in both: 75.9k to 285k / 275k flags; E_var 1.66 to 3.5 / 3.4.
+    Fits ran on the cip A40 and the Paderborn H100 (express quota ~8 H100-min left this month).

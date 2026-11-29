@@ -2593,3 +2593,29 @@ THREE ROUNDS WITH CARRY, ARMS m=1 AND all, REGISTERED (amplitude lead 2026-11-29
     My m=1 prediction: N_3 0.60-0.75.
   Cost: 4 chains x (stage2 ~1 h, fit2 ~35 min, stage3 ~1 h), plus 1 round-1 refit for seed 1. In parallel on A40, ~3 h wall.
   Status: paper check DONE (equation above); data check DONE (c6_carry re-read).
+
+CARRIED COLUMNS AT 8x8: EXACT FORM vs RUNNING SUM WITH A STAND-IN, PAPER (amplitude lead 2026-11-29, while the carry chains run)
+  Definitions:
+    s_j = c1_j + c2_j, the step of round j.
+    c1_j(x) needs A_j at the z neighbours of x. c2_j(x) needs lG_j at the neighbours, which reaches 2 hops of A_j.
+  (a) Cheapest exact form.
+    A_k(x) = B(x) exp(sum_{j<k} s_j(x)) [running sum, which c6_carry shows the copy can hold].
+    s_j(x) needs A_j within 2 hops, and A_j needs s_{j-1} within 2 hops of those points.
+    So reach(A_k) = 2k, and the cost per amplitude is ~ z^(2k)/(2k)! base evaluations.
+    Round 2 at 8x8: z^4/24 ~ 1.1e7 per amplitude, times z for the local energy. Not affordable beyond k = 1.
+  (b) Running sum with a stand-in used only inside the step.
+    s~_j(x) = c1[sigma_j](x) + c2[sigma_j](x), where sigma_j is a fixed-reach network standing in for A_j at the neighbours only.
+    A_k(x) = B(x) exp(sum_j s~_j(x)).
+    Per amplitude: sum_j over ~z^2/2 sigma_j evaluations, i.e. ~ k z^2/2 ~ 8e3 k. The FN local energy multiplies this by ~z/3 with sharing.
+    Against the baseline p=1 (~z^2/2 base evaluations, measured 7.9 H100-h) that is ~ k x z/9 ~ 14k x the baseline per walker step, using the per-hop discount 3 from the M1 anchor.
+    Round 3: ~40x. At equal H100-h, sigma ~ 6.5 x 5e-6 = 3.3e-5/site. The 3-round gain over the baseline must then exceed ~6.5e-5 to pass.
+    Linear in k, as FN-lead expected. The factor z/9 per round is the price of reach 2 in c2.
+  (c) The single 6x6 fit that validates sigma for this use.
+    Fit sigma_0 to chi_0 with a loss on the BOND log-ratios that enter E_L and f_J:
+      sum over bonds (x,y) with H_xy != 0 of w_x (ln sigma(y) - ln sigma(x) - ln chi_0(y) + ln chi_0(x))^2,
+      inputs reach-0 (spins / z without the step columns), w = the round's weight n p^2.
+    Then compute s~_0 = c1[sigma_0] + c2[sigma_0] with round_map on sigma_0 (as mapP did), and refit round 0 as c6_c2 with s~_0's columns in place of the exact ones.
+    Pass: L_0 <= 0.12 (exact columns 0.094). Kill: >= 0.17 (no better than the amplitude-trained shadow of c6_sh, 0.176).
+    This differs from c6_sh in the stand-in's loss (bond ratios vs amplitude MSE) and in its inputs (no step columns).
+    Cost: 2 fits + 1 round_map, ~2 h.
+  Not covered: whether sigma_j must be refitted every round (yes in this form: one fit per round, linear in k); walker variance of the stand-in guide; the sign's cost (SIGN LINE above: gated ~1.3x).

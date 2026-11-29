@@ -829,6 +829,12 @@ Paderborn re-opened by the PI for the LP test (2026-10-26, 'use wisely'): lead's
 3. Cheapest next test: amp lead's input-reach test on today's d (1-2 h, existing fits), then one refit (cost of c1).
 Passed over: more width or steps (c6_cap a8030866, null), over-relaxing the stored step (c6_lam result_gamma 206fe951, gain 0.048 < 0.11), local power step on flipped rows (c6_where 38a54ec1, < 1% of L).
 
+## Step back 2026-11-29 (FN-lead; PI offered; after the truncated inner sum failed)
+1. Verdict: continue the two launched 6x6 tests (stand-in, three-round carry), but the question is renamed: the 8x8 cost problem and the copy problem are ONE problem.
+2. Thought (mine, unpublished; 65%): a network that predicts the step from the configuration alone is exactly the copy that keeps 36%; a stand-in for the inner ratios is that same network under another name (11-18: spins-only add-on kept 0.056, ratio inputs 0.73; optimistic stand-in 0.176 vs none 0.226). So a stand-in can only pass if a feature needs less accuracy than a target does. My odds for stand-in arm 1 drop from 40% to 25%; arm 2 (exact difference on z/4 bonds) is a 4x saving, not a change of scaling.
+3. Cheapest next test (paper, no run, ~1 h): count what an exact one-step guide costs per walker step when the z neighbour evaluations share work inside the network (two-spin change), for our loop and for the baseline alike; if sharing gives both the same factor, our only edge over the baseline is the lossy stored part, and its size at 8x8 is the number to bound.
+Passed over: more truncation rules (same cancelling sum); larger copy network (width 128, 3x steps: no change).
+
 ## Cockpit
 - STATUS (in progress, high): At 6x6 the stored loop's second round now keeps 96% of its gain (error 0.52e-6 per site against 0.51 exact) once the network is also given the previous round's step; without it the round lost ground. The sign rule needs no network.
 - NEXT (in progress, high): Run the three-round stored loop with the previous step carried each round, and measure whether one round of memory is enough.

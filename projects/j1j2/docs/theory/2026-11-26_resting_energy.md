@@ -384,3 +384,25 @@ Arm 1: sigma_0 trained on bond log-ratios replaces exact inner ratios in c1, c2;
 earlier optimistic stand-in 0.176). Prediction: 0.11-0.16, pass 40%. Broken version: shuffled ratios must fail.
 Arm 2 (if arm 1 in 0.12-0.18): add exact (ratio - stand-in ratio) on a fixed z/4 bond subset. Prediction: pass 55%.
 Kill for the route: arm 2 >= 0.18. Owner: amp lead.
+
+## 2026-11-29 Paper count: what one walker step costs, ours vs baseline (step back point 3)
+
+Unit: one network evaluation. A walker step needs the guide at the z neighbours of x (z ~ 128 at 8x8). [derived, not measured]
+| guide | evaluations per walker step | at 8x8 |
+| network alone (baseline p=0; ours if the copy were perfect and took spins only) | z | 1.3e2 |
+| network + 1 exact Lanczos step (baseline p=1) | z^2/2 | 8e3 |
+| ours, one round carried exactly (c1 and c2) | z^3/6 | 3.5e5 (43x p=1) |
+| ours, k rounds carried exactly | z^(2k+1)/(2k+1)! | not affordable for k >= 2 |
+Facts used: (i) c1 = ln|1 + alpha(E_L - E)| is the Lanczos step itself, written for the amplitude: same function, same cost as p=1.
+(ii) c2 is, to first order, what the fixed-node run on top of the guide does anyway; unstored it buys reach, not energy.
+(iii) Sharing work between neighbours (two spins differ): none in a network with global attention after the embedding; rank-2
+ratio updates for a pair product without backflow. Either way the baseline gets the same factor.
+Conclusion: unstored, the loop is the baseline plus overhead. Our only possible edge is the stored part.
+Design at the baseline's own cost: last step exact, everything before it stored in a network of the baseline's size and inputs:
+guide = (1 + alpha H) chi_k with sign R1, against the baseline (1 + alpha H) psi_VMC. Edge = E_FN[(1+aH) chi_k] - E_FN[(1+aH) psi_VMC].
+Existing 6x6 number for this quantity: exact round on the base 0.594; exact round on the stored chi_1 (c2-input copy, N 0.689) 0.513
+(c6_carry T_2) -> one stored round in front buys 0.081 (14%). Not yet measured: the same with the plain copy (arm C, chi_k at
+0.820/0.801/0.774), and whether it keeps falling with k. Caveat: our copy reads one-hop ratios of the base (z base evaluations);
+cost parity needs fast ratios for the base (pair product without backflow) or a spins-only copy (11-18: kept 0.056).
+Collision check: PLAN l.345 (10-28) already says a fixed-class loop is an optimiser of the network, not a route beyond it; this
+count agrees and sharpens it: the question is whether loop-as-optimiser gives a better guide for one exact step than VMC does.

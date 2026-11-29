@@ -2530,3 +2530,24 @@ CARRY ROUND 0's STEP INTO ROUND 1's COPY, REGISTERED (amplitude lead 2026-11-29,
   Prediction (mine): L_1 0.07-0.12 (55%); q_2 >= 0.75 at 20%.
   Cost: one A40 fit (~35 min) + one grade.
   Status: paper check DONE (c6_reach1 result; equation T_2 = chi_1 + c1_1 + c2_1, with chi_1 = F_0(.., c1_0, c2_0)); data check DONE (cycle6c2 and c6_reach1 re-read).
+
+WHAT CARRYING EARLIER STEPS COSTS AT 8x8, PAPER (amplitude lead 2026-11-29, while c6_carry runs; FN-lead's question)
+  Reach, in hops beyond what chi_k needs [exact, from the definitions]:
+    c1_k = ln|1 + alpha(E_L[chi_k] - E)| needs chi_k at its neighbours: reach(chi_k) + 1.
+    c2_k = 1.307 f_J(lG_k, S) needs lG_k at its neighbours: reach(chi_k) + 2.
+    chi_{k+1} = net_k(fixed features, c1_k, c2_k, carried c1_{k-1}, c2_{k-1}, ...).
+  Evaluated exactly, reach(chi_{k+1}) = reach(chi_k) + 2.
+    The carried columns add NO reach: c_{k-1} needs reach(chi_{k-1}) + 2 = reach(chi_k).
+    So carrying is free in reach. The cost is the 2-hop growth of the current step, z^(2k)/(2k)! per amplitude, the same as the exact chain. Nesting is fixed exactly only at that price.
+  The cheapest flat form: store each column as its own network c^_j(x) of fixed reach R_0, fitted once at round j.
+    Round j's sampling has chi_j at fixed reach, so c_j costs z or z^2 chi_j evaluations per training sample.
+    The guide at round k then reads 2(k+1) column networks plus net_k, all at reach R_0, so its cost per amplitude is ~ (2k + 3) x cost(R_0 network): LINEAR in k, as FN-lead said.
+  Is the column fit easier? No, it is the same lossy problem, one level down:
+    - A column has no nesting (one step, not a chain), so its fit does not degrade with k.
+    - But fitting c1_j from fixed-reach features is exactly what failed before: 11-23 'WHERE THE UNREACHABLE PART LIVES', where z11 explains R2 ~0 of the step.
+    - The step is the part fixed-reach features cannot see.
+    - Measured price of a fixed-reach column: the optimistic shadow columns of c6_sh keep 38% of the exact columns' gain at round 0 (L 0.176 vs 0.094).
+  Consequence:
+    Exact carrying fixes nesting at z^(2k) cost. Flat carrying turns nesting into a per-column copy loss, which is the round-0 loss in every round.
+    Whether that beats the baseline at 8x8 rests on one number: how much of a step a fixed-reach column network keeps.
+    A 6x6 test exists: fit c^1_0 and c^2_0 as networks of reach-0 or z features, and feed them in place of the exact columns.

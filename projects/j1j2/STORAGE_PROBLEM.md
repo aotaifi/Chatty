@@ -2821,3 +2821,23 @@ NOISE COST FROM A WORSE START, REGISTERED (amplitude lead 2026-11-29; FN-lead's 
   Report: c = (N(T_s) - N(T_0))/eps^2, the gain N(start) - N(T_0), and the kept share per eps.
   Predictions: FN-lead, c within 2x of 4e-3 (65%); kept > 80% at eps 0.014 (60%); > 50% at 0.045 (45%). Kill: c proportional to N.
     Mine: c grows 2-5x (50%), not proportional; kept > 80% at eps 0.014 (55%).
+
+ONE EXACT ROUND ON A STORED COPY, RESULT (amplitude lead 2026-11-29; runs/j1j2/consol_6x6/c6_ex1/result.json md5 dc8998b5, re-read; arrays 18312428/9, 18314732)
+  N (1e-6/site), with the best alpha of the same search for both forms. Columns: chi_0 (base), chi_1, chi_2, chi_3 of each chain.
+    full round:
+      arm C   0.594  0.546  0.539  0.541
+      C2 s0   0.594  0.513  0.572  0.577
+      C2 s1   0.594  0.518  0.581  0.579
+    c1 only:
+      arm C   0.736  0.688  0.659  0.652
+      C2 s0   0.736  0.592  0.607  0.607
+      C2 s1   0.736  0.597  0.618  0.607
+  Also, from c6k (stored with carry; result.json N_T_chain): chi_2 -> full round 0.427 / 0.434. That is the lowest exact-round-on-copy number; c1-only was not graded there.
+  Known: base 0.5942835 and arm C map1 0.5456324, both rel 0. Broken (permuted chi_1): 0.0172 per site, far above 0.594.
+  Predictions:
+    FN-lead's chi_1 plain 0.54-0.58: HIT (0.546).
+    "Stops falling after k=1" (plain): HIT (0.546 / 0.539 / 0.541).
+    "c1-only within 0.05 of full": MIXED. Base 0.142, arm C 0.11-0.14, C2 chi_1 0.08 / 0.079; but C2 chi_2, chi_3 0.028-0.037.
+    Mine ("> 0.05 on every chi"): MISSED on C2 k >= 2.
+  Reading: c1-only on the best uncarried copy reaches 0.592 (C2 chi_1). The full round on the carried copy reaches 0.427.
+    The c2 part (the sign-coupled step) is worth 0.08-0.14 wherever the copy is good. It shrinks to ~0.03 where the C2 chain degrades.

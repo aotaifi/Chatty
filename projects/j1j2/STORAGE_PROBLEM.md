@@ -2791,3 +2791,19 @@ TOLERANCE CURVE, RESULT (amplitude lead 2026-11-29; runs/j1j2/consol_6x6/c6_tol,
   (withdrawn) RECOMMENDATION (route close is the PI's call): close the stand-in route, any network.
     Steps for rounds k >= 1 at 8x8 need the exact stored A_j at 2 hops, i.e. form (a), z^(2k).
     So the 6x6 three-round margin (N_3 0.448) has no 8x8 form cheaper than the unstored loop.
+  ENERGY CHECK (amplitude lead 2026-11-29; c6_tol/grade_rows/result_<s>_<cols>.json re-read; array 18314870; known s=0 -> 0.5942835 rel 5e-9)
+    The exact round with noisy columns, T_s = chi_0 + c1[sigma_s] + c2[sigma_s], no fit (1e-6/site):
+      eps_rms  N(T_s)  loss vs exact round  share of the round's gain lost (gain 0.946 - 0.594 = 0.352)
+      0        0.594   0                    0
+      0.0043   0.670   0.076                22%
+      0.0143   1.141   0.546                worse than no round (chi_0 0.946)
+      0.043    5.25    4.65
+      0.143    52.4    51.8
+    c1 only at eps 0.0143: N 2.20.
+    The loss grows ~ eps^2 above 0.01.
+    Rows: on high-weight rows E_L ~ E (1 + alpha(E_L - E) = 1 +- 3e-4), so the true c2 is ~1e-4, while the noise puts in 0.005 at eps 0.004.
+      The loss is spread over many rows (the top 2000 carry 44%), not a few outliers.
+  The withdrawn reading is RESTORED, now on the energy: a step column is useful only if the amplitude's bond ratios are held to eps ~ 2-3e-3, which keeps ~80% of the round.
+    The best stand-in reached 0.067 (reach-2 shadow), and the honest spin-only one 0.54. That is 20-200x too coarse.
+  RECOMMENDATION (route close is the PI's call): close the stand-in route for any network cheaper than the amplitude itself.
+    The 8x8 steps for k >= 1 then need the exact stored A_j at 2 hops (form (a), z^(2k)).

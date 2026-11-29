@@ -2696,3 +2696,11 @@ LEARNED STAND-IN FOR THE WHOLE INNER SUM, 6x6, REGISTERED (amplitude lead 2026-1
   Cost: 2 sigma fits (real, shuffled) + 2 round_maps + 2 C2 fits + 2 grades, run as two parallel chains on the A40. About 2.5 h wall, ~5 A40-h. STORAGE ~3 GB on /scratch (943/973 GB soft).
   8x8 cost to report: measured forward time of sigma (64 spins, width 64) vs the base p=0 network per configuration on the A40. Then the count (b): per walker step ~ z/3 x z^2/2 sigma evaluations, against the p=1 baseline.
   Status: paper check DONE (this block, with 'CARRIED COLUMNS AT 8x8' (b),(c)); data check DONE ('STAND-IN FOR THE INNER HOP, RESULT'; 'TRUNCATED INNER SUMS, RESULT').
+  ARM 2 COST AT 8x8 (amplitude lead 2026-11-29, paper, while arm 1 runs) [counting, same rules as 'CARRIED COLUMNS AT 8x8']:
+    Arm 2's correction needs the EXACT ratio r_w = A_j(w)/A_j(y) on m = z/4 bonds of every inner point y.
+      For round j >= 1, A_j(w) = B(w) exp(sum_{i<j} s~_i(w)) costs ~ j z^2/2 sigma evaluations, because its own columns reach 2 hops.
+    Per stored amplitude: z (points y) x m x j z^2/2 = j z^4/8 sigma evaluations. Arm 1 needs ~ z^2/2 per round.
+      So arm 2 costs ~ z^2/4 ~ 4e3 x arm 1 (z ~ 128), and the reach grows with j as in the exact form (a).
+    Only round 0 is cheap, because A_0 = the base: one base evaluation per w.
+    Consequence: arm 2 can rescue round 0 only. It is not a route for k >= 2 at 8x8, whatever its 6x6 L_0.
+      If arm 1 lands between 0.12 and 0.18, arm 2's 6x6 number answers a round-0 question only. It goes to FN-lead with this cost before it is staged.

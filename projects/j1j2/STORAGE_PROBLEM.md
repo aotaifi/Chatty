@@ -2717,3 +2717,12 @@ ONE EXACT ROUND ON A STORED COPY, 6x6, REGISTERED (amplitude lead 2026-11-29; FN
   Known case: base -> 0.5943 reproduced. Broken: chi_1 permuted across representatives, through the same round, must give N > 0.5943.
   Predictions: FN-lead, chi_1 plain 0.54-0.58 (60%; measured 0.546 already), stops falling after k=1 (55%), c1-only within 0.05 of c1+c2 (50%).
     Mine: c1-only is worse than c1+c2 by > 0.05 on every chi (55%), since c2 carries the sign coupling.
+  PHASE A (amplitude lead 2026-11-29; run dir c6_si, STEP0_TABLE.md; commit da079da):
+    Known case: sigma = chi_0 gives c1 exactly (md5 ce35da48) and c2 to 3.6e-15. +0.05 on 1% of reps changes c2 (max 0.395). GRADCHECK 6e-7 / 1e-6.
+    Step 0: shadow eps_rms 0.067, corr_w(c2_sh, c2_0) 0.18 (own alpha; 0.036 at chi_0's fixed alpha), L_0 0.176. Trunc rules: corr_w -0.08 to 0.004.
+      Shadow rho: row-mean 0.045, pooled -0.011. Below the 0.05 arm-2 line.
+    The spin-only sigma plateaus at held-out eps_rms 0.57 in a 10k-step test (early stop at 9000). That is 9x the shadow, which kept only 38%.
+      PREDICTION UPDATED before the full run: arm 1 L_0 >= 0.20 (85%). The run goes ahead because the spec must run (root §4).
+    8x8 timing (A40, 2^16 configs): sigma (64 spins, width 64) 3.9e-3 s fp64; the M1 base (RBM+PP, 128 images) 2.2 s fp64. Sigma is ~600x cheaper than a base evaluation.
+      So the stand-in's cost is ~ k x (z/3)(z^2/2)/600 ~ 0.07 k x the p=1 baseline per walker step, not the 14k x of count (b), which charged sigma as a base evaluation.
+      Cost does not bind this route; the ratio accuracy does. The binding question: can a network much cheaper than the base reach eps << 0.07 on bond ratios?

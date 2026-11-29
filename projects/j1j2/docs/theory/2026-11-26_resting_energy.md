@@ -406,3 +406,17 @@ Existing 6x6 number for this quantity: exact round on the base 0.594; exact roun
 cost parity needs fast ratios for the base (pair product without backflow) or a spins-only copy (11-18: kept 0.056).
 Collision check: PLAN l.345 (10-28) already says a fixed-class loop is an optimiser of the network, not a route beyond it; this
 count agrees and sharpens it: the question is whether loop-as-optimiser gives a better guide for one exact step than VMC does.
+
+## 2026-11-29 Aim high (PI: no cheap solutions): a guide class closed under the step. HYPOTHESIS, paper work open
+
+Target: a class of functions in which "apply one round" lands back in the class exactly, so nothing is copied and nothing is lost.
+Known example (abstract only read): Carleo, Nomura, Imada, arXiv:1802.09558: each imaginary-time step adds hidden units to a deep
+Boltzmann machine exactly; neurons grow linearly in time; observables by sampling spins AND hidden units. Their limit for us:
+with frustration the joint weights are not positive (sign problem).
+My hypothesis (30%): our sign rule removes that limit. The fixed-node Hamiltonian under R1 has no sign problem, so its step can
+be added as hidden variables with positive weights; cost grows linearly in rounds, not as z^(2k).
+Kill on paper, before any run: (a) if the construction is term by term the fixed-node random walk itself (path = hidden
+variables), it adds nothing (my odds for this: 60%); (b) R1 needs amplitude ratios at neighbours, i.e. ratios of sums over the
+hidden variables; if these cannot be had without noise that flips the rule, it fails.
+Record check: recall(j1j2; Boltzmann, hidden, Trotter, imaginary time, closed under): no earlier try. Related record 10-27:
+"Krylov works because it is linear in psi; copies fail through log psi" - same direction (stay linear, do not refit).

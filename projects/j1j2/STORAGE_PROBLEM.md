@@ -2752,3 +2752,20 @@ THREE ROUNDS WITH CARRY, ARMS m=1 AND all, RESULT (amplitude lead 2026-11-29; ru
   Checks: nn_fit_jax_xn reproduces c6_carry's x5 step 1 exactly, and NN_SEED / column order change it. N(chi_2) seed 0 equals c6_carry (rel 0). The c2 formula reproduces c2_0 bit for bit.
   Two seeds give a spread, not an error bar.
   8x8: carrying all earlier steps is affordable only through a stand-in (cost paragraph (b)). c6_si (running) tests the honest stand-in, and I predict it fails (spin-only eps 0.57).
+
+LEARNED STAND-IN FOR THE WHOLE INNER SUM, RESULT (amplitude lead 2026-11-29; runs/j1j2/consol_6x6/c6_si/grade_{real,shuf}/result.json md5 5d3e7fee / 52e17bc0, re-read; jobs 18312714-21)
+  L_0 (1e-6/site): real 0.337, shuf (broken) 0.339. No c2 input 0.226, shadow 0.176, exact 0.094.
+  KILL (L_0 >= 0.18; rho pooled 0.017 / row-mean 0.044 <= 0.05, so arm 2 cannot help, and it is cost-dead at k >= 1 anyway).
+  The learned sigma equals the broken one: held-out eps_rms 0.54 (shuf 0.97), corr_w(c2_si, c2_0) -0.002 (shuf 0.007).
+  Both are worse than no c2: the noise columns hurt the copy (C2 val 4.1e-6 vs fit0's 2.7e-6).
+  Predictions: FN-lead 0.11-0.16 (40%) missed; mine (updated after phase A, >= 0.20 at 85%) held.
+  Diagnosis [the registered equation]: dE_L(y) = sum_w H_yw r_w eps_yw.
+    At eps ~0.5 the error is of the size of the single terms. That is c6_trunc's regime: corr ~0, so c2 carries no information.
+    METHOD class too weak, not implementation: the known case is exact, GRADCHECK 6e-7, and early stop fired on a plateau.
+    A width-64 MLP on raw spins cannot hold chi_0's bond ratios. The shadow (reach-2 inputs) reached 0.067 and still kept only 38%.
+  Cheapest untried variant: a stronger cheap sigma (symmetric CNN/RBM, within the 600x budget). It is worth running only if the eps it must reach is attainable.
+    So the next rung is the tolerance curve (existing data, CPU): which eps keeps c2?
+  TOLERANCE CURVE, REGISTERED: sigma = chi_0 + eta, eta iid N(0, s^2) per representative (bond eps = sqrt2 s), s in {0.003, 0.01, 0.03, 0.1}, fixed alpha. Measure corr_w(c2, c2_0) and corr_w(c1, c1_0).
+    Prediction from the iid law corr ~ 1/sqrt(1 + (eps/eps0)^2), with eps0 ~0.1 from c6_trunc (O(1) noise gives corr ~0.1): eps 0.014 -> 0.99, 0.042 -> 0.92, 0.14 -> 0.58 (60%).
+    The shadow (0.067 -> 0.036 at fixed alpha) sits far below this law. If the iid curve holds, structured errors are what kill it.
+    Route reading: if the iid corr needs eps <= 0.02 for ~0.9, the stand-in route is closed for any network cheaper than B (B36: 0.29 RMSE at 20 sites). If eps ~0.05 suffices, a CNN sigma is the next test.

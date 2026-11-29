@@ -355,3 +355,19 @@ configuration, used consistently at fit and at evaluation. The z^2 cost is the i
 Replace them by sums over a fixed subset of m inner neighbours (cost z m). Test at 6x6: round-1 copy with columns
 built at m = z, z/2, z/4, z/8; pass L_0 <= 0.12 at m <= z/4; kill L_0 >= 0.18 at z/2. Not checked against
 TRIED_IDEAS by me; amp lead asked to check.
+
+## 2026-11-29 17:45 Inner-hop subsampling: refuted (my 40% hypothesis)
+
+Result (verified from c6_trunc/grade_{j1,q4,q8}/result.json; N minus exact 0.594, units 1e-6/site):
+L_0 = 0.206 (J1 neighbours only), 0.233 (hashed z/4), 0.229 (hashed z/8), against 0.094 with the full sums and
+0.226 with no c2 column at all (arm C). Kill line (>= 0.18 at z/2-class truncation) fired; the truncated column is worth nothing.
+
+Cause, as an equation: c2 is built from E_L(y) = sum_w H_yw psi_w/psi_y, a sum of z terms of both signs whose total
+is O(1) while the terms are O(z). A fixed subset of m terms has error ~ sqrt(z/m - 1) x (single-term spread), which
+is larger than the signal c2 itself (amp lead: corr(truncated c2, full c2) ~ 0.1). The term that failed is the
+cancellation inside E_L, not the variational bound (which held: N stayed finite and above exact).
+
+What this leaves for the 8x8 cost: the missing piece must be an estimate of the *whole* inner sum, not part of it:
+a learned stand-in for the inner amplitude ratios (amp lead's validating fit, pass L_0 <= 0.12), i.e. exit (3) of the
+three exits. Not tried and cheap variant of my idea: subsample only the difference between exact ratios and the
+stand-in's ratios (small terms, no cancellation problem); only meaningful once a stand-in exists.

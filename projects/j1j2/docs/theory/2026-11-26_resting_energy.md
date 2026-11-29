@@ -371,3 +371,8 @@ What this leaves for the 8x8 cost: the missing piece must be an estimate of the 
 a learned stand-in for the inner amplitude ratios (amp lead's validating fit, pass L_0 <= 0.12), i.e. exit (3) of the
 three exits. Not tried and cheap variant of my idea: subsample only the difference between exact ratios and the
 stand-in's ratios (small terms, no cancellation problem); only meaningful once a stand-in exists.
+
+Correction (2026-11-29, after the PI asked which sum): the 17:45 wording "total O(1), terms O(z)" is wrong. The sum
+runs over the antiparallel bonds of one configuration (~N J1 + ~N J2 bonds, ~128 at 8x8), each term O(1), total E_L
+of order N. The step uses only E_L - E, which is small against the total near an eigenstate; a subset of m bonds
+misses by ~sqrt(z - m) x (term spread), larger than E_L - E. Same conclusion, correct scaling.

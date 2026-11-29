@@ -347,3 +347,11 @@ kept share q_2 = (0.6886 - 0.5206)/(0.6886 - 0.5132) = 0.958 [derived]. My predi
 a wide margin. Cross-field name: a one-step memory closure (Mori-Zwanzig; arXiv:2311.09524 read).
 Not covered: one fit seed; one round; all step columns are read from exact 6x6 tables, so the cost of producing
 them at 8x8 is untouched; whether round 3 needs only round 2's step or also round 1's (memory length, registered).
+
+## Hypothesis for the 8x8 cost: subsample the inner hop (2026-11-29, registered before any test, 40%)
+
+Any guide gives a valid fixed-node upper bound, so the step columns only have to be deterministic functions of the
+configuration, used consistently at fit and at evaluation. The z^2 cost is the inner sums at the neighbours.
+Replace them by sums over a fixed subset of m inner neighbours (cost z m). Test at 6x6: round-1 copy with columns
+built at m = z, z/2, z/4, z/8; pass L_0 <= 0.12 at m <= z/4; kill L_0 >= 0.18 at z/2. Not checked against
+TRIED_IDEAS by me; amp lead asked to check.

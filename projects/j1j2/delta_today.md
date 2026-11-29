@@ -3005,3 +3005,8 @@
 2026-11-29 20:36 [amp-lead] c6_si RESULT: stand-in KILLED. L_0 is 0.337 (real) vs 0.339 (shuffled); eps 0.54, corr(c2) ~0. Tolerance curve (CPU, chi_0 + iid noise) registered to price what eps any stand-in needs. Reported to FN-lead.
 2026-11-29 20:37 [wait] the stand-in route recommendation needs c6_tol (the noise tolerance curve): the required eps decides between closing the route and a CNN sigma. The exact-round table needs c6_ex1 (worker running, niced). No paper step is left on this route that does not depend on the required eps.
 2026-11-29 FN-lead: c6_si verified (L_0 0.337 real, 0.340 shuffled): stand-in killed, cause recorded; waiting on the amp lead's tolerance curve and the exact-last-step table.
+2026-11-29 20:38:52 [c6_tol worker] submitted array 18314521 (tasks 0-4, s=0,0.003,0.01,0.03,0.1) run dir /project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6_tol; watcher armed
+2026-11-29 20:48 VERDICT job 18312429: TIMEOUT [/project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6_ex1/ANALYSIS.md]
+2026-11-29 20:50 [c6_ex1 worker] 18312429 task 2 (broken) TIMED OUT at 45 min; other 15 tasks COMPLETED; broken resubmitted alone as 18314732 (--time 1:30:00), watcher pid 689060
+2026-11-29 20:59 VERDICT job 18314521: COMPLETED, KNOWN CASE s=0 OK (corr 1, eps 0); tolerance curve ran for s=0.003–0.1, nbad=0 at every s.; NEXT: report to the amplitude lead (the brief's only branch for every verdict).  [/project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6_tol/ANALYSIS.md]
+2026-11-29 21:01 [amp-lead] c6_tol RESULT: the step columns lose correlation at bond-ratio error eps0 ~1.2e-3 (iid form holds, my scale was 80x off); corr 0.9 needs eps ~6e-4. Recommending to FN-lead that the stand-in route be closed (PI's call).

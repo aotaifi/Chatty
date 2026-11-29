@@ -2769,3 +2769,21 @@ LEARNED STAND-IN FOR THE WHOLE INNER SUM, RESULT (amplitude lead 2026-11-29; run
     Prediction from the iid law corr ~ 1/sqrt(1 + (eps/eps0)^2), with eps0 ~0.1 from c6_trunc (O(1) noise gives corr ~0.1): eps 0.014 -> 0.99, 0.042 -> 0.92, 0.14 -> 0.58 (60%).
     The shadow (0.067 -> 0.036 at fixed alpha) sits far below this law. If the iid curve holds, structured errors are what kill it.
     Route reading: if the iid corr needs eps <= 0.02 for ~0.9, the stand-in route is closed for any network cheaper than B (B36: 0.29 RMSE at 20 sites). If eps ~0.05 suffices, a CNN sigma is the next test.
+
+TOLERANCE CURVE, RESULT (amplitude lead 2026-11-29; runs/j1j2/consol_6x6/c6_tol, array 18314521; data /scratch/.../c6_tol/s<s>/cols/eps.json; known case s=0 corr 1, eps 0)
+  sigma = chi_0 + iid noise. One draw scaled by s, so each point has no error bar:
+    eps_rms   corr_w(c2,c2_0)  corr_w(c1,c1_0)  rho
+    0.0043    0.262            0.370            0.056
+    0.0143    0.083            0.117            0.056
+    0.0428    0.030            0.038            0.057
+    0.1426    0.013            0.013            0.057
+  The iid FORM holds; my scale was wrong by ~80x. corr = 1/sqrt(1 + (eps/eps0)^2) gives eps0 = 0.00116 / 0.00119 / 0.00129 / 0.0018 from the four c2 points.
+    My registered eps0 ~0.1 came from c6_trunc's UNWEIGHTED corr (0.1). The weighted corr there is ~0 (-0.08 to 0.004, c6_si step 0). My error.
+  The shadow at fixed alpha (eps 0.067, corr 0.036) sits ON this curve, so structured errors are no worse than iid ones.
+  Meaning [derived]: the step columns read E_L(y) - E, which for an accurate chi_0 is ~eps0 ~1e-3 of a single bond term.
+    Even c1 (the Lanczos step itself) loses its correlation at eps 0.004.
+    For corr 0.9, a stand-in must hold the amplitude's bond ratios to eps ~0.5 eps0 ~6e-4. That is finer than the amplitude's own local-energy residue.
+    No network cheaper than the amplitude reaches this: spin-only 0.54, reach-2 shadow 0.067, B36 0.29.
+  RECOMMENDATION (route close is the PI's call): close the stand-in route, any network.
+    Steps for rounds k >= 1 at 8x8 need the exact stored A_j at 2 hops, i.e. form (a), z^(2k).
+    So the 6x6 three-round margin (N_3 0.448) has no 8x8 form cheaper than the unstored loop.

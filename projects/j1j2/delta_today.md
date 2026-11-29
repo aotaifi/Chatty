@@ -3010,3 +3010,4 @@
 2026-11-29 20:50 [c6_ex1 worker] 18312429 task 2 (broken) TIMED OUT at 45 min; other 15 tasks COMPLETED; broken resubmitted alone as 18314732 (--time 1:30:00), watcher pid 689060
 2026-11-29 20:59 VERDICT job 18314521: COMPLETED, KNOWN CASE s=0 OK (corr 1, eps 0); tolerance curve ran for s=0.003–0.1, nbad=0 at every s.; NEXT: report to the amplitude lead (the brief's only branch for every verdict).  [/project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6_tol/ANALYSIS.md]
 2026-11-29 21:01 [amp-lead] c6_tol RESULT: the step columns lose correlation at bond-ratio error eps0 ~1.2e-3 (iid form holds, my scale was 80x off); corr 0.9 needs eps ~6e-4. Recommending to FN-lead that the stand-in route be closed (PI's call).
+2026-11-29 21:02 [amp-lead] c6_tol correction: the unweighted corr at eps 0.004 is 0.998, so the weighted collapse is a few heavy rows. Recommendation withdrawn; N(chi_0 + noisy columns) per s is being graded.

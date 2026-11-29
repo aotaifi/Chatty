@@ -2784,6 +2784,10 @@ TOLERANCE CURVE, RESULT (amplitude lead 2026-11-29; runs/j1j2/consol_6x6/c6_tol,
     Even c1 (the Lanczos step itself) loses its correlation at eps 0.004.
     For corr 0.9, a stand-in must hold the amplitude's bond ratios to eps ~0.5 eps0 ~6e-4. That is finer than the amplitude's own local-energy residue.
     No network cheaper than the amplitude reaches this: spin-only 0.54, reach-2 shadow 0.067, B36 0.29.
-  RECOMMENDATION (route close is the PI's call): close the stand-in route, any network.
+  CORRECTION (amplitude lead, same day, before any report): the UNWEIGHTED corr at eps 0.004 is 0.998 (c2) and 0.973 (c1) (eps.json).
+    So the weighted collapse comes from a few high-weight rows, probably where 1 + alpha(E_L - E) ~ 0 and ln|.| amplifies any error. It is not an error in every row.
+    corr_w is the wrong metric here. The 'meaning' and the recommendation below are WITHDRAWN until the energy itself is measured:
+      N(chi_0 + c1[sigma_s] + c2[sigma_s]) for each s (an exact round with noisy columns, no fit; known s=0 -> 0.5943), plus where the large |dc| rows sit.
+  (withdrawn) RECOMMENDATION (route close is the PI's call): close the stand-in route, any network.
     Steps for rounds k >= 1 at 8x8 need the exact stored A_j at 2 hops, i.e. form (a), z^(2k).
     So the 6x6 three-round margin (N_3 0.448) has no 8x8 form cheaper than the unstored loop.

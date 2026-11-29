@@ -3018,3 +3018,4 @@
 2026-11-29 21:45 VERDICT job 18314732: COMPLETED, VERDICT_EX1 GATE PASS: known cases and broken as required, 16 tasks present; NEXT: report to the amplitude lead (the brief's single next step for every verdict)  [/project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6_ex1/ANALYSIS.md]
 2026-11-29 21:46:22 [c6_tol2 worker] stage-1 array 18315015 (round_map on pfaff, lam0.9/0.8/0.7) run dir /project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/c6_tol2/stage1; watcher armed
 2026-11-29 21:47 [amp-lead] c6_ex1 RESULT recorded: exact round on stored copies; best full 0.513 (C2 chi_1) uncarried and 0.427 (c6k chi_2) carried; best c1-only 0.592. Reported to FN-lead.
+2026-11-29 FN-lead: c6_ex1 verified (dc8998b5): exact Lanczos step on plain stored copies 0.736 -> 0.688/0.659/0.652; full round 0.594 -> 0.546/0.539/0.541; recorded. Waiting on c6_tol2.

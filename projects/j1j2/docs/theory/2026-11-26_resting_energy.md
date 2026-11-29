@@ -515,3 +515,17 @@ Test (CPU, amp lead's c6_tol machinery): repeat the noise curve from a degraded 
 checkpoint or |B|^p), same noise levels. Predictions: c within a factor 2 of 4e-3 (65%); at eps 0.014 the round keeps > 80% of its
 (larger) gain (60%); at eps 0.045 it keeps > 50% (45%). Kill: c grows in proportion to N (then tolerance does not relax and the
 route closes for 8x8 too).
+
+## 2026-11-29 One exact round on top of a stored copy (c6_ex1): the baseline-cost design gains 8-11% at 6x6 and saturates after one stored round
+
+Verified from c6_ex1/result.json (dc8998b5; known cases 0.5943, 0.5456 exact). N after one exact round, 1e-6/site:
+| stored copy underneath | full round (c1+c2) | Lanczos step only (c1) |
+| none (base) | 0.594 | 0.736 |
+| plain copy, 1 / 2 / 3 stored rounds | 0.546 / 0.539 / 0.541 | 0.688 / 0.659 / 0.652 |
+| copy with c2 input (needs exact columns), 1 / 2 / 3 | 0.513 / 0.572 / 0.577 | 0.592 / 0.607 / 0.607 |
+| all steps carried, 2 stored rounds | 0.427 / 0.434 | not graded |
+Predictions: plain chi_1 0.54-0.58 HIT (0.546); stops falling after k=1 HIT; c1-only within 0.05 of full MIXED (gap 0.11-0.14 on the
+base and the plain copies: the Jacobi piece is NOT redundant with the Lanczos step at 6x6, against my 'first order the same' line).
+Reading: at the baseline's own cost (plain stored network + one exact Lanczos step) the stored rounds lower the error above exact from
+0.736 to 0.652 (11%), all of it from the first one or two stored rounds. Small, and in the 6x6 regime where copies are hardest
+(see the tolerance-scaling hypothesis); the size of this edge at 8x8 is the number that matters and is not known.

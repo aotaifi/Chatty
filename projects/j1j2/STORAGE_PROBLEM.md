@@ -2704,3 +2704,16 @@ LEARNED STAND-IN FOR THE WHOLE INNER SUM, 6x6, REGISTERED (amplitude lead 2026-1
     Only round 0 is cheap, because A_0 = the base: one base evaluation per w.
     Consequence: arm 2 can rescue round 0 only. It is not a route for k >= 2 at 8x8, whatever its 6x6 L_0.
       If arm 1 lands between 0.12 and 0.18, arm 2's 6x6 number answers a round-0 question only. It goes to FN-lead with this cost before it is staged.
+
+ONE EXACT ROUND ON A STORED COPY, 6x6, REGISTERED (amplitude lead 2026-11-29; FN-lead's objective from the account's "Paper count"; lower priority than c6k and c6_si)
+  Quantity: N(T) with T = chi_k + c1_k + c2_k (full round) and T^c1 = chi_k + c1_k (c1 only, the baseline-cost form), graded under S_R1 like every L_k.
+  Already measured (result.json N_T_chain = N(T_{k+1}) from chi_k, re-read), in 1e-6/site:
+    chain     | base->T_1 | chi_1->T_2 | chi_2->T_3 | chi_3->T_4
+    arm C     | 0.5943    | 0.5456     | 0.5390     | map3 built, not graded
+    C2 s0     | 0.5943    | 0.5132     | 0.5722     | not built
+    C2 s1     | 0.5943    | 0.5178     | 0.5809     | not built
+    (paths runs/j1j2/consol_6x6/{cycle6f_store,cycle6c2_store,cycle6c2s2_store}/result.json)
+  Missing: the chi_3 column (grade arm C map3; build and grade map3 for the C2 chains); every c1-only N; broken.
+  Known case: base -> 0.5943 reproduced. Broken: chi_1 permuted across representatives, through the same round, must give N > 0.5943.
+  Predictions: FN-lead, chi_1 plain 0.54-0.58 (60%; measured 0.546 already), stops falling after k=1 (55%), c1-only within 0.05 of c1+c2 (50%).
+    Mine: c1-only is worse than c1+c2 by > 0.05 on every chi (55%), since c2 carries the sign coupling.

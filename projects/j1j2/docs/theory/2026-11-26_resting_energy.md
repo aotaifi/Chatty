@@ -337,3 +337,13 @@ Arm C2 seed 2: N_3 = 0.764e-6 (seed 1: 0.770), so the rise after round 1 is not 
 for the inner hop at 6x6: L_0 = 0.176 (pass 0.12 missed, kill 0.20 not fired), 38% of exact c2's gain kept. Sign
 lead: at 8x8 the exact-round bound on the sign's gain is ~2e-5/site, below the 4e-5 bar, so the amplitude would
 have to pay. Reading: the one-round version at 8x8 at equal compute is not supported by any 6x6 number.
+
+## Carrying the previous round's step: the round-2 copy keeps 96% (2026-11-29 15:20)
+
+Source: `runs/j1j2/consol_6x6/c6_carry/result.json` md5 cd7eaff4 (job 18309750), read by me. PI's idea (give the
+network today's step and yesterday's step). Round 2 under S_R1 from the stored chi_1 (N 0.689): copy with carried
+columns c1_0, c2_0 gives N = 0.5206e-6; exact T_2 0.5132; the copy without them 0.7325. L_1 = 0.007 (was 0.219);
+kept share q_2 = (0.6886 - 0.5206)/(0.6886 - 0.5132) = 0.958 [derived]. My prediction (L_1 <= 0.12, 50%) held with
+a wide margin. Cross-field name: a one-step memory closure (Mori-Zwanzig; arXiv:2311.09524 read).
+Not covered: one fit seed; one round; all step columns are read from exact 6x6 tables, so the cost of producing
+them at 8x8 is untouched; whether round 3 needs only round 2's step or also round 1's (memory length, registered).

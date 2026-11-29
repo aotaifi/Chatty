@@ -830,6 +830,6 @@ Paderborn re-opened by the PI for the LP test (2026-10-26, 'use wisely'): lead's
 Passed over: more width or steps (c6_cap a8030866, null), over-relaxing the stored step (c6_lam result_gamma 206fe951, gain 0.048 < 0.11), local power step on flipped rows (c6_where 38a54ec1, < 1% of L).
 
 ## Cockpit
-- STATUS (in progress, high): The no-network sign rule matches the exact sign step at 6x6; the stored loop keeps 73% of round one and then loses ground because each stored round cannot see the previous round's step (measured). The PI keeps the 8x8 goal open: fix this cause, then go to 8x8.
-- NEXT (in progress, high): Give round two's network the previous step as extra inputs at 6x6; pass if it keeps at least 75% of that round's gain.
-- NEXT (open, medium): Work out on paper what carrying earlier steps costs per configuration at 8x8.
+- STATUS (in progress, high): At 6x6 the stored loop's second round now keeps 96% of its gain (error 0.52e-6 per site against 0.51 exact) once the network is also given the previous round's step; without it the round lost ground. The sign rule needs no network.
+- NEXT (in progress, high): Run the three-round stored loop with the previous step carried each round, and measure whether one round of memory is enough.
+- NEXT (open, high): Work out what the step inputs cost per configuration at 8x8; at 6x6 they are read from exact tables.

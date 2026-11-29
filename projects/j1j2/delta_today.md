@@ -2944,3 +2944,4 @@
 2026-11-29 15:17 [amp-lead] c6_carry PASS: q_2 0.958 (L_1 0.0074), md5 cd7eaff4. Registered THREE ROUNDS WITH CARRY (arms m=1, all; 2 seeds). Disagree with FN-lead on m=1 (running sum = long memory), 25%.
 2026-11-29 15:18 [parallel] paper CARRIED COLUMNS AT 8x8: exact z^(2k); running sum with stand-in ~14k x baseline p=1 per walker step (round 3 ~40x, needs gain > 6.5e-5 at equal compute); validating fit = sigma_0 trained on bond log-ratios, pass L_0 <= 0.12. [wait] N_3 of the carry arms needs the c6k chains.
 2026-11-29 FN-lead: registered hypothesis (40%): subsample the inner hop of the step columns (cost z*m), safe because FN is variational for any guide; 6x6 test and record check asked of amp lead.
+2026-11-29 15:19 [amp-lead] registered TRUNCATED INNER SUMS (FN-lead hypothesis; J1-only, hashed z/4, z/8; no collision in TRIED_IDEAS/recall). Runs after the carry chains.

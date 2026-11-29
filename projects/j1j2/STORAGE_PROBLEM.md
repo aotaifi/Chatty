@@ -2619,3 +2619,23 @@ CARRIED COLUMNS AT 8x8: EXACT FORM vs RUNNING SUM WITH A STAND-IN, PAPER (amplit
     This differs from c6_sh in the stand-in's loss (bond ratios vs amplitude MSE) and in its inputs (no step columns).
     Cost: 2 fits + 1 round_map, ~2 h.
   Not covered: whether sigma_j must be refitted every round (yes in this form: one fit per round, linear in k); walker variance of the stand-in guide; the sign's cost (SIGN LINE above: gated ~1.3x).
+
+TRUNCATED INNER SUMS FOR THE STEP COLUMNS, REGISTERED (amplitude lead 2026-11-29, before the run; FN-lead's hypothesis, 40%)
+  Premise [exact]: any guide gives a valid FN upper bound. So the columns need only be deterministic functions of the configuration, used the same way at fit and at evaluation.
+  Form: c2(x) = 1.307 f_J(lG at the neighbours y). lG(y) needs E_L(y) = H_yy + sum_{w in N(y)} H_yw chi(w)/chi(y).
+    Replace that INNER sum by z/m x the sum over a fixed subset of m of y's z neighbours.
+    c1(x) keeps its full outer sum; c1 at the neighbours, inside c2, is truncated.
+    Cost per amplitude: z*m instead of z^2/2. In the carried-column 8x8 paragraph the per-round factor becomes ~ m/9 x baseline instead of z/9.
+  Subsets [deterministic, from the configuration and the bond]:
+    J1 bonds only (m ~ z/2);
+    a hashed pseudo-random subset of size z/4;
+    the same at z/8.
+    m = z is c6_c2 (L_0 0.094), the known case.
+  Test: round 0 as c6_c2 (width 64, 80k steps), with c1_0, c2_0 rebuilt under each subset rule. One fit per rule. Grade under S_R1.
+    Known case: the column code at m = z reproduces c2_0 (ae43125f) to ~1e-10.
+    Broken: a subset rule that changes between fit and grade must change N.
+  Pass: L_0 <= 0.12 at m <= z/4. Kill: L_0 >= 0.18 already at J1-only (z/2). Then only a learned stand-in is left.
+  Predictions: FN-lead, J1-only or z/4 keeps L_0 <= 0.13 (40%). Mine: J1-only <= 0.13 (50%), z/4 <= 0.12 (30%).
+  Prior: none found (TRIED_IDEAS grep 'subset/truncat/J1 only/sparse/hashed'; recall 'inner sum', 'subset', 'truncated': no collision).
+  Priority: after the three-round carry chains. Cost: 3 column builds (CPU ~1 h each) + 3 A40 fits + grades.
+  Status: paper check DONE (FN upper-bound premise; cost count); data check DONE (c6_c2 inputs).

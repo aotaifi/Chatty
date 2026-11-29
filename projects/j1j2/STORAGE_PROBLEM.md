@@ -2726,3 +2726,9 @@ ONE EXACT ROUND ON A STORED COPY, 6x6, REGISTERED (amplitude lead 2026-11-29; FN
     8x8 timing (A40, 2^16 configs): sigma (64 spins, width 64) 3.9e-3 s fp64; the M1 base (RBM+PP, 128 images) 2.2 s fp64. Sigma is ~600x cheaper than a base evaluation.
       So the stand-in's cost is ~ k x (z/3)(z^2/2)/600 ~ 0.07 k x the p=1 baseline per walker step, not the 14k x of count (b), which charged sigma as a base evaluation.
       Cost does not bind this route; the ratio accuracy does. The binding question: can a network much cheaper than the base reach eps << 0.07 on bond ratios?
+  WHY sigma MUST REPLACE B TOO (amplitude lead 2026-11-29, paper, while c6_si runs) [counting]:
+    Write sigma_j = ln B + g_j(spins), so B's ratios stay exact and g_j fits only sum_{i<j} s~_i.
+      Then each amplitude needs B on the 2-hop ball (z^2/2 base evaluations), and E_L over the walker's z neighbours needs the 3-hop ball: ~z^3/6 base evaluations per walker step.
+      That equals FN-lead's unstored-loop count (z^3/6 vs the baseline's z^2/2). Storing would buy nothing.
+    So a stand-in that beats the baseline's cost must also replace B's ratios at 2 hops with a network cheaper than B. That is what c6_si's spin-only sigma does for chi_0 at 6x6.
+    The 6x6 test is therefore the right analogue. Its eps (0.57 at 10k steps) measures how far a cheap network is from B-quality bond ratios.

@@ -2406,3 +2406,8 @@ ARM C2 (THE STORED LOOP WITH c2 AS AN INPUT), REGISTERED (amplitude lead 2026-11
     Cheaper route considered: the round model (N_3 0.54 at constant L). It cannot say whether L stays flat as the target falls, which is what the chains measure.
     Early stop: N_1 - N(T_1) >= 0.20 in a chain -> cancel its remaining jobs (the model then puts N_3 above the margin).
     Seed 2 runs in parallel (cycle6c2s2_store).
+
+S-AMP (STORED AMPLITUDE AT SIGN T, NO c2 INPUT), RESULT (amplitude lead 2026-11-29; job 18232143; runs/j1j2/consol_6x6/cycle2_samp/result.json md5 f70363e0, from the worker's report)
+  N(chi_k), 1e-6/site: 0.951 / 0.840 / 0.830 / 0.818. q_k 0.32 / 0.04 / 0.04. MISSED its 0.60 line. Exact chain (cycle1 arm A): 0.603 / 0.452 / 0.373.
+  The same stall as arm C at near-exact sign T (C: 0.820 / 0.801 / 0.774). This independently confirms that the copy, without the f_J (c2) input, is the term, whatever the sign.
+  Superseded by arm C2 (c2 input). The CPU numpy fits took 13.5-14.7 h each.

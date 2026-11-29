@@ -484,3 +484,15 @@ by > 0.05) fired: the copy needs every earlier step, as the amp lead said (he ga
 biased test it was registered as.
 Meaning: stored with all steps carried, the loop runs one round behind the exact one (N_3 stored = N_2 exact) and still falls.
 The input list grows by two columns per round, and each column costs the exact step: this is the running-sum form, not storage.
+
+## 2026-11-29 Learned stand-in for the whole inner sum (c6_si): KILLED, carries no information
+
+Spec (PI): "if you are sure of the idea go ahead yes". Ran: the same thing, arm 1 (spin-only stand-in, width 64, bond-ratio loss).
+Verified from c6_si/grade_{real,shuf}/result.json (5d3e7fee, 52e17bc0): N 0.931 (real), 0.934 (shuffled) -> L_0 0.337, 0.340,
+against 0.094 with exact columns and 0.226 with no c2 column. Learned = shuffled: the stand-in's columns are noise, and noise
+columns hurt the copy. My prediction 0.11-0.16 (40% pass, lowered to 25% at the step back): MISSED, worse than either.
+Cause (amp lead's equation, dE_L(y) = sum_w H_yw r_w eps_yw): the stand-in's bond-ratio error is 0.54, as large as the terms
+themselves; corr(c2 from stand-in, exact c2) = -0.002. Agrees with the step back: a spins-only network producing ratios IS the
+failing copy. Arm 2 not run (its pooled rho 0.017 is under its own 0.05 line; affordable at 8x8 only in round 0).
+Open, running at the amp lead: tolerance curve (exact ratios + iid noise of size 0.004-0.14) = the ratio error any cheap source
+must reach. Cost is not binding (spin-only stand-in ~600x cheaper than a base evaluation); accuracy is.

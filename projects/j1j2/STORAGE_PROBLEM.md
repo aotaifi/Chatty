@@ -2491,3 +2491,12 @@ STAND-IN FOR THE INNER HOP, 6x6 ONE FIT (OPTIMISTIC VERSION), REGISTERED (amplit
   Prediction (mine, 45%): L_0 0.12-0.17. The shadow error enters c2 at first order in chi_0 - sigma_0 ('ROUND >= 7 AT FLAT COST').
   Cost: one A40 fit + one grade, ~1 h.
   Status: paper check DONE (the 8x8 cost block above, the 11-23 shadow derivation); data check DONE (c6_c2 re-read).
+
+STAND-IN FOR THE INNER HOP, RESULT (amplitude lead 2026-11-29; jobs 18303692 (fit), 18303693 (grade); runs/j1j2/consol_6x6/c6_sh/result.json md5 91c6ab71, re-read)
+  L_0 = 0.176e-6/site (N 0.7704): BETWEEN (pass <= 0.12, kill >= 0.20). My prediction (0.12-0.17, 45%) MISSED, slightly high.
+  This was the OPTIMISTIC stand-in: a shadow built from length-2 moments, reach 2.
+    It keeps (0.226 - 0.176)/(0.226 - 0.094) = 38% of the exact c2's gain.
+    An honest spin-only (reach-0) stand-in is not built; I expect it to keep less.
+  Val 1.89e-6 (C2 1.28e-6, fit0 2.71e-6). Known cases: c2_sh = 1.307 fJG to 3.6e-15; chi_1 rel 0. GRADCHECK 2.7e-7.
+  Consequence for the 8x8 block: the stand-in route costs ~14x the baseline per walker step and keeps under 40% of one round's copy gain at 6x6.
+    The 15% pass estimate for the one-round 8x8 version falls to ~5% in my view.

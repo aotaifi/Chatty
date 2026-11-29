@@ -2618,6 +2618,7 @@ CARRIED COLUMNS AT 8x8: EXACT FORM vs RUNNING SUM WITH A STAND-IN, PAPER (amplit
     Pass: L_0 <= 0.12 (exact columns 0.094). Kill: >= 0.17 (no better than the amplitude-trained shadow of c6_sh, 0.176).
     This differs from c6_sh in the stand-in's loss (bond ratios vs amplitude MSE) and in its inputs (no step columns).
     Cost: 2 fits + 1 round_map, ~2 h.
+  (d) Truncated inner sums (z*m instead of z^2/2) are closed: c6_trunc gives L_0 0.206-0.232 at m <= z/2, with the truncated c2 at corr ~0.1 with the full one (RESULT below).
   Not covered: whether sigma_j must be refitted every round (yes in this form: one fit per round, linear in k); walker variance of the stand-in guide; the sign's cost (SIGN LINE above: gated ~1.3x).
 
 TRUNCATED INNER SUMS FOR THE STEP COLUMNS, REGISTERED (amplitude lead 2026-11-29, before the run; FN-lead's hypothesis, 40%)
@@ -2648,3 +2649,18 @@ HOW LONG IS THE COPY'S MEMORY?, RESULT (amplitude lead 2026-11-29; job 18310339;
   m=2 adds -0.03 to +0.004: SHORT-MEMORY branch, in this chain. Gate passes (known case 0.93-0.95; the shuffle never raises R2).
   Caveat (registered): arm C2 carried no columns, so chi_2 = F_1(round-1 inputs) could not hold c_0 features beyond what F_1 reached. This chain cannot show a long memory.
   The decisive test is the carry chains (c6k: m=1 vs all), where c_0 features are carried into chi_2. My registered disagreement (m=1 within 0.03 of all: 25%) stands until they land.
+
+TRUNCATED INNER SUMS FOR THE STEP COLUMNS, RESULT (amplitude lead 2026-11-29; runs/j1j2/consol_6x6/c6_trunc, grade_<rule>/result.json re-read; jobs cols 18310810, fits 18311095-97, grades 18311100-02)
+  L_0 = N - N(T_1) = N - 5.9428352e-07, graded under S_R1 (known case chi_1 known_rel 0.0 in all three grades):
+    rule      m/z    N (1e-6)  L_0    corr(c2_trunc, c2_full)
+    all       1      0.6886    0.094  1 (c6_c2; the column code reproduces c2_0 ae43125f to 7.5e-15)
+    J1 only   0.50   0.7999    0.206  0.106
+    z/4 hash  0.25   0.8266    0.232  0.108
+    z/8 hash  0.125  0.8228    0.229  0.076
+    no c2 input (arm C round 0, same grade): 0.8202, L_0 0.226.
+  KILL met (J1-only 0.206 >= 0.18). Both predictions missed (FN-lead 40%, mine 50%). The hashed subsets are no better than no c2 input at all; J1-only keeps 0.020 of c2's 0.132 (15%).
+  Mechanism [derived; the corr column is measured, unweighted]: E_L(y) = H_yy + sum_w H_yw chi(w)/chi(y) is a cancelling sum. f_J reads its small residue E_L(y) - E.
+    A subset estimate (z/m) sum_{w in subset} has error of order sqrt(z/m - 1) x (single-term size), which is far larger than the residue. So c2_trunc = c2 + noise, with corr ~0.1.
+    J1-only also drops the J2 terms, which carry the frustration f_J measures.
+  Not run: the registered broken version (a rule that changes between fit and grade); one seed per rule.
+  Consequence for the cost paragraph: the inner sum cannot be thinned. Only a learned stand-in is left (route (b), validated by fit (c)).

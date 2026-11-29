@@ -2732,3 +2732,23 @@ ONE EXACT ROUND ON A STORED COPY, 6x6, REGISTERED (amplitude lead 2026-11-29; FN
       That equals FN-lead's unstored-loop count (z^3/6 vs the baseline's z^2/2). Storing would buy nothing.
     So a stand-in that beats the baseline's cost must also replace B's ratios at 2 hops with a network cheaper than B. That is what c6_si's spin-only sigma does for chi_0 at 6x6.
     The 6x6 test is therefore the right analogue. Its eps (0.57 at 10k steps) measures how far a cheap network is from B-quality bond ratios.
+
+THREE ROUNDS WITH CARRY, ARMS m=1 AND all, RESULT (amplitude lead 2026-11-29; runs/j1j2/consol_6x6/c6k_{all_s0,all_s1,m1_s0,m1_s1}/result.json md5 953f2c84 / a0cd93fc / 083e34fc / 8dd4ed34, re-read)
+  N_3 (1e-6/site):
+    arm  seed0  seed1
+    all  0.448  0.459
+    m=1  0.593  0.600
+  Round 0 (the C2 fit) and chi_1 are shared by all four chains. The seed changes fits 1 and 2 only.
+  q_k:
+    all s0:  0.731 / 0.958 / 0.778
+    all s1:  0.731 / 0.904 / 0.737
+    m=1:     q_2 = -0.776 / -0.723. The copy makes chi_3 WORSE than chi_2 (L_2 0.166).
+  Objective (a): N_3 <= 0.665 is MET by the all arm, with a margin of 0.21 in both seeds (exact-round R1 chain at round 3: 0.368; gap 0.08).
+    "every q_k >= 0.75" MISSED: q_0 0.731 (one shared fit; L_0 0.094 against the 0.088 that q_0 = 0.75 needs), and q_2 0.737 in seed 1.
+  Memory: the short-memory KILL fires. m1 - all = +0.145 / +0.141 at round 3, against the 0.05 kill line. Seed spread 0.011 / 0.007.
+    Predictions: FN-lead's "m=1 within 0.03" (55%) missed; FN-lead's "all 0.42-0.50" (60%) hit; mine (m=1 within 0.03 at 25%; long memory) holds.
+    The running sum ln A_k ~ ln B + sum_j s_j needs every earlier step. c6_mem's short memory was the bias of the uncarried chain, as registered.
+  E_var(chi_3): all 1.57 / 1.50; m1 2.30 / 2.29 (1e-6). Fit2 val: all ~2.0e-7, m1 ~2.1e-6.
+  Checks: nn_fit_jax_xn reproduces c6_carry's x5 step 1 exactly, and NN_SEED / column order change it. N(chi_2) seed 0 equals c6_carry (rel 0). The c2 formula reproduces c2_0 bit for bit.
+  Two seeds give a spread, not an error bar.
+  8x8: carrying all earlier steps is affordable only through a stand-in (cost paragraph (b)). c6_si (running) tests the honest stand-in, and I predict it fails (spin-only eps 0.57).

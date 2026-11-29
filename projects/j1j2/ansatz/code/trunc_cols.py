@@ -15,7 +15,7 @@ Known case: rule all must reproduce c2_0.npy (md5 ae43125f) and cycle6_store/map
 import os, sys, json, time, hashlib
 sys.dont_write_bytecode = True
 import numpy as np
-OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+OUT = sys.argv[1]; OUTD = OUT; os.makedirs(OUT, exist_ok=True)   # round_map's head rebinds OUT, so outputs use OUTD
 WT = '/scratch/a/A.Otaifi/tmp/wt_ratnet/projects/j1j2/ansatz/code'; sys.path.insert(0, WT)
 import bond_split as BS
 RMAP = f'{WT}/round_map.py'; RMAP_SHA = '30edb2fcc1c1b29b3133ab0244cb48798e2dc52f99ca1639bca493ae8d649ef1'
@@ -86,14 +86,14 @@ res = dict(alpha=al, Eprime=Ep, E=E, chi0=CHI0, S_R1=SR1, stats=stats, rmap_sha=
 for r in RULES:
     lgN = lanc(lA0, EL[r] - E, al); fj, nb = fJ_nb(lgN, lG, Ep); c2 = CJ * fj
     assert np.isfinite(c2).all(), f'nonfinite c2 {r}'
-    os.makedirs(f'{OUT}/{r}', exist_ok=True); np.save(f'{OUT}/{r}/c1_0.npy', c1.astype(np.float64)); np.save(f'{OUT}/{r}/c2_0.npy', c2.astype(np.float64))
-    res[r] = dict(nbad=nb, c2_range=[float(c2.min()), float(c2.max())], c2_md5=md5(f'{OUT}/{r}/c2_0.npy'), c1_md5=md5(f'{OUT}/{r}/c1_0.npy'),
+    os.makedirs(f'{OUTD}/{r}', exist_ok=True); np.save(f'{OUTD}/{r}/c1_0.npy', c1.astype(np.float64)); np.save(f'{OUTD}/{r}/c2_0.npy', c2.astype(np.float64))
+    res[r] = dict(nbad=nb, c2_range=[float(c2.min()), float(c2.max())], c2_md5=md5(f'{OUTD}/{r}/c2_0.npy'), c1_md5=md5(f'{OUTD}/{r}/c1_0.npy'),
                   max_abs_diff_c2_vs_full=float(np.abs(c2 - c2_ref).max()), rms_diff_c2_vs_full=float(np.sqrt(np.mean((c2 - c2_ref) ** 2))), corr_c2_vs_full=float(np.corrcoef(c2, c2_ref)[0, 1]))
     log(f'rule {r}: {res[r]}')
     if r == 'all':
         kc2 = np.load(KC2[0]); kl = np.load(KL[0]); res['known'] = dict(c2_vs_c2_0=float(np.abs(c2 - kc2).max()), c1_vs_l_part=float(np.abs(c1 - kl).max()), c2_ref_vs_c2_0=float(np.abs(c2_ref - kc2).max()),
             c2_all_vs_original_fJ=float(np.abs(c2 - c2_ref).max()), md5_c2_0=md5(KC2[0]), md5_l_part=md5(KL[0]))
-        log(f'KNOWN CASE {res["known"]}'); json.dump(res, open(f'{OUT}/cols.json', 'w'), indent=1)
+        log(f'KNOWN CASE {res["known"]}'); json.dump(res, open(f'{OUTD}/cols.json', 'w'), indent=1)
         if not (res['known']['c2_vs_c2_0'] < 1e-9 and res['known']['c1_vs_l_part'] < 1e-9): log('KNOWN CASE FAILED: STOP'); sys.exit(2)
         assert md5(KC2[0]) == KC2[1] and md5(KL[0]) == KL[1]
-res['sec'] = time.time() - T0; json.dump(res, open(f'{OUT}/cols.json', 'w'), indent=1); log('VERDICT_C6T_COLS DONE')
+res['sec'] = time.time() - T0; json.dump(res, open(f'{OUTD}/cols.json', 'w'), indent=1); log('VERDICT_C6T_COLS DONE')

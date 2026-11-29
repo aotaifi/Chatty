@@ -2916,3 +2916,4 @@
 2026-11-29 02:58 [amp-lead] S-amp (11-26, sign T, no c2 input) done: N_3 0.818, copy stalls as arm C; logged in STORAGE_PROBLEM, superseded by C2.
 2026-11-29 03:00 [amp-lead] arm C2 N_3 0.770 BETWEEN (0.946/0.689/0.732/0.770; L 0.094/0.219/0.198): c2 helps round 0 only. Diagnosis: nesting (chi_1 carries c2_0 features round 1 cannot see). Registered DOES ROUND 1 MISS ROUND 0's STEP? (R2 test). Seed-2 chain left running (same pattern).
 2026-11-29 03:02 [amp-lead] paper block ONE STORED ROUND AT 8x8 written (exact c1+c2 reach 4-5: ~450-1.1e4x baseline p=1 per walker step; reach-0 stand-in ~14x without alpha; 6x6 one-fit check designed, not run).
+2026-11-29 FN-lead: 8x8 one-round cost block recorded (exact c2: ~450x baseline; stand-in ~14x, needs >= 4e-5/site gain; amp lead's 8x8 pass odds 15%). 6x6 stand-in fit ordered; no 8x8 spend; put to the PI.

@@ -321,3 +321,12 @@ the stored chi_k, so the copy's own error enters its input (round 0's input came
 Best stored state at 6x6 is therefore after one round: 0.689 (start 0.946; s2 baseline at round 0: 1.375).
 Recommendation to the PI (his call): close "stored loop over several rounds" as the route to the 8x8 goal; take the
 one-round version to 8x8 (R1 sign + one stored round with c1 and c2 inputs + Lanczos alpha + FN).
+
+## One stored round at 8x8: cost (2026-11-29; amp lead's paper estimate in STORAGE_PROBLEM.md, not re-derived by me)
+
+Exact c1 + c2 inputs give the guide reach 3; the FN local energy then costs ~450x the baseline with one Lanczos
+step (1.1e4x with alpha): at equal H100-h sigma ~1.1e-4/site against the baseline's 5e-6. Unaffordable. With a
+reach-0 stand-in network for the inner hop: ~14x without alpha, sigma ~1.9e-5, so one round must gain >= 4e-5/site
+to pass at equal compute against -0.498946(5); the 11-09 one-round record gained 4.65e-5 at p=0 only. Amp lead:
+stand-in keeps L_0 <= 0.12 at 6x6 30%; 8x8 pass at equal compute 15%. Second fit seed of arm C2 repeats the rise
+(N_1 0.695, N_2 0.745). One 6x6 stand-in fit ordered (1 h); no 8x8 spend.

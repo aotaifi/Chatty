@@ -2664,3 +2664,35 @@ TRUNCATED INNER SUMS FOR THE STEP COLUMNS, RESULT (amplitude lead 2026-11-29; ru
     J1-only also drops the J2 terms, which carry the frustration f_J measures.
   Not run: the registered broken version (a rule that changes between fit and grade); one seed per rule.
   Consequence for the cost paragraph: the inner sum cannot be thinned. Only a learned stand-in is left (route (b), validated by fit (c)).
+
+LEARNED STAND-IN FOR THE WHOLE INNER SUM, 6x6, REGISTERED (amplitude lead 2026-11-29, before the run; PI go via FN-lead: "if you are sure of the idea go ahead yes")
+  Objective (FN-lead's words): a small network sigma_0 trained on bond log-ratios replaces the exact inner amplitude ratios in c1, c2. The round-1 copy with those columns must reach L_0 <= 0.12 (exact 0.094, none 0.226, shadow 0.176).
+  Derivation:
+    Let eps_yw = [ln sigma(w) - ln sigma(y)] - [ln chi_0(w) - ln chi_0(y)] be the bond log-ratio error, and r_w = chi_0(w)/chi_0(y).
+    [exact] E_L[sigma](y) - E_L[chi_0](y) = sum_w H_yw r_w (e^eps_yw - 1).
+    [first order in eps] dE_L(y) = sum_w H_yw r_w eps_yw. Then dlG(y) = alpha dE_L(y) / (1 + alpha(E_L(y) - E)). c1 (E_L at x) and c2 (lG at x's neighbours) inherit this.
+    Deciding term: ||H r eps||_y, not the amplitude MSE. Cauchy-Schwarz gives |sum H r eps|^2 <= (sum (H r)^2)(sum eps^2).
+      So the loss is the bond log-ratio error weighted by (H_yw r_w)^2 x w_y, with w_y = the round weight n p^2. This is the matched form of FN-lead's "bond log-ratios".
+    c6_trunc fits the same equation, with eps replaced by subset noise of size ~sqrt(z/m - 1) x O(1) per term. That gave corr(c2) ~0.1.
+      A stand-in with weighted RMS eps << 1 is therefore not in c6_trunc's regime. How small eps must be is the open quantity (step 0 below).
+  Honest reach: sigma_0 reads the 36 spins of the representative only (MLP, width 64). No z moments (those are reach 2; c6_sh used them, the OPTIMISTIC version).
+    At 8x8 each sigma evaluation then costs one small network on the spins. The registered cost count (b), ~k x z/9 x baseline per walker step, assumed this.
+  Arm 2 (only if arm 1 lands in 0.12-0.18): E_L(y) ~ E_L[sigma](y) + (z/m) sum_{w in fixed hashed z/4 subset} H_yw (r_w - r~_w).
+    [derived] With n terms of error d_w (variance S2, pairwise correlation rho), the uncorrected error is Var = S2 n (1 + (n-1) rho).
+      The fixed subset removes the coherent part and leaves ~ S2 n (n/m - 1)(1 - rho).
+      So the correction helps only if 1 + (n-1) rho > (n/m - 1)(1 - rho), i.e. rho > ~ (n/m - 2)/(n + n/m - 2) ~ 0.05 at m = n/4, n ~ 36.
+    rho is measured from arm 1's sigma on existing tables (CPU) before arm 2 is staged. It decides whether arm 2 can help at all.
+  Prior results (recall 'bond ratio' 'control variate' 'stand-in' 'shadow'; TRIED_IDEAS grep):
+    B30 (10-23): a bond-ratio objective for the FN guide itself, held-out generalisation failed (tail). Different conditions: here sigma is fitted on the full 6x6 table and evaluated on it; only the columns use it.
+    B36 (10-18, 20 sites): an edge-difference loss gave no better log-ratio RMSE than the amplitude loss (0.288 vs 0.293). A warning that the loss change may buy little.
+    c6_sh: shadow with reach-2 inputs, amplitude loss, L_0 0.176. c6_trunc: subsets killed. No collision for the weighted-ratio loss or the arm-2 control variate.
+  Known case: sigma := chi_0 (no fit). round_map then reproduces c1_0 (ce35da48) and c2_0 (ae43125f) to <= 1e-10, i.e. c6_c2's columns, L_0 0.094.
+  Broken version: sigma trained on shuffled targets (eps targets permuted across bonds, same weights). Its columns must give L_0 >= 0.20.
+  Step 0 [existing data, CPU]: calibrate on c6_sh. Measure the weighted bond-ratio RMS of t_L2h vs chi_0, and corr_w(c2_sh, c2_0). That places the shadow (38% kept) on the eps axis; arm 1's eps is then read against it.
+  Pass: L_0 <= 0.12. Between: 0.12-0.18, which triggers arm 2 if rho > 0.05. Kill (route): arm 2 >= 0.18, or arm 1 >= 0.18 with rho <= 0.05.
+  Predictions: FN-lead, arm 1 0.11-0.16, pass 40%. Mine, arm 1 0.14-0.21, pass 15%.
+    My reasoning: a spin-only width-64 MLP has less reach than the shadow (0.176). The loss change buys some, with B36 as the warning.
+  Cheaper routes considered: truncation (killed, c6_trunc); exact sums (z^(2k), unaffordable for k >= 2); an analytic form (none: the residue needs amplitudes at 2 hops).
+  Cost: 2 sigma fits (real, shuffled) + 2 round_maps + 2 C2 fits + 2 grades, run as two parallel chains on the A40. About 2.5 h wall, ~5 A40-h. STORAGE ~3 GB on /scratch (943/973 GB soft).
+  8x8 cost to report: measured forward time of sigma (64 spins, width 64) vs the base p=0 network per configuration on the A40. Then the count (b): per walker step ~ z/3 x z^2/2 sigma evaluations, against the p=1 baseline.
+  Status: paper check DONE (this block, with 'CARRIED COLUMNS AT 8x8' (b),(c)); data check DONE ('STAND-IN FOR THE INNER HOP, RESULT'; 'TRUNCATED INNER SUMS, RESULT').

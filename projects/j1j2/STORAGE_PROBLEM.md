@@ -2516,3 +2516,17 @@ DOES ROUND 1 MISS ROUND 0's STEP?, RESULT (amplitude lead 2026-11-29; job 183054
   Reading: round 1's copy error is the previous round's step (c1_0 + c2_0), which chi_1 holds and round 1's inputs do not.
     The stored loop needs every earlier round's step columns, or the exact z^(2k) chain. One round is the depth a fixed-reach input set can carry.
     This agrees with FN-lead's recommendation to close "several stored rounds".
+
+CARRY ROUND 0's STEP INTO ROUND 1's COPY, REGISTERED (amplitude lead 2026-11-29, before the run; PI via FN-lead: "fix it, then solve the problem"; multi-round stays open)
+  Start: arm C2's stored chi_1 (cycle6c2_store fit0 t_R, md5 2c500225, N 0.6886). Exact T_2 = cycle6c2_store/map1/lA_next (md5 103b34d2, N 0.5132).
+  Refit of round 1 as cycle6c2 fit1, with 15 inputs: z, mapP1 l_part, c1_1, c2_1, plus c1_0 and c2_0 carried from round 0.
+    The script nn_fit_jax_x5.py is x3 plus NN_EXTRA4/NN_EXTRA5 and nothing else. Known case: unset gives x3's step 1.
+  Grade: N under S_R1. L_1 = N - 0.5132. q_2 = (0.6886 - N)/(0.6886 - 0.5132).
+    Known case: cycle6c2's chi_2 gives N 0.7325.
+  Lines: two scales, which do not coincide.
+    FN-lead's objective q_2 >= 0.75 means N <= 0.557, i.e. L_1 <= 0.044.
+    FN-lead's registered prediction: L_1 <= 0.12 (50%), which is q_2 >= 0.32. His kill: L_1 >= 0.18.
+  Prior: c1 as an input on 11-24 (R2 0.60) gave q_6 0.81. c2 on 11-28 (R2 0.50) cut L 58%. Here R2 is 0.62.
+  Prediction (mine): L_1 0.07-0.12 (55%); q_2 >= 0.75 at 20%.
+  Cost: one A40 fit (~35 min) + one grade.
+  Status: paper check DONE (c6_reach1 result; equation T_2 = chi_1 + c1_1 + c2_1, with chi_1 = F_0(.., c1_0, c2_0)); data check DONE (cycle6c2 and c6_reach1 re-read).

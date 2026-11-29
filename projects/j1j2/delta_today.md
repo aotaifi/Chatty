@@ -2935,3 +2935,4 @@
 2026-11-29 05:49 [amp-lead] c6_reach1: nesting confirmed (+c1_0 0.39, +c1_0+c2_0 0.62, +chi_1 0.04; gate pass). Reported with c6_sh (L_0 0.176) and C2 seed 2 (0.764) to FN-lead.
 2026-11-29 FN-lead: amp lead's final block recorded (stand-in 38%, nesting confirmed R2 0.62, seed 2 N_3 0.764); handoff note handoffs/2026-11-29-sign-rule-and-storage-limit.md written; waiting on the PI's decision.
 2026-11-29 14:30 FN-lead: PI rejects closing the 8x8 goal (understand, fix, solve). Recommendation withdrawn. Objective to amp lead: round-2 copy with carried columns c1_0, c2_0, bar q_2 >= 75%; my prediction L_1 <= 0.12 (50%), kill >= 0.18. Cost of carrying steps at 8x8 on paper.
+2026-11-29 14:15 [amp-lead] PI keeps multi-round open (via FN-lead). Registered CARRY ROUND 0's STEP (round-1 refit with c1_0, c2_0 carried; q_2 >= 0.75 means L_1 <= 0.044).

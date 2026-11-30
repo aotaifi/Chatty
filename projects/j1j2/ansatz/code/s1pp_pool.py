@@ -63,31 +63,42 @@ def shard(out, k, ns, limit=0, log=lambda m: print(m, flush=True)):
 
 
 def merge(out, ns, decs=DECS, partial=False, log=lambda m: print(m, flush=True)):
-    meta, n, L = load_targets(); parts = [np.load(f'{out}/part_{k}.npz') for k in range(ns)]
-    for k, z in enumerate(parts): assert int(z['final']) == 1 and int(z['k']) == k and int(z['ns']) == ns
+    meta, n, L = load_targets(); parts = [np.load(f'{out}/part_{k}.npz') for k in range(ns) if (not partial) or os.path.exists(f'{out}/part_{k}.npz')]
+    for k, z in enumerate(parts): assert int(z['final']) == 1 and (partial or (int(z['k']) == k and int(z['ns']) == ns))
     idx = np.concatenate([z['idx'] for z in parts]); order = np.argsort(idx); assert partial or np.array_equal(idx[order], np.arange(n)), 'parts do not cover the targets exactly once'; n = len(idx)
     cat = lambda key: np.concatenate([z[key] for z in parts])[order]
     x, lBx, ho, chain = cat('x'), cat('lnB_x'), cat('ho').astype(bool), cat('chain_t').astype(np.int8); K = 2
     P = dict(x=x, x_orb=np.zeros(n, np.int64), chain=chain, betas=np.asarray(B2.BETAS), lnB_x=lBx, y=cat('y'), y_orb=np.zeros((n, K), np.int64), lnB_y=cat('lnB_y'), WB=cat('WB'), nblk=cat('nblk'),
              lnT_x=cat('lnT_x'), lnT_y=cat('lnT_y'), rho=cat('rho'), K=np.int64(K), seed=np.int64(1), t_idx=idx[order])
-    decs_rel = list(range(decs[1], decs[0] - 1, -1))
-    P.update(B2.pool_weights_med(lBx, chain, B2.BETAS, decs_rel, P['rho'], P['x_orb'], lambda _: ho, float(meta['med2lnB'])))
-    assert np.array_equal(P['ho'], ho)
+    # ROW WEIGHTS = S1's (lead 2026-11-30): target density |B_0|^2 |u| via s1_weights.fn_weights, the same W as S1's fit and gate (decade masses m_d ubar_d, tail/bulk joined).  One fit group: pool 'dec' = 0 for all rows, decs_rel = [0],
+    # w_in = W_train (0 on held-out rows, sums to 1); the held-out sampler uses W_ho (s1pp_fit.py).  True decades kept in 'dec_true'.
+    lnBt = np.asarray(L('lnB')[P['t_idx']], np.float64); c1 = np.asarray(L('c1')[P['t_idx']], np.float64); srcr = np.asarray(L('src')[P['t_idx']]); m_d = {int(k): v for k, v in meta['px_decade_counts'].items()}
+    dec_true = S.decades_of(lnBt, chain, float(meta['med2lnB'])); full = len(idx) == meta['n']
+    Wtr, info_tr = S.fn_weights(lnBt, chain, B2.BETAS, dec_true, c1, ~ho, srcr, m_d); Who, info_ho = S.fn_weights(lnBt, chain, B2.BETAS, dec_true, c1, ho, srcr, m_d)
+    decs_rel = sorted(info_tr)[::-1]
+    P.update(dec=np.zeros(n, np.int64), dec_true=dec_true, src=srcr, med2lnB=np.float64(meta['med2lnB']), ho=ho, w_in=Wtr, W_ho=Who, decs_rel=np.zeros(1, np.int64), Wbar=np.array([float(np.sum(Wtr * P['rho'].mean(1)))]),
+             ess_json=np.asarray(json.dumps({str(d): v for d, v in info_tr.items()})))
     path = f'{out}/pool.npz'; np.savez(path, **P); summ = PF.pool_summary(P)
+    summ['decs_rel'] = decs_rel; summ['weights'] = 'S1 fn_weights (|B_0|^2|u|), one group'; summ['kish_ess_train'] = float(1 / np.sum(Wtr ** 2)); summ['kish_ess_ho'] = float(1 / np.sum(Who ** 2)); summ['decade_shares_train'] = {str(d): v['share'] for d, v in info_tr.items()}
     summ.update(kind='S1_PP pool (c1-only target ln T = ln|B_0| + c1 at x and at the partners)', targets=TARGETS, targets_meta=meta, decs=decs_rel, pool_sha256=sha(path), code_sha256=sha(os.path.abspath(__file__)),
-                b2_code_sha256=sha(os.path.join(HERE, 'b2_prep.py')), part_sha256={f'part_{k}': sha(f'{out}/part_{k}.npz') for k in range(ns)}, label_calls_at_y=int(sum(int(z['n_label_calls']) for z in parts)),
+                b2_code_sha256=sha(os.path.join(HERE, 'b2_prep.py')), part_sha256={f'part_{k}': sha(f'{out}/part_{k}.npz') for k in range(ns) if os.path.exists(f'{out}/part_{k}.npz')}, label_calls_at_y=int(sum(int(z['n_label_calls']) for z in parts)),
                 n_clip=int(sum(int(z['n_clip']) for z in parts)), unique_x=int(np.unique(x).size))
     PF.jdump(f'{out}/pool_summary.json', summ); open(path + '.sha256', 'w').write(summ['pool_sha256'] + '  pool.npz\n')
-    log(f'S1PP_POOL DONE {path} S {n} decades {decs_rel[0]}..{decs_rel[-1]} sha {summ["pool_sha256"][:12]} outside_decs {summ["outside_decs"]} no_blocked {summ["no_blocked"]}')
+    log(f'S1PP_POOL DONE {path} S {n} decades {decs_rel[0]}..{decs_rel[-1]} sha {summ["pool_sha256"][:12]} no_blocked {summ["no_blocked"]} kish_ess_train {summ["kish_ess_train"]:.0f} ho {summ["kish_ess_ho"]:.0f}')
     return P, summ
 
 
 def check(out, log=lambda m: print(m, flush=True)):
     meta, n, L = load_targets(); P = np.load(f'{out}/pool.npz'); s = json.load(open(f'{out}/pool_summary.json'))
     ti = P['t_idx']; dx = np.abs(P['lnT_x'] - (np.asarray(L('lBre')[ti]) + np.asarray(L('c1')[ti]))).max(); rho = P['rho'][P['nblk'] > 0]
-    cy = P['lnT_y'] - P['lnB_y']; ok = bool(dx < 1e-12 and np.isfinite(P['lnT_y']).all() and np.isfinite(rho).all() and all(v['train'] > 0 and v['heldout'] > 0 for d, v in s['counts'].items() if int(d) in s['decs_rel']))
-    cnt = ' '.join(f'{d}:{v["train"]}/{v["heldout"]}' for d, v in s['counts'].items())
-    log(f'S1PP_POOL_CHECK {"PASS" if ok else "FAIL"} lnT_x_vs_targets_maxdiff={dx:.2e} c1_y_min={cy[P["nblk"] > 0].min():.3f} c1_y_max={cy[P["nblk"] > 0].max():.3f} rho_over_WB_q={s["rho_over_WB_quantiles"]} decades train/heldout {cnt}')
+    cy = P['lnT_y'] - P['lnB_y']; dt = P['dec_true']; ho = P['ho']; srcr = P['src']
+    cnt = ' '.join(f'{d}:{int(((dt == d) & ~ho).sum())}/{int(((dt == d) & ho).sum())}' for d in sorted(set(dt.tolist()))[::-1])
+    ok = bool(dx < 1e-12 and np.isfinite(P['lnT_y']).all() and np.isfinite(rho).all() and abs(P['w_in'].sum() - 1) < 1e-9 and abs(P['W_ho'].sum() - 1) < 1e-9 and np.all(P['w_in'][ho] == 0) and np.all(P['W_ho'][~ho] == 0))
+    wf = '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1/fit_lin_s1/weights.npz'
+    if len(ti) == meta['n'] and os.path.exists(wf):
+        zw = np.load(wf); dw = max(float(np.abs(zw['Wtr'] - P['w_in']).max()), float(np.abs(zw['Who'] - P['W_ho']).max())); ok = ok and dw < 1e-15
+    else: dw = float('nan')
+    log(f'S1PP_POOL_CHECK {"PASS" if ok else "FAIL"} lnT_x_vs_targets_maxdiff={dx:.2e} W_vs_S1_weights_npz_maxdiff={dw:.1e} c1_y_min={cy[P["nblk"] > 0].min():.3f} c1_y_max={cy[P["nblk"] > 0].max():.3f} bulk_weight_share_train={float(P["w_in"][srcr == 1].sum()):.3f} sumW_train={P["w_in"].sum():.6f} sumW_ho={P["W_ho"].sum():.6f} decades train/heldout {cnt}')
     return ok
 
 

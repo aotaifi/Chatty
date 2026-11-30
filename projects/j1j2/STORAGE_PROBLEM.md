@@ -3185,3 +3185,14 @@ EXACT-GS SIGN LOCALITY, REGISTERED (amplitude lead 2026-11-30; PI hypothesis via
       So the far sign-product flips are a property of the true J2 = 0.5 sign, as the PI said, at least in count. Weighted by bond importance they decay slowly; this torus cannot say whether to zero.
       Consequence: a locality pass under sgn(M1) at 8x8 would mean that sgn(M1) lacks this structure, and the shortcut would fade as the sign approaches the true one (FN-lead's reading).
     Far-part rms of the per-bond pieces (total 0 by construction): dominated by tiny-|psi| pairs; no trimmed values, so not comparable to c6_loc's bars.
+  LOCALITY UNDER THE FROZEN sgn(M1) AT 8x8, RESULT (jobs 18327806 (6x6 known case), 18327886 (8x8, A40 18 min); r8x8_loc/prod/out/result.json md5 4c4ae0f6; c6_known/result.json md5 6cf6de0b; code 0ddc97c)
+    Known cases: the generic routine reproduces c6_loc and c6_loc/diag exactly (max rel diff 0.0). 8x8 D vs P1Guide's E_L[g]: 7.3e-11. Broken (sign products := 1): 2.9e3.
+    2000 x (beta=1 draws, out_1..5), 289080 pairs. rms D 95.5, max |D| 4.4e4 (heavy-tailed).
+      d                       1      2      3      4      5      6      7
+      flip fraction (x-draw)  0.170  0.088  0.060  0.045  0.036  0.031  0.032
+      S(d0), d0 = 0..6: -0.61 (2.81), 0.22 (1.73), 0.911 (0.095), 0.936 (0.068), 0.52 (1.24), 0.989 (0.024), 0.9997 (0.0009). Unstable: a few huge-|r| pairs dominate E[D^2].
+      |alpha| rms(far), d0 = 0..6: 21.3, 14.8, 5.01, 4.25, 11.6, 1.79, 0.30. The bar is 0.066.
+    VERDICT: KILL (registered line). Flips stay above 3% at d >= 3 and level off near 0.03 at d = 6-7. The far remainder is ~60x the bar at d0 = 3.
+      Predictions: FN-lead's 'flips decay' (55%) is partly right (they decay, then plateau); pass 35% MISSED. Mine, pass 30% MISSED.
+    Reading: sgn(M1) carries the same far-flip pattern as the exact 6x6 sign (unweighted 0.19/0.12/0.08 there), so the inner-sum locality shortcut is closed at 8x8 too.
+      Not computed at 8x8: bond-weighted flips (6x6 exact: 0.134 -> 0.021 by d = 5), trimmed or median remainders.

@@ -3280,3 +3280,16 @@ SURVIVAL OF A STORED ROUND THROUGH THE FINAL LANCZOS STEP, 6x6 CHECK, REGISTERED
   Predictions: FN-lead s_pred 0.3-0.6 (50%); |s_pred - s_var| <= 0.1 (55%); |s_var - s_FN| <= 0.1 (50%).
     Mine: s_pred 0.2-0.6 (50%); |s_pred - s_var| <= 0.1 (50%); |s_var - s_FN| <= 0.1 (40%). FN guide grades weight violated bonds, not the variational energy.
   Either miss withdraws FN-lead's 8x8 prediction of 2.0-3.5e-5 below the baseline. Run dir: runs/j1j2/consol_6x6/c6_survive.
+  SURVIVAL CHECK, RESULT (job 18331283; c6_survive/result.json md5 58f5bca4; survive_check.py adb3de0)
+    m_1..m_4 of psi_0 = S_R1 chi_0 (total, normalised): 5.9904e-5, 2.0648e-4, 2.2929e-3, 3.9715e-2. s_pred = m_2 m_4/m_3^2 - 1 = 0.560.
+    Per site, minus E_0: E_var psi_0 1.664e-6, psi_1 1.955e-6. L (2x2 optimum in span{psi, H psi}) psi_0 1.148e-6, psi_1 1.006e-6.
+      s_var = (L0 - L1)/(Ev0 - Ev1) = -0.486. The stored copy RAISES E_var by 2.9e-7/site and still lowers L by 1.4e-7.
+    s_FN = 0.382: N chi_0 0.9455 -> 0.7357 with the step; chi_1 0.8202 -> 0.6878 (c6_ex1/result.json keys known0/N_start, c1_base/N, c1_C_1/N_alpha0, c1_C_1/N).
+    Known cases: (H - E_0) psi0_exact 2.2e-14. Gain ratio (E_var - L)/(m_2^2/m_3) 0.99998 / 0.999995.
+      m_1 vs E_var - E_0: rel 5.5e-10 (abs 3e-12 of |E| 18.1; my 1e-10 bar ignored that cancellation; accepted). Broken m_4: s 0.300, differs.
+    VERDICT: the moment model FAILS as a description of a stored round. |s_pred - s_var| and |s_var - s_FN| are both > 0.1.
+      Predictions: s_pred 0.2-0.6 (mine) / 0.3-0.6 (FN-lead) HIT. The two agreement predictions (mine 50% / 40%, FN-lead 55% / 50%) MISSED.
+    Reading [measured]: the stored c1 round is not a small power step on psi. It raises the variational energy while it lowers the FN energy (0.9455 -> 0.8202).
+      It changes where the guide's violated bonds sit relative to its weight, not the low moments of H. So its survival through a Lanczos step cannot be predicted from E_var moments.
+      It must be measured in FN grades: 6x6 s_FN 0.38; 8x8 P29 0.32(12).
+      By FN-lead's registered rule, its 8x8 prediction (2.0-3.5e-5 below the baseline over three rounds) is withdrawn.

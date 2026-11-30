@@ -2967,3 +2967,17 @@ HOW THE COPY LOSS PER SITE SCALES 6x6 -> 8x8, PAPER (amplitude lead 2026-11-30; 
   REVISION to 'HOW THE COPY LOSS ... SCALES' (3): at J2 = 0.5 even the exact sign violates many bonds (PLAN: the exact ED sign blocks 44% of bonds). So V_w is mostly frustration, not sign error.
     The ratio V_w(8x8)/V_w(6x6) is then likely O(1-3), not 10-100 [conj, 55%].
     Sharp test of (2), on existing 6x6 tables: (1/2) V_w x <eps^2>_viol/eps_rms^2 against the measured c 3.7e-3. A large excess means the phi-relaxation term is not small, and (2) needs it.
+  BLIND REVIEW of 'HOW THE COPY LOSS ... SCALES' (Opus worker, 2026-11-30; toys ansatz/code/fn_loss_toy/{fn_toy.py md5 444a3dcb, scan.py md5 6b98eb5b}; random dense H, D = 4-8, exact diagonalisation)
+    (1) HOLDS if the sum covers both ends of each violated bond, (x,y) and (y,x). D=4: finite difference -0.00691825 = formula. Broken one-end version: -0.01130.
+    (2) First order: my "averages out" argument is WRONG. F(phi,g) per violated bond = |H|(phi_x^2 t + phi_y^2/t) >= 2|H| phi_x phi_y, with t = g_y/g_x.
+      So the first order vanishes identically at g* = |phi*|, the self-consistent FN magnitude, for ANY delta.
+      Away from g* it is signed and proportional to the mismatch g/g*, and a least-squares residual is not orthogonal to it.
+      Our targets T are exact rounds, not g*, so a copy of T carries a first-order term. This is consistent with c6_tol2's draw-dependent linear term at small s.
+      Second order L - R matches the exact second derivative in all 28 toys, e.g. 0.82666 vs 0.82666.
+    (c) The phi-relaxation R is comparable to L: R/L medians 0.12-0.91. It scales as 1/gap, so on large lattices it can take most of L.
+    (3) HOLDS AS AN UPPER BOUND near g* [exact, variational with phi* as trial state]:
+        E_FN[g* e^delta] - E* <= sum over violated bonds 2|H_xy| phi*_x phi*_y (cosh(delta_y - delta_x) - 1).
+      The weight is |H| phi_x phi_y on violated bonds, and only the bond difference of delta costs anything: an error smooth across a violated bond is free.
+      Size dependence enters through V*_w = (1/N) sum_viol 2|H| phi*_x phi*_y, through the bond-difference residual, and through the gap (via R). It does not enter through V_w alone.
+    Corrected account: at 8x8 the copy loss per site is <= (1/2) V*_w <(Delta delta)^2>_viol, minus R, plus a first-order term set by T's distance from g*.
+    The bound is conservative for the tolerance. Not checked: lattice-structured H, how R/L scales with N, toys where g* has zeros.

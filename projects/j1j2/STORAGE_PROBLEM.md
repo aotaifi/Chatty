@@ -2885,3 +2885,33 @@ FIXED-DEPTH STEP INPUTS AT 8x8, OBJECTIVE (FN-lead 2026-11-30, after c6_tol2; am
     reuse headline_p1/prodA where it is the same quantity; design so the 11-09 caveat (R0 3.8 sigma from arm B; block errors on heavy-tailed energies) cannot recur; size from 7.9 H100-h.
     Done-test: round-1 gap (stored - exact) with its error, both chains agreeing. Session continues here (no clear; FN-lead cannot clear a Remote Control session).
   STOPPED for the PI clear (2026-11-30): headline_p1 map and the c6_ceff + tol2-draws worker, both before any submission; the fresh session relaunches them.
+
+8x8 RECORDS CORRECTION (amplitude lead 2026-11-30, from a read-only map of pfaffian_8x8_r1; PLAN_pfaffian.md:2196-2205, 2273-2287)
+  No exact round has been evaluated at 8x8. "R1 gains 4.65e-5 bare" (PLAN.md:566) is the bare (c=0) grade of B_1 = r1/fit/round_1/theta_tail.npy, a FITTED two-PP copy of
+  T_1 = sgn(M1)|B_0| e^{4 f_J[B_0]} (pool_x2/comb/spec.json): an f_J-only map at c=4, not our round s_0 = c1 + c2 = ln|1+alpha(E_L-E)| + 1.307 f_J[lG].
+  Our c1 alone is the p=1 Lanczos factor: M1 p=1 -0.498946(5) vs p=0 -0.4987565(28) = 1.9e-4/site, under the guide's own sign (not sgn(M1)). So FN-lead's 8x8 bar gain 46.5e-6 is not our round's.
+  "7.9 H100-h" is M1's own p=1 FN run (delta 2026-10-25), not headline_p1 (11.7 H100-h). Baseline step cost measured: 145 pp2_lemma calls per walker step (prodA/out/A_0/result.json guide_stats),
+  ~10 H100-s per chain-block (prodBx 4186886: 3.45 H100-h, 4 chains x 310 blocks, M 256).
+
+LOCALITY OF THE STEP DIFFERENCE (B), REGISTERED (amplitude lead 2026-11-30; FN-lead's hypothesis, account 'Where the cost sits' in docs/theory/2026-11-26_resting_energy.md)
+  Quantity: for x drawn from w = n p^2 and an active bond p, y = x^p: D(x,p) = E_L(y) - E_L(x) = sum over bonds b of terms; split by lattice distance d(b,p) <= d0, d0 = 0..3.
+    Report the variance share of the near part AND the absolute |alpha| x w-weighted rms of the far remainder, on chi_0 and on the c6_tol2 start (ln A = 0.92 ln chi_0).
+  Paper: for b far from p the term is H_b r_b(x) (C_bp - 1), C_bp = A(x^{pb}) A(x) / (A(x^p) A(x^b)) the cross ratio; for a pair product C - 1 ~ G(b,p)^2 terms, so the far share falls as the pairing
+    function decays [cond: chi_0 inherits B's decay]. Records: not measured (nearest c6_trunc on E_L itself, killed; sign step7e on sign locality, different quantity).
+  Bars: FN-lead's share >= 0.95 at d0 <= 2; mine absolute: |alpha| rms(far) <= the c6_tol2 kept-50% value of |alpha| rms(dE_L) (converted from eps_rms 0.06; estimate ~0.035, to be measured in the same pass).
+  Predictions: FN-lead share 0.6-0.85 at d0 = 2 (50%). Mine: share >= 0.9 at d0 = 2 (55%), but the absolute remainder above the bar (60%): 5% of an O(1 J) rms is ~0.2 J x |alpha| ~ 0.04.
+  Cost note: one pp2_lemma call returns all one-swap ratios at a point, so locality cuts nothing for E_L[B]; it cuts only via two-swap ratios for A_k, k >= 1 (sign lead's t2/t1, unmeasured).
+
+8x8 ROUND 1, DESIGN (amplitude lead 2026-11-30; PI go via FN-lead for round 1; PLAN 'PI task 2026-11-30: 8x8 accumulation demonstration')
+  Guide sign sgn(M1) frozen (gfmc_b2.py:5-9), alpha, E = M1's (inputs/consts.json: -0.17543, -31.915136); no alpha search at 8x8.
+  Arms, one code (gfmc_fn_lib continuous-time FN, M 256, dtau 0.1, 50 burn blocks), 4 chains each with disjoint start pools, error = chain scatter (3 dof):
+    K  known case: c2 off, complex E_L, own sign -> must equal M1 p=1 -0.498946(5) and prodBx -0.4989390(45) within 2 sigma. Guards the R0 failure (same quantity, other code, 3.8 sigma).
+    E1 exact c1-only round under sgn(M1): |A| = |B_0| |1+alpha(E_L[B_0]-E)|. Cost = baseline (1+z lemma calls).
+    S1 stored copy of E1 (ratnet class: B one-hop ratios + spins, signed-linear pooling; FIX D), fitted on pool_s2b configs with exact targets. Cost ~1.2x baseline.
+    E  exact full round: |A_1| = |B_0| exp(c1 + 1.307 f_J[lG at the neighbours]). Needs lemma calls at all 2-hop points: ~z^2/2 ~ 1e4 per walker step, ~70x baseline [counting].
+    S  stored copy of E (same class, carry = s_0 at round 1).
+  Size: gap expected ~0.27 x gain (6x6 round-1 kept 0.73) ~ 5e-5; 3 sigma needs ~1e-5 per arm: 4 chains x 65 post-burn blocks (per-chain block error ~7.6e-6 at 260 blocks, prodA).
+    K, E1, S1, S: 460 chain-blocks x ~10-12 H100-s ~1.5 H100-h each. E: x70 ~90 H100-h. Pool targets (1M configs x 145 calls at ~23M calls/H100-h) ~6 H100-h (E's c2 targets ~x70 on a 100k subset ~30 H100-h). Fits ~2 x 2 H100-h.
+  Stage 1 (~15 H100-h): K, E1, S1. Gives the c1 round-1 gap at 8x8 and validates the code. Stage 2 (~125 H100-h): E, S. Early stop on E: sequential chain-scatter error <= 1e-5 or gap/sigma >= 5.
+  Unknowns to scope before staging: ratnet input pipeline at 8x8 (B_0 complex; one-swap ratios from pp2_lemma), the c2 evaluation inside the walker (new code on gfmc_b2.P1Guide), two_swap_ratios cost as a cheaper E.
+  [pull] none: PI's go covers round 1; the cost and staging go to FN-lead before any submission.

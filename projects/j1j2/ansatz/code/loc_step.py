@@ -75,8 +75,9 @@ def expand(reps, g, flip):
 def antis(x): return (((x[:, None] >> BI.astype(np.uint64)[None, :]) ^ (x[:, None] >> BJ.astype(np.uint64)[None, :])) & np.uint64(1)).astype(bool)
 
 # ---------------------------------------------------------------- table E_L (rep frame, standin_eps-style)
-T1 = T2 = None; AMP = {}; S = None
-def EL_tab(lA, idx):
+T1 = T2 = None; AMP = {}; S = None; VARS = {}
+def EL_tab(lA, idx, S=None):
+    S = globals()['S'] if S is None else S
     """E_L of amplitude exp(lA) at rep indices idx, from the nb tables (rows of reps), sign S."""
     out = np.empty(len(idx)); u, inv = np.unique(idx, return_inverse=True); res = np.empty(len(u))
     for i in range(0, len(u), 50000):
@@ -88,7 +89,7 @@ def EL_tab(lA, idx):
 
 # ---------------------------------------------------------------- one chunk of x
 def chunk(args):
-    ci, xs, ridx = args; X = len(xs); NA = len(AMP)
+    ci, xs, ridx = args; X = len(xs)
     ax = antis(xs); xi, p = np.nonzero(ax); P = len(xi)
     y = xs[xi] ^ MK[p]; ay = antis(y)
     rx = ridx; ry, _ = rep_index(y)
@@ -102,23 +103,36 @@ def chunk(args):
     diag = JW[None, :] * (0.25 - 0.5 * ay) - JW[None, :] * (0.25 - 0.5 * ax[xi])
     iy = ryb >= 0; ix = rxb[xi] >= 0
     # table known case: E_L(y) - E_L(x) from rows of the rep tables
-    for a, (nm, lA) in enumerate(AMP.items()):
-        tx = np.where(ix, HW[None, :] * S[rxb[xi].clip(0)] * S[rx[xi]][:, None] * np.exp(lA[rxb[xi].clip(0)] - lA[rx[xi]][:, None]), 0.0)
-        ty = np.where(iy, HW[None, :] * S[ryb.clip(0)] * S[ry][:, None] * np.exp(lA[ryb.clip(0)] - lA[ry][:, None]), 0.0)
+    for nm, (lA, Sg, sfree) in VARS.items():
+        gx = rxb[xi].clip(0); gy = ryb.clip(0)
+        sx_ = Sg[gx] * Sg[rx[xi]][:, None]; sy_ = Sg[gy] * Sg[ry][:, None]          # sign products s(c^b) s(c)
+        if sfree: sy_ = np.where(ix, sx_, sy_)                                      # sign-free: x's sign product also for y's terms (b active in x)
+        tx = np.where(ix, HW[None, :] * sx_ * np.exp(lA[gx] - lA[rx[xi]][:, None]), 0.0)
+        ty = np.where(iy, HW[None, :] * sy_ * np.exp(lA[gy] - lA[ry][:, None]), 0.0)
         Tb = diag + ty - tx                                           # (P, 144) term by bond
         Dl = Tb.sum(1)
         Td = np.stack([np.where(dd == d, Tb, 0.0).sum(1) for d in range(NDB)], 1)       # (P, NDB) by distance
         R = np.cumsum(Td[:, ::-1], 1)[:, ::-1]                                          # R[:, d] = sum_{d' >= d}
         far = lambda d0: R[:, d0 + 1] if d0 + 1 < NDB else np.zeros(P)
-        Dt = EL_tab(lA, ry) - EL_tab(lA, rx[xi])
+        if sfree: Dt = Dl
+        else: Dt = EL_tab(lA, ry, Sg) - EL_tab(lA, rx[xi], Sg)
+        # (a) sign-flip terms: b active in both x and y with s_y(b) != s_x(b)
+        both = ix & iy; flip = both & (sx_ != sy_)
+        Tf = np.where(flip, ty - tx, 0.0); Tr = Tb - Tf
+        cb = np.array([int((both & (dd == d)).sum()) for d in range(NDB)]); cf = np.array([int((flip & (dd == d)).sum()) for d in range(NDB)])
+        Rf = np.cumsum(np.stack([np.where(dd == d, Tf, 0.0).sum(1) for d in range(NDB)], 1)[:, ::-1], 1)[:, ::-1]
+        Rr = R - Rf; fz = lambda M, d0: M[:, d0 + 1] if d0 + 1 < NDB else np.zeros(P)
         res[nm] = dict(sumD=np.bincount(xi, weights=Dl, minlength=X), sumD2=np.bincount(xi, weights=Dl ** 2, minlength=X),
                        sumR2=[np.bincount(xi, weights=far(d0) ** 2, minlength=X) for d0 in range(NDB - 1)],
                        sumT2=[np.bincount(xi, weights=Td[:, d] ** 2, minlength=X) for d in range(NDB)],
+                       sumRf2=[np.bincount(xi, weights=fz(Rf, d0) ** 2, minlength=X) for d0 in range(NDB - 1)],
+                       sumRr2=[np.bincount(xi, weights=fz(Rr, d0) ** 2, minlength=X) for d0 in range(NDB - 1)],
+                       count_both=cb, count_flip=cf,
                        known_err=float(np.abs(Dl - Dt).max()), known_scale=float(np.abs(Dt).max()))
     return res
 
 def init_globals():
-    global REPSA, T1, T2, AMP, S
+    global REPSA, T1, T2, AMP, S, VARS
     z = np.load(REPS); REPSA = z['reps']
     T1 = np.load(f'{BS.TAB}/nb_J1.npy', mmap_mode='r'); T2 = np.load(f'{BS.TAB}/nb_J2.npy', mmap_mode='r')
     S = np.load(SR1).astype(np.float64)
@@ -143,6 +157,10 @@ if __name__ == '__main__':
     assert np.allclose(start, 0.92 * chi0, rtol=0, atol=0) or np.abs(start - 0.92 * chi0).max() < 1e-12
     res.update(start_md5=md5(START), alpha_start=al_start, alpha_chi0=ALPHA_CHI0, chi0_md5=md5(CHI0), sigma_nb_J1_sha256=json.load(open(f'{BS.TAB}/nb_J1.npy.json'))['sha256'])
     AMP = {'chi0': chi0, 'start': start, 'shuffled_chi0': chi0[np.random.default_rng(SHUF_SEED).permutation(D)]}
+    MA = np.uint64(sum(1 << (x_ + 6 * y_) for y_ in range(6) for x_ in range(6) if (x_ + y_) % 2 == 0))
+    SM = np.where(np.bitwise_count(REPSA & MA) % 2 == 0, 1.0, -1.0)           # Marshall sign (c2_t0b_6x6.py sN), orbit invariant
+    VARS = {k: (v, S, False) for k, v in AMP.items()}
+    for k in ('chi0', 'start'): VARS['signfree_' + k] = (AMP[k], S, True); VARS['marsh_' + k] = (AMP[k], SM, False)
     drng = np.random.default_rng(SEED); ridx = drng.choice(D, size=NX, p=w / w.sum()); g = drng.integers(0, NG, NX); fl = drng.random(NX) < 0.5
     xs = expand(REPSA[ridx], g, fl); back, miss = rep_index(xs); assert (back == ridx).all() and miss == 0
     res['n_distinct_reps_drawn'] = int(len(np.unique(ridx))); log(f'drew {NX} reps, {res["n_distinct_reps_drawn"]} distinct; all configs canonicalise back')
@@ -163,17 +181,18 @@ if __name__ == '__main__':
     npairs = np.concatenate([o['npairs'] for o in outs]); assert (npairs > 0).all(); res['pairs_total'] = int(npairs.sum()); res['pairs_per_x_mean'] = float(npairs.mean())
     cat = lambda nm, key: np.concatenate([o[nm][key] for o in outs]) / npairs                       # per-x mean over pairs
     tab = {}; brng = np.random.default_rng(3)
-    for nm in AMP:
-        alpha = al_start if nm != 'chi0' else ALPHA_CHI0
+    for nm in VARS:
+        alpha = ALPHA_CHI0 if nm in ('chi0', 'signfree_chi0', 'marsh_chi0') else al_start
         D2x = cat(nm, 'sumD2'); ED2 = float(D2x.mean()); out = dict(alpha=alpha, rms_D=float(np.sqrt(ED2)), mean_D=float(cat(nm, 'sumD').mean()),
                                                                 known_max_err=max(o[nm]['known_err'] for o in outs), known_max_abs_D=max(o[nm]['known_scale'] for o in outs),
-                                                                share_T2_by_distance=[float((np.concatenate([o[nm]['sumT2'][d] for o in outs]) / npairs).mean() / ED2) for d in range(NDB)], d0={})
+                                                                share_T2_by_distance=[float((np.concatenate([o[nm]['sumT2'][d] for o in outs]) / npairs).mean() / ED2) for d in range(NDB)], d0={}, flip_fraction_by_d=[float(sum(o[nm]['count_flip'][d] for o in outs) / max(1, sum(o[nm]['count_both'][d] for o in outs))) for d in range(NDB)],
+                                                                count_both_by_d=[int(sum(o[nm]['count_both'][d] for o in outs)) for d in range(NDB)])
         Rx = [np.concatenate([o[nm]['sumR2'][d0] for o in outs]) / npairs for d0 in range(NDB - 1)]
         for d0 in range(NDB - 1):
             ER2 = float(Rx[d0].mean()); bs = []
             for _ in range(200):
                 ii = brng.integers(0, NX, NX); bs.append(1 - Rx[d0][ii].mean() / D2x[ii].mean())
-            out['d0'][d0] = dict(S=1 - ER2 / ED2, S_boot_std=float(np.std(bs)), rms_far=float(np.sqrt(ER2)), alpha_rms_far=abs(alpha) * float(np.sqrt(ER2)))
+            out['d0'][d0] = dict(share_far_sq_from_signflip_terms=float((np.concatenate([o[nm]['sumRf2'][d0] for o in outs]) / npairs).mean() / ER2) if ER2 > 0 else 0.0, share_far_sq_from_rest=float((np.concatenate([o[nm]['sumRr2'][d0] for o in outs]) / npairs).mean() / ER2) if ER2 > 0 else 0.0, S=1 - ER2 / ED2, S_boot_std=float(np.std(bs)), rms_far=float(np.sqrt(ER2)), alpha_rms_far=abs(alpha) * float(np.sqrt(ER2)))
         tab[nm] = out; log(f'{nm}: rms D {out["rms_D"]:.5g} known err {out["known_max_err"]:.2e} (max |D| {out["known_max_abs_D"]:.3g}) ' + ' '.join(f'S({d})={out["d0"][d]["S"]:.4f}' for d in range(4)))
     res['amplitudes'] = tab
     # ---- bar conversion on the same x
@@ -187,5 +206,5 @@ if __name__ == '__main__':
     res['sec'] = time.time() - T0; res['status'] = 'DONE'
     json.dump(res, open(f'{OUT}/result.json', 'w'), indent=1, default=float)
     # verdict line: known case on all three amplitudes
-    kmax = max(tab[k]['known_max_err'] for k in ('chi0', 'start'))   # shuffled chi_0 is the broken amplitude (|D| ~ 1e6): its error is rounding, not gated
-    log(f'VERDICT_LOC {"DONE" if kmax < 1e-10 else "KNOWN_CASE_FAILED"} known_max_err {kmax:.3e} S2_chi0 {tab["chi0"]["d0"][2]["S"]:.4f} S2_start {tab["start"]["d0"][2]["S"]:.4f} S2_shuf {tab["shuffled_chi0"]["d0"][2]["S"]:.4f}')
+    kmax = max(tab[k]['known_max_err'] for k in ('chi0', 'start', 'marsh_chi0', 'marsh_start'))   # shuffled chi_0 is the broken amplitude (|D| ~ 1e6): its error is rounding, not gated
+    log(f'VERDICT_LOC {"DONE" if kmax < 1e-10 else "KNOWN_CASE_FAILED"} known_max_err {kmax:.3e} S2_chi0 {tab["chi0"]["d0"][2]["S"]:.4f} S2_start {tab["start"]["d0"][2]["S"]:.4f} S2_shuf {tab["shuffled_chi0"]["d0"][2]["S"]:.4f} S2_signfree_chi0 {tab["signfree_chi0"]["d0"][2]["S"]:.4f} S2_marsh_chi0 {tab["marsh_chi0"]["d0"][2]["S"]:.4f}')

@@ -2877,3 +2877,6 @@ FIXED-DEPTH STEP INPUTS AT 8x8, OBJECTIVE (FN-lead 2026-11-30, after c6_tol2; am
         sigma = ln B + g: z^3/6 per amplitude (worse). So the cost question for (1) is the prefactor ~z x p=1, a PI call already flagged 11-24.
   NEXT: paper check (paper-check skill) of the 8x8 bar (does c6_tol's c transfer: violation weight V at 8x8 under sgn(M1)), then c_eff from (b), then 8x8 eps of a Phi-input shadow
     on existing 8x8 samples (headline_p1). Session migrated here (context compacted once, c6_tol2 closed).
+  ADDED (FN-lead 2026-11-30): PI task 'PI task 2026-11-30: 8x8 accumulation demonstration' (PLAN.md block of that name) sits on this objective. After the eps measurement,
+    FN-lead wants the design and H100-h of (i) exact round 1 and stored round 1 on one code, two chains each; (ii) stored rounds 2 and 3 with the stand-in step;
+    and a check of FN-lead's paper count in that PLAN block (exact inputs ~43x baseline at round 1) against mine (STORAGE_PROBLEM 'WHICH INPUT' step 2 (5), paper note (c) above).

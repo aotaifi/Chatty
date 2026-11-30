@@ -26,6 +26,9 @@ Files are not moved between folders: many scripts hardcode absolute
 - K, Vm cache (12 GB per sign table, keyed by md5 of the sign file): `/project/theorie/a/A.Otaifi/runs/j1j2/speed/grade6/cache/<md5>/` (S_R1 = ecb4b8b5...). First process on a new sign builds it (~30 s) and writes it.
 - Reference (untouched, CPU, 843 s): `ansatz/code/grade_tol.py`. Validation: `speed/grade6/gpu_grader/` (job 18330405), gate `ansatz/code/grade_gpu_gate.py`.
 
+## Precision on the A40
+- TF32 is the default for f32 matmuls on the A40 in our JAX setup; any f32 timing or accuracy number taken with it on is not an f32 number (set JAX_DEFAULT_MATMUL_PRECISION=highest). Audit: speed/a40_audit (ansatz/code/a40_audit.py).
+
 ## Folders
 
 | Folder | Contents |

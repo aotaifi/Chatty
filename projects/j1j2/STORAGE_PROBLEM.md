@@ -3324,3 +3324,14 @@ SIGNED-COPY BOUND ON THE STORED-SIGN ARM, REGISTERED (amplitude lead 2026-11-30;
     Born-weight variants (registered as 'broken'): wrong-sign end phi^2 0.614, smaller end 0.553, sum n phi^2 over wrong rows 0.379, all within 1.3x of the measured 0.474; only the larger end (1503) misses.
       The relaxed cost of a false flip looks like the wrong row's own weight, contrary to my 11-27 step (c) (neighbour weight). That step is WITHDRAWN.
       Not registered as a test: a hint only, to be checked on other arms/rounds before it shapes the lap-2 loss.
+
+RELAXED COST OF A WRONG SIGN, REGISTERED (amplitude lead 2026-11-30; FN-lead's equation; existing 6x6 tables, CPU)
+  Equation (FN-lead): a wrongly signed row gets a wall and is effectively deleted from the FN eigenproblem. To leading order the deletion costs phi_x^2 / R_xx ~ phi_x^2 W_x, with W_x = H_xx + v_x - E (phi = FN state of the TARGET, normalised).
+    So predicted loss = sum over wrong rows of phi_x^2 W_x, per site. Compare: bare Born sum phi_x^2; the 11-27 first-order flip energy D1 (signdepth e*).
+  Cases (6):
+    (1) S_avg2 x chi_6 vs T x chi_6 (measured 0.474e-6; c6_signbound);
+    (2)-(6) avg2, seed0, seed1, s2, C at |psi0| vs the exact psi0 (phi = psi0, wrong rows = S != sgn psi0 after gauge fix; measured = x(S) from xpsi0/result.json: 0.772, 0.883, 0.938, 1.494, 2.915).
+  Prior on (2)-(6): (x - x_T)/D1 = 0.83 / 0.83 / 0.83 / 0.88 / 0.72 (xpsi0).
+  Bars: measured/predicted(phi^2 W) within a factor 2 on all cases. If bare phi^2 fits and W spoils it, the resolvent is not local. Broken: larger-end Born weight (1503 on case 1) stays far off.
+  Predictions: FN-lead, phi^2 W within 2x on all (55%). Mine 40%; I expect bare phi^2 closer (case 1 hint: 0.553 vs 0.474), 50%.
+  Run dir: runs/j1j2/consol_6x6/c6_relaxcost.

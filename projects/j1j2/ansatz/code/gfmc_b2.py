@@ -58,40 +58,132 @@ class BareM1Sign(GuideBase):
         return dict(n_rows=self.n_rows, n_calls=self.n_calls, min_rel_margin=self.min_margin)
 
 
+_M64 = 0xFFFFFFFFFFFFFFFF
+ETA_SEED = 0xD1B54A32D192ED03
+
+
+def _splitmix64(x, xp):
+    """splitmix64 finaliser on uint64 arrays (xp = numpy or jax.numpy; wraparound arithmetic)."""
+    x = x + xp.uint64(0x9E3779B97F4A7C15)
+    z = (x ^ (x >> xp.uint64(30))) * xp.uint64(0xBF58476D1CE4E5B9)
+    z = (z ^ (z >> xp.uint64(27))) * xp.uint64(0x94D049BB133111EB)
+    return z ^ (z >> xp.uint64(31))
+
+
+def eta_of_word(word, xp=np):
+    """Deterministic N(0,1) per configuration (E1n): word = sum_i [z_i = +1] 2^i (uint64); h1 = splitmix64(word ^ ETA_SEED), h2 = splitmix64(h1);
+    u1 = ((h1 >> 11) + 1) 2^-53 (in (0,1]), u2 = (h2 >> 11) 2^-53; eta = sqrt(-2 ln u1) cos(2 pi u2)  (Box-Muller)."""
+    h1 = _splitmix64(word ^ xp.uint64(ETA_SEED), xp); h2 = _splitmix64(h1, xp)
+    u1 = ((h1 >> xp.uint64(11)) + xp.uint64(1)).astype(xp.float64) * (2.0 ** -53)
+    u2 = (h2 >> xp.uint64(11)).astype(xp.float64) * (2.0 ** -53)
+    return xp.sqrt(-2.0 * xp.log(u1)) * xp.cos(2.0 * np.pi * u2)
+
+
+def words_of(Z, xp=np):
+    """(K, N) spins +-1 -> (K,) uint64 words (bit i = [z_i > 0])."""
+    n = Z.shape[1]
+    return ((Z > 0).astype(xp.uint64) << xp.arange(n, dtype=xp.uint64)[None, :]).sum(1, dtype=xp.uint64)
+
+
 class P1Guide(GuideBase):
-    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None):
+    """mode 'K' (default, the arm-B guide of grade_hl.py, code path unchanged):  psi = Re[w B (1 + alpha (E_L - E))], complex E_L of B, own sign.
+    Round-1 modes (stage 1 of the 8x8 round; sign FROZEN to sgn(M1) = sgn Re[w B] = the sign of g = sgn(M1)|B|, B = rb8_prod = M1's network):
+      'P0' : psi = g = sgn(M1)|B|                                  (ratio g(y)/g(x) = s(x) s(y) |r_b|, one lemma call per row, as BareM1Sign 'abs')
+      'E1' : psi(z) = s(z) |B(z)| |1 + alpha (E_L[g](z) - E)|,  E_L[g](z) = diag(z) + sum_b (J_b/2) g(z_b)/g(z) = diag + sum_b HW_b s(z) s(z_b) |r_b(z)|,
+             r_b(z) = B(z_b)/B(z) the one-swap lemma ratio at z, s(z_b) = sgn Re[w e^{i Im ln B(z)} r_b(z)] (the sign of each neighbour, from the same ratio).
+             ratio psi(y)/psi(x) = s(x) s(y) exp(Re lnB(y) - Re lnB(x)) |f(y)|/|f(x)|, s(y) from y's own lnB.  No c2 term.
+      'E1n': E1 with the step input noisy: inside E_L only, |g(z_b)/g(z)| -> |r_b| exp(noise (eta(z_b) - eta(z))), i.e. sigma(z) = ln|B(z)| + noise eta(z); outer |B(x)| unchanged.
+             eta(z) = eta_of_word(word(z)) deterministic N(0,1) (splitmix64 + Box-Muller, see eta_of_word), z_b = z with bond b swapped (word ^ (2^i + 2^j)).
+    alpha, E, w as for K.  broken (TEST ONLY): 'alpha_zero' (alpha -> 0), 'alpha_flip' (alpha -> -alpha)."""
+    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0):
+        assert mode in ('K', 'P0', 'E1', 'E1n'), mode
+        self.mode = mode; self.noise = float(noise)
         self.p = params.cast(dtype); lat = params.lat; self.lat = lat; self.N = lat.N; self.NB = lat.NB
         self.BI = np.asarray(lat.BI); self.BJ = np.asarray(lat.BJ); self.JB = np.asarray(lat.JB, float)
-        self.alpha = 0.0 if broken == 'alpha_zero' else float(alpha); self.E = float(E); self.w = complex(w); self.chunk = int(chunk)
+        self.alpha = 0.0 if broken == 'alpha_zero' else (-float(alpha) if broken == 'alpha_flip' else float(alpha))
+        self.E = float(E); self.w = complex(w); self.chunk = int(chunk)
         self.rd = jnp.float64 if dtype == 'f64' else jnp.float32
         JBj = jnp.asarray(lat.JB); HWj = jnp.asarray(lat.HW); BI = lat.BI; BJ = lat.BJ
+        wc = self.w; nz = self.noise; noisy = (mode == 'E1n')
+        MASK = jnp.asarray((np.uint64(1) << np.asarray(BI, np.uint64)) | (np.uint64(1) << np.asarray(BJ, np.uint64)))
 
         @jax.jit
         def el(p, z):
             lB, r = PL._one_j(p, z)
             return lB, 0.25 * jnp.sum(JBj * z[:, BI] * z[:, BJ], 1) + jnp.sum(HWj * r, 1)
-        self._el = el; self.n_rows = 0; self.n_eval = 0; self.n_calls = 0; self.max_im = 0.0
+        self._el = el
 
-    def amp(self, Z):
-        """Z (K, N) -> (ln B complex (K,), E_L complex (K,)), padded chunks of self.chunk (one compile)."""
-        K = len(Z); L, E = [], []
+        def parts(p, z):
+            lB, r = PL._one_j(p, z)
+            ph = wc * jnp.exp(1j * jnp.imag(lB))
+            sx = jnp.where(jnp.real(ph) >= 0, 1.0, -1.0)
+            sy = jnp.where(jnp.real(ph[:, None] * r) >= 0, 1.0, -1.0)
+            return lB, r, sx, sy
+
+        @jax.jit
+        def elg(p, z):
+            lB, r, sx, sy = parts(p, z)
+            mag = jnp.abs(r)
+            if noisy:
+                wd = words_of(z, jnp); eta0 = eta_of_word(wd, jnp); eta1 = eta_of_word(wd[:, None] ^ MASK[None, :], jnp)
+                mag = mag * jnp.exp(nz * (eta1 - eta0[:, None]))
+            diag = 0.25 * jnp.sum(JBj * z[:, BI] * z[:, BJ], 1)
+            return lB, diag + jnp.sum(HWj * sx[:, None] * sy * mag, 1), sx
+        self._elg = elg
+
+        @jax.jit
+        def sgr(p, z):
+            lB, r, sx, sy = parts(p, z)
+            return lB, sx, sy * jnp.abs(r)
+        self._sgr = sgr
+        self.n_rows = 0; self.n_eval = 0; self.n_calls = 0; self.max_im = 0.0; self._s = None
+
+    def _chunks(self, Z, fn, nout):
+        K = len(Z); outs = [[] for _ in range(nout)]
         for i in range(0, K, self.chunk):
             blk = Z[i:i + self.chunk]; m = len(blk)
-            if m < self.chunk and K > self.chunk: blk = np.concatenate([blk, np.repeat(blk[:1], self.chunk - m, 0)])
-            l, e = self._el(self.p, jnp.asarray(blk, self.rd)); L.append(np.asarray(l)[:m]); E.append(np.asarray(e)[:m])
-        self.n_eval += K; return np.concatenate(L), np.concatenate(E)
+            if m < self.chunk and (K > self.chunk or self.mode != 'K'): blk = np.concatenate([blk, np.repeat(blk[:1], self.chunk - m, 0)])
+            res = fn(self.p, jnp.asarray(blk, self.rd))
+            for o, q in zip(outs, res): o.append(np.asarray(q)[:m])
+        self.n_eval += K; return [np.concatenate(o) for o in outs]
+
+    def amp(self, Z):
+        """Z (K, N) -> (ln B complex (K,), E_L (K,)), padded chunks of self.chunk (one compile).  K: complex E_L of B.  E1/E1n: real E_L[g] (sign of z in self._s).  P0: E_L[g] not formed (zeros)."""
+        if self.mode == 'K':
+            L, E = self._chunks(Z, self._el, 2); return L, E
+        if self.mode == 'P0':
+            L, sx, sr = self._chunks(Z, self._sgr, 3); self._s = sx; self._sr = sr; return L, np.zeros(len(Z))
+        L, E, sx = self._chunks(Z, self._elg, 3); self._s = sx; return L, E
+
+    def values(self, Z):
+        """per-configuration guide value, for the checks: dict(lnB, EL, sign, logabs) with psi(z) = sign * exp(logabs) up to the factor common to all modes (none: logabs includes Re ln B)."""
+        Z = np.asarray(Z, np.float64); l, E = self.amp(Z)
+        if self.mode == 'K':
+            cx = (self.w * np.exp(1j * l.imag) * (1.0 + self.alpha * (E - self.E))).real
+            return dict(lnB=l, EL=E, sign=np.where(cx >= 0, 1.0, -1.0), logabs=l.real + np.log(np.abs(cx)))
+        la = l.real + (np.log(np.abs(1.0 + self.alpha * (E - self.E))) if self.mode != 'P0' else 0.0)
+        return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=la)
 
     def rows(self, X):
         self.n_calls += 1; B = X.shape[0]; self.n_rows += B
         s = X.astype(np.float64); anti = X[:, self.BI] != X[:, self.BJ]; wi, bi = np.nonzero(anti)
+        if self.mode == 'P0':
+            l, _ = self.amp(s); sx, sr = self._s, self._sr
+            rr = sx[wi] * sr[wi, bi]                                                       # g(y)/g(x) = s(x) s(y) |r_b|  (sr = s(y)|r|)
+            if not (np.all(np.isfinite(rr)) and np.all(rr != 0)): raise FloatingPointError('P1Guide P0: non-finite or zero ratio')
+            return self.finish(X, anti, wi, bi, rr)
         Y = s[wi].copy(); q = np.arange(len(wi)); Y[q, self.BI[bi]] = s[wi, self.BJ[bi]]; Y[q, self.BJ[bi]] = s[wi, self.BI[bi]]
         l, E = self.amp(np.concatenate([s, Y])); lx, Ex = l[:B], E[:B]; ly, Ey = l[B:], E[B:]
-        fx = 1.0 + self.alpha * (Ex - self.E); fy = 1.0 + self.alpha * (Ey - self.E)
-        ph = np.exp(1j * lx.imag); cx = (self.w * ph * fx).real; cy = (self.w * np.exp(ly - lx.real[wi]) * fy).real
-        self.max_im = max(self.max_im, float(np.max(np.abs((self.w * ph * fx).imag))))
-        rr = cy / cx[wi]
+        if self.mode == 'K':
+            fx = 1.0 + self.alpha * (Ex - self.E); fy = 1.0 + self.alpha * (Ey - self.E)
+            ph = np.exp(1j * lx.imag); cx = (self.w * ph * fx).real; cy = (self.w * np.exp(ly - lx.real[wi]) * fy).real
+            self.max_im = max(self.max_im, float(np.max(np.abs((self.w * ph * fx).imag))))
+            rr = cy / cx[wi]
+        else:
+            sg = self._s; fx = np.abs(1.0 + self.alpha * (Ex - self.E)); fy = np.abs(1.0 + self.alpha * (Ey - self.E))
+            rr = sg[B:] * sg[:B][wi] * np.exp(ly.real - lx.real[wi]) * fy / fx[wi]
         if not (np.all(np.isfinite(rr)) and np.all(rr != 0)): raise FloatingPointError('P1Guide: non-finite or zero ratio')
         return self.finish(X, anti, wi, bi, rr)
 
     def stats(self):
-        return dict(n_rows=self.n_rows, n_eval=self.n_eval, n_calls=self.n_calls)
+        return dict(n_rows=self.n_rows, n_eval=self.n_eval, n_calls=self.n_calls, mode=self.mode, noise=self.noise)

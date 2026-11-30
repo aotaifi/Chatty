@@ -20,7 +20,7 @@ def load(arm, rundir):
         if not os.path.exists(d + '/E_mix.npy'): continue
         e = np.load(d + '/E_mix.npy'); b = [json.loads(l) for l in open(d + '/blocks.jsonl')]
         info = json.load(open(d + '/run_info.json')); nb = int(info.get('burn', 50)); post = b[nb:]
-        ch.append(dict(dir=d, e=e, vmix=np.array([x['vmix'] for x in post]) / N if 'vmix' in post[0] else None, elmax=np.array([x['el_max'] for x in post]) if 'el_max' in post[0] else None,
+        ch.append(dict(dir=d, e=e, vmix=np.array([x['V_mixed'] for x in post]) / N if 'V_mixed' in post[0] else None, elmax=np.array([x['el_max'] for x in post]) if 'el_max' in post[0] else None,
                        wmax=np.array([x['wmax_share'] for x in post]), elvar=np.array([x['elvar'] for x in post]), sec=float(sum(x['sec'] for x in b)), nblk=len(b)))
     return ch
 
@@ -48,7 +48,7 @@ r = arm_value(a.arm, a.rundir)
 if r is None: print(f'NO DATA for arm {a.arm} in {a.rundir}'); sys.exit(0)
 print(f'ARM {a.arm}: E/site = {r["mean"]:.7f} +- {r["err_scatter"]:.1e} (chain scatter, {r["n_chains"]} chains, post-burn blocks {r["post_burn"]}); per-chain means ' + ' '.join(f'{x:.7f}' for x in r['chain_means']))
 print('  per-chain blocked errors ' + ' '.join(f'{x:.1e}' for x in r['err_blocked']) + f' (combined {r["err_blocked_combined"]:.1e})')
-print('  quotable.py: ' + r.get('quotable_line', '(n/a)')); print('  V (violated-bond diagonal sum, mixed mean) per site: ' + str(r['V_per_site']))
+print('  quotable.py: ' + r.get('quotable_line', '(n/a)')); print('  V_mixed (violated-bond diagonal sum, MIXED estimate, walker law guide x phi not phi^2) per site: ' + str(r['V_per_site']))
 print('  heavy tail: ' + json.dumps(r.get('heavy_tail')))
 if a.arm == 'K':
     ok = True

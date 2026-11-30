@@ -3068,3 +3068,21 @@ Check (existing 6x6 exact tables, CPU, closed-form fits with the 11-19 code word
  If PASS: the same words exist at 8x8 at O(N^3) per configuration from the inverse the walker already holds; next is a paper count of that cost against one exact Lanczos step, then round 3 at 6x6.
 Not covered: 8x8; whether a network (not the cubic) is needed for round 3; the 6x6 base has backflow (tables are those of the backflow-dressed matrix at x; state in the result how they were built).
 Status: paper step DONE for 'what the missing input is and what could supply it'; data check REGISTERED, owner amp lead.
+
+PAIR-PRODUCT SUM AT 8x8: WHY 'IT STORED SO LITTLE' IS NOT ESTABLISHED, PAPER DIAGNOSIS + ARM REGISTERED (FN-lead 2026-11-30; PI: "let us do the pair product sum in parallel"; Astra solver item 1)
+Records read (PLAN_pfaffian 'R1' STORAGE FRACTION f: PAPER DIAGNOSIS', 'R1' f DIAGNOSIS RESULT', 'REMEDY PREDICTIONS', 'CLIP HELD-OUT GATE', delta_today 2026-11-18 00:14/00:30; TRIED_IDEAS P33, P37):
+ - R1' (two-PP sum, 8x8): E(R1') - E(warm) = -1.20(23)e-5/site (5.3 sigma). Called a miss against a sealed prediction of -4.6..-8.3e-5.
+ - The sealed prediction and the 'storage fraction' f (0.145 total, 0.09 bond-only) are both built on one proxy: decade-balanced rows, bond-weighted squared copy error.
+ - Clipping the log-amplitude move raised that proxy's f from -0.09 to 0.239(29) and left the energy unchanged: E(CLIP) - E(R1P) = +0.9(2.5)e-6. Registered branch 'f is not what limits the FN gain; diagnose on the rates' was deferred and never done.
+Diagnosis, as an equation: the energy change of a copy chi = T e^d is N L = l + (q - R) + ..., with weights a_xy = |H_xy| phi_x^2 T_y/T_x on violated bonds (Astra review above). The proxy differs from it in three terms:
+ (1) row weight: decade-balanced pi_i against phi_x^2. The rows the clip repaired (|d| > 0.5: 1.25% of rows, deep decades) carry almost no phi^2 weight, so the proxy moved by 0.33 and the energy by nothing. This term alone explains the clip null.
+ (2) the first-order term l is absent from the proxy; (3) the relaxation R is absent.
+ So f is not a measure of stored energy, and '0.14-0.26x' compares one proxy-calibrated number with the energy. What is NOT known: the exact gain of that round's target at 8x8 (no exact round was ever graded at 8x8). The pair-product sum may have stored a normal share of a smaller gain.
+ Not explained by this: why the sealed prediction was 4-7x high in absolute terms (G_bond carried 27-40% error by its own account; the rest is open).
+What the records do establish for this route: cost is linear in the number of components (neighbour amplitudes by fast ratios, no nested inputs); 6x6 one fresh component per round keeps ~0.49 of a round (P22, P31) and it is structure, not parameter count (P27); 8x8 one round gives a real 5 sigma gain.
+ARM REGISTERED for the 8x8 round-1 test (same code, sign, chains as K/E1/S1): S1_PP = M1 plus one fresh pair product, B = P_M1 + lam P_new (the R1' class and fit code), fitted to the SAME exact c1-only target and pool as S1, graded under frozen sgn(M1).
+ Quantity: kept share q_PP = (E_P0 - E_S1PP)/(E_P0 - E_E1), beside q of the network copy S1, both against the exact E1. First head-to-head of the two storage routes against an exact 8x8 reference.
+ Mechanism and prediction: a signed Lanczos step of a pair product is exactly a sum of 1 + 4m projected pair products (AR3, identity 1e-15), so the target lies in the span of MANY components; one fresh component can hold only part. 6x6 full-round figure 0.49. Mine: q_PP in 0.25-0.55 (55%).
+ PASS q_PP >= 0.5; KILL q_PP <= 0.2 (then one component per round is too little at 8x8 and the route needs several per round: cost count on paper before anything else). Between: report q_PP and the fit's own train curve.
+ Caveat stated in advance: S1 (network) is expected near 0.9 because c1 is an exact function of its inputs; the comparison that matters is the full round (stage 2: S against S_PP against E), and S1_PP is its cheap first leg and the validation of the PP-sum fit in the new code.
+Status: paper diagnosis DONE as far as the records reach; arm REGISTERED, owner amp lead (sizes and stages it; I read the launcher numbers before submission).

@@ -3047,3 +3047,24 @@ ASTRA AS SOLVER: THE NEIGHBOUR-INPUT PROBLEM (job cj-5002561c1ffc, gpt-6-astra x
       The guide gets magnitude nodes and E_L becomes heavy-tailed: smoke elvar ~100 vs E1's 0.002.
     Rule for E1n: s = the largest of {0.14, 0.10, 0.07, 0.05} whose smoke elvar is <= 10x E1's and whose min |u| is >= 0.1; else 0.05. Predicted loss 2c s^2: 7.4e-5 at 0.10, 3.6e-5 at 0.07, 1.9e-5 at 0.05.
   K submitted first (worker owns it); P0/E1/E1n only on K PASS. quotable.py cannot bin 65-block chains, so errors are the chain scatter (3 dof), labelled as such.
+
+FULL CONTRACTION INPUTS (WORDS TO LENGTH 4), PAPER STEP + EXISTING-DATA CHECK, REGISTERED (FN-lead 2026-11-30; PI: "yes" to starting this check; Astra solver item 2)
+Question: does the round-2 copy fail on fixed base inputs because the inputs stop at two exchanges, and do longer contraction words of the SAME base matrix close the gap at flat cost?
+Derivation:
+ [exact, Pfaffian update identity Pf(M + B C B^T)/Pf(M) = Pf(C^-1 + B^T M^-1 B)/Pf(C^-1)] For a pair product, the ratio for exchanging m disjoint bonds at x is a Pfaffian of size ~4m whose entries are contractions among the 2m touched sites only:
+   G_ab = (M^-1)_ab, R_ab = (M^-1 u_b)_a, Q_ab = u_a^T M^-1 u_b (u_a = the row of site a with its spin flipped). All three tables are N x N and come from one inverse at x.
+   The bond ratios we feed today are the entries with a, b on the SAME bond. Entries with a, b on different bonds (crossed contractions) are what a two- or four-exchange ratio needs in addition.
+ [exact, Wick expansion] A sum over k bonds of such Pfaffians, weighted by H, expands into products of closed loops; each loop is a trace of a product of masked tables (a 'word'), of length <= k. So every k-exchange sum of the base is a polynomial of degree <= k in words of length <= k,
+   up to (i) overlap terms where two bonds share a site and (ii) spin-validity masks, both again words with different masks.
+ [exact, 11-19 'WORD-MOMENT FIT'] Round 1 needs length 2; round 2's target U_2 needs base ratios up to four exchanges (two through chi_1 at the neighbours, four through f_J). The 11-19 fit stopped at length 2: q_2 0.591 (L2), 0.747 with the exact r_1* at x.
+ [what words cannot make] the kink |u(y)| at each neighbour separately (a per-neighbour absolute value is not a trace). 11-19 measured its size: adding exact r_1* at x moved q_2 by 0.16.
+ Deciding term: the share of U_2 carried by length-3 and length-4 words. Not fixed by the equations.
+Prior results: 11-19 CAPACITY CALIBRATION (cubic adequate on round 1: 0.949; round 2 0.59/0.75); 11-20 flat-cost loop (constant loss 0.5e-6 per round). 'Complete one-hop multiset / joint ratio tokens' (Astra 11-19) never run. AR3 (tied PP sum, exact but no cost gain) is a different object. No record of length-3/4 words.
+Known case (must pass before the grades count): L2 arm reproduces q_2 0.591 and CV eps2 0.181; a length-4 word built by matrix products equals the brute-force four-exchange sum on 100 random rows to 1e-9 (overlap terms included or the mismatch reported as their size). Broken: crossed entries shuffled between rows of the same decade -> the L4 gain over L2 must vanish.
+Check (existing 6x6 exact tables, CPU, closed-form fits with the 11-19 code word_moments.py / capacity_fit.py; no network, no new samples): arms L2 (known case), L3, L4, L4 + exact r_1* at x; same cubic learner, same weights, same FN grade as 11-19.
+ Quantity: q_2 (share of round 2's exact gain kept). PASS q_2(L4) >= 0.85. KILL q_2(L4 + r_1*) <= 0.65 beyond... i.e. no better than L2's 0.59-0.75 band: then reach is not the limit, the kink/overlap terms are, and the next step is on paper (how to supply |u(y)|), not more words.
+ Between: report q_2 per arm and the cost of the words per configuration.
+ Predictions (mine, written before any number): q_2(L4) >= 0.85 at 30%; q_2(L4 + r_1*) >= 0.85 at 40%; kill at 30%.
+ If PASS: the same words exist at 8x8 at O(N^3) per configuration from the inverse the walker already holds; next is a paper count of that cost against one exact Lanczos step, then round 3 at 6x6.
+Not covered: 8x8; whether a network (not the cubic) is needed for round 3; the 6x6 base has backflow (tables are those of the backflow-dressed matrix at x; state in the result how they were built).
+Status: paper step DONE for 'what the missing input is and what could supply it'; data check REGISTERED, owner amp lead.

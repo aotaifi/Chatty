@@ -2,7 +2,7 @@
 # tol_watcher.sh ARRAYJOB RUNDIR : durable watcher for the c6_tol array (start with setsid). Logs RUNDIR/logs/tol_<task>.log, task 0-4.
 # Fires on all five verdict lines, on any task FAILED line / failed final state, on disappearance (3 misses), and on a stall
 # (a RUNNING task whose log is idle > STALL s, default 1200). Last step: job_finish.sh --wake none.
-JOB=$1; RUN=$2; DELTA=${DELTA:-/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/delta_today.md}; NT=${NT:-5}; LOGP=${LOGP:-tol}; OKP='VERDICT_C6TOL_TASK DONE'; BADP='VERDICT_C6TOL_TASK FAILED'
+JOB=$1; RUN=$2; DELTA=${DELTA:-/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/delta_today.md}; NT=${NT:-5}; LOGP=${LOGP:-tol}; OKP=${OKP:-'VERDICT_C6TOL_TASK DONE'}; BADP=${BADP:-'VERDICT_C6TOL_TASK FAILED'}
 fin() { echo "$(date '+%F %T') watcher final state $1 job $JOB ($2)" > $RUN/WATCHER_VERDICT_$JOB.txt
   ${JOB_FINISH:-/project/theorie/a/A.Otaifi/tools/job_finish.sh} --run $RUN --job $JOB --state $1 --delta $DELTA --wake none >> $RUN/WATCHER_VERDICT_$JOB.txt 2>&1; exit 0; }
 miss=0

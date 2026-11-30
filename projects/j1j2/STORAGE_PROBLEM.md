@@ -3313,3 +3313,14 @@ SIGNED-COPY BOUND ON THE STORED-SIGN ARM, REGISTERED (amplitude lead 2026-11-30;
   Report the four sums exactly (the unrelaxed bound) and with the divergent terms capped at kappa w (kappa 3, 4), plus the split sign (case 3) vs amplitude (case 2).
   Known cases: copy = target gives 0; a constant factor gives 0. Broken: Born weight phi_x^2 in place of w.
   Predictions: bound >= measured (exact; a miss is a coding error). Capped sum within 3x of measured: FN-lead 50%, mine 40%.
+  SIGNED-COPY BOUND, RESULT (job 18332785; c6_signbound/result.json md5 dada31a3; signbound.py aca5264; TRIED_IDEAS S153)
+    Measured: F[b] = S round-0 E_FN alpha0 1.8950e-6, F[t] = K round-0 1.4210e-6 (own solve agrees to 2e-9); loss 0.4740e-6/site (best-alpha N gap 0.4151e-6).
+      FN-lead's '0.29e-6' is not a b-t pair (it is N_3(S) 0.9006 minus the prediction 0.61).
+    Sums (1e-6/site): kept/kept 0; viol/viol 0 (same amplitude); kept -> viol 10.268 = 4 sum w (at its floor); viol -> kept -0.0007.
+      Bound 10.267 = 21.7x measured. Capped kappa 3: 7.70 (16.2x); kappa 4: 10.27 (21.7x).
+    Known cases: copy = target / constant x target / -target give 0 bond by bond. Closed form = direct per-bond Rayleigh to 1e-25; toy 3e-15.
+    VERDICT: the bound holds (>= measured) but is TOO LOOSE (> 10x). Capped within 3x: MISSED (FN-lead 50%, mine 40%). The whole loss is sign (case 3); amplitude 0.
+    measured / (4 sum w) = 0.046: relaxation of the FN state removes ~95% of the unrelaxed sign cost.
+    Born-weight variants (registered as 'broken'): wrong-sign end phi^2 0.614, smaller end 0.553, sum n phi^2 over wrong rows 0.379, all within 1.3x of the measured 0.474; only the larger end (1503) misses.
+      The relaxed cost of a false flip looks like the wrong row's own weight, contrary to my 11-27 step (c) (neighbour weight). That step is WITHDRAWN.
+      Not registered as a test: a hint only, to be checked on other arms/rounds before it shapes the lap-2 loss.

@@ -3004,3 +3004,12 @@ Next rung (existing 6x6 tables, CPU, no network): same features as fit0 (and the
   Quantity: rho_E = L(cost-norm fit) / L(MSE fit), both FN-graded. PASS <= 0.5; KILL >= 0.8; between: report rho and the first-order share of what remains.
   Broken version: K built on the kept (non-violating) bonds instead: must NOT lower L. Prediction (mine): pass 30%, kill 40%.
 Status: paper check DONE for the question 'can the norm matter, and what decides it'. My sentence to the PI today ('never tried', '50% for a factor two') was wrong on the first count (tried for the ViT class, registered for c6) and too high on the second.
+
+COPY-CLASS FLOOR, REGISTERED (amplitude lead 2026-11-30; FN-lead's objective on top of 'FIT THE COPY IN THE NORM THE ENERGY USES?, PAPER CHECK'; PI "be ambitious and let see")
+  Question: the lowest exact FN energy any loss can reach in the flat-cost copy class at 6x6. Class: ln chi(w) = ln chi_0 + F w, F = the last hidden layer of arm C's fit0, plus a bias column; the cubic one-hop set as a second class if cheap.
+  Arms: 1 MSE head (known case 0.8202). 2 K-norm head, closed form. 3 direct exact-E_FN minimum by Hellmann-Feynman + L-BFGS from arm 1. 4 broken arm: K on the kept bonds.
+  R = (N_arm3 - 0.5943)/0.226. PASS R <= 0.5: the loss is a lever. KILL R >= 0.8: loss ideas are closed for this input class. Arm 3 may end below N(T_1) (R < 0).
+  Predictions: FN-lead R <= 0.5 at 40%, >= 0.8 at 35%; arm 2 reaches R <= 0.5 at 25%.
+    Mine: R <= 0.5 at 35%, >= 0.8 at 40%. Reason: only the last layer moves, and the review's first-order term (T is not g*) gives arm 3 a lever that MSE and K-norm cannot use. I expect arm 3 below arm 2 by >= 0.05 (60%).
+  Records: C14/E1 (direct E_FN at exact 4x4, 86%/75% of the add-on gap); C15 (sampled force at 8x8, failed). Not done at 6x6 with fixed features.
+  Limits stated in the result: last-layer features only; 6x6; one target. Worker stages it; the lead reads the launcher.

@@ -882,3 +882,7 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
 - Done-test (FN-lead): the three most-repeated test types (8x8 FN grade of a guide; 8x8 pool target build; 6x6 exact-table fit + grade), rerun end to end, >= 10x shorter in wall time from registration to verdict, with the known cases passing.
   Otherwise a table of the types that cannot reach 10x, with the reason and the factor reached. Edits on branch/worktree only; merge to the main line via FN-lead.
 - Step 1 (running): measured split of the wall time into queue, staging/transfer, compute (by part) and agent/process latency. Profilers: runs/j1j2/speed/{fn_grade,pool,grade6}; timeline: runs/j1j2/speed/timeline.md.
+- Step 1a, timeline (runs/j1j2/speed/timeline.md; 23 tests 11-16..11-29, 206 h wall):
+  compute 66% (55% without the S-amp 53 h), queue 13% (17%), failed/cancelled 14% (18%), design to submit 7% (9%), verdict to next action median 2 min.
+  Median test 6 h. Top losses: A40 queue on cip 37 h (C2's fit pended 5 h, then ran 4.5 min on the Paderborn H100); TIMEOUTs 10 h (no checkpoint, walltime misjudged); smoke/known-case failures 4.3 h.
+  Reading: "2 weeks" is chains of sequential ~6 h tests. 10x needs compute x placement x fewer failed attempts, plus running a chain's steps in parallel where the design allows.

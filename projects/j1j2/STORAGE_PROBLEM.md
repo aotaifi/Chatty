@@ -3157,3 +3157,8 @@ LOCALITY UNDER THE FROZEN sgn(M1) AT 8x8, REGISTERED (amplitude lead 2026-11-30;
     Mechanism: iid noise in the step input enters the guide's own ratios |u(y)|/|u(x)|, so the sampled FN error bar grows ~sqrt(elvar). c_8x8 cannot be graded by sampled FN with iid step noise.
     Proxy: V_mixed from K/P0/E1 (a mixed estimate, labelled so) against 6x6, plus c6_ceff (trained errors ~50x cheaper than iid).
   S1_PP GO (FN-lead): same M1 base (rb8_prod), pool, row weights and exact c1-only target as S1, so q_PP and q_S1 share E_P0 and E_E1.
+  S1 FIT, RESULT (worker; targets 18324580: 1,324,237 rows = 1M pool_s2b tail + 324,237 pool_x beta=1 bulk, bulk weight 0.72; fits 18325804/5, 55000 steps, 56.9 min A40;
+    S1/fit_lin_s1/theta_last.npy md5 fc373d91, fit_result.json re-read): held-out FN-weighted rms(r - c1) 0.00620 vs 0.04975 at r = 0, ratio 0.125 (train 0.00621).
+    Broken lin_shuf: 0.996. Still falling at 55k steps (0.262 at 27.5k), so not converged.
+    By decade: bulk (decades >= -2) rms 1.3-2.5e-3, the copy removes 85-99% of c1. Deep tail (<= -6, weight <= 0.003): about half removed. Same pattern as 6x6 (cancellation rows).
+    Known case (hand-set weights, 3.2e-12) was checked on the old tail-only rows; the c1 code path is unchanged. The FN grade of S1 waits for K PASS.

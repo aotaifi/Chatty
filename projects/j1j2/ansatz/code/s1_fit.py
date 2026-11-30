@@ -29,23 +29,24 @@ lr_d = jnp.asarray(np.load(f'{T}/lr.npy', mmap_mode='r')[:], jnp.float32); sg_d 
 c1_d = jnp.asarray(c1, jnp.float32); smap_d = jnp.asarray(smap, jnp.int32); cdf = jnp.asarray(np.cumsum(Wtr) / Wtr.sum(), jnp.float64)
 ho_idx = np.nonzero(ho)[0]; Who_ho = Who[ho_idx]; ho_idx_d = jnp.asarray(ho_idx, jnp.int32)
 model = S.RatNet8(dt=jnp.float32); theta, unravel = S.init_flat(model, net_seed); npar = int(theta.size); log(f'PROGRESS params {npar}')
-def r_rows(th, idx):
-    src = smap_d[idx]; return model.apply({'params': unravel(th)}, S.features(lr_d[src], sg_d[src], S.bits_pm(wd_d[src]), jnp.float32))
+def r_rows(th, idx, D):
+    lr_, sg_, wd_, smap_ = D; src = smap_[idx]; return model.apply({'params': unravel(th)}, S.features(lr_[src], sg_[src], S.bits_pm(wd_[src]), jnp.float32))
+DATA = (lr_d, sg_d, wd_d, smap_d)      # passed as ARGUMENTS (closing over them embeds 1.4 GB constants in the jit: host OOM)
 @jax.jit
-def step_fn(th, m, v, t, key):
-    key, k = jax.random.split(key); idx = jnp.minimum(jnp.searchsorted(cdf, jax.random.uniform(k, (mb,), jnp.float64)), n - 1)
-    loss, g = jax.value_and_grad(lambda q: jnp.mean((r_rows(q, idx) - c1_d[idx]) ** 2))(th)
+def step_fn(th, m, v, t, key, D, cdf_, c1_):
+    key, k = jax.random.split(key); idx = jnp.minimum(jnp.searchsorted(cdf_, jax.random.uniform(k, (mb,), jnp.float64)), n - 1)
+    loss, g = jax.value_and_grad(lambda q: jnp.mean((r_rows(q, idx, D) - c1_[idx]) ** 2))(th)
     gn = jnp.sqrt(jnp.sum(g ** 2)); g = g * jnp.minimum(1.0, clipn / (gn + 1e-12))
     lr_t = lr0 * jnp.where(t < wu, (t + 1) / wu, endf + (1 - endf) * 0.5 * (1 + jnp.cos(jnp.pi * (t - wu) / jnp.maximum(1, steps - wu))))
     m = 0.9 * m + 0.1 * g; v = 0.999 * v + 0.001 * g ** 2; mh = m / (1 - 0.9 ** (t + 1)); vh = v / (1 - 0.999 ** (t + 1))
     return th - lr_t * mh / (jnp.sqrt(vh) + 1e-8), m, v, key, loss, gn
 @jax.jit
-def r_chunk(th, idx): return r_rows(th, idx)
+def r_chunk(th, idx, D): return r_rows(th, idx, D)
 def r_all_rows(th, idx_all, ch=4096):
     out = []
     for i in range(0, len(idx_all), ch):
         q = idx_all[i:i + ch]; k = len(q); q = np.concatenate([q, np.repeat(q[:1], ch - k)]) if k < ch else q
-        out.append(np.asarray(r_chunk(th, jnp.asarray(q, jnp.int32)))[:k])
+        out.append(np.asarray(r_chunk(th, jnp.asarray(q, jnp.int32), DATA))[:k])
     return np.concatenate(out).astype(np.float64)
 def ho_metrics(th):
     r = r_all_rows(th, ho_idx); e = r - c1[ho_idx]; rms = float(np.sqrt(np.sum(Who_ho * e ** 2))); base = float(np.sqrt(np.sum(Who_ho * c1[ho_idx] ** 2)))
@@ -56,7 +57,7 @@ if os.path.exists(f'{OUT}/ckpt.npz'):
 rms0, base0, _ = ho_metrics(theta); log(f'HO step {t_start} rms_w_ho {rms0:.6f} (r = c1 baseline {base0:.6f})'); curve = [(t_start, rms0)]
 tl = time.time(); acc = []; secs = []
 for t in range(t_start, steps):
-    theta, m, v, key, loss, gn = step_fn(theta, m, v, jnp.asarray(t, jnp.int32), key); acc.append(loss)
+    theta, m, v, key, loss, gn = step_fn(theta, m, v, jnp.asarray(t, jnp.int32), key, DATA, cdf, c1_d); acc.append(loss)
     if (t + 1) % 100 == 0:
         la = float(np.mean([float(a) for a in acc])); acc = []; dt = (time.time() - tl) / 100; tl = time.time(); secs.append(dt)
         log(f'PROGRESS step {t + 1}/{steps} train_loss {la:.4e} gnorm {float(gn):.3e} s/step {dt:.4f}')

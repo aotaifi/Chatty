@@ -3196,3 +3196,14 @@ EXACT-GS SIGN LOCALITY, REGISTERED (amplitude lead 2026-11-30; PI hypothesis via
       Predictions: FN-lead's 'flips decay' (55%) is partly right (they decay, then plateau); pass 35% MISSED. Mine, pass 30% MISSED.
     Reading: sgn(M1) carries the same far-flip pattern as the exact 6x6 sign (unweighted 0.19/0.12/0.08 there), so the inner-sum locality shortcut is closed at 8x8 too.
       Not computed at 8x8: bond-weighted flips (6x6 exact: 0.134 -> 0.021 by d = 5), trimmed or median remainders.
+
+EXACT f_J-ONLY ROUND (EJ), REGISTERED (amplitude lead 2026-11-30; FN-lead's arm; size before submission)
+  Question: the kept share of the November pair-product copy B_1 (TRIED_IDEAS P29). B_1 was fitted to T_1 = sgn(M1)|B_0| e^{4 f_J[B_0]}, but T_1's own bare energy was never measured.
+  Arms (stage-1 code, sgn(M1), 4 chains): EJ4 = sgn(M1)|B_0| e^{4 f_J[B_0]}; EJ13 = the same at c = 1.3; B1 = theta_tail regraded bare in the SAME code family (grade_pp.py).
+    P29's -0.498803(32) came from grade_bare.py at M 1024. Mixing codes is the 11-09 caveat, so it is not used.
+  q_B1 = (E_P0 - E_B1)/(E_P0 - E_EJ4).
+  Cost [counting]: f_J[B_0](x) needs only B_0's one-swap ratios at x, one lemma call. A walker step is the same 1 + z ~145 calls as P0/E1, so ~1.3 H100-h per arm (FN-lead's count: confirmed).
+  Known cases: c = 0 reproduces P0; EJ4's ln|guide| equals pool_s2b's stored lnT_x (ties EJ to B_1's target); B1 via grade_pp matches grade_bare's magnitudes.
+  Predictions: FN-lead, E_P0 - E_EJ4 = 0.6-1.2e-4/site (50%), so kept 0.4-0.8. Mine, 0.6-1.0e-4 (50%), kept 0.5-0.8.
+  Branches (FN-lead): gain <= 6e-5 -> B_1 kept >= 0.8, no storage problem for the PP route at round 1; gain >= 2e-4 -> kept <= 0.25, and S1_PP decides.
+  Base: rb8_prod B_0 = M1, the same as P29.

@@ -3029,3 +3029,4 @@ ASTRA REVIEW of 'FIT THE COPY IN THE NORM THE ENERGY USES?' (job cj-3fad6bf0333c
     'the exact sign blocks 44% of bonds, so V_w is frustration-dominated': that is an unweighted count. The O(1-3) ratio for V_w(8x8)/V_w(6x6) stays a conjecture.
     COPY-CLASS FLOOR: arms 2 (q = d^T K d, no 1/2) and 4 are comparators only. Arm 4 lowered the true loss in 63/64 of Astra's toys, so it is not a control.
       The real controls for arm 3: HF gradient vs finite differences; a target inside the span gives zero loss; a sign-flipped gradient fails the FD check. Results are reported as signed N values.
+  WITHDRAWN (FN-lead/PI 2026-11-30): the records already answer it (c6_cap, PRE-CORRECTED REFIT, CAPACITY CALIBRATION, 11-28: the lever is the inputs); a pass would lead only to C15's sampled force. Not run.

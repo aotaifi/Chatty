@@ -636,3 +636,31 @@ Not covered: kinks where u(x) = 0; the round of the design uses f_J on the Lancz
 Next rung, numbers written first: (i) 6x6 exact table, seconds with the GPU grader: F[chi_0 |u| e^{c f_J[chi_0]}] at best (alpha, c), against Lanczos only 0.7357 and the full round 0.5943. Prediction: it keeps >= 0.85 of the full round's extra gain (0.7357 -> 0.5943), i.e. <= 0.615 (60%, from the 0.946 of (b)). Kill: >= 0.70.
  (ii) 8x8 arm Eb: the same guide on B_0, exact, beside E1 and EJ. Prediction: E_Eb - E_E1 = -(2 to 4)e-5/site (50%; from P29's stored 1.55(56)e-5 at a kept share below one). Kill: within 1e-5 of E1.
 Status: paper check DONE (derivation, toy check with a broken version, records searched). Confidence in (1) 99%, (3) 90% away from kinks.
+
+## 2026-11-30 WHAT A SIGNED COPY MUST GET RIGHT: THE COST OF A COPY ERROR, SIGN AND AMPLITUDE TOGETHER (FN-lead, paper; PI: "do that on paper now")
+Question: the copy from lap 2 on stores sign and amplitude in one signed pair-product sum b(x), fitted to the signed target t(x). Which errors cost fixed-node energy, with what weight, and does a fit of the amplitude alone see the flips?
+Setting: for a signed guide psi a bond (x,y) is KEPT if psi_x H_xy psi_y < 0 and VIOLATING otherwise; H_FN[psi] keeps the off-diagonal on kept bonds and puts |H_xy| |psi_y/psi_x| on the diagonal at x (and the mirror at y) on violating ones. F[psi] = lowest eigenvalue. phi = |ground state of H_FN[t]|. r_t = |t_y/t_x|, r_b = |b_y/b_x|.
+Derivation [exact; Rayleigh-Ritz on H_FN[b] with the ground state of H_FN[t] as trial; ten Haaf PRB 51, 13039 for the form of H_FN]: H_FN[b] - H_FN[t] is a sum over bonds, four cases:
+ (kept in t, kept in b)            0
+ (violating in t, violating in b)  |H| [ (r_b - r_t) phi_x^2 + (1/r_b - 1/r_t) phi_y^2 ]
+ (kept in t, VIOLATING in b)       |H| ( sqrt(r_b) phi_x + phi_y / sqrt(r_b) )^2   >= 4 |H| phi_x phi_y
+ (violating in t, KEPT in b)      -|H| ( sqrt(r_t) phi_x - phi_y / sqrt(r_t) )^2   <= 0
+ F[b] - F[t] <= sum of these over all bonds. No expansion, valid for any size of error and any number of sign changes.
+ At the self-consistent point phi_y/phi_x = r_t, with lam = ln(r_b/r_t) and w = |H_xy| phi_x phi_y:  0 ;  4 w sinh^2(lam/2) ;  4 w cosh^2(lam/2) ;  0.
+Checked: 300 random instances (24 states, random signs, absolute and relative errors up to order one; 128 with sign changes): bound never violated; the closed forms equal the direct Rayleigh quotient to 3e-14; broken version (sign of the fourth case flipped) fails in 127. Script docs/theory/checks/2026-11-30_signed_copy_bound.py. Limits: b = t gives 0; b = const x t gives 0; sign frozen reduces to the 11-18 bound. Confidence 97%.
+What it says, term by term:
+ 1. The weight of every term is w = |H_xy| phi_x phi_y: LINEAR in the amplitude of each end, not its square. A configuration with amplitude 1e-3 of typical, bonded to typical neighbours, weighs 1e-3, not 1e-6. This is the 11-27 result 'cost of one wrong row = 4 sum_y |H| a_x a_y' (D1), now as a bound per bond.
+ 2. A bond the copy turns from kept to violating costs AT LEAST 4 w, however accurate the amplitudes: first order, one-sided, no cancellation. A wrong sign on configuration x does this to every bond of x that the target keeps.
+ 3. A bond the copy turns from violating to kept costs nothing in this bound. So the costs are asymmetric: creating a violation the target does not have is expensive, removing one is free.
+ 4. On bonds violating in both, only the RATIO across the bond matters (lam), quadratically: the amplitude part already on record.
+ 5. On bonds kept in both, nothing matters: errors there only change the variance.
+Does the present fit see the flips? NO. The pair-product fits so far (R1', S1_PP) use the log-ratio across blocked bonds with the sign frozen from outside: that is case 'violating in both' only. A copy trained that way has no term for cases three and four. For lap 2 it would ignore the flips exactly as the PI fears.
+What the lap-2 copy must use (specification, not yet a tested recipe):
+ - bonds drawn where the energy weighs them: x from the walkers, partner y along its bonds in proportion to |H_xy| phi_y/phi_x (as the old cx_c1fit bond term did); never Born weight on configurations;
+ - on each drawn bond, the signed ratio of the copy against the signed ratio of the target: ratio error where both violate; a one-sided penalty of at least 4 per unit weight where the copy violates and the target keeps; nothing where both keep;
+ - the unbounded parts (a ratio passing through zero) capped at the relaxed cost of a walled configuration, ~3 to 4 per unit weight (11-27 'after the FN state relaxes ... ~3 sum |H| a_x a_y'); the cap is an approximation, the bound is not;
+ - because the model is a signed linear combination, the signed ratio is smooth through a sign change of b, so the penalty has a gradient that pushes a wrongly signed configuration back through zero.
+ - per lap, on held-out walker bonds: the four sums themselves = the predicted copy loss in energy units, split into 'amplitude' (case two) and 'sign' (case three). This is the number that says whether the flips were stored.
+Not covered: the bound uses the unrelaxed phi, so it overestimates near walls (hence the cap); it bounds the loss against the target, not the gain of the flip itself; whether a pair-product sum can reach low values of the sign term is a capacity question the equations do not answer.
+Existing-data check that can fail (6x6 exact tables, CPU; numbers on record): the stored-sign arm of 11-27 (cycle2_ssign, sign copy with wrong weight 5.74e-7, exact amplitudes) lost 0.29e-6/site against its prediction. Evaluate the four sums for that copy against its target: the bound must be >= the measured loss and, with the cap, within a factor 3 of it. If the capped sum is below the measured loss, the cap is wrong; if it is 10x above, the bound is too loose to guide a fit.
+Status: paper check DONE for 'which errors cost and with what weight'. The loss as a training recipe is a specification; its first test is the check above.

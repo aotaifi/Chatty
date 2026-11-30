@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""s1_analyze.py: gate/readout of the 8x8 stage-1 arms (K, P0, E1, E1n).  usage: s1_analyze.py ARM RUNDIR [--root /project/.../r8x8_stage1]
+"""s1_analyze.py: gate/readout of the 8x8 stage-1 arms (K, P0, E1, E1n, S1).  usage: s1_analyze.py ARM RUNDIR [--root /project/.../r8x8_stage1]
 ARM RUNDIR/out/<ARM>_k/{blocks.jsonl,E_mix.npy,run_info.json}, k = 0..3, 4 chains x (50 burn + 65 post-burn) blocks, M 256.
 Per arm: chain means of E_mix/site (post-burn), error = chain scatter std(ddof=1)/sqrt(n) of the chain means (3 dof; t_3 = 3.18 for 95%), per-chain blocked error (tools/quotable.py series_chain) next to it,
  quotable.py 'series' verdict line quoted verbatim (65 blocks may be NOT QUOTABLE: the quoted error is then the chain scatter, labelled), heavy-tail line (max E_L/site over all blocks, top weight share), V = violated-bond diagonal mixed mean per site.
@@ -57,13 +57,17 @@ if a.arm == 'K':
         print(f'GATE_{k}: K - ({ref}) = {d:+.2e}, sigma_combined {sc:.1e} ({d / sc:+.2f} sigma): {"PASS" if p else "FAIL"}')
     print('K GATE ' + ('PASS: E1/P0 may run' if ok else 'FAIL: E1/P0 do not run; diagnose the code first'))
 else:
-    by = {x: arm_value(x, f'{a.root}/{x}') for x in ('P0', 'E1', 'E1n')}
+    by = {x: arm_value(x, f'{a.root}/{x}') for x in ('P0', 'E1', 'E1n', 'S1')}
     for x, v in by.items():
         if v: print(f'  [{x}] {v["mean"]:.7f} +- {v["err_scatter"]:.1e}')
     if by['P0'] and by['E1']:
         g = by['P0']['mean'] - by['E1']['mean']; e = float(np.hypot(by['P0']['err_scatter'], by['E1']['err_scatter'])); print(f'  GAIN G = E(P0) - E(E1) = {g:.3e} +- {e:.1e} per site ({g / e:.1f} sigma); prediction 1.3e-4 (0.9-1.8e-4)')
     if by['E1n'] and by['E1']:
         l = by['E1n']['mean'] - by['E1']['mean']; e = float(np.hypot(by['E1n']['err_scatter'], by['E1']['err_scatter'])); print(f'  LOSS E(E1n) - E(E1) = {l:.3e} +- {e:.1e} per site ({l / e:.1f} sigma); prediction c s^2 ~ 7e-5 (6e-5..1.4e-4)')
+    if by['S1'] and by['P0'] and by['E1']:
+        g = by['P0']['mean'] - by['E1']['mean']; ge = float(np.hypot(by['P0']['err_scatter'], by['E1']['err_scatter'])); gs = by['P0']['mean'] - by['S1']['mean']; gse = float(np.hypot(by['P0']['err_scatter'], by['S1']['err_scatter']))
+        q = gs / g; qe = float(abs(q) * np.hypot(gse / gs, ge / g)) if gs != 0 else float('nan'); l = by['S1']['mean'] - by['E1']['mean']; le = float(np.hypot(by['S1']['err_scatter'], by['E1']['err_scatter']))
+        print(f'  S1 kept share q = (E(P0) - E(S1))/G = {q:.3f} +- {qe:.3f} (gain of S1 {gs:.3e} +- {gse:.1e}; G {g:.3e} +- {ge:.1e}); S1 loss E(S1) - E(E1) = {l:.3e} +- {le:.1e} per site ({l / le:.1f} sigma); prediction q 0.93 (0.88-0.98); branches q >= 0.9 ask for stage 2, 0.75-0.9 diagnose fit quality, < 0.75 pipeline bug or kink')
 if a.arm != 'K':
     print(f'VERDICT arm {a.arm}: E/site = {r["mean"]:.7f} +- {r["err_scatter"]:.1e} (chain scatter, {r["n_chains"]} chains); readout only, the lead reads the gain/loss lines above')
 json.dump(r, open(f'{a.rundir}/analysis_{a.arm}.json', 'w'), indent=1)

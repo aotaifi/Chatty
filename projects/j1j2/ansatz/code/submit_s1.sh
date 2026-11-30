@@ -3,11 +3,11 @@
 # NOT RUN by the worker that wrote it (brief: stop before submitting).  E1/P0/E1n only after the K gate PASSES (see K/ANALYSIS_BRIEF.md).
 set -euo pipefail
 ARM=$1; TIME=$2; QOS=${3:-express_hpcalot}
-C=/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code; RUNS=/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1; R=/scratch/hpc-prf-ppdmrg/hpcalot/r8x8_s1; LOC=$RUNS/$ARM
+C=/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code; RUNS=/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1; R=/scratch/hpc-prf-ppdmrg/hpcalot/r8x8_s1; LOC=$RUNS/$ARM; LAUNCH=grade_s1.sbatch; [ "$ARM" = S1 ] && LAUNCH=grade_s1_s1.sbatch
 DELTA=/project/theorie/a/A.Otaifi/j1j2/repo/delta_today.md; SSHO="ssh -o BatchMode=yes -o HostName=login4"
 [ -f $LOC/ANALYSIS_BRIEF.md ] || { echo no brief; exit 1; }; [ -e $LOC/job_id.txt ] && { echo already submitted; exit 1; }
 W=$(grep -m1 '^WALLTIME:' $LOC/ANALYSIS_BRIEF.md | awk '{print $2}'); [ "$W" = "$TIME" ] || { echo "TIME $TIME != brief WALLTIME $W"; exit 1; }
-OUTL=$($SSHO paderborn "export PATH=/opt/software/slurm/25.11.8-1/bin:\$PATH; mkdir -p $R/run_$ARM; sbatch --parsable --no-requeue --qos=$QOS --time=$TIME --job-name=r8s1_$ARM --output=$R/run_$ARM/slurm-%j.out $R/grade_s1.sbatch $ARM" 2>/dev/null)
+OUTL=$($SSHO paderborn "export PATH=/opt/software/slurm/25.11.8-1/bin:\$PATH; mkdir -p $R/run_$ARM; sbatch --parsable --no-requeue --qos=$QOS --time=$TIME --job-name=r8s1_$ARM --output=$R/run_$ARM/slurm-%j.out $R/$LAUNCH $ARM" 2>/dev/null)
 JOB=${OUTL%%;*}; [[ "$JOB" =~ ^[0-9]+$ ]] || { echo "sbatch failed: $OUTL"; exit 1; }
 echo $JOB > $LOC/job_id.txt; echo "$(date '+%Y-%m-%d %H:%M') $JOB paderborn r8x8_stage1 $ARM qos $QOS time $TIME" >> $RUNS/JOB_IDS.txt
 STATE_CMD="bash $C/state_pdb.sh $JOB" \

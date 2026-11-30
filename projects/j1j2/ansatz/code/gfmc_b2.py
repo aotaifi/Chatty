@@ -94,10 +94,17 @@ class P1Guide(GuideBase):
              ratio psi(y)/psi(x) = s(x) s(y) exp(Re lnB(y) - Re lnB(x)) |f(y)|/|f(x)|, s(y) from y's own lnB.  No c2 term.
       'E1n': E1 with the step input noisy: inside E_L only, |g(z_b)/g(z)| -> |r_b| exp(noise (eta(z_b) - eta(z))), i.e. sigma(z) = ln|B(z)| + noise eta(z); outer |B(x)| unchanged.
              eta(z) = eta_of_word(word(z)) deterministic N(0,1) (splitmix64 + Box-Muller, see eta_of_word), z_b = z with bond b swapped (word ^ (2^i + 2^j)).
+      'S1' : the stored copy of E1 (s1_8x8_lib.S1Copy, ratnet class 'lse_lin'):  psi(z) = s(z) |B(z)| exp(r(z)),  s = sgn(M1) as P0/E1 (the same jitted parts(), sx),
+             r(z) = S1Copy.r_from_lemma(z, lnB(z), r_b(z)) from the SAME one-swap lemma call that E1 makes at z (x and every one-swap endpoint y_b; no extra lemma call).
+             ratio psi(y)/psi(x) = s(x) s(y) exp(Re lnB(y) - Re lnB(x) + r(y) - r(x)).  r == 0 is P0; r = ln|u| (the class's hand-set exact weights) is E1.  Needs s1_theta (path) or s1 (an S1Copy-like object).
     alpha, E, w as for K.  broken (TEST ONLY): 'alpha_zero' (alpha -> 0), 'alpha_flip' (alpha -> -alpha)."""
-    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0):
-        assert mode in ('K', 'P0', 'E1', 'E1n'), mode
-        self.mode = mode; self.noise = float(noise)
+    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None):
+        assert mode in ('K', 'P0', 'E1', 'E1n', 'S1'), mode
+        self.mode = mode; self.noise = float(noise); self.s1 = None; self.s1_time = 0.0; self.max_abs_r = 0.0
+        if mode == 'S1':
+            import s1_8x8_lib as S1L
+            self.s1 = s1 if s1 is not None else S1L.S1Copy(s1_theta, params=params, **({} if s1_consts is None else dict(consts=s1_consts)))
+            assert abs(self.s1.alpha - float(alpha)) == 0 and abs(self.s1.E - float(E)) == 0 and abs(self.s1.w - complex(w)) == 0, 'S1Copy consts differ from the guide consts'
         self.p = params.cast(dtype); lat = params.lat; self.lat = lat; self.N = lat.N; self.NB = lat.NB
         self.BI = np.asarray(lat.BI); self.BJ = np.asarray(lat.BJ); self.JB = np.asarray(lat.JB, float)
         self.alpha = 0.0 if broken == 'alpha_zero' else (-float(alpha) if broken == 'alpha_flip' else float(alpha))
@@ -136,6 +143,12 @@ class P1Guide(GuideBase):
             lB, r, sx, sy = parts(p, z)
             return lB, sx, sy * jnp.abs(r)
         self._sgr = sgr
+
+        @jax.jit
+        def lem(p, z):
+            lB, r, sx, sy = parts(p, z)
+            return lB, r, sx
+        self._lem = lem
         self.n_rows = 0; self.n_eval = 0; self.n_calls = 0; self.max_im = 0.0; self._s = None; self.min_abs_u = np.inf
 
     def _chunks(self, Z, fn, nout):
@@ -153,6 +166,10 @@ class P1Guide(GuideBase):
             L, E = self._chunks(Z, self._el, 2); return L, E
         if self.mode == 'P0':
             L, sx, sr = self._chunks(Z, self._sgr, 3); self._s = sx; self._sr = sr; return L, np.zeros(len(Z))
+        if self.mode == 'S1':
+            L, R, sx = self._chunks(Z, self._lem, 3); self._s = sx; t0 = time.time()
+            self._r = self.s1.r_from_lemma(np.asarray(Z, np.float64), L, R); self.s1_time += time.time() - t0; self.max_abs_r = max(self.max_abs_r, float(np.max(np.abs(self._r))))
+            return L, np.zeros(len(Z))
         L, E, sx = self._chunks(Z, self._elg, 3); self._s = sx; return L, E
 
     def values(self, Z):
@@ -161,6 +178,7 @@ class P1Guide(GuideBase):
         if self.mode == 'K':
             cx = (self.w * np.exp(1j * l.imag) * (1.0 + self.alpha * (E - self.E))).real
             return dict(lnB=l, EL=E, sign=np.where(cx >= 0, 1.0, -1.0), logabs=l.real + np.log(np.abs(cx)))
+        if self.mode == 'S1': la = l.real + self._r; return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=la, r=self._r.copy())
         la = l.real + (np.log(np.abs(1.0 + self.alpha * (E - self.E))) if self.mode != 'P0' else 0.0)
         return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=la)
 
@@ -179,6 +197,9 @@ class P1Guide(GuideBase):
             ph = np.exp(1j * lx.imag); cx = (self.w * ph * fx).real; cy = (self.w * np.exp(ly - lx.real[wi]) * fy).real
             self.max_im = max(self.max_im, float(np.max(np.abs((self.w * ph * fx).imag))))
             rr = cy / cx[wi]
+        elif self.mode == 'S1':
+            sg = self._s; rx, ry = self._r[:B], self._r[B:]
+            rr = sg[B:] * sg[:B][wi] * np.exp(ly.real - lx.real[wi] + ry - rx[wi])
         else:
             sg = self._s; fx = np.abs(1.0 + self.alpha * (Ex - self.E)); fy = np.abs(1.0 + self.alpha * (Ey - self.E))
             self.min_abs_u = min(self.min_abs_u, float(fx.min()), float(fy.min()) if len(fy) else np.inf)   # min |u| = min |1 + alpha (E_L - E)| over visited x and one-swap rows
@@ -187,4 +208,4 @@ class P1Guide(GuideBase):
         return self.finish(X, anti, wi, bi, rr)
 
     def stats(self):
-        return dict(n_rows=self.n_rows, n_eval=self.n_eval, n_calls=self.n_calls, mode=self.mode, noise=self.noise, min_abs_u=float(self.min_abs_u))
+        return dict(n_rows=self.n_rows, n_eval=self.n_eval, n_calls=self.n_calls, mode=self.mode, noise=self.noise, min_abs_u=float(self.min_abs_u), s1_net_sec=float(self.s1_time), max_abs_r=float(self.max_abs_r))

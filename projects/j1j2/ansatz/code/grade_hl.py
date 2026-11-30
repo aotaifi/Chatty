@@ -1,4 +1,4 @@
-"""STAGE-1 EXTENSION (8x8 round 1, 2026-11-30): --mode {K,P0,E1,E1n} (gfmc_b2.P1Guide), per-block V mixed mean (violated-bond diagonal sum) and E_L histogram/max in block(). Mode K = the unmodified grade_hl.py arm-B guide.
+"""STAGE-1 EXTENSION (8x8 round 1, 2026-11-30): --mode {K,P0,E1,E1n,S1} (S1: + --theta, the stored copy s1_8x8_lib.S1Copy of E1) (gfmc_b2.P1Guide), per-block V mixed mean (violated-bond diagonal sum) and E_L histogram/max in block(). Mode K = the unmodified grade_hl.py arm-B guide.
 grade_hl.py: HEADLINE (PLAN_pfaffian.md "HEADLINE PROPOSAL") = COPY of grade_p1.py (sha d5c81639) with ONLY build_guide/--net changed: --net B0 = R0's guide (rb8_prod, P1Guide, M1 alpha/E/w), --net B1 = the SAME P1GuideRec on the PP2 of theta_tail (grade_bare.theta_to_pp2, sha cbeecc75), M1 alpha/E/w. Original docstring follows.
 grade_p1.py: R0 check of PLAN_pfaffian.md ("M1's p=1 reproduced through the new evaluator"): FN-GFMC with the P1 guide of B_0 = rb8_prod through gfmc_b2.P1Guide
 (the branch-2 evaluator, pp2_lemma._one_j; M1's RBMPPGuideG pipeline with the network swapped), alpha, E, w = M1's p=1 constants (gfmc_aug8.m1_consts() = consts.json).
@@ -90,16 +90,18 @@ class P1GuideRec(G2.P1Guide):
         out = super().rows(X); self.last_lb = 2.0 * np.real(self._lx[:X.shape[0]]); return out
 
 
-def build_guide(net, wchunk, dtype='f64', mode='K', noise=0.0, broken=None):
-    assert net in ('B0', 'B1'); assert mode == 'K' or net == 'B0', 'modes P0/E1/E1n freeze the sign of B_0 = rb8_prod = sgn(M1): net B0 only'
+def build_guide(net, wchunk, dtype='f64', mode='K', noise=0.0, broken=None, theta=None, s1=None):
+    assert net in ('B0', 'B1'); assert mode == 'K' or net == 'B0', 'modes P0/E1/E1n/S1 freeze the sign of B_0 = rb8_prod = sgn(M1): net B0 only'
+    assert mode != 'S1' or (theta is not None or s1 is not None), 'mode S1 needs --theta (the S1 fit theta_last.npy)'
     import grade_bare as GB
     if net == 'B0':
         p0 = PL.PP2.from_rbmpp_npz(G8.PROD8); assert sha(G8.PROD8) == G8.PROD8_SHA; pj, psha = G8.PROD8, G8.PROD8_SHA
     else:
         p0 = GB.theta_to_pp2(); pj, psha = GB.THETA_TAIL, GB.THETA_TAIL_SHA         # asserts the sha cbeecc75
     al, E, w = G8.m1_consts()
-    return P1GuideRec(p0, al, E, w, chunk=wchunk, dtype=dtype, mode=mode, noise=noise, broken=broken), dict(net=net, mode=mode, noise=noise, params=pj, params_sha256=psha, alpha=al, E=E, w=[w.real, w.imag], consts=G8.M1CONSTS,
-                                                                  consts_sha256=sha(G8.M1CONSTS))
+    inf = dict(net=net, mode=mode, noise=noise, params=pj, params_sha256=psha, alpha=al, E=E, w=[w.real, w.imag], consts=G8.M1CONSTS, consts_sha256=sha(G8.M1CONSTS))
+    if mode == 'S1' and theta is not None: inf.update(theta=theta, theta_sha256=sha(theta), theta_md5=hashlib.md5(open(theta, 'rb').read()).hexdigest())
+    return P1GuideRec(p0, al, E, w, chunk=wchunk, dtype=dtype, mode=mode, noise=noise, broken=broken, s1_theta=theta, s1=s1, s1_consts=G8.M1CONSTS if mode == 'S1' else None), inf
 
 
 def parse(argv=None):
@@ -107,7 +109,8 @@ def parse(argv=None):
     ap.add_argument('out'); ap.add_argument('--net', required=True, choices=['B0', 'B1']); ap.add_argument('--M', type=int, default=1024); ap.add_argument('--dtau', type=float, default=0.1)
     ap.add_argument('--blocks', type=int, default=100); ap.add_argument('--burn', type=int, default=0); ap.add_argument('--seed', type=int, default=1); ap.add_argument('--X0', required=True)
     ap.add_argument('--maxsec', type=float, default=1e18); ap.add_argument('--wchunk', type=int, default=128)
-    ap.add_argument('--mode', default='K', choices=['K', 'P0', 'E1', 'E1n']); ap.add_argument('--noise', type=float, default=0.0)
+    ap.add_argument('--mode', default='K', choices=['K', 'P0', 'E1', 'E1n', 'S1']); ap.add_argument('--noise', type=float, default=0.0)
+    ap.add_argument('--theta', default=None, help='mode S1: theta_last.npy of the S1 fit (s1_8x8_lib.S1Copy)')
     return ap.parse_args(argv)
 
 
@@ -118,10 +121,10 @@ def main(argv=None):
         line = f'{time.strftime("%Y-%m-%dT%H:%M:%S")} PROGRESS {msg}'; print(line, flush=True); open(prog, 'a').write(line + '\n')
     import jax
     if 'cuda' not in str(jax.devices()[0]).lower() and not os.environ.get('G8_ALLOW_CPU'): sys.exit('grade_bare: no CUDA device (%s); set G8_ALLOW_CPU=1 for CPU' % jax.devices()[0])
-    G8.patch_timers(); g, info = build_guide(a.net, a.wchunk, mode=a.mode, noise=a.noise)
+    G8.patch_timers(); g, info = build_guide(a.net, a.wchunk, mode=a.mode, noise=a.noise, theta=a.theta)
     info.update(sys=8, arm='p1_guide_' + a.net + ('' if a.mode == 'K' else '_' + a.mode), p=1, M=a.M, dtau=a.dtau, seed=a.seed, wchunk=a.wchunk, burn=a.burn, MED=MED, X0=a.X0, X0_sha256=sha(a.X0),
                 label='HEADLINE (PLAN_pfaffian.md): B_k + p=1, M1 alpha/E/w', device=str(jax.devices()[0]), jax=jax.__version__,
-                code_sha256={f: sha(os.path.join(HERE, f)) for f in ('grade_hl.py', 'grade_bare.py', 'gfmc_b2.py', 'gfmc_aug8.py', 'gfmc_aug.py', 'pp2_lemma.py')},
+                code_sha256={f: sha(os.path.join(HERE, f)) for f in ('grade_hl.py', 'grade_bare.py', 'gfmc_b2.py', 'gfmc_aug8.py', 'gfmc_aug.py', 'pp2_lemma.py') + (('s1_8x8_lib.py', 's1_weights.py') if a.mode == 'S1' else ())},
                 gfmc_fn_lib_sha256=sha(sys.modules['gfmc_fn_lib'].__file__))
     X0 = np.load(a.X0).astype(np.int8)[:a.M]; assert X0.shape == (a.M, 64), X0.shape
     G8.GFMC = GFMCRec                                       # run_chain(...) builds its walker object from this name

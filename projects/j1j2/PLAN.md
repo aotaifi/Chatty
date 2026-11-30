@@ -933,3 +933,12 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
       The Paderborn copies 4513974 / 4519059 stay queued as backups; their cost lands after the window clears.
     (3) Once back on cont, spend Paderborn H100 on what only it carries (the complete-loop rounds and the final grade, ~70 H100-h), spread over weeks rather than in one burst. Keep a running 30-day GPU-h total in this file.
     (4) Open: the usage thresholds (Paderborn docs or a support question) and whether a contingent increase via the normal project-extension process is wanted (PI's call).
+- IN-RUN STOPPING, RESULT (worker; ansatz/code/stop_rule.py 1096aa4; runs/j1j2/speed/stop_rule/{INTEGRATION.md,time_saved.py}; replay on saved traces only):
+  FN grade: every 5 blocks after the floor, error = max(chain scatter over >= 4 chains, per-chain blocking). Stop when error <= bar, no half-vs-half drift > 3 sigma, two consecutive checks; never reads the energy value.
+    Replay 8x8: at bar 1e-5 prodA stops at 85/310 blocks, prodBx at 130/310, values within 1.5 and 0.8 x their error. At bar 5e-6: 205 and 280.
+    Floor raised from 30 to 50 post-burn blocks (4/18 subsets drifted by > 1 sigma at floor 30).
+    Failing cases do not stop: 3 chains / 60 blocks; prodA at 60 blocks.
+  Fits: a plateau stop at 5000 steps / 1% stops lin_s1 wrongly (1.74 x the final held-out). At 15000 steps it never fires on 5 fits: 0 h saved, because the cosine schedule makes the late gains.
+    Lever instead: plateau-triggered lr decay (open).
+  Saving on the last 10 paired grades: 7-11 h of 37 h. Risk: one heavy-tailed arm (STEP23 broken) would stop falsely at a tight bar.
+  Adoption: FN drivers need all >= 4 chains in one process to apply it (8x8 launchers run one chain per process: options in INTEGRATION.md).

@@ -3153,3 +3153,7 @@ LOCALITY UNDER THE FROZEN sgn(M1) AT 8x8, REGISTERED (amplitude lead 2026-11-30;
   Predictions: FN-lead, flips decay (55%), pass 35%. Mine, flips decay (50%), pass 30%. sgn Re[w psi_rb8] is a global phase object (Pfaffian x RBM), so it can flip far products as S_R1 does, through a different mechanism.
   Known case: the same generic code (sign function, ratio function) on the 6x6 tables under S_R1 reproduces c6_loc and c6_loc/diag (S(2) -41.8/-1.40, flip fractions 0.190/0.114/...).
   If PASS: count the terms per walker step with the truncated inner sum.
+  E1n: NOT MEASURABLE THIS WAY (FN-lead agreed 2026-11-30). Smoke scan (runs/j1j2/r8x8_stage1/checks/scan): elvar 15.8/20.9/31.4/36.2 at s 0.05/0.07/0.10/0.14 vs E1's 0.0022.
+    Mechanism: iid noise in the step input enters the guide's own ratios |u(y)|/|u(x)|, so the sampled FN error bar grows ~sqrt(elvar). c_8x8 cannot be graded by sampled FN with iid step noise.
+    Proxy: V_mixed from K/P0/E1 (a mixed estimate, labelled so) against 6x6, plus c6_ceff (trained errors ~50x cheaper than iid).
+  S1_PP GO (FN-lead): same M1 base (rb8_prod), pool, row weights and exact c1-only target as S1, so q_PP and q_S1 share E_P0 and E_E1.

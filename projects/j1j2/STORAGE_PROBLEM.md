@@ -3391,3 +3391,10 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
     (ii) Forward-walking weights are new FN code. (iii) A PP sum's sign is sgn Re[w (P_1 + lambda P_2)]: one extra term can move the sign only where lambda |P_2| ~ |P_1|.
       The flips it can store are limited to rows where P_1 is small or of opposite phase. Whether the target's flips sit there is a measurable property (fraction of target flips with |P_1| < |lambda P_2|), computable on S1_PP's pool before any fit.
   Per lap report (held-out walker bonds): the sign sum and the amplitude sum as the predicted copy loss; flip reproduction (precision / recall by walker weight and by bond weight); false flips.
+  (B) APPROVED as design (FN-lead 2026-11-30). No fit before items 1-3 are in and read; a lap-2 fit is staged only together with the three-lap experiment.
+  ITEM 1, REGISTERED: on the S1_PP pool (rows with the round-0 target sign flips u = 1 + alpha(E_L[g] - E) < 0), the share of the flips that one added term can flip at all.
+    The copy psi_c = B_0 + lambda P_2 flips x only if the phase distance of B_0 to its real node, delta(x) = |Re[w B_0(x)]| / |B_0(x)|, is below lambda |P_2(x)/B_0(x)|.
+    Window: delta(x) < lambda_max with |P_2/B_0| ~ 1, lambda_max in {0.05 (R1' median), 0.1, 0.3}. The reachable range is the largest of those the S1_PP / R1' fits reached; state it.
+    Share by walker weight (pool W) and by boundary Born weight (4 |H| a_x^2 x kept bonds of the target that the flip makes violating).
+    Bars (FN-lead): < 0.3 by the Born-type weight -> one term per lap cannot store the flips (paper next: terms per lap); > 0.7 -> design as written.
+    Predictions: FN-lead between 50%, > 0.7 25%. Mine between 50%, > 0.7 20%, < 0.3 30%.

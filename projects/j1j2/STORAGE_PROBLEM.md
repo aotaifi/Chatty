@@ -3418,3 +3418,13 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
     Correct condition for a real B_0: one added term flips x only if lambda P_2(x)/B_0(x) < -1, i.e. |P_2/B_0| >= 13-20 at the flip rows, with the opposite sign, and smaller elsewhere.
       That needs a fitted P_2. Next: evaluate it with the S1_PP theta when its first checkpoint lands (fit 18330712; save at step 150 of 1500), and with any later signed fit.
     Item 1 stays OPEN; (B) does not go ahead on it.
+  ITEM 2 (phi^2 STAND-IN), RESULT (jobs 18336772, 18339114; c6_relaxcost/standin/result.json md5 bea2533c, standin/extra/result.json md5 2984b6b5; relaxcost.py b4e64c4; TRIED_IDEAS S154 updated)
+    measured / P_born with phi^2 | a^2 | a*phi (meas in 1e-6/site); targets are the cycle1 exact-sign arm A rounds 0-3, copies avg2 and s2 signs:
+      r0 avg2 0.474: 0.772 | 0.768 | 0.770      r0 s2 0.340: 0.881 | 0.882 | 0.882
+      r1 avg2 0.470: 0.852 | 0.852 | 0.852      r1 s2 0.616: 0.750 | 0.755 | 0.752
+      r2 avg2 0.518: 0.805 | 0.803 | 0.804      r2 s2 0.797: 0.674 | 0.673 | 0.673
+      r3 avg2 0.521: 0.848 | 0.850 | 0.849      r3 s2 0.823: 0.710 | 0.714 | 0.712
+    a^2 and phi^2 differ by <= 0.7% everywhere: at the wrong rows the FN state follows the guide amplitude. The registered rule is met (a^2 within 0.5-2), but the cases do not discriminate (the gate line '> 5% somewhere' failed).
+    Known cases: F[t] of rounds 0-3 reproduces cycle1 E_FN_alpha0 (rel 1e-6); r0 avg2 reproduces c6_signbound (0.473985 / 0.614021); copy = target gives 0.
+    Boundary law on 14 cases now: measured/P_born 0.56-0.88. P_W stays 3-8x too high.
+    DECISION: a^2 is the stand-in for the lap-2 loss (error <= 0.7% wherever measured). Forward walking is not built unless an 8x8 check shows a and phi apart at the wrong rows.

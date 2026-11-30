@@ -922,3 +922,14 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
 - Paderborn normal queue (test-only 30-11 ~17:00, gpu_h100, 1 GPU): lowcont start 15-12 for any walltime 30 min..6 h; nocont 16-12; cont NOT offered.
   Our association lists express_hpcalot / lowcont / nocont. The class follows the account's 30/90-day usage, so our use moved us from cont (11-17) to lowcont. Shorter pieces do not backfill earlier.
   The PI's "140s" = the A40s (PI via FN-lead).
+- SUBMISSION PLAN, PADERBORN PRIORITY (PI 2026-11-30: "include this in our submission plan"):
+  Facts: our association offers express_hpcalot (1791/1800 GPU-min used, NoDecay), lowcont (priority 2), nocont (1); cont (3) is refused ("Invalid qos").
+    Paderborn's sbatch notice: the class follows the account's core-h in 30/90-day windows. On 11-16 we ran on cont (4306152).
+    Paderborn GPU-h by half-month: Sep-b 12, Oct-a 62, Oct-b 83, Nov-a 96, Nov-b 6.
+  Plan:
+    (1) No new Paderborn submissions until we are back on cont. Expected ~01-15.12, as Nov-a's 96 GPU-h leave the 30-day window; matches the lowcont estimate 15-12.
+      Before every Paderborn submission, check the class: sacctmgr show assoc user=$USER format=QOS; sbatch --test-only.
+    (2) Until then, place by finish time on the theorie cards (A40 slices/full, inter H100nvl/H200/A100 ~05-12). K/P0 and the S1_PP fit run on A40s.
+      The Paderborn copies 4513974 / 4519059 stay queued as backups; their cost lands after the window clears.
+    (3) Once back on cont, spend Paderborn H100 on what only it carries (the complete-loop rounds and the final grade, ~70 H100-h), spread over weeks rather than in one burst. Keep a running 30-day GPU-h total in this file.
+    (4) Open: the usage thresholds (Paderborn docs or a support question) and whether a contingent increase via the normal project-extension process is wanted (PI's call).

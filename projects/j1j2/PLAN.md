@@ -1,4 +1,19 @@
 # PLAN (J1-J2 FN/Krylov loop) - current state only; history in delta_today.md, experiments/compress_6x6/README.md, RESEARCH_MAP.md
+## THE LOOP AS IT STANDS (FN-lead 2026-11-30, from the records; PI: "this needs to be firmly asserted somewhere otherwise we are running in circles". Supersedes points 3-4 of 'THE DESIGN' (11-17) below; a change to this block needs a measured number and its path)
+One round, state = sign S times amplitude A (A stored: a frozen base times a stored correction):
+ 1. AMPLITUDE, sign frozen: new amplitude = A x |1 + alpha(E_L - E)| x e^{c f_J}  (a Lanczos-type factor times a factor that mimics what fixed node does to the amplitude, c ~ 1.3). Exact at 6x6: keeps 96-98% of a round's fixed-node gain ('THE DESIGN' 4, rung 2).
+ 2. COPY the new amplitude into the stored form. THIS IS THE OPEN PART (loss ~0.23-0.5e-6/site per round at 6x6; nothing measured at 8x8). Two candidates under test: network with ratio inputs; one more pair-product term.
+ 3. SIGN, every round, rule R1: flip a configuration when its sign-violating neighbours outweigh its sign-keeping ones (VA > SK), computed on the STORED amplitude after its Lanczos factor. No sign network. R1 = every single flip that lowers the variational energy (STORAGE l.1995).
+ End: one exact Lanczos step + fixed node for the reported energy.
+How the three sign rules that were tested compare (6x6, error after three exact amplitude rounds, 1e-6/site; docs/theory/2026-11-26_resting_energy.md, runs/j1j2/consol_6x6/):
+ | rule | from exact amplitudes | from the stored amplitude |
+ | sign of the exact Lanczos step | 0.373 (cycle1 arm A) | needs a sign network: copy route CLOSED (0.901, cycle2_ssign; sign lead STEP 22, 24) |
+ | flip where fixed node suppresses the amplitude (collapse gate, f_J < -c) | 0.534 (cycle3_gate G6) | 1.736 KILL (Gchi): the cut is 0.9%, below the copy's own error 1.6% |
+ | R1 (neighbour sums) | 0.368 fixed, 0.359 redone every round (cycle5_r1) | precision 0.991 on the stored amplitude; this is the adopted rule |
+ | no flip (control) | 0.958 | |
+ So: fixed node tells us WHICH configurations are wrong (it suppresses them), but that signal is too small to read off a stored copy; R1 reads the same information from the neighbour sums, where it is an order-one comparison.
+Not established: any gain from the sign step at 8x8 (R1 on gated rows vs sgn(M1): +1.05(0.55)e-6/site, no gain; runs/j1j2/sign_bad/branched/step23/B_R1); the loop with stored amplitudes AND R1 every round at 6x6 beyond arm Cr; everything at 8x8 beyond one round.
+
 ## LEAD AND OPEN QUESTION (2026-11-26 18:30)
 Owner of this file: FN-lead (session local_4c22bf95-3fd4-4a6c-9ec5-12bb52e46d62; thinks and derives, runs nothing). Runs go through the amplitude lead
 (round map, copy, FN refresh; STORAGE_PROBLEM.md) and the sign lead (PLAN_sign.md); both report to FN-lead.

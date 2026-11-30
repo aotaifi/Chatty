@@ -3130,3 +3130,12 @@ TRAINED VS IID ERROR IN A DIRECT ROUND (c6_ceff), RESULT (amplitude lead 2026-11
 
 NOISE COST FROM A WORSE START, ERROR BARS (c6_tol2 stage3_draws; job 18323976; result_s<s>_seed<k>.json, md5 e.g. s0.03 seed2 6a630ecf, re-read; known case s=0 max abs 0, N(T_0) 15.67764)
   c over seeds 1-3 (mean +- std): s 0.01 -> 7.52e-3 +- 0.21e-3 (kept 0.94); s 0.03 -> 3.70e-3 +- 0.10e-3 (kept 0.74). Stage 2b's seed 0 (7.2e-3, 3.7e-3) is inside. Draw scatter 3%: the c6_tol2 numbers stand.
+  LOCALITY (B), DIAGNOSIS AND VERDICT (job 18325798; c6_loc/diag/result.json md5 83532dce; known case per true-sign variant 2.4e-12 / 1.6e-12)
+    (a) S_R1 sign-product flips s(y^b)s(y) != s(x^b)s(x) by distance d = 1..5: 0.190, 0.114, 0.081, 0.058, 0.054. The rate does not decay.
+        At d0 = 2 the flipped terms alone carry a mean square of 1.09 (chi_0) / 1.42 (start) x E[R^2]: they make the far remainder.
+    (b) Sign-free (x's sign products used for y): S(2) 0.963 / 0.960, S(3) 0.995. (c) Marshall: S(2) 0.937 / 0.945, S(3) 0.992.
+        The absolute |alpha| rms(far) of 0.84-0.91 in (b) and (c) cannot be interpreted: chi_0 does not match those signs (rms D 21-39).
+    Mechanism [exact, structural]: S_R1 is a Lanczos-step sign, sgn(1 + alpha(E_L - E)). The sign at y^b depends on E_L(y^b), a global sum, so the sign is as non-local as E_L.
+      The amplitude ratios alone are local in share (0.96 at d0 = 2).
+    VERDICT: (B) CLOSED for the loop's guides, whose sign comes from a Lanczos step (S_R1-type). The far remainder is the sign's non-locality, not the amplitude's.
+      Open, not tested: a guide with a LOCAL sign and an amplitude consistent with it (none on disk at 6x6). For a fixed sign such as sgn(M1) at 8x8, the share question would have to be redone with that sign.

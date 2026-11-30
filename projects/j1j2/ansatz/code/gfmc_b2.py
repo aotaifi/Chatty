@@ -136,7 +136,7 @@ class P1Guide(GuideBase):
             lB, r, sx, sy = parts(p, z)
             return lB, sx, sy * jnp.abs(r)
         self._sgr = sgr
-        self.n_rows = 0; self.n_eval = 0; self.n_calls = 0; self.max_im = 0.0; self._s = None
+        self.n_rows = 0; self.n_eval = 0; self.n_calls = 0; self.max_im = 0.0; self._s = None; self.min_abs_u = np.inf
 
     def _chunks(self, Z, fn, nout):
         K = len(Z); outs = [[] for _ in range(nout)]
@@ -181,9 +181,10 @@ class P1Guide(GuideBase):
             rr = cy / cx[wi]
         else:
             sg = self._s; fx = np.abs(1.0 + self.alpha * (Ex - self.E)); fy = np.abs(1.0 + self.alpha * (Ey - self.E))
+            self.min_abs_u = min(self.min_abs_u, float(fx.min()), float(fy.min()) if len(fy) else np.inf)   # min |u| = min |1 + alpha (E_L - E)| over visited x and one-swap rows
             rr = sg[B:] * sg[:B][wi] * np.exp(ly.real - lx.real[wi]) * fy / fx[wi]
         if not (np.all(np.isfinite(rr)) and np.all(rr != 0)): raise FloatingPointError('P1Guide: non-finite or zero ratio')
         return self.finish(X, anti, wi, bi, rr)
 
     def stats(self):
-        return dict(n_rows=self.n_rows, n_eval=self.n_eval, n_calls=self.n_calls, mode=self.mode, noise=self.noise)
+        return dict(n_rows=self.n_rows, n_eval=self.n_eval, n_calls=self.n_calls, mode=self.mode, noise=self.noise, min_abs_u=float(self.min_abs_u))

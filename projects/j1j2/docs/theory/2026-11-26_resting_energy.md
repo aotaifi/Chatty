@@ -608,3 +608,31 @@ Both registered agreement tests MISSED. By the rule written before the run, my 8
 Failing term, named: the model 'a stored round acts as (1 + beta(H - E))'. A power step of H can only lower E_var; the stored round raises it by 0.29e-6 while lowering the fixed-node energy by 0.125e-6. The round moves the amplitude toward the fixed-node solution of the frozen sign, which is a DIFFERENT target from the variational optimum. The algebra of the formula stands (toy check) but it describes the wrong object.
 What stands: the two measured surviving shares in fixed-node grades, 0.38 (6x6) and 0.32(12) (8x8 P29). What they mean is open.
 [conj, mine, 50%]: the round and the Lanczos step optimise two different functionals (fixed-node energy of the guide vs variational energy of the state), so the 'overlap' is not two filters removing the same excitations; it is the Lanczos step undoing part of the round's move away from the variational optimum. To derive, not to test: E_FN[(1 + alpha H) g] to first order in a change of g, at the optimal alpha.
+
+## 2026-11-30 THE FIXED-NODE FACTOR IS A LANCZOS FACTOR WITH A LOCAL STEP SIZE; WHAT SURVIVES THE FINAL LANCZOS STEP (FN-lead, paper; PI: "go ahead do the derivation on paper")
+Setting: sign S frozen, guide amplitude a > 0, sign-free matrix Ht_xy = S_x H_xy S_y; kept bonds Ht < 0, violating Ht > 0. K_a(x) = sum_kept |H_xy| a_y/a_x, v_a(x) = sum_viol |H_xy| a_y/a_x,
+ local energy e_a(x) = H_xx + v_a(x) - K_a(x). Fixed-node energy F[a] = lowest eigenvalue of H_FN[a] = diag(H_xx + v_a) - (kept part), ground state phi.
+(1) [exact] The fixed-node factor: e^{f_J(x)} = K_a(x) / W(x), W(x) = H_xx + v_a(x) - E'. Since K_a = H_xx + v_a - e_a:
+      e^{f_J(x)} = 1 - (e_a(x) - E') / W(x).
+    The Lanczos factor is u(x) = 1 + alpha (e_a(x) - E). So the fixed-node factor IS a Lanczos factor whose step size is local: alpha_x = -1/W(x) instead of one alpha for all x.
+    (Numerical linear algebra: Jacobi = Richardson iteration preconditioned by the diagonal. Here the diagonal is H_xx plus the sign-violation potential.)
+    Both factors are functions of the SAME local energy and the SAME one-swap sums at x. Toy check: identity to 2e-16.
+(2) [exact, Hellmann-Feynman] dF/d ln a_x = g_a(x) = sum_{y viol} |H_xy| a_x a_y (rho_y^2 - rho_x^2), rho = phi/a.
+(3) [exact to first order in the round's size c; envelope theorem] Apply a round a -> a e^{c d} and then the Lanczos factor at its optimal alpha_0. The gain that remains is
+      dF_min/dc = g_L . ( d + alpha_0 (M d)/u ),   M d (x) = sum_y Ht_xy (a_y/a_x)(d_y - d_x),
+    with g_L the gradient (2) at the Lanczos-stepped guide. Because alpha_0 is optimal, g_L is orthogonal to the Lanczos direction (e_a - E)/u.
+    The bare gain is g_a . d. Surviving share s = g_L.(d + alpha_0 M d/u) / (g_a.d).
+    Toy check (random sign, 60 states, 5 instances): slopes agree to 6 digits at a fixed alpha; at the free optimum they agree to 1% where the optimum is smooth (shares 0.31, 0.17 measured vs 0.31, 0.17),
+    and fail where the optimum sits at a kink u(x) = 0 (shares 0.13, 0.12 vs 0.18, 0.26). Broken version (M term dropped) is off by a factor 2-3. Scripts: docs/theory/checks/2026-11-30_fn_overlap_check*.py.
+    In the toy the surviving share falls from ~0.85 (small alpha) to 0.1-0.3 at the optimal alpha: the same size as our measured 0.38 (6x6) and 0.32(12) (8x8).
+Reading: with d = c f_J ~ -c (e_a - E')/W, the round's direction differs from the Lanczos direction only through W(x). If W were the same for every configuration the round would be exactly a Lanczos factor and the final Lanczos step would absorb all of it.
+ What survives is the part carried by the VARIATION of W(x), i.e. of the sign-violation potential, from configuration to configuration. That is the content of a round that the baseline does not have.
+Consequence 1 (the tweak): both factors need only the one-swap sums of the base at x. A guide a |u| e^{c f_J[a]} with both factors computed ON THE BASE is exact, needs no stored copy, and costs the same as the baseline's own Lanczos step.
+ So round 1 needs no copy at all: its surviving gain can be had exactly at baseline cost.
+Consequence 2: an error of a stored copy along the Lanczos direction is absorbed by the final step in the same way (first order); only its part along the variation of W costs.
+Collision with the records (not new as a formula): STORAGE 'WORD-MOMENT INPUTS' and the (b) fits of 11-18/19 found the round's correction is an explicit function of the base's one-swap ratios, (b) = 0.941 l + 0.720 f_J[A_0], l = ln|u|, with retention 0.946 at 6x6.
+ What was never done: grade this exact reach-one guide at 8x8, where it costs the same as E1 and EJ (~1.3 H100-h), instead of storing it. New here: identity (1), the reason for the overlap (3), and the reading that only the variation of W survives.
+Not covered: kinks where u(x) = 0; the round of the design uses f_J on the Lanczos-stepped amplitude (reach two), not on the base; second order in c; the sign of the final step (frozen here, own sign in the baseline).
+Next rung, numbers written first: (i) 6x6 exact table, seconds with the GPU grader: F[chi_0 |u| e^{c f_J[chi_0]}] at best (alpha, c), against Lanczos only 0.7357 and the full round 0.5943. Prediction: it keeps >= 0.85 of the full round's extra gain (0.7357 -> 0.5943), i.e. <= 0.615 (60%, from the 0.946 of (b)). Kill: >= 0.70.
+ (ii) 8x8 arm Eb: the same guide on B_0, exact, beside E1 and EJ. Prediction: E_Eb - E_E1 = -(2 to 4)e-5/site (50%; from P29's stored 1.55(56)e-5 at a kept share below one). Kill: within 1e-5 of E1.
+Status: paper check DONE (derivation, toy check with a broken version, records searched). Confidence in (1) 99%, (3) 90% away from kinks.

@@ -896,3 +896,8 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
   Queue: the cip 4-jobs-per-user cap makes waits exceed runs (stage3 38 min vs 22). JAX network fit 12.3 ms/step on A40 (~40x the old CPU fits).
   Step 2 started: GPU grader (K cached per sign, device LOBPCG, warm start, batch mode); gate = recorded N to <= 1e-8 rel on >= 5 tables. Expected ~24x per grade (estimate).
 - Step 2, 6x6 GPU grader dev run (srun 18330300, A40, speed/grade6/gpu_grader/dev/dev.log): K build 31.9 s (CPU 148 s), grade 15.3 s faithful (CPU 843 s incl. 7 solves of ~97 s), known case N 5.9428352264e-07 rel 5.0e-10; warm start no faster (18.5 s, rel 2.5e-9). ~30x per grade with cached K. Full known-case batch next.
+- Step 2 RESULT, 6x6 grade (job 18330405, A40; speed/grade6/gpu_grader/{gate_output.txt, ANALYSIS.md}; code grade_gpu.py f8c9f6a, a new file, production grade_tol.py untouched):
+  GATE PASS. 7 recorded tables reproduced: max rel 6.4e-10 (faithful), 3.2e-9 (warm); every best alpha identical. Broken (S_R1 permuted): N 0.142, 2.4e5x the record.
+  Per grade: CPU 843 s -> GPU 13-19 s in batch (56x); single grade with cached K 24 s (35x); cold with K build 46 s (18x). K cache for S_R1: 12 GB in speed/grade6/cache.
+  Faithful (cold, tol 1e-6) is the default; warm is ~30% slower.
+  Wall per test still includes the A40 queue (cip: 4-job cap, A40 contention).

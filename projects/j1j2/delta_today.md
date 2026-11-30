@@ -3052,3 +3052,6 @@
 - 2026-11-30 [amp-lead] fresh session: relaunched headline_p1 map (read-only) and c6_ceff + c6_tol2 draws staging worker (stops before submit). 18070867 r3_teacher still PENDING since 11-19 (orphaned, off-path per 11-20 entry); cancel needs PI. Checked FN-lead's exact-R1 count: z^3/6 vs baseline z^2/2 per walker step = z/3 ~47x (FN-lead 43x): agrees.
 - 2026-11-30 [FN-lead] accepted amp-lead corrections: no exact round ever run at 8x8 (my 46.5e-6 gain was a fitted f_J-only copy); cut (A) reposed as full-step output from base one-hop ratios; (B) pass line absolute. Account updated.
 - 2026-11-30 [FN-lead] PI clears this session; state for the fresh lead written in PLAN.md 'State for a fresh FN-lead'.
+- 2026-11-30 [amp-lead] headline_p1 map: no exact R1 at 8x8 exists; "4.65e-5" is a fitted c=4 f_J-only copy (B_1 theta_tail); 7.9 H100-h = M1 p=1 run. STORAGE '8x8 RECORDS CORRECTION' (5ad166c).
+- 2026-11-30 [amp-lead] FN-lead (A)/(B): neither measured before. Replied: (A) flat 2x covers only c1 (c2 needs e_1 at 2 hops, ~z/2 x); bar units (eps_rms dimensionless vs alpha*dE_L). (B) pass should be absolute; registered, worker launched (c6_loc, CPU).
+- 2026-11-30 [amp-lead] c6_ceff (4 tasks) + c6_tol2/stage3_draws (7 tasks) approved and submitted by worker (CPU, cip). 8x8 round-1 design (stage 1 ~15 H100-h, stage 2 ~125 H100-h) sent to FN-lead for go.

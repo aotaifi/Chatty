@@ -561,3 +561,25 @@ Three cuts, by where they act:
 - Cut (A) as I wrote it gives only c1; c2 needs 2 hops (~z/2 x baseline). Reposed: the output at the same configuration must predict the FULL step s_k(y), inputs spins + exact base one-hop ratios at y. Nearest record: ratnet lin_s1/s2 (STORAGE 'FIX D', 11-19), same inputs, round-1 step, retention 0.896/0.893.
 - The 0.06 bar is in bond-log-ratio units; in alpha*energy units it is ~0.035 at 6x6 (amp lead's estimate; to be replaced by the measured rms of alpha*dE_L in c6_tol2 at kept 50%).
 - Cut (B): pass line is absolute (|alpha| x rms of the far-bond remainder <= that bar), not a variance share; and it saves cost only if two-swap ratios are cheap (sign lead's t2/t1, unmeasured).
+
+## 2026-11-30 Physics-guided terms: spinon-pair excitations as the added components (FN-lead, paper step; PI: "think about it again and see if you want to try it")
+
+Idea [mine, was 50%]: add to the pair-product sum not a blind fitted term but the base with one spinon pair excited (the low-energy states of the
+candidate spin liquid; the basis Ferrari-Becca use for spectra, arXiv:2005.12941 [abstract only today]), and solve the energy in that small linear space.
+Step 1 [exact, bordered-determinant identity]: for psi_0(x) = det f(x) (rows = up sites, columns = down sites of x), the state with one pair broken into
+ orbitals a (up) and b (down) has amplitude -det f(x) * b(x)^T f(x)^{-1} a(x). So every one-pair state costs one bilinear form in the inverse the code
+ already holds: cheap at x and at all neighbours. That part of the idea is true.
+Step 2 [exact]: d det f(x) / d f_{ij} = det f(x) * [f(x)^{-1}]_{ji} on the rows/columns present in x. The one-pair states in the ground-state symmetry
+ sector are therefore the derivatives of psi_0 with respect to the pairing function f: they span the TANGENT space of the pair product.
+Step 3 [consequence]: our f is a free complex matrix optimised by VMC (TRIED_IDEAS header, 'NAME CORRECTION'). At a variational optimum the energy is
+ stationary in every tangent direction, so the best state in span{psi_0, one-pair states} is psi_0 itself up to second order. The simple version adds
+ nothing that the optimisation of f has not already taken. KILL ON PAPER for one-pair states (my confidence in this step 80%; gap: the optimum is of the
+ variational energy with the RBM factor and the symmetry sum, and the fixed-node energy is a different functional, so a first-order FN gain along tangent
+ directions is not excluded: that is what the fitted second pair product already exploits, P22/P31).
+Step 4 [exact, AR3 identity]: a spin exchange on a pair product is a relabelling of f, i.e. a TWO-pair (four-spinon) state. The Lanczos step H psi_0 is
+ one fixed combination of these, with weights J1, J2 on first and second neighbours. Free weights w_R on exchanges at every distance R give a linear
+ space of ~N/8 symmetric parameters that contains the Lanczos step. Cost count: ~N^2/4 exchanged configurations per amplitude instead of z ~ 130, i.e.
+ ~8x the baseline's step at 8x8 [counting, not measured]. Gain over the plain Lanczos step: NOT derivable by me from what is on paper. No test proposed
+ (project rule 9: no prediction, no run). Confidence that it beats the baseline at equal cost: 20%.
+What survives for the design: the sign of this state is a determinant sign, so sign changes should come through the pairing functions of the sum
+ (a signed pair-product sum fitted to the signed target), not through single-configuration flips. That is the design approved today, now with its reason.

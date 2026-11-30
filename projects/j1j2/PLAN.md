@@ -942,3 +942,8 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
     Lever instead: plateau-triggered lr decay (open).
   Saving on the last 10 paired grades: 7-11 h of 37 h. Risk: one heavy-tailed arm (STEP23 broken) would stop falsely at a tight bar.
   Adoption: FN drivers need all >= 4 chains in one process to apply it (8x8 launchers run one chain per process: options in INTEGRATION.md).
+- 8x8 FN-grade profile, RESULT (job 18330331, full A40; speed/fn_grade/F/summary.json; prof_fn_grade.py f711c23): one K chain-block is 154 s, 99.8% of it the f64 lemma on the device.
+  Numpy, transfers, compiles and I/O together < 0.3%. Batch saturated by n ~128-256 (1.47 ms/eval). 4 chains in one process: no gain (645 vs 616 s serial).
+  f32 kernel 10.9x (time only). H100 per chain-block 10 s (prodBx), i.e. ~14.7x the A40; its power ~390 W suggests batch headroom (inferred).
+  P0 pad waste 68.6% at wchunk 256 (80 real rows), so ~3x for P0 by matching the pad. Burn is 16% of a 310-block grade.
+  Levers, in order: card (H100), the number of lemma evaluations per hop (two-swap, running), precision (mixed check running), burn/stopping.

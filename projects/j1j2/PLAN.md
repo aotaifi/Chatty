@@ -861,3 +861,9 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
 - STATUS (in progress, high): The stored rounds need their step inputs far less accurately when a round gains a lot: the tolerated error rose from 0.4% to 6% at 6x6 from a worse start, and 8x8 rounds gain that much, so 6x6 overstated the difficulty.
 - NEXT (in progress, high): Measure at 8x8, on data we already have, how accurate the cheap step inputs are against the 6% tolerance, then design the two-round 8x8 test.
 - NEXT (open, medium): Repeat the worse-start noise test with several noise draws and a trained (not flattened) start to put error bars on the tolerance.
+
+## PI task 2026-11-30: 10x faster tests (owner: amp lead; via FN-lead)
+- Spec (PI, verbatim): "let amp lead look at how efficient and fast our codes are, I don't want to wait for 2 weeks every time for tests, let it improve the code speed by at least 10x".
+- Done-test (FN-lead): the three most-repeated test types (8x8 FN grade of a guide; 8x8 pool target build; 6x6 exact-table fit + grade), rerun end to end, >= 10x shorter in wall time from registration to verdict, with the known cases passing.
+  Otherwise a table of the types that cannot reach 10x, with the reason and the factor reached. Edits on branch/worktree only; merge to the main line via FN-lead.
+- Step 1 (running): measured split of the wall time into queue, staging/transfer, compute (by part) and agent/process latency. Profilers: runs/j1j2/speed/{fn_grade,pool,grade6}; timeline: runs/j1j2/speed/timeline.md.

@@ -3272,3 +3272,11 @@ COMPLETE LOOP AT 8x8, DESIGN (amplitude lead 2026-11-30 evening; PLAN 'PI TASK 2
   DESIGN APPROVED (FN-lead 2026-11-30): Lanczos-step sign (u < 0) stored in a signed PP sum; no R1 round-0 arm. R1 is the fallback if the flip shows nothing after round 1. The PI is informed and may veto.
     Added to the per-round record: the share of the target's flips (u < 0) that the fitted PP sum reproduces, by walker weight and by bond weight |H| a_x a_y, and its false flips, on held-out rows.
     Reason: a signed PP sum storing flips is untested; the closed route was a spin-input sign network.
+
+SURVIVAL OF A STORED ROUND THROUGH THE FINAL LANCZOS STEP, 6x6 CHECK, REGISTERED (amplitude lead 2026-11-30; FN-lead's check, PI "yes"; paper: docs/theory/2026-11-26_resting_energy.md last section, toy docs/theory/checks/2026-11-30_overlap_check.py)
+  Claim: survival s = m_2 m_4 / m_3^2 - 1, with m_k = <psi|(H - E_0)^k|psi>/<psi|psi> and psi = S_R1 chi_0.
+  Compare with s_var: the variational 2x2 optimum in span{psi, H psi} for psi_0 = S_R1 chi_0 and psi_1 = S_R1 chi_1 (c6_ex1's plain copy).
+  And with s_FN from c6_ex1's recorded FN grades.
+  Predictions: FN-lead s_pred 0.3-0.6 (50%); |s_pred - s_var| <= 0.1 (55%); |s_var - s_FN| <= 0.1 (50%).
+    Mine: s_pred 0.2-0.6 (50%); |s_pred - s_var| <= 0.1 (50%); |s_var - s_FN| <= 0.1 (40%). FN guide grades weight violated bonds, not the variational energy.
+  Either miss withdraws FN-lead's 8x8 prediction of 2.0-3.5e-5 below the baseline. Run dir: runs/j1j2/consol_6x6/c6_survive.

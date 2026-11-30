@@ -895,3 +895,4 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
   Single-threaded scipy matvec 3.4 s (60% of the grade); 1.35 of 4 cores used. A40 cuSPARSE matvec 0.068 s (50x).
   Queue: the cip 4-jobs-per-user cap makes waits exceed runs (stage3 38 min vs 22). JAX network fit 12.3 ms/step on A40 (~40x the old CPU fits).
   Step 2 started: GPU grader (K cached per sign, device LOBPCG, warm start, batch mode); gate = recorded N to <= 1e-8 rel on >= 5 tables. Expected ~24x per grade (estimate).
+- Step 2, 6x6 GPU grader dev run (srun 18330300, A40, speed/grade6/gpu_grader/dev/dev.log): K build 31.9 s (CPU 148 s), grade 15.3 s faithful (CPU 843 s incl. 7 solves of ~97 s), known case N 5.9428352264e-07 rel 5.0e-10; warm start no faster (18.5 s, rel 2.5e-9). ~30x per grade with cached K. Full known-case batch next.

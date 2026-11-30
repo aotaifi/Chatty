@@ -3113,3 +3113,20 @@ POOLED MOMENTS TO LENGTH 4, REGISTERED (amplitude lead 2026-11-30; FN-lead GO on
     Both bars FAIL (FN-lead's share >= 0.95; my absolute bar). Predictions: FN-lead 0.6-0.85 at d0 = 2 MISSED (the share is negative). Mine, share >= 0.9 MISSED; absolute above the bar HIT.
     Diagnosis pending before the verdict: S_R1 is not a local sign, so s(y^b)s(y) != s(x^b)s(x) for a far b gives non-cancelling far terms whatever the amplitude does.
       Runs (CPU, same draws): fraction of sign-product mismatches per d; a sign-free variant (amplitude-ratio change only); a Marshall-sign variant.
+
+TRAINED VS IID ERROR IN A DIRECT ROUND (c6_ceff), RESULT (amplitude lead 2026-11-30; job 18323972; runs/j1j2/consol_6x6/c6_ceff/grade/result_{0,sh,real,shuf}_c12.json md5 62faf862/37ae1e25/5f192f3e/91a8258d, re-read)
+  T = chi_0 + c1[sigma] + c2[sigma], exact grade under S_R1. Known case sigma = chi_0: N 0.5942835 (rel 4.9e-9). Units 1e-6/site; c_eff = (N - 0.5943)/eps_rms^2, absolute per site.
+    sigma               eps_rms   N(T)     c_eff     iid c at chi_0 (c6_tol)
+    c6_sh shadow        0.0666    0.799    4.6e-5    2.5-4e-3
+    c6_si real          0.493     587.8    2.4e-3
+    c6_si shuffled      0.964     471.4    5.1e-4  (saturated)
+  The shadow's trained error costs ~54x less than iid noise at the same eps_rms: 0.20e-6 lost vs ~11e-6. The spin-only sigma is iid-like.
+  My suspicion (c_eff << c_iid at equal eps_rms) HOLDS for the shadow; FN-lead's 'bond-difference error below iid by >= 1.5x' (50%) HOLDS, by ~50x.
+  Reading [cond: blind-review bound (3)]: the loss weights only the bond DIFFERENCE of the error on violated bonds. A stand-in fitted to the amplitude makes errors that are smooth across bonds, and those are nearly free.
+    So eps_rms with iid calibration is the wrong axis for trained stand-ins, and the 0.06 bar does not apply to them.
+  But in kept terms the shadow direct round keeps (0.946 - 0.799)/0.352 = 42% at chi_0, where the round gain is only 0.35e-6.
+    If c_eff transfers to 8x8 rounds of ~1e-4, the loss c_eff eps^2 ~ 2e-7 is << the gain. [cond: c_eff at a worse start and at 8x8 unmeasured; iid c rose 1.3-2.7x from the worse start]
+  Cost of the shadow at 8x8 (reach-2 inputs): ~z x p=1 per walker step (paper note (c)).
+
+NOISE COST FROM A WORSE START, ERROR BARS (c6_tol2 stage3_draws; job 18323976; result_s<s>_seed<k>.json, md5 e.g. s0.03 seed2 6a630ecf, re-read; known case s=0 max abs 0, N(T_0) 15.67764)
+  c over seeds 1-3 (mean +- std): s 0.01 -> 7.52e-3 +- 0.21e-3 (kept 0.94); s 0.03 -> 3.70e-3 +- 0.10e-3 (kept 0.74). Stage 2b's seed 0 (7.2e-3, 3.7e-3) is inside. Draw scatter 3%: the c6_tol2 numbers stand.

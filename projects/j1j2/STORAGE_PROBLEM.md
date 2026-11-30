@@ -3172,3 +3172,16 @@ EXACT-GS SIGN LOCALITY, REGISTERED (amplitude lead 2026-11-30; PI hypothesis via
   Predictions: FN-lead, confirmed 55%. Mine, confirmed 45%. Reason: psi0/Marshall deviations at J2 = 0.5 may be extended (a parity-like structure), but bond weighting favours configurations where the deviations are local defects.
   Caveat: on a 6x6 torus d <= 6, so "decay" is read over d = 3..5 only.
   Priority: runs before the 8x8 sgn(M1) check if they compete (the 8x8 one is already running).
+  EXACT-GS SIGN LOCALITY, RESULT (job 18329214; c6_loc/exact_gs/result.json md5 e0b01842; code exact_loc6.py 8f43880; 20000 x ~ n psi0^2)
+    Known case: E = <psi0|H|psi0> = E0 to 1.1e-14. max |D| = 1.75e-8, rms 1.5e-11; the max comes from |psi0| down to 1e-15. Broken (sign products := 1): 1.65e5.
+      The gate printed FAIL only because of an absolute 1e-10 bar on the Marshall control, whose relative error is 1e-15. Accepted.
+    Flip fraction of s(y^b)s(y) vs s(x^b)s(x), d = 1..5:
+      unweighted              0.191 0.115 0.082 0.058 0.054   (S_R1 diag: 0.190 0.114 0.081 0.058 0.054, the same to ~3 digits)
+      bond-weighted |H psi'/psi| on the psi^2 draw  0.134 0.071 0.045 0.031 0.021
+      Marshall x |psi0|       0 at every d (structural)
+    sign(psi0) agrees with Marshall on 98.0% of the n psi0^2 weight.
+    VERDICT: BETWEEN the registered lines. Bond-weighted flips are 4.5% at d = 3 (above 3%) but decay by ~0.7 per step to 2.1% at d = 5 (below neither line). 6x6 reaches only d = 5.
+    CORRECTION to 'LOCALITY (B), DIAGNOSIS AND VERDICT': I called the far flips "a property of our Lanczos-built sign". WRONG in that form. The exact sign has the same unweighted flip pattern as S_R1; S_R1 inherits it from sign(psi0).
+      So the far sign-product flips are a property of the true J2 = 0.5 sign, as the PI said, at least in count. Weighted by bond importance they decay slowly; this torus cannot say whether to zero.
+      Consequence: a locality pass under sgn(M1) at 8x8 would mean that sgn(M1) lacks this structure, and the shortcut would fade as the sign approaches the true one (FN-lead's reading).
+    Far-part rms of the per-bond pieces (total 0 by construction): dominated by tiny-|psi| pairs; no trimmed values, so not comparable to c6_loc's bars.

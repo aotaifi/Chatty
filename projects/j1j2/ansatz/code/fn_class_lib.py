@@ -99,7 +99,7 @@ class Sector:
         return rec
     # ---- Hellmann-Feynman gradient of E_FN[guide(w)] wrt w, per row weights t so that dE/dw = FT @ t
     def row_weights(self, la, alpha, tol=1e-6, warm=True):
-        """returns (E, dE_site, t, info). guide = la (alpha == 0) or lanc(la, d(la), alpha) with alpha held fixed (d depends on la; envelope theorem in alpha is NOT used here:
+        """returns (r, t) with r['_asm'](gvec) the linear map gvec -> t (used for the deliberately wrong gradients of the check). guide = la (alpha == 0) or lanc(la, d(la), alpha) with alpha held fixed (d depends on la; envelope theorem in alpha is NOT used here:
         the gradient is that of the function w -> E_FN[lanc(chi(w), alpha)] at fixed alpha)."""
         n, sn, D0, Vm, K = self.n, self.sn, self.D0, self.Vm, self.K
         if alpha != 0:
@@ -109,15 +109,16 @@ class Sector:
             lg = la
         r, v = self.efn(lg, tol=tol, warm=warm); g = r.pop('guide')
         q = v * v / g
-        gvec = g * n * (Vm @ (q / n)) - q * (Vm @ g)           # dE/d ln g_z  (sums to 0: gauge)
-        if alpha == 0: t = gvec
-        else:
+        term1 = g * n * (Vm @ (q / n)); term2 = q * (Vm @ g)   # dE/d ln g_z = term1 - term2 (sums to 0: gauge); both are violated-bond terms
+        def asm(gvec):
+            if alpha == 0: return gvec
             c = gvec * alpha / (1.0 + alpha * d)                # dE/d d_z
             rr = c / a
             MTr = n * (Vm @ (rr / n)) - sn * (K @ (rr / sn))    # M^T r, M = Vm - K sn_y/sn_x
-            u = a * MTr - c * (EL - D0)                         # sum_z c_z dEL_z/dw_k = F_yk u_y  (u_y = a_y (M^T r)_y - c_y (M a)_y/a_y... see derivation)
-            t = gvec + u - 2.0 * c.sum() * (n * a * a / Z) * d
-        return r, t
+            u = a * MTr - c * (EL - D0)                         # sum_z c_z dEL_z/dw_k = F_yk u_y
+            return gvec + u - 2.0 * c.sum() * (n * a * a / Z) * d
+        r['_asm'] = asm; r['_term1'] = term1; r['_term2'] = term2
+        return r, asm(term1 - term2)
 
 
 # ---------------------------------------------------------------- features of fit0 (nn_fit_jax.py preamble verbatim for the inputs) and its LS machinery

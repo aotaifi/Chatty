@@ -37,6 +37,10 @@ for alpha in (0.0, -0.1):
     for k in range(5):
         e = np.zeros(5); e[k] = 1e-5; fd[k] = (Eof(w0 + e, alpha) - Eof(w0 - e, alpha)) / 2e-5
     rel = np.abs(g - fd).max() / np.abs(fd).max(); print(f'alpha {alpha}: max rel diff HF vs FD {rel:.2e}; |g| {np.abs(g).max():.3e}'); assert rel < 1e-6
+# wrong gradient: sign of the first violated-bond term flipped must fail FD
+for alpha in (0.0, -0.1):
+    la = lB + w0 @ FT; r, tt = sec.row_weights(la, alpha); gw = FT @ r['_asm'](-r['_term1'] - r['_term2'])
+    fd = np.array([(Eof(w0 + e * 1e-5, alpha) - Eof(w0 - e * 1e-5, alpha)) / 2e-5 for e in np.eye(5)]); relw = np.abs(gw - fd).max() / np.abs(fd).max(); print(f'WRONG-SIGN gradient alpha {alpha}: rel diff {relw:.2e}'); assert relw > 1e-2
 g0 = gradof(w0, 0.0); fd = np.array([(Eof(w0 + e * 1e-5, -0.1) - Eof(w0 - e * 1e-5, -0.1)) / 2e-5 for e in np.eye(5)])
 relb = np.abs(g0 - fd).max() / np.abs(fd).max(); print(f'BROKEN (alpha-0 gradient on the alpha=-0.1 objective): rel diff {relb:.2e}'); assert relb > 1e-2
 # (iv) Laplacian quadratic form vs explicit bond sum
@@ -46,5 +50,5 @@ for kind, W in (('viol', (sp.diags(n * phi) @ Vm @ sp.diags(phi)).tocsr()), ('ke
     q = lp.quad(d); print(kind, 'Q', q, 'explicit', expl); assert abs(q - expl) < 1e-9 * abs(expl)
     assert np.abs(W - W.T).max() < 1e-12
 # ParCSR bitwise
-P = L.ParCSR(sp.csr_matrix(Vm), 4); assert np.array_equal(P @ r, sp.csr_matrix(Vm) @ r)
+rv = rng.standard_normal(D); P = L.ParCSR(sp.csr_matrix(Vm), 4); assert np.array_equal(P @ rv, sp.csr_matrix(Vm) @ rv)
 print('TEST PASS')

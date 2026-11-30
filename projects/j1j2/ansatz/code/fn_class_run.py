@@ -41,25 +41,29 @@ if MODE == 'check':
     r, v = sec.efn(lg, warm=True); res['chi1_alpha_star_warm'] = dict(dE_site=r['dE_site'], ref=N_CHI1, rel=r['dE_site'] / N_CHI1 - 1, iters=r['iters'], res=r['res'], sec=r['sec']); log(f'chi_1 alpha* warm {res["chi1_alpha_star_warm"]}')
     t = time.time(); r, tt = sec.row_weights(la, ALPHA_CHI1); g = FT @ tt; res['gradient_one_call_sec'] = time.time() - t; res['gradient_solve'] = dict(iters=r['iters'], sec=r['sec'], dE_site=r['dE_site'])
     log(f'gradient call {res["gradient_one_call_sec"]:.1f}s, |g|max {np.abs(g).max():.3e}'); res['maxrss_GB'] = state(sec); jdump(res, 'check.json')
-    # finite differences: central, h chosen so the n-weighted rms change of ln chi is 3e-3
-    wv = sec.n * pout ** 2; rng = np.random.default_rng(11); fd = []
+    # finite differences: central, h chosen so the n-weighted rms change of ln chi is 3e-3; 3 random directions per objective (alpha = 0 and fixed alpha); base solve once per alpha
+    wv = sec.n * pout ** 2; rng = np.random.default_rng(11); fd = []; la0 = lB + wfit @ FT
     for alpha in (0.0, ALPHA_CHI1):
-        for k in range(2):
+        r0, t0 = sec.row_weights(la0, alpha, tol=1e-8); g_hf = (FT @ t0) / BS.NS
+        g_wrong = (FT @ r0['_asm'](-r0['_term1'] - r0['_term2'])) / BS.NS          # deliberately wrong: sign of the first violated-bond term flipped
+        g_alpha0 = None
+        if alpha != 0:
+            r1, t1 = sec.row_weights(la0, 0.0, tol=1e-8); g_alpha0 = (FT @ t1) / BS.NS   # alpha-0 formula on the alpha != 0 objective (second broken version)
+        for k in range(3):
             dw = rng.standard_normal(65); dw[64] = 0.0; dl = dw @ FT; rms = float(np.sqrt((wv * dl * dl).sum())); h = 3e-3 / rms
-            la0 = lB + wfit @ FT; r0, t0 = sec.row_weights(la0, alpha, tol=1e-8); dirder = float((FT @ t0) @ dw) / BS.NS   # per site
             Es = []
             for sgn in (+1, -1):
                 lap = lB + (wfit + sgn * h * dw) @ FT
                 if alpha != 0: _, dd = sec.moments(lap); lg2 = sec.lanc(lap, dd, alpha)
                 else: lg2 = lap
                 rr, _ = sec.efn(lg2, tol=1e-8, maxit=100); Es.append(rr['E'])
-            fdv = (Es[0] - Es[1]) / (2 * h) / BS.NS; rel = abs(dirder - fdv) / abs(fdv)
-            # broken version: the alpha=0 formula applied to the alpha != 0 objective
-            r1, t1 = sec.row_weights(la0, 0.0, tol=1e-8); broken = float((FT @ t1) @ dw) / BS.NS
-            rec = dict(alpha=alpha, direction=k, h=h, rms_dlnchi=rms, HF=dirder, FD=fdv, rel=rel, broken_alpha0_formula=broken, broken_rel=abs(broken - fdv) / abs(fdv), E_plus=Es[0], E_minus=Es[1]); fd.append(rec); log(f'FD {rec}')
-            res['fd'] = fd; jdump(res, 'check.json')
-    res['fd_pass'] = bool(all(x['rel'] <= 1e-4 for x in fd)); res['fd_broken_fails'] = bool(all(x['broken_rel'] > 1e-3 for x in fd if x['alpha'] != 0)); res['maxrss_GB'] = state(sec); res['status'] = 'DONE'; jdump(res, 'check.json')
-    log(f'CHECK DONE fd_pass {res["fd_pass"]} broken_fails {res["fd_broken_fails"]}')
+            fdv = (Es[0] - Es[1]) / (2 * h) / BS.NS; hf = float(g_hf @ dw); wr = float(g_wrong @ dw)
+            rec = dict(alpha=alpha, direction=k, h=h, rms_dlnchi=rms, HF=hf, FD=fdv, rel=abs(hf - fdv) / abs(fdv), wrong_sign=wr, wrong_sign_rel=abs(wr - fdv) / abs(fdv), E_plus=Es[0], E_minus=Es[1])
+            if g_alpha0 is not None: rec.update(broken_alpha0_formula=float(g_alpha0 @ dw), broken_rel=abs(float(g_alpha0 @ dw) - fdv) / abs(fdv))
+            fd.append(rec); log(f'FD {rec}'); res['fd'] = fd; jdump(res, 'check.json')
+    res['fd_pass'] = bool(all(x['rel'] <= 1e-4 for x in fd)); res['fd_wrong_sign_fails'] = bool(all(x['wrong_sign_rel'] > 1e-3 for x in fd)); res['fd_broken_fails'] = bool(all(x['broken_rel'] > 1e-3 for x in fd if 'broken_rel' in x))
+    res['maxrss_GB'] = state(sec); res['status'] = 'DONE'; jdump(res, 'check.json')
+    log(f'CHECK DONE fd_pass {res["fd_pass"]} wrong_sign_fails {res["fd_wrong_sign_fails"]} broken_fails {res["fd_broken_fails"]}')
 
 elif MODE == 'arms':
     sec, FT, lB, lT, pout, wfit, rep, S = setup(); n = sec.n; D = sec.D; U = lT - lB; wv = n * pout ** 2; res = dict(reproduction_max_abs=rep, host=os.uname().nodename, arms={}); trm = L.train_rows(D)
@@ -81,7 +85,7 @@ elif MODE == 'arms':
     res['arm1_normal'] = dict(cond_full=float(lam.max() / max(lam.min(), 1e-300)), min_eig=float(lam.min()), dropped=nd); jdump(res, 'arms.json')
     report('arm1_mse', w1, dict(rel_wfit_norm=float(np.linalg.norm(w1 - wfit) / np.linalg.norm(wfit))))
     # arm 2 / 4: K-norm
-    def knorm(LapX, tag):
+    def knorm(LapX, tag, U=U):
         G = np.empty((65, 65)); t = time.time()
         for k in range(65): G[:, k] = FT @ LapX(FT[k])
         bb = FT @ LapX(U); G = 0.5 * (G + G.T); log(f'{tag}: normal matrix built {time.time() - t:.0f}s')
@@ -97,6 +101,14 @@ elif MODE == 'arms':
     for k in range(65): G[:, k] = FT @ Lb(FT[k])
     bb = FT @ Lb(U); G = 0.5 * (G + G.T); w64, _, nd = L.solve_psd(G[:64, :64], bb[:64]); w2b = np.concatenate([w64, [0.0]]); w2b[64] = float((wv * (U - w2b @ FT)).sum() / wv.sum())
     report('arm2b_Knorm_viol_phiT1alpha0', w2b, dict(cond=float(np.linalg.cond(G[:64, :64])), dropped=nd))
+    # span control (lead's gate ii): target T' = lB + F w0 inside the class; arms 1 and 2 must recover w0 and N(chi) = N(T') (alpha-0 solves; identical tables => identical energies)
+    rng = np.random.default_rng(3); w0 = wfit + 0.05 * rng.standard_normal(65); Up = w0 @ FT; Tp = lB + Up
+    A_, b_ = L.wls(FT[:, trm], wv[trm], Up[trm]); w1c, _, _ = L.solve_psd(A_, b_); w2c, _ = knorm(LapV, 'span_arm2', U=Up)
+    ctl = dict(w_err_arm1=float(np.abs(w1c[:64] - w0[:64]).max()), w_err_arm2=float(np.abs(w2c[:64] - w0[:64]).max()), table_maxdiff_arm1=float(np.abs(w1c @ FT - Up).max()), table_maxdiff_arm2=float(np.abs((w2c - w0) @ FT - (w2c[64] - w0[64])).max()))
+    rT, _ = sec.efn(Tp, warm=False); rc1, _ = sec.efn(lB + w1c @ FT, warm=True); rc2, _ = sec.efn(lB + w2c @ FT, warm=True)
+    ctl.update(N_Tprime_alpha0=rT['dE_site'], N_arm1_alpha0=rc1['dE_site'], N_arm2_alpha0=rc2['dE_site'], loss_arm1=rc1['dE_site'] - rT['dE_site'], loss_arm2=rc2['dE_site'] - rT['dE_site'])
+    ctl['pass'] = bool(ctl['table_maxdiff_arm1'] < 1e-6 and ctl['table_maxdiff_arm2'] < 1e-6 and abs(ctl['loss_arm1']) <= 5e-9 and abs(ctl['loss_arm2']) <= 5e-9)   # 5e-9/site = 0.005e-6, the grader's own solve noise scale
+    res['span_control'] = ctl; log(f'SPAN CONTROL {ctl}')
     res['status'] = 'DONE'; jdump(res, 'arms.json'); log('ARMS DONE')
 
 elif MODE == 'arm3':

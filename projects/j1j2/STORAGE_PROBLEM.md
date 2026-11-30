@@ -3368,3 +3368,26 @@ RELAXED COST OF A WRONG SIGN, REGISTERED (amplitude lead 2026-11-30; FN-lead's e
     Reading [measured; mechanism not tested]: the cost of a wrong row is its own weight times its BOUNDARY coupling (4|H| per kept target bond that the flip makes violating), times ~0.7 for relaxation. It is not phi^2 times the full diagonal W_x.
       The resolvent is not local at W_x: the row is not deleted, it is cut from its kept neighbours.
     For the lap-2 copy loss (spec B): per boundary bond (copy violates where the target keeps) a penalty 4|H| phi_wrong^2, scaled ~0.6-0.8. It replaces the withdrawn 4w (w = |H| phi_x phi_y).
+
+LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on the measured boundary law; design only, no fit before FN-lead reads it)
+  Bonds: x from the target's FN walkers (density ~ a phi, a = target guide magnitude), partner y along x's bonds with probability ~ |H_xy| a_y/a_x. Held-out walker bonds are kept apart per lap.
+  Per bond, with s_t, s_c the target's / copy's signs and kept = s(x) H_xy s(y) <= 0:
+    kept in both: 0.
+    violating in both (amplitude term): 4 w sinh^2(lambda/2), w = |H_xy| phi_x phi_y, lambda = ln(r_c/r_t). [exact bound at self-consistency]
+    target kept, copy violating (sign term): kappa x 4 |H_xy| phi_wrong^2, kappa = 0.7 (measured range 0.56-0.79, c6_relaxcost).
+      At kappa 0.56 the sign term weighs ~20% less against the amplitude term, at 0.79 ~13% more. This changes the trade between the two terms, not where the minimum of the sign term lies.
+    target violating, copy kept: <= 0 (bound). Not penalised and not rewarded: the bound gives no measured size.
+  (1) phi^2 at 8x8 is not available pointwise. Two stand-ins, in order:
+      (a) forward walking: the walker's descendant weight over a projection time gives phi/a per walker, so phi^2 = a phi x (phi/a) is estimable on walker rows. That is the standard pure-estimator machinery; our gfmc_fn_lib lacks it (new code, known case: pure E_FN vs mixed at 6x6).
+      (b) the target's own amplitude squared a^2. Its error is measured on the six 6x6 cases (c6_relaxcost/standin, running). Only case 1 discriminates: in cases 2-6 a = |psi0| = phi. A further discriminating case needs a target whose FN state differs from its amplitude (cycle1 arm A rounds 1-3).
+      Rule: use (b) if measured/P_born(a^2) stays inside 0.5-2 on the discriminating cases; otherwise (a).
+  (2) Gradient: the sign term is a step in the copy's bond sign q = s_t(x) s_t(y) Re[psi_c(y)/psi_c(x)]/|r_t| (> 0 when the copy keeps the target's relative sign).
+      Smooth surrogate: kappa 4|H| phi_wrong^2 softplus(-beta q)/beta, beta annealed from ~1 to ~20. For a signed linear model psi_c = P_1 + lambda P_2 the gradient flows through Re[psi_c(y)/psi_c(x)] everywhere, not only at the crossing.
+      Known case (6x6 table): a planted model psi_c = a_t (1 + mu D), D a fixed table that flips a known set of rows at mu = mu* (rows chosen from avg2's wrong set). The fit over mu (and lambda in a two-term version) must recover mu* and the planted flips: precision and recall >= 0.95 by walker weight.
+        Broken: beta fixed at 0.1 (too smooth) must miss the planted set.
+  Targets and cost: the signed target T_k at x and at its bond partners y, all reach 1 from psi_k: one lemma call per PP term at x and at each y, 1 + K calls per row (K = 2 partners as in R1': 3).
+    The same as the S1_PP pool (3.97M calls per 1.32M rows, ~2 A40-h f64, ~0.3 with the mixed path).
+  What a pair-product sum cannot do on our code today: (i) the R1'/S1_PP fit code freezes the sign from outside (sgn(M1)) and has a log-ratio loss on blocked bonds only; the signed loss above is new code in pool_fit.py.
+    (ii) Forward-walking weights are new FN code. (iii) A PP sum's sign is sgn Re[w (P_1 + lambda P_2)]: one extra term can move the sign only where lambda |P_2| ~ |P_1|.
+      The flips it can store are limited to rows where P_1 is small or of opposite phase. Whether the target's flips sit there is a measurable property (fraction of target flips with |P_1| < |lambda P_2|), computable on S1_PP's pool before any fit.
+  Per lap report (held-out walker bonds): the sign sum and the amplitude sum as the predicted copy loss; flip reproduction (precision / recall by walker weight and by bond weight); false flips.

@@ -54,8 +54,37 @@ def toy_check():
 # ---------------------------------------------------------------- the table job
 GL = {}
 def _w(i0): return GL['work'](i0)
-KEYS = ['PW', 'bare', 'born_wrong', 'born_right', 'born_small', 'born_large', 'born_allkept', 'nwrong', 'n_c3_bonds', 'Wmin_wrong', 'nWbad_wrong']
+KEYS = ['PW', 'bare', 'born_wrong', 'born_right', 'born_small', 'born_large', 'born_allkept', 'born_stand', 'born_mixed', 'nwrong', 'n_c3_bonds', 'Wmin_wrong', 'nWbad_wrong']
 def new_c(): return {k: 0.0 for k in KEYS}
+
+def make_work(n, D, R, t1, t2, HW, JW, TG, CASES):
+    def work(i0):
+        i1 = min(D, i0 + R); tt_ = np.concatenate([t1[i0:i1], t2[i0:i1]], 1); valid = tt_ >= 0; tt = np.where(valid, tt_, 0)
+        d0 = 27.0 - 0.5 * (valid * JW[None, :]).sum(1); rr, kk = np.nonzero(valid); x = rr + i0; y = tt[rr, kk]; H = HW[kk]; nx = n[x]; out = {}
+        for tag, g in TG.items():
+            sig, a, phi, E, an = g['sig'], g['a'], g['phi'], g['E'], g['an']
+            ss = sig[i0:i1, None] * sig[tt]; blk = valid & (ss > 0); kept = valid & (ss < 0)
+            VA = (blk * HW[None, :] * (a[tt] / a[i0:i1, None])).sum(1); W = d0 + VA - E
+            resid = W * phi[i0:i1] - (kept * HW[None, :] * phi[tt]).sum(1)
+            out[f'resid_{tag}'] = float((n[i0:i1] * resid ** 2).sum()); out[f'Wmin_{tag}'] = float(W.min()); out[f'nWbad_{tag}'] = int((W <= 0).sum())
+            kt = sig[x] * sig[y] < 0; px = phi[x]; py = phi[y]
+            for nm, (tg, wr) in CASES.items():
+                if tg != tag: continue
+                c = new_c(); wrc = wr[i0:i1]
+                c['PW'] = float((n[i0:i1] * phi[i0:i1] ** 2 * W * wrc).sum()); c['bare'] = float((n[i0:i1] * phi[i0:i1] ** 2 * wrc).sum()); c['nwrong'] = int(wrc.sum())
+                if wrc.any():
+                    c['Wmin_wrong'] = float(W[wrc].min()); c['nWbad_wrong'] = int((W[wrc] <= 0).sum())
+                    wrx = wr[x]; wry = wr[y]; c3 = kt & (wrx != wry); m = 0.5 * nx   # copy-violating, target-kept bond: exactly one end is wrong (copy sign = target sign flipped on wrong rows)
+                    pw = np.where(wrx, px, py); pr = np.where(wrx, py, px)
+                    ax = an[x]; ay = an[y]; aw = np.where(wrx, ax, ay)   # normalised guide amplitude at the wrong end
+                    c['born_stand'] = float((m * 4 * H * aw ** 2 * c3).sum()); c['born_mixed'] = float((m * 4 * H * aw * pw * c3).sum())
+                    c['born_wrong'] = float((m * 4 * H * pw ** 2 * c3).sum()); c['born_right'] = float((m * 4 * H * pr ** 2 * c3).sum())
+                    c['born_small'] = float((m * 4 * H * np.minimum(px, py) ** 2 * c3).sum()); c['born_large'] = float((m * 4 * H * np.maximum(px, py) ** 2 * c3).sum())
+                    c['born_allkept'] = float((nx * 4 * H * px ** 2 * (kt & wrx)).sum()); c['n_c3_bonds'] = int(c3.sum())
+                    c['Wmin_wrong'] = float(W[wrc].min())
+                out[nm] = c
+        return out
+    return work
 
 def run(RUN, smoke=False):
     import multiprocessing as mp
@@ -103,33 +132,10 @@ def run(RUN, smoke=False):
         'ctl_1pct_flips_T': ('T', fl), 'ctl_1pct_flips_P': ('P', fl)}
     res['wrong_rows'] = {k: int(v.sum()) for k, (_, v) in CASES.items()}
     res['wrong_born_weight_psi0'] = {k: float(w_psi[v].sum()) for k, (_, v) in CASES.items() if k.startswith('case') and k != 'case1_avg2_vs_T'}
-    TG = {'T': dict(sig=sT, a=aT, phi=phiT, E=ET), 'P': dict(sig=sg_psi, a=apsi, phi=phiP, E=BS.E0)}
+    aTn = aT / np.sqrt((n * aT ** 2).sum()); TG = {'T': dict(sig=sT, a=aT, phi=phiT, E=ET, an=aTn), 'P': dict(sig=sg_psi, a=apsi, phi=phiP, E=BS.E0, an=phiP)}   # an = guide amplitude normalised sum n an^2 = 1
     t1 = np.load(f'{BS.TAB}/nb_J1.npy', mmap_mode='r'); t2 = np.load(f'{BS.TAB}/nb_J2.npy', mmap_mode='r'); HW = BS.HW; JW = BS.JW
     R = 8192; NCH = (D + R - 1) // R
-    def work(i0):
-        i1 = min(D, i0 + R); tt_ = np.concatenate([t1[i0:i1], t2[i0:i1]], 1); valid = tt_ >= 0; tt = np.where(valid, tt_, 0)
-        d0 = 27.0 - 0.5 * (valid * JW[None, :]).sum(1); rr, kk = np.nonzero(valid); x = rr + i0; y = tt[rr, kk]; H = HW[kk]; nx = n[x]; out = {}
-        for tag, g in TG.items():
-            sig, a, phi, E = g['sig'], g['a'], g['phi'], g['E']
-            ss = sig[i0:i1, None] * sig[tt]; blk = valid & (ss > 0); kept = valid & (ss < 0)
-            VA = (blk * HW[None, :] * (a[tt] / a[i0:i1, None])).sum(1); W = d0 + VA - E
-            resid = W * phi[i0:i1] - (kept * HW[None, :] * phi[tt]).sum(1)
-            out[f'resid_{tag}'] = float((n[i0:i1] * resid ** 2).sum()); out[f'Wmin_{tag}'] = float(W.min()); out[f'nWbad_{tag}'] = int((W <= 0).sum())
-            kt = sig[x] * sig[y] < 0; px = phi[x]; py = phi[y]
-            for nm, (tg, wr) in CASES.items():
-                if tg != tag: continue
-                c = new_c(); wrc = wr[i0:i1]
-                c['PW'] = float((n[i0:i1] * phi[i0:i1] ** 2 * W * wrc).sum()); c['bare'] = float((n[i0:i1] * phi[i0:i1] ** 2 * wrc).sum()); c['nwrong'] = int(wrc.sum())
-                if wrc.any():
-                    c['Wmin_wrong'] = float(W[wrc].min()); c['nWbad_wrong'] = int((W[wrc] <= 0).sum())
-                    wrx = wr[x]; wry = wr[y]; c3 = kt & (wrx != wry); m = 0.5 * nx   # copy-violating, target-kept bond: exactly one end is wrong (copy sign = target sign flipped on wrong rows)
-                    pw = np.where(wrx, px, py); pr = np.where(wrx, py, px)
-                    c['born_wrong'] = float((m * 4 * H * pw ** 2 * c3).sum()); c['born_right'] = float((m * 4 * H * pr ** 2 * c3).sum())
-                    c['born_small'] = float((m * 4 * H * np.minimum(px, py) ** 2 * c3).sum()); c['born_large'] = float((m * 4 * H * np.maximum(px, py) ** 2 * c3).sum())
-                    c['born_allkept'] = float((nx * 4 * H * px ** 2 * (kt & wrx)).sum()); c['n_c3_bonds'] = int(c3.sum())
-                    c['Wmin_wrong'] = float(W[wrc].min())
-                out[nm] = c
-        return out
+    work = make_work(n, D, R, t1, t2, HW, JW, TG, CASES)
     GL['work'] = work
     def merge(parts):
         tot = {}
@@ -155,13 +161,14 @@ def run(RUN, smoke=False):
     f = 1.0 / NS; cases = {}
     for nm, (tg, wr) in CASES.items():
         c = tot[nm]; cases[nm] = dict(target=tg, n_wrong_rows=int(c['nwrong']), bare_n_phi2_wrong=c['bare'], P_W_site=c['PW'] * f, W_mean_wrong=(c['PW'] / c['bare'] if c['bare'] > 0 else None), Wmin_wrong=c['Wmin_wrong'] if c['nwrong'] else None, n_W_nonpositive_wrong=int(c['nWbad_wrong']),
-                                      P_born_site=c['born_wrong'] * f, born_right_end_site=c['born_right'] * f, born_smaller_end_site=c['born_small'] * f, born_larger_end_site=c['born_large'] * f, born_allkept_site=c['born_allkept'] * f, n_case3_bonds=int(c['n_c3_bonds']))
+                                      P_born_site=c['born_wrong'] * f, born_right_end_site=c['born_right'] * f, born_smaller_end_site=c['born_small'] * f, born_larger_end_site=c['born_large'] * f, born_allkept_site=c['born_allkept'] * f, P_born_standin_site=c['born_stand'] * f, P_born_mixed_site=c['born_mixed'] * f, n_case3_bonds=int(c['n_c3_bonds']))
     c1 = cases['case1_avg2_vs_T']; ms = {nm: res['measured_src'][nm][1] for nm in res['measured_src']}
     names = {'case1_avg2_vs_T': 'case1', 'case2_avg2': 'S_avg2', 'case3_seed0': 'seed0', 'case4_seed1': 'seed1', 'case5_s2': 's2', 'case6_C': 'C'}
     for nm, short in names.items():
         c = cases[nm]; c['measured_site'] = ms[short]; c['D1_site'] = res['D1_src'].get(short)
         c['ratio_meas_over_P_W'] = c['measured_site'] / c['P_W_site']; c['ratio_meas_over_P_born'] = c['measured_site'] / c['P_born_site']
         c['ratio_meas_over_bare_per_site'] = c['measured_site'] / (c['bare_n_phi2_wrong'] * f) if c['bare_n_phi2_wrong'] else None
+        c['ratio_meas_over_standin'] = c['measured_site'] / c['P_born_standin_site']; c['ratio_meas_over_mixed'] = c['measured_site'] / c['P_born_mixed_site']
         if c['D1_site']: c['ratio_meas_over_D1'] = c['measured_site'] / c['D1_site']; c['ratio_meas_minus_xT_over_D1'] = (c['measured_site'] - res['x_T_chi_6']) / c['D1_site']
     res['cases'] = cases; res['status'] = 'DONE'; dump()
     log('DONE ' + json.dumps({nm: dict(meas=cases[nm]['measured_site'], P_W=cases[nm]['P_W_site'], P_born=cases[nm]['P_born_site']) for nm in names})); log('VERDICT_RELAXCOST DONE')
@@ -192,8 +199,118 @@ def gate(RUN):
     msgs.append(f'GATE INFO bar (not pass/fail of the gate): P_W within 2x on all six = {all(0.5 <= r <= 2 for r in rw)}; P_born within 2x on all six = {all(0.5 <= r <= 2 for r in rb)}')
     print('\n'.join(msgs)); print('GATE ' + ('ALL PASS' if ok else 'FAILED')); sys.exit(0 if ok else 1)
 
+# ---------------------------------------------------------------- extra: targets whose FN state differs from their amplitude (cycle1 arm A rounds 0-3)
+def merge_parts(parts):
+    tot = {}
+    for p_ in parts:
+        for k, v_ in p_.items():
+            if isinstance(v_, dict):
+                d = tot.setdefault(k, {})
+                for kk_, vv in v_.items(): d[kk_] = min(d.get(kk_, 1e300), vv) if kk_.startswith('Wmin') else d.get(kk_, 0) + vv
+            else: tot[k] = min(tot.get(k, 1e300), v_) if k.startswith('Wmin') else tot.get(k, 0) + v_
+    return tot
+
+def run_extra(RUN):
+    import multiprocessing as mp, gc
+    import bond_split as BS
+    import delta0 as D0M
+    os.makedirs(RUN, exist_ok=True); OUT = f'{RUN}/result.json'
+    A1 = f'{SD}/cycle1/armA'; TAB = {'r0': P['chi'], 'r1': f'{A1}/map1/lA_next.npy', 'r2': f'{A1}/map2/lA_next.npy', 'r3': f'{A1}/map3/lA_next.npy'}
+    CY1 = f'{RJ}/cycle1/result.json'
+    res = dict(job=os.environ.get('SLURM_JOB_ID'), host=os.uname().nodename, status='RUNNING', mode='extra', inputs={k: md5(p) for k, p in list(P.items()) + [(k, v) for k, v in TAB.items() if k != 'r0']},
+               code_sha256=hashlib.sha256(open(os.path.abspath(__file__), 'rb').read()).hexdigest(), cycle1_result_md5=md5(CY1))
+    def dump(): res['sec'] = time.time() - T0; json.dump(res, open(OUT + '.tmp', 'w'), indent=1, default=float); os.replace(OUT + '.tmp', OUT)
+    cy = json.load(open(CY1))['arms']['A']['rounds']; rec = {f'r{r}': cy[r]['E_FN_alpha0'] for r in range(4)}
+    assert cy[1]['table_md5'] == res['inputs']['r1'] and cy[2]['table_md5'] == res['inputs']['r2'] and cy[3]['table_md5'] == res['inputs']['r3'], 'table md5 vs cycle1 result'
+    res['recorded_F_t'] = rec; res['toy'] = toy_check(); dump()
+    n = np.load(f'{BS.CSRD}/norb.npy').astype(np.float64); D = len(n); assert n.sum() == 9075135300
+    sT = np.load(P['T']).astype(np.float64); SG = {'T': sT, 'avg2': np.load(P['S_avg2']).astype(np.float64), 's2': np.load(P['s2']).astype(np.float64)}
+    las = {r: np.load(p).astype(np.float64) for r, p in TAB.items()}
+    sol = {}; phis = {}; Es = {}
+    PREVP = f'{RUN}/solves_prev.json'; PREVS = json.load(open(PREVP))['solves'] if os.path.exists(PREVP) else None
+    if PREVS: res['solves_reused_from'] = dict(path=PREVP, md5=md5(PREVP), note='FN solves of the copies (same code, same inputs) from the first extra job 18336781, whose stream step failed on a key typo; T solves are redone for phi and compared')
+    for sg in ('T', 'avg2', 's2'):
+        if PREVS and sg != 'T':
+            for r in las: sol[(sg, r)] = PREVS[f'{sg}_{r}']
+            continue
+        t = time.time(); K, Vm, D0 = BS.build(n, SG[sg]); log(f'built K,Vm for sign {sg} {time.time() - t:.0f}s')
+        for r, la in las.items():
+            t = time.time(); rr_, v = D0M.efn_vec(K, Vm, D0, n, la, tol=1e-9, maxit=200)
+            sol[(sg, r)] = dict(dE_site=rr_['dE_site'], E=rr_['E'], res=rr_['res'], iters=rr_['iters'], sec=time.time() - t); log(f'FN {sg} {r}: dE_site {rr_["dE_site"]:.9e} res {rr_["res"]:.1e} it {rr_["iters"]}')
+            if sg == 'T':
+                ph = np.abs(v) / np.sqrt(n); phis[r] = ph / np.sqrt((n * ph ** 2).sum()); Es[r] = rr_['E']
+            del v
+        if PREVS and sg == 'T': res['T_resolve_rel_diff_vs_prev'] = {r: abs(sol[('T', r)]['dE_site'] / PREVS[f'T_{r}']['dE_site'] - 1) for r in las}
+        del K, Vm, D0; gc.collect(); res['solves'] = {f'{k[0]}_{k[1]}': v for k, v in sol.items()}; dump()
+    rng = np.random.default_rng(3); fl = rng.random(D) < 0.01
+    TG = {}; CASES = {}; meas = {}
+    for r, la in las.items():
+        a = BS.guide(la, n); TG[f'T{r}'] = dict(sig=sT, a=a, phi=phis[r], E=Es[r], an=a / np.sqrt((n * a ** 2).sum()))
+        for cn in ('avg2', 's2'):
+            wr = sT != SG[cn]
+            if wr.sum() > 0.5 * D: wr = ~wr
+            CASES[f'{r}_{cn}'] = (f'T{r}', wr); meas[f'{r}_{cn}'] = sol[(cn, r)]['dE_site'] - sol[('T', r)]['dE_site']
+    CASES['known_copy_eq_target_T0'] = ('Tr0', np.zeros(D, bool)); CASES['ctl_1pct_flips_T0'] = ('Tr0', fl)
+    res['wrong_rows'] = {k: int(v.sum()) for k, (_, v) in CASES.items()}
+    t1 = np.load(f'{BS.TAB}/nb_J1.npy', mmap_mode='r'); t2 = np.load(f'{BS.TAB}/nb_J2.npy', mmap_mode='r'); R = 8192
+    GL['work'] = make_work(n, D, R, t1, t2, BS.HW, BS.JW, TG, CASES)
+    log('streaming'); t = time.time(); ctx = mp.get_context('fork'); nproc = int(os.environ.get('SLURM_CPUS_PER_TASK', '4')); parts = []
+    with ctx.Pool(nproc) as pool:
+        for i, o in enumerate(pool.imap(_w, list(range(0, D, R)), chunksize=4)):
+            parts.append(o)
+            if i % 100 == 0: log(f'chunk {i}')
+            if len(parts) >= 200: parts = [merge_parts(parts)]
+    tot = merge_parts(parts); res['stream_sec'] = time.time() - t; f = 1.0 / NS; cases = {}
+    res['residual'] = {tg: dict(rms=float(np.sqrt(tot[f'resid_{tg}'])), Wmin=tot[f'Wmin_{tg}']) for tg in TG}
+    for nm, (tg, wr) in CASES.items():
+        c = tot[nm]; o = dict(target=tg, n_wrong_rows=int(c['nwrong']), P_W_site=c['PW'] * f, P_born_phi_site=c['born_wrong'] * f, P_born_a2_site=c['born_stand'] * f, P_born_aphi_site=c['born_mixed'] * f, n_W_nonpositive_wrong=int(c['nWbad_wrong']))
+        if nm in meas:
+            o['measured_site'] = meas[nm]; r = nm.split('_')[0]; o['F_t_site'] = sol[('T', r)]['dE_site']; o['F_b_site'] = sol[(nm.split('_', 1)[1], r)]['dE_site']
+            for k in ('P_W', 'P_born_phi', 'P_born_a2', 'P_born_aphi'): o[f'ratio_meas_over_{k}'] = meas[nm] / o[f'{k}_site']
+        cases[nm] = o
+    res['cases'] = cases; res['status'] = 'DONE'; dump(); log('VERDICT_RELAXCOST_EXTRA DONE')
+
+def gate_extra(RUN):
+    d = json.load(open(f'{RUN}/result.json')); ok = True; msgs = []
+    def chk(name, cond, info=''):
+        nonlocal ok; ok &= bool(cond); msgs.append(f'GATE {"PASS" if cond else "FAIL"} {name} {info}')
+    chk('status DONE', d.get('status') == 'DONE', d.get('status')); C = d['cases']
+    sb = json.load(open(RES['signbound']))
+    chk('toy', d['toy']['passed'])
+    for r in range(4): chk(f'F[t] round {r} reproduces cycle1 E_FN_alpha0 (rel 1e-6)', abs(d['solves'][f'T_r{r}']['dE_site'] / d['recorded_F_t'][f'r{r}'] - 1) < 1e-6, f'{d["solves"][f"T_r{r}"]["dE_site"]:.6e} vs {d["recorded_F_t"][f"r{r}"]:.6e}')
+    chk('round 0 avg2: measured loss = c6_signbound 0.4740e-6 (rel 1e-5)', abs(C['r0_avg2']['measured_site'] / sb['measured']['loss'] - 1) < 1e-5, f'{C["r0_avg2"]["measured_site"] * 1e6:.6f}e-6')
+    chk('round 0 avg2: P_born(phi) = 0.614021e-6 (rel 1e-6)', abs(C['r0_avg2']['P_born_phi_site'] / sb['broken_born_site']['case3_with_4H_phi2_wrong_end'] - 1) < 1e-6, f'{C["r0_avg2"]["P_born_phi_site"] * 1e6:.6f}e-6')
+    for tg, rs in d['residual'].items(): chk(f'FN residual of phi with W diagonal {tg} (rms<1e-8)', rs['rms'] < 1e-8, f'{rs["rms"]:.2e}')
+    v = C['known_copy_eq_target_T0']; chk('known copy = target: empty and 0', v['n_wrong_rows'] == 0 and v['P_W_site'] == 0 and v['P_born_phi_site'] == 0 and v['P_born_a2_site'] == 0 and v['P_born_aphi_site'] == 0)
+    v = C['ctl_1pct_flips_T0']; chk('control 1% flips: all nonzero', min(v['P_W_site'], v['P_born_phi_site'], v['P_born_a2_site'], v['P_born_aphi_site']) > 0)
+    chk('a^2 differs from phi^2 on the targets (discriminating: >5% somewhere)', any(abs(C[k]['P_born_a2_site'] / C[k]['P_born_phi_site'] - 1) > 0.05 for k in C if k[0] == 'r'))
+    ks = [k for k in C if k[0] == 'r' and 'measured_site' in C[k]]
+    for k in ks: msgs.append(f'GATE INFO {k} (1e-6/site): meas {C[k]["measured_site"] * 1e6:.4f} P_W {C[k]["P_W_site"] * 1e6:.4f} phi {C[k]["P_born_phi_site"] * 1e6:.4f} a2 {C[k]["P_born_a2_site"] * 1e6:.4f} aphi {C[k]["P_born_aphi_site"] * 1e6:.4f} | meas/phi {C[k]["ratio_meas_over_P_born_phi"]:.3f} meas/a2 {C[k]["ratio_meas_over_P_born_a2"]:.3f} meas/aphi {C[k]["ratio_meas_over_P_born_aphi"]:.3f}')
+    msgs.append('GATE INFO rule: a^2 within 0.5-2 on all discriminating cases = ' + str(all(0.5 <= C[k]['ratio_meas_over_P_born_a2'] <= 2 for k in ks)))
+    print('\n'.join(msgs)); print('GATE ' + ('ALL PASS' if ok else 'FAILED')); sys.exit(0 if ok else 1)
+
+
+def gate2(RUN):
+    d = json.load(open(f'{RUN}/result.json')); old = json.load(open(f'{os.path.dirname(RUN)}/result.json')); ok = True; msgs = []
+    def chk(name, cond, info=''):
+        nonlocal ok; ok &= bool(cond); msgs.append(f'GATE {"PASS" if cond else "FAIL"} {name} {info}')
+    chk('status DONE', d.get('status') == 'DONE', d.get('status'))
+    if d.get('status') != 'DONE': print('\n'.join(msgs)); sys.exit(1)
+    C = d['cases']; O = old['cases']
+    chk('phi version P_born / P_W reproduce the first run (rel 1e-8, all six)', all(abs(C[k]['P_born_site'] / O[k]['P_born_site'] - 1) < 1e-8 and abs(C[k]['P_W_site'] / O[k]['P_W_site'] - 1) < 1e-8 for k in O if k.startswith('case')))
+    for k in ('case2_avg2', 'case3_seed0', 'case4_seed1', 'case5_s2', 'case6_C'):
+        chk(f'known {k}: stand-in = mixed = phi version (target amplitude = phi) rel 1e-9', abs(C[k]['P_born_standin_site'] / C[k]['P_born_site'] - 1) < 1e-9 and abs(C[k]['P_born_mixed_site'] / C[k]['P_born_site'] - 1) < 1e-9, f'{C[k]["P_born_standin_site"]:.6e} vs {C[k]["P_born_site"]:.6e}')
+    c1 = C['case1_avg2_vs_T']; chk('case 1: stand-in differs from phi version (the variant is not a no-op)', abs(c1['P_born_standin_site'] / c1['P_born_site'] - 1) > 1e-3, f'{c1["P_born_standin_site"]:.4e} vs {c1["P_born_site"]:.4e}')
+    for k in ('known_copy_eq_target_T', 'known_copy_eq_target_P'): chk(f'known {k}: 0', C[k]['P_born_standin_site'] == 0 and C[k]['P_born_mixed_site'] == 0)
+    for k in ('ctl_1pct_flips_T', 'ctl_1pct_flips_P'): chk(f'control {k} nonzero', C[k]['P_born_standin_site'] > 0 and C[k]['P_born_mixed_site'] > 0)
+    msgs.append('GATE INFO (1e-6/site) ' + ' | '.join(f'{k}: meas {C[k]["measured_site"] * 1e6:.4f} phi {C[k]["P_born_site"] * 1e6:.4f} standin {C[k]["P_born_standin_site"] * 1e6:.4f} mixed {C[k]["P_born_mixed_site"] * 1e6:.4f} r_phi {C[k]["ratio_meas_over_P_born"]:.3f} r_stand {C[k]["ratio_meas_over_standin"]:.3f} r_mixed {C[k]["ratio_meas_over_mixed"]:.3f}' for k in C if k.startswith('case')))
+    print('\n'.join(msgs)); print('GATE ' + ('ALL PASS' if ok else 'FAILED')); sys.exit(0 if ok else 1)
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'run': run(sys.argv[2])
     elif cmd == 'smoke': run(sys.argv[2], smoke=True)
+    elif cmd == 'gate2': gate2(sys.argv[2])
+    elif cmd == 'extra': run_extra(sys.argv[2])
+    elif cmd == 'gate_extra': gate_extra(sys.argv[2])
     else: gate(sys.argv[2])

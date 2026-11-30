@@ -3049,3 +3049,5 @@
 - 2026-11-30 [amp-lead] PI go for 8x8 round 1 (via FN-lead). [parallel] headline_p1 map (read-only agent) || c6_ceff + tol2 draws (worker staging). [wait] 8x8 round-1 design needs the headline_p1 map.
 - 2026-11-30 [amp-lead] PI clears the session; both in-flight agents stopped before any submission. Fresh session relaunches them.
 - 2026-11-30 [FN-lead] account: 'Where the cost sits, and three ways to cut it' (A: energy output at the same configuration, flat 2x baseline, 35%; B: locality of E_L(y)-E_L(x); C: shadow). Kill tests on existing 6x6 tables sent to amp lead.
+- 2026-11-30 [amp-lead] fresh session: relaunched headline_p1 map (read-only) and c6_ceff + c6_tol2 draws staging worker (stops before submit). 18070867 r3_teacher still PENDING since 11-19 (orphaned, off-path per 11-20 entry); cancel needs PI. Checked FN-lead's exact-R1 count: z^3/6 vs baseline z^2/2 per walker step = z/3 ~47x (FN-lead 43x): agrees.
+- 2026-11-30 [FN-lead] accepted amp-lead corrections: no exact round ever run at 8x8 (my 46.5e-6 gain was a fitted f_J-only copy); cut (A) reposed as full-step output from base one-hop ratios; (B) pass line absolute. Account updated.

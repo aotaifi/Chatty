@@ -3084,3 +3084,4 @@
 
 - 2026-11-30 FN-lead: class-floor objective WITHDRAWN after the PI pointed to the records: the copy is limited by missing neighbour inputs, not by the fit (c6_cap a8030866 width/steps null; 11-23 PRE-CORRECTED REFIT cos 0.87; 11-19 CAPACITY CALIBRATION; 11-28 "the lever is the inputs"); a pass would only lead to the sampled E_FN force (C15). My error: reopened a settled question twice today (cost norm, class floor). Open problem restated: how to supply the previous step at the neighbours cheaply. Live: 8x8 stage 1, c6_loc.
 - 2026-11-30 [amp-lead] copy-class floor (c6_floor) withdrawn by FN-lead/PI before submission; worker stopped.
+- 2026-11-30 [amp-lead] c6_floor: check job 18324755 (FD/timing) left running unowned per FN-lead (no action on its result); 18324584/586 cancelled by the worker before the design change. Staged arms not submitted (code 6497873).

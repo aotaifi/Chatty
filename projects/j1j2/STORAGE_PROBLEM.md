@@ -3224,3 +3224,39 @@ EXACT f_J-ONLY ROUND (EJ), REGISTERED (amplitude lead 2026-11-30; FN-lead's arm;
     Cost note [counting]: at 6x6 the words are cheap only because the exact table exists (~9 s per pair of words on 15.8M rows).
       On sampled 8x8 configurations a length-4 pooled word needs B on the four-exchange ball, ~z^4/24 ~ 1.7e7 evaluations per configuration, the same reach as an exact round 2.
       So even a pass would not have been a flat-cost route at 8x8.
+
+COMPLETE LOOP AT 8x8, DESIGN (amplitude lead 2026-11-30 evening; PLAN 'PI TASK 2026-11-30 (evening)'; to FN-lead before any spend)
+  State psi_k = a signed stored network. psi_0 = M1 (rb8_prod) with sgn(M1). Three rounds k = 0, 1, 2, then the final grade.
+  ROUND MAP (one target per round, all from psi_k's one-hop ratios, i.e. one lemma call per stored PP term per row; reach 1, cost like the baseline):
+    T_k(x) = psi_k(x) (1 + alpha_k (E_L[psi_k](x) - E_k)) e^{c f_J[psi_k](x)}.
+    The SIGNED Lanczos factor carries the R1 flip (sgn u) and the magnitude |u|. f_J is taken on psi_k itself.
+    Against FN-lead's f_J-only form + one Lanczos step at the end: c1 = ln|u| has the same reach and cost as f_J, so leaving it out saves nothing.
+      E1 (c1 alone) and EJ4/EJ13 (f_J alone) measure the two parts' gains at 8x8 in stage 1.
+      Rule: keep c1 in the round unless E1's gain < 0.5 x EJ13's. Choose c in {1.3, 4} by EJ13 vs EJ4.
+    The reason against storing f_J only (measured, P29): its bare gain largely overlaps the final Lanczos step (4.8e-5 bare -> 8.5(6.1)e-6 after p=1).
+  SIGN: R1 = sgn u enters the target, so the copy must carry a sign. A pair-product sum is a signed function (sgn Re[w psi]), so the PP sum stores sign and amplitude in one object and no separate sign network is needed.
+    An on-the-fly R1 nests: S_k at the walker's neighbours needs reach k, i.e. ~z^k per evaluation. Not affordable beyond k = 1.
+  STORAGE RULE (S1 vs S1_PP): PP sum (psi_{k+1} = psi_k frozen + lambda_k P_new, one PP added per round) if q(S1_PP) >= q(S1) - 0.15 or q(S1_PP) >= 0.5.
+    Otherwise ratnet amplitude (S1 class) + a separate stored sign (sign lead's gated copy), at the sign copy's measured cost. That path is longer and is stated to the PI before running.
+  RECORDED PER ROUND (all graded exactly under the same code, 4 chains, chain scatter):
+    (1) the round's gain E[psi_k] - E[T_k] (T_k is exactly evaluable at baseline cost x #PP terms), and its ratio to the previous round's;
+    (2) the copy loss E[psi_{k+1}] - E[T_k];
+    (3) the walker weight on rows with u < 0 (flipped), from T_k's FN walk, plus E[T_{k+1}] with and without the flip.
+        The no-flip variant is the round map on S_k |psi_{k+1}|, where S_k = sgn psi_k comes from the stored previous network. No extra fit.
+  FINAL: psi_3 + one exact Lanczos step + FN (E1-type mode with net psi_3), paired with the baseline M1 p=1 (K-type) in the SAME code.
+    Errors <= 3e-6 from chain scatter: ~25 chains x 115 blocks each arm.
+  COST (from measured rates: H100 ~10 s per chain-block x #PP terms; A40 slice ~15x slower per chain; A40 fit ~17x slower than H100):
+    per round: targets (1.32M rows x 2 partners x #PP lemma calls) ~0.5 H100-h / 4-8 A40-h; PP fit 1.7 H100-h / 29 A40-h;
+      grades T_k, T_{k+1}-noflip, psi_{k+1}: ~(2..4) x 1.3 H100-h each.
+      So ~6-15 H100-h per round, 3 rounds ~30 H100-h.
+    final: loop arm 25 chains x 4 PP terms ~32 H100-h + baseline 25 chains ~8 H100-h = ~40 H100-h. TOTAL ~70 H100-h.
+    On A40 slices that is ~1000 slice-h. Not feasible in days at 3-4 concurrent slices.
+      Paderborn express has 9 GPU-min of its 1800 left (NoDecay: refills only on an admin reset); lowcont est. 27-12; theorie inter H100nvl (7 cards, 4/user) est. 05-12.
+    TIMELINE (if inter H100s from 05-12 and the stage-1 arms close by 03-12): rounds 05-12 .. 08-12, final grade 09-12 .. 10-12.
+      The 10x speed objective (FN-grade profile running; f32 targets under test) and an express reset would move every date.
+  KNOWN CASES: round map with alpha = 0, c = 0 -> T_k = psi_k. Round 0's T_0 with c = 0 = E1's guide. Round 0's T_0 with alpha = 0 = EJ's guide.
+    The PP-sum copy with lambda = 0 -> psi_k (S1_PP's lam = 0 check). Final-grade code on psi_0 = K (M1 p=1).
+  FIRST POINT A FAIL CAN BE READ: after round 0, grade psi_1 + p=1 (final-grade form) with 8 chains (~error 6e-6, ~10 H100-h).
+    Needed for a pass after three rounds: final <= baseline - 9e-6. If psi_1 + p=1 is not below the baseline at all, the gains contract (kappa ~0.5 per round, 6x6), and copy losses add, then three rounds cannot reach -9e-6. That is the FAIL, read after round 0.
+  PREDICTION (written before any run): final below baseline by > 3 sigma: 20%. P29's survival of a stored bare gain through the final Lanczos step was ~0.18, and the PP copy keeps 0.4-0.8 per round.
+    FN-lead: 30%.

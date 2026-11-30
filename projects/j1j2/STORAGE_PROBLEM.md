@@ -2822,6 +2822,21 @@ NOISE COST FROM A WORSE START, REGISTERED (amplitude lead 2026-11-29; FN-lead's 
   Predictions: FN-lead, c within 2x of 4e-3 (65%); kept > 80% at eps 0.014 (60%); > 50% at 0.045 (45%). Kill: c proportional to N.
     Mine: c grows 2-5x (50%), not proportional; kept > 80% at eps 0.014 (55%).
 
+NOISE COST FROM A WORSE START, RESULT (amplitude lead 2026-11-30; runs/j1j2/consol_6x6/c6_tol2/stage2b/result_s*.json, md5 s0 c2745e55, 0.003 2c2cb9de, 0.01 9492c761, 0.03 27b3682a, 0.1 39fc50ae, re-read; arrays 18315696 (start), 18316271 (grades))
+  Start: ln A = 0.92 chi_0 (fallback; no table on disk with N 3-6e-5 under chi_0's ordering). N(start) 41.48, N(T_0) 15.68 (1e-6/site), alpha -0.170. Gain 25.80, 44x chi_0's N.
+  Known: s=0 gives T_0 = round_map output exactly (max abs 0). A first pass under the default s2 sign failed this case and is void (jobs 18315015/133/271).
+    s      eps_rms   N(T_s)   c=(N-N0)/eps^2   kept share   c at chi_0 (c6_tol)
+    0.003  0.00428   15.86    9.7e-3           0.993        4.1e-3
+    0.01   0.01426   17.14    7.2e-3           0.943        2.7e-3
+    0.03   0.04278   22.38    3.7e-3           0.740        2.5e-3
+    0.1    0.1426    81.74    3.2e-3          -1.56         2.5e-3
+  c (re-derived from the json): 1.3-2.7x chi_0's, against 44x in N. KILL "c proportional to N" does NOT fire.
+  Predictions: FN-lead c within 2x of 4e-3: HIT at s >= 0.01 (7.2e-3 is 1.8x), MISS at 0.003 (2.4x). Kept > 80% at 0.014: HIT (0.94). > 50% at 0.043: HIT (0.74).
+    Mine: c grows 2-5x: HIT at small s, 1.3-1.5x at large s; kept > 80% at 0.014: HIT.
+  Reading: the noise cost is set by the violating bonds, not by distance from the optimum, so the gain a round can lose scales with N and the cost does not. Tolerance for kept >= 50%: eps <~ sqrt(gain/2c) = 0.06 here; at chi_0 it was ~0.004.
+  What it does not settle: the stand-in measured at 6x6 had eps_rms 0.54 (LEARNED STAND-IN RESULT), 9x above 0.06 even from this worse start; at eps 0.14 the round already loses more than it gains.
+  Caveats: one noise draw per s, no error bars (c at s=0.003 carries a draw-dependent linear term, which raises c at small eps in both runs); eps_rms weighted with chi_0's p_out, not the start's; one start, from the lambda fallback.
+
 ONE EXACT ROUND ON A STORED COPY, RESULT (amplitude lead 2026-11-29; runs/j1j2/consol_6x6/c6_ex1/result.json md5 dc8998b5, re-read; arrays 18312428/9, 18314732)
   N (1e-6/site), with the best alpha of the same search for both forms. Columns: chi_0 (base), chi_1, chi_2, chi_3 of each chain.
     full round:

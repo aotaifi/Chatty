@@ -3162,3 +3162,13 @@ LOCALITY UNDER THE FROZEN sgn(M1) AT 8x8, REGISTERED (amplitude lead 2026-11-30;
     Broken lin_shuf: 0.996. Still falling at 55k steps (0.262 at 27.5k), so not converged.
     By decade: bulk (decades >= -2) rms 1.3-2.5e-3, the copy removes 85-99% of c1. Deep tail (<= -6, weight <= 0.003): about half removed. Same pattern as 6x6 (cancellation rows).
     Known case (hand-set weights, 3.2e-12) was checked on the old tail-only rows; the c1 code path is unchanged. The FN grade of S1 waits for K PASS.
+
+EXACT-GS SIGN LOCALITY, REGISTERED (amplitude lead 2026-11-30; PI hypothesis via FN-lead: "frustration is non-local, so for the exact ground state a swap of two spins far away probably does change the sign near a bond")
+  Same quantities as c6_loc/diag, with sign and amplitude both taken from the exact 6x6 psi0, a consistent pair. 20000 x ~ n psi0^2. Run dir: c6_loc/exact_gs.
+    (i) Flip fraction by d = 1..6. Reported three ways: unweighted; weighted by the x draw; weighted by bond weight |H| |psi0 psi0'|. The last is the one that matters: Astra's 11-30 point, unweighted counts mislead.
+    (ii)/(iii) E_L is constant on an eigenstate, so D = 0. The known case is max |D| at round-off. Reported instead: the rms of the per-bond term changes and of their far part by d0.
+  Control: Marshall sign x |psi0|.
+  CONFIRMED (PI): bond-weighted flips at d >= 3 stay above 3% and do not decay. REFUTED: they decay below 1% by d = 3, which makes the non-locality a property of our Lanczos-built sign.
+  Predictions: FN-lead, confirmed 55%. Mine, confirmed 45%. Reason: psi0/Marshall deviations at J2 = 0.5 may be extended (a parity-like structure), but bond weighting favours configurations where the deviations are local defects.
+  Caveat: on a 6x6 torus d <= 6, so "decay" is read over d = 3..5 only.
+  Priority: runs before the 8x8 sgn(M1) check if they compete (the 8x8 one is already running).

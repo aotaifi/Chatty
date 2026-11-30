@@ -3352,3 +3352,19 @@ RELAXED COST OF A WRONG SIGN, REGISTERED (amplitude lead 2026-11-30; FN-lead's e
       (2) Matched parameters vs the full round (alpha*, c = 1.307): Eb 0.6689 vs full 0.5943, keeping 0.47 of the extra gain. The 0.5943 was not re-tuned on the same grid, so 'Eb matches the full round' is not shown.
       (3) (b)'s own coefficients give 0.7109, inside the KILL band if read alone.
     Open (cheap, GPU grader, minutes): extend the grid (alpha up to 2 alpha*, c up to 4) AND grade the full round (f_J on G) on the same grid, for a matched comparison.
+  RELAXED COST OF A WRONG SIGN, RESULT (job 18333378; c6_relaxcost/result.json md5 5c371409; relaxcost.py d286de9; TRIED_IDEAS S154)
+    Per site, 1e-6:
+      case                  measured  P_W    P_born  D1     meas/P_W  meas/P_born
+      1 avg2 vs T x chi_6   0.474     2.575  0.614   -      0.184     0.772
+      2 avg2 at |psi0|      0.772     4.080  0.975   0.743  0.189     0.792
+      3 seed0               0.883     4.480  1.125   0.878  0.197     0.785
+      4 seed1               0.938     4.474  1.185   0.947  0.210     0.792
+      5 s2                  1.494     8.771  2.320   1.527  0.170     0.644
+      6 C                   2.915     9.931  5.187   3.841  0.293     0.562
+    P_W = sum_wrong n phi^2 W_x / 36, with W_x = diagonal of H_FN[target] - E. P_born = 4 sum |H| phi_wrong-end^2 over the target's kept bonds with exactly one wrong end, / 36.
+    Known cases: case-1 wrong-end Born reproduces c6_signbound 0.614021 exactly; larger end 1503 (far off); copy = target -> 0. Toy deletion phi^2/R_xx to 1e-5. FN residual of phi 7e-10 (T) / 2e-14 (psi0).
+    VERDICT: P_W FAILS the registered bar (overpredicts 3.4-5.9x on all six; mean W on wrong rows 140-260 vs |E| 18). P_born FITS within 2x on all six (0.56-0.79).
+      Predictions: FN-lead's 55% and my 40% for P_W missed. My 50% that the bare Born weight fits closer HIT.
+    Reading [measured; mechanism not tested]: the cost of a wrong row is its own weight times its BOUNDARY coupling (4|H| per kept target bond that the flip makes violating), times ~0.7 for relaxation. It is not phi^2 times the full diagonal W_x.
+      The resolvent is not local at W_x: the row is not deleted, it is cut from its kept neighbours.
+    For the lap-2 copy loss (spec B): per boundary bond (copy violates where the target keeps) a penalty 4|H| phi_wrong^2, scaled ~0.6-0.8. It replaces the withdrawn 4w (w = |H| phi_x phi_y).

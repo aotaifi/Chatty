@@ -3304,3 +3304,12 @@ BOTH FACTORS ON THE BASE AS THE GUIDE (Eb), REGISTERED (amplitude lead 2026-11-3
   (ii) 8x8 arms Eb13, Eb4 (or Eb at the better EJ c if EJ is in first): sgn(M1)|B_0| |1 + alpha(E_L[B_0] - E)| exp(c f_J[B_0]), alpha = M1's. Same code, chains and cost class as E1. Run after K passes, with the others.
     Known cases: c = 0 reproduces E1's local energies (<= 1e-12); alpha = 0 reproduces EJ's. KILL: within 1e-5 of E1.
     Predictions: FN-lead E_Eb - E_E1 = -(2-4)e-5 (50%). Mine -(1-3)e-5 (50%); f_J's 8x8 gain overlaps the Lanczos factor's (P29), so less than additive.
+
+SIGNED-COPY BOUND ON THE STORED-SIGN ARM, REGISTERED (amplitude lead 2026-11-30; FN-lead's check (A), PI "yes sure"; paper: docs/theory/2026-11-26_resting_energy.md 'WHAT A SIGNED COPY MUST GET RIGHT', toy checks/2026-11-30_signed_copy_bound.py)
+  Per-bond bound on F[b] - F[t], with w = |H_xy| phi_x phi_y and phi the FN state of t, split four ways:
+    kept/kept 0; violating/violating 4 w sinh^2(lambda/2); kept -> violating >= 4 w; violating -> kept <= 0.
+  Case: cycle2_ssign. b = S_avg2 x chi_6, t = T x chi_6, the same amplitude, FN energy without the Lanczos step (alpha 0), round 0.
+    FN-lead quotes 'measured loss 0.29e-6'. The table's round-0 alpha0 value for S is 1.895; the worker re-reads both N values and states which pair is b vs t.
+  Report the four sums exactly (the unrelaxed bound) and with the divergent terms capped at kappa w (kappa 3, 4), plus the split sign (case 3) vs amplitude (case 2).
+  Known cases: copy = target gives 0; a constant factor gives 0. Broken: Born weight phi_x^2 in place of w.
+  Predictions: bound >= measured (exact; a miss is a coding error). Capped sum within 3x of measured: FN-lead 50%, mine 40%.

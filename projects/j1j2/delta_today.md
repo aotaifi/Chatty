@@ -3118,3 +3118,5 @@
 - 2026-11-30 [amp-lead] 8x8 stage 1 K submitted BY THE LEAD (permission system refused the worker's submit_s1.sh; launcher read and approved): Paderborn 4513974, express_hpcalot, 01:45:00, watcher pid 1430239; restaged with fbfb634 (stats-only change). Lead wait armed on its VERDICT.
 - 2026-11-30 [amp-lead] E1n HELD: smoke elvar 15.8-36 at s 0.05-0.14 vs E1 0.0022 (checks/scan); sampled FN cannot resolve c_8x8 with iid step noise. S1_PP staged (fit 1.74 H100-h + pool 1.82 A40-h; lam=0 known case 4e-14); pool to /project with S1's weights.
 - 2026-11-30 [amp-lead] moments4 stage-1 job 18326005 queued (worker); lead wait armed.
+
+- 2026-11-30 FN-lead: 8x8 stage 1 K running, Paderborn 4513974 (~1.3 H100-h; submitted by the amp lead after the permission system refused its worker, recorded there). E1n HELD with my agreement: smoke elvar 15.8-36.2 at s 0.05-0.14 vs E1 0.0022 (runs/j1j2/r8x8_stage1/checks/scan), so c at 8x8 is not measurable by sampled FN with iid noise; proxy V_mixed (labelled mixed) + c_eff. S1_PP go: fit 1.74 H100-h + pool 1.82 A40-h; lam = 0 known case reproduces P0 to 4e-14.

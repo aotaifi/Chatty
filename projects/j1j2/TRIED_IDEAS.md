@@ -521,6 +521,9 @@ Rows per family: A sign learning/storage, B amplitude storage/write-back, C loop
 
 (S145-S147 were added after the date-ordered pass; their dates are 11-26.)
 
+| S148 | Locality of the sign on the EXACT ground state (PI hypothesis: frustration is non-local, a far swap changes the sign near a bond): flip fraction of the bond sign product under one exchange at distance d | 11-30 | 6x6, exact psi0 table, CPU job 18329214 | unweighted d=1..5 "0.191/0.115/0.082/0.058/0.054" (S_R1: 0.190/0.114/0.081/0.058/0.054); bond-weighted "0.134/0.071/0.045/0.031/0.021"; Marshall x |psi0| 0 | PI HYPOTHESIS HOLDS in count, slow decay in bond weight (BETWEEN the registered 3% / 1% lines); the far flips of S_R1 are inherited from sign(psi0), not made by the Lanczos-built rule (corrects S122's verdict wording) | runs/j1j2/consol_6x6/c6_loc/exact_gs/result.json md5 e0b01842; SP 'LOCALITY (B), DIAGNOSIS AND VERDICT'; relayed by the amp lead, not re-read by FN-lead |
+| S149 | Locality shortcut for the inner sum at 8x8 under frozen sgn(M1): same three quantities on existing configurations | 11-30 | 8x8, job 18327886 | flip fraction d=1..7 "0.170/0.088/0.060/0.045/0.036/0.031/0.032"; S(2) "0.911(95)", S(3) "0.936(68)" unstable; |alpha| rms(far) "5.01 at d0=2, 4.25 at d0=3 vs bar 0.066" | KILL: sgn(M1) carries the same far-flip pattern as the exact 6x6 sign (plateau ~3%); cause = non-local sign structure of the frustrated state. Locality closed at 6x6 and 8x8 | runs/j1j2/r8x8_loc/prod/out/result.json md5 4c4ae0f6; SP 'LOCALITY UNDER THE FROZEN sgn(M1) AT 8x8, RESULT'; relayed, not re-read |
+
 ## M. Written down but never run, with its cost, rows W1-W51 (audit 2026-11-30): Written down but never run, with its cost
 | id | idea | date first written | stated cost or reach count (verbatim) | why not run (verbatim clause if given) | pointer |
 |---|---|---|---|---|---|

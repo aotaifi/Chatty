@@ -1,7 +1,7 @@
 """s1_fit.py: fit the 8x8 S1 copy r(x) (RatNet8 = ratnet 'lse_lin', lin_s1 recipe) to the E1 log step c1 on the stored pool targets (s1_targets.py output).
 usage: python s1_fit.py OUTDIR SPEC.json     spec keys: targets (dir), seed, net_seed (8000), steps (55000), mb (1024), lr (1e-3), warmup (200), end_frac (0.02), clip (1.0), ho_every (500), ckpt_every (2000), shuffle (bool; BROKEN arm), name
 Recipe = ratnet lin_s1 (STORAGE_PROBLEM.md FIX D): Adam lr 1e-3, warmup 200, cosine to 2%, global-norm clip 1.0, 1024 rows/step, 55000 steps, net_seed 8000, float32 network (linear-channel sum in float32), output layer 0 at init.
-Loss: mean over a minibatch of (r(x) - c1(x))^2, rows drawn with probability W_i (the FN-mixed weights, s1_8x8_lib.fn_weights: ~ |B_0|^2 |u| = |g S1|) from the training rows (pool 'ho' False): importance resampling, so the minibatch mean estimates
+Rows: TAIL (pool_s2b decades -2..-9, held out by pool 'ho') + BULK (pool_x beta=1 draws, decades >= -1, held out by file 36-40); see s1_weights.py.  Loss: mean over a minibatch of (r(x) - c1(x))^2, rows drawn with probability W_i (the FN-mixed weights, s1_8x8_lib.fn_weights: ~ |B_0|^2 |u| = |g S1|) from the training rows (pool 'ho' False): importance resampling, so the minibatch mean estimates
  the W-weighted mean square, the same quantity as the gate (held-out rows, held-out weights).  shuffle=True (BROKEN): the inputs (lr, sg, spins) of row i are those of a random row of the same pool decade; target and weights stay row i.
 Writes OUTDIR: progress.txt (PROGRESS every 100 steps, HO every ho_every, GATE_S1 at the end), theta_last.npy (flat float32), ckpt.npz (resume), r_all.npy (float32, r on every target row), fit_result.json, weights.npz."""
 import os, sys, json, time
@@ -15,14 +15,15 @@ ho_every = int(sp.get('ho_every', 500)); ck_every = int(sp.get('ckpt_every', 200
 t0 = time.time(); pf = open(f'{OUT}/progress.txt', 'a')
 def log(m): s = f'{time.strftime("%Y-%m-%dT%H:%M:%S")} {m}'; pf.write(s + '\n'); pf.flush(); print(s, flush=True)
 log(f'PROGRESS [s1_fit {name}] start host {os.uname().nodename} devices {jax.devices()} steps {steps} shuffle {shuffle} targets {T}')
-meta = json.load(open(f'{T}/meta.json')); assert S.sha256(meta['pool']) == S.POOL_SHA if os.path.exists(meta['pool']) else True
-prow = np.load(f'{T}/pool_row.npy'); n = len(prow); c1 = np.load(f'{T}/c1.npy'); assert np.all(np.isfinite(c1))
-z = np.load(meta['pool']); ho = z['ho'][prow]; chain = z['chain'][prow]; lnB = z['lnB_x'][prow]; betas = z['betas']; med = float(z['med2lnB']); decs_rel = z['decs_rel'].tolist()
-dec = S.decades_of(lnB, chain, med); assert np.array_equal(dec, z['dec'][prow])
-Wtr, info_tr = S.fn_weights(lnB, chain, betas, dec, c1, ~ho, decs_rel); Who, info_ho = S.fn_weights(lnB, chain, betas, dec, c1, ho, decs_rel)
+meta = json.load(open(f'{T}/meta.json')); L_ = lambda k: np.load(f'{T}/{k}.npy')
+n = len(L_('pool_row')); c1 = L_('c1'); assert np.all(np.isfinite(c1)); ho = L_('ho'); chain = L_('chain'); src = L_('src'); lnB = L_('lnB'); med = float(meta['med2lnB'])
+zp = np.load(meta['pool']); betas = zp['betas']; m_d = {int(k): v for k, v in meta['px_decade_counts'].items()}; del zp
+dec = S.decades_of(lnB, chain, med)
+Wtr, info_tr = S.fn_weights(lnB, chain, betas, dec, c1, ~ho, src, m_d); Who, info_ho = S.fn_weights(lnB, chain, betas, dec, c1, ho, src, m_d)
 ess = lambda W: float(1.0 / np.sum(W ** 2))
-np.savez(f'{OUT}/weights.npz', Wtr=Wtr, Who=Who, ho=ho, dec=dec, chain=chain)
-log(f'PROGRESS weights: n {n} train {int((~ho).sum())} ho {int(ho.sum())}; Kish ESS train {ess(Wtr):.0f} ho {ess(Who):.0f}; rms_w(c1) train {np.sqrt(np.sum(Wtr * c1 ** 2)):.5f} ho {np.sqrt(np.sum(Who * c1 ** 2)):.5f}')
+np.savez(f'{OUT}/weights.npz', Wtr=Wtr, Who=Who, ho=ho, dec=dec, chain=chain, src=src)
+bulk_share = float(Wtr[src == 1].sum()); log(f'PROGRESS weights: n {n} train {int((~ho).sum())} ho {int(ho.sum())}; Kish ESS train {ess(Wtr):.0f} ho {ess(Who):.0f}; rms_w(c1) train {np.sqrt(np.sum(Wtr * c1 ** 2)):.5f} ho {np.sqrt(np.sum(Who * c1 ** 2)):.5f}; bulk (decades >= -1) weight share train {bulk_share:.3f} ho {float(Who[src == 1].sum()):.3f}')
+log('PROGRESS decade weight shares (train): ' + ' '.join(f'{d}:{v["share"]:.4f}' for d, v in sorted(info_tr.items())))
 smap = S.within_decade_perm(dec, 1234) if shuffle else np.arange(n)
 lr_d = jnp.asarray(np.load(f'{T}/lr.npy', mmap_mode='r')[:], jnp.float32); sg_d = jnp.asarray(np.load(f'{T}/sg.npy')); wd_d = jnp.asarray(np.load(f'{T}/words.npy'))
 c1_d = jnp.asarray(c1, jnp.float32); smap_d = jnp.asarray(smap, jnp.int32); cdf = jnp.asarray(np.cumsum(Wtr) / Wtr.sum(), jnp.float64)
@@ -68,6 +69,6 @@ np.save(f'{OUT}/theta_last.npy', np.asarray(theta, np.float32))
 rms, base, rho = ho_metrics(theta); r_all = r_all_rows(theta, np.arange(n)); np.save(f'{OUT}/r_all.npy', r_all.astype(np.float32))
 e_all = r_all - c1; decs = np.unique(dec); bydec = {int(d): dict(rms_ho=float(np.sqrt(np.mean(e_all[ho & (dec == d)] ** 2))), n_ho=int((ho & (dec == d)).sum()), rms_c1=float(np.sqrt(np.mean(c1[ho & (dec == d)] ** 2)))) for d in decs}
 res = dict(name=name, steps=steps, shuffle=shuffle, npar=npar, rms_w_ho=rms, rms_w_ho_baseline_r0=base, ratio=rms / base, rms_w_train=float(np.sqrt(np.sum(Wtr * e_all ** 2))), median_s_per_step=float(np.median(secs)) if secs else None,
-           ho_curve=curve, by_decade=bydec, ess_train=ess(Wtr), ess_ho=ess(Who), weights_info_ho=info_ho, wall_s=time.time() - t0, theta_sha256=S.sha256(f'{OUT}/theta_last.npy'))
+           ho_curve=curve, by_decade=bydec, ess_train=ess(Wtr), ess_ho=ess(Who), weights_info_ho={str(k): v for k, v in info_ho.items()}, weights_info_train={str(k): v for k, v in info_tr.items()}, bulk_share_train=bulk_share, wall_s=time.time() - t0, theta_sha256=S.sha256(f'{OUT}/theta_last.npy'))
 json.dump(res, open(f'{OUT}/fit_result.json', 'w'), indent=1)
 log(f'GATE_S1 name={name} rms_w_ho={rms:.6f} baseline_r0={base:.6f} ratio={rms / base:.4f} rms_w_train={res["rms_w_train"]:.6f} steps={steps} shuffle={shuffle}')

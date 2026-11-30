@@ -215,36 +215,7 @@ def within_decade_perm(dec, seed):
     return smap
 
 
-def fn_weights(lnB, chain, betas, dec, c1, train_mask, decs_rel):
-    """Row weights W_i (summing to 1 over the rows of `train_mask`) that make sum_i W_i f(x_i) estimate the mean of f over the FN mixed distribution pi(x) ~ |B_0(x)|^2 |u(x)| (= |g S1|, the walker
-    density of the stored-copy guide: g S1 = sgn(M1) |B_0|^2 |u|), on the decades `decs_rel` of the pool.
-    Construction (the pool is a tempered mixture beta = 1, 1/2, 1/4 of |B_0|^{2 beta}; decade d = band of |B_0|^2 of width 10):
-      (1) decade mass under |B_0|^2:  m_d = (# beta = 1 rows in decade d) / (# beta = 1 rows in the listed decades)     [beta = 1 rows are |B_0|^2-distributed; all rows of the decade, train and held-out]
-      (2) mean step weight in the decade:  ubar_d = mean |u| over the beta = 1 rows of the decade;  FN decade mass  M_d = m_d ubar_d
-      (3) within the decade, the pool's own band-uniform self-normalised mixture weights  v_i (pool_fit.pool_weights: per rung exp(-2 beta lnB) normalised, rungs mixed by their ESS; v_i ~ 1/p_mix(x_i) up
-          to a decade constant, i.e. a counting measure), times the target density |B_0|^2 |u|:  raw_i = v_i exp(2 (lnB_i - lnB_ref_d)) |u_i|, normalised to 1 over the decade;
-      W_i = M_d raw_i / sum_d M_d   on the rows of train_mask (computed separately for train and held-out rows, each normalised to 1, each from its own rows).
-    Returns W (len(lnB),) (0 outside train_mask), info dict (per decade m_d, ubar_d, Kish ESS of raw)."""
-    q1 = int(np.argmin(np.abs(np.asarray(betas) - 1.0))); u = np.exp(c1); W = np.zeros(lnB.size); info = {}; Md = {}; raws = {}
-    for d in decs_rel:
-        md = (dec == d); b1 = md & (chain == q1)
-        if b1.sum() == 0: continue
-        m_d = b1.sum(); ubar = u[b1].mean(); Md[d] = (m_d, ubar)
-        tm = md & train_mask
-        if tm.sum() == 0: continue
-        parts = []; e_ = []
-        for q, b in enumerate(betas):
-            m = tm & (chain == q)
-            if not m.any(): e_.append(0.0); parts.append(None); continue
-            lw = -2.0 * b * lnB[m]; w = np.exp(lw - lw.max()); w /= w.sum(); parts.append((m, w)); e_.append(1.0 / np.sum(w * w))
-        E = np.asarray(e_); v = np.zeros(lnB.size)
-        for q, p in enumerate(parts):
-            if p is not None: v[p[0]] += (E[q] / E.sum()) * p[1]
-        ref = lnB[tm].max(); raw = np.zeros(lnB.size); raw[tm] = v[tm] * np.exp(2.0 * (lnB[tm] - ref)) * u[tm]; raw /= raw.sum(); raws[d] = raw
-        info[str(d)] = dict(n_beta1=int(m_d), ubar=float(ubar), n_rows=int(tm.sum()), kish_ess=float(1.0 / np.sum(raw[tm] ** 2)))
-    tot = sum(m * ub for (m, ub) in Md.values())
-    for d, raw in raws.items(): W += (Md[d][0] * Md[d][1] / tot) * raw
-    W = W / W.sum(); return W, info
+from s1_weights import fn_weights   # numpy-only module (FN-mixed weights, bulk + tail join)
 
 
 # ---------------------------------------------------------------------------------------------- the evaluator

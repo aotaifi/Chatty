@@ -891,3 +891,7 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
 - Step 1b, pool build (job 18328499, runs/j1j2/speed/pool, code 38e2cdb): compute-bound. The f64 lemma kernel is 92% of the loop on the A40 (688 calls/s, flat in chunk size).
   The rest: writes 6%, startup 7 s, queue 17 s (18324580). f32 kernel 8-11x faster (accuracy unchecked).
   Inside the lemma: the per-configuration O(N^3) part for all 128 images is 36%, the one-swap updates 64%. Levers: f32/mixed precision (~6x on the loop, after a c1 precision check), or H100 f64 (~9x the A40), then overlapping writes.
+- Step 1c, 6x6 grade (job 18328227 CPU, 18328228 GPU matvec; runs/j1j2/speed/grade6): 843 s per grade = K build 148 s (single-thread masks) + 7 LOBPCG solves (alpha search) x 97 s.
+  Single-threaded scipy matvec 3.4 s (60% of the grade); 1.35 of 4 cores used. A40 cuSPARSE matvec 0.068 s (50x).
+  Queue: the cip 4-jobs-per-user cap makes waits exceed runs (stage3 38 min vs 22). JAX network fit 12.3 ms/step on A40 (~40x the old CPU fits).
+  Step 2 started: GPU grader (K cached per sign, device LOBPCG, warm start, batch mode); gate = recorded N to <= 1e-8 rel on >= 5 tables. Expected ~24x per grade (estimate).

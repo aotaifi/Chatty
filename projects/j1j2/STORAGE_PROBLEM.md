@@ -3024,3 +3024,8 @@ ASTRA REVIEW of 'FIT THE COPY IN THE NORM THE ENERGY USES?' (job cj-3fad6bf0333c
   6. Astra's probability of a factor two from the K norm: 20%. Mine now: 15%.
   Also flagged as overclaimed in the records: 'first order vanishes only if phi = t' (too strong); the 11-18 variance expressions; 'V_w is set by the sign'; 'V_w is the mixed-estimator mean' (mixed law is T phi, not phi^2); '44% of bonds so V_w is frustration' (unweighted count); 'linear share 0.35' (interpolation, not a derivative); 'the lever is the inputs, not the loss' (reach limit does not exclude a better metric).
   CONSEQUENCE: the K-norm arm of the class-floor objective is a comparator, not a candidate. The floor itself (direct minimum of the exact E_FN over the head) is untouched by this review: it uses the exact relaxed energy, which is what the review says the right metric is.
+  CORRECTIONS from Astra's review (FN-lead relay 2026-11-30; runs/j1j2/astra/2026-11-30_cost_norm/REPORT.md) to my blocks above:
+    'V_w at 8x8 is the mixed-estimator mean': WRONG. The mixed law is guide x phi, not phi^2, so the FN block output gives a MIXED estimate V_mixed. The worker labels it so.
+    'the exact sign blocks 44% of bonds, so V_w is frustration-dominated': that is an unweighted count. The O(1-3) ratio for V_w(8x8)/V_w(6x6) stays a conjecture.
+    COPY-CLASS FLOOR: arms 2 (q = d^T K d, no 1/2) and 4 are comparators only. Arm 4 lowered the true loss in 63/64 of Astra's toys, so it is not a control.
+      The real controls for arm 3: HF gradient vs finite differences; a target inside the span gives zero loss; a sign-flipped gradient fails the FD check. Results are reported as signed N values.

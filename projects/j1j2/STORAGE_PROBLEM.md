@@ -2957,3 +2957,13 @@ HOW THE COPY LOSS PER SITE SCALES 6x6 -> 8x8, PAPER (amplitude lead 2026-11-30; 
   Measurable without a new run [rung 2]: V_w at 8x8 is the mixed-estimator mean of the violated-bond diagonal sum, which the FN code already forms (E_L = d_FN - R).
     It is likely in prodBx/prodA block output (check), and it can be written by K/E1 for free. V_w at 6x6 under S_R1 comes from the exact FN tables in the cycle5 grader.
     Test of (2): c6_tol2's c = (1/2) V_w x <eps^2>_viol / eps_rms^2. Predicted from tables before the c6_ceff/draws numbers are read.
+  CORRECTION to item 4 (amplitude lead, same day): WRONG. c6_tol2's c = (N - N0)/eps^2 with N in 1e-6/site is already absolute: (22.38 - 15.68)e-6 / 1.83e-3 = 3.7e-3 per site.
+    FN-lead's eps_half = sqrt(gain/2c) holds: 25.8e-6 -> 0.059, the measured half-gain point. With E1's predicted 1.3e-4 it gives 0.10-0.15, IF c_8x8 ~ c_6x6.
+  E1n (FN-lead OK, ~1.5 H100-h): E1 with iid noise s = 0.14 on the step input only.
+    sigma = ln|B_0| + s eta(x), with eta(x) a deterministic hashed N(0,1) per configuration so a revisit sees the same value. It enters E_L inside c1; the outer |B_0| factor is unchanged, as in c6_tol2's T_s.
+    Loss = E(E1n) - E(E1). Predicted c s^2 ~ 7e-5/site (6e-5 to 1.4e-4 for c 3-7e-3), about 5 sigma at 1e-5 per arm.
+    Predictions: FN-lead, c_8x8 within 2x of 3.7e-3 (60%). Mine, same band (55%).
+    Branch: c_8x8 > 2e-2 puts the 8x8 tolerance below the shadow's 0.067; FN-lead takes that to the PI before stage 2.
+  REVISION to 'HOW THE COPY LOSS ... SCALES' (3): at J2 = 0.5 even the exact sign violates many bonds (PLAN: the exact ED sign blocks 44% of bonds). So V_w is mostly frustration, not sign error.
+    The ratio V_w(8x8)/V_w(6x6) is then likely O(1-3), not 10-100 [conj, 55%].
+    Sharp test of (2), on existing 6x6 tables: (1/2) V_w x <eps^2>_viol/eps_rms^2 against the measured c 3.7e-3. A large excess means the phi-relaxation term is not small, and (2) needs it.

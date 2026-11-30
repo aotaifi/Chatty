@@ -836,6 +836,6 @@ Passed over: more width or steps (c6_cap a8030866, null), over-relaxing the stor
 Passed over: more truncation rules (same cancelling sum); larger copy network (width 128, 3x steps: no change).
 
 ## Cockpit
-- STATUS (in progress, high): At 6x6 three stored rounds work when the network is given every earlier step (0.45 against 0.37 exact); with only the last step it falls back to 0.60, so the cost of those step inputs at 8x8 is the whole problem.
-- NEXT (in progress, high): Find a cheap source for the step inputs: trained stand-in (first arm expected to fail), then sampling only the stand-in's error.
-- NEXT (open, medium): Measure an exact last step on top of each stored copy at 6x6, the design that costs the same as the baseline.
+- STATUS (in progress, high): The stored rounds need their step inputs far less accurately when a round gains a lot: the tolerated error rose from 0.4% to 6% at 6x6 from a worse start, and 8x8 rounds gain that much, so 6x6 overstated the difficulty.
+- NEXT (in progress, high): Measure at 8x8, on data we already have, how accurate the cheap step inputs are against the 6% tolerance, then design the two-round 8x8 test.
+- NEXT (open, medium): Repeat the worse-start noise test with several noise draws and a trained (not flattened) start to put error bars on the tolerance.

@@ -529,3 +529,19 @@ base and the plain copies: the Jacobi piece is NOT redundant with the Lanczos st
 Reading: at the baseline's own cost (plain stored network + one exact Lanczos step) the stored rounds lower the error above exact from
 0.736 to 0.652 (11%), all of it from the first one or two stored rounds. Small, and in the 6x6 regime where copies are hardest
 (see the tolerance-scaling hypothesis); the size of this edge at 8x8 is the number that matters and is not known.
+
+## Noise cost from a worse start (c6_tol2): the tolerance hypothesis survives (2026-11-30)
+
+Source: runs/j1j2/consol_6x6/c6_tol2/stage2b/result_s*.json (md5 s0 c2745e55, 0.003 2c2cb9de, 0.01 9492c761, 0.03 27b3682a, 0.1 39fc50ae), re-derived by me from the json. Start ln A = 0.92 chi_0, N(start) 41.48, exact round N(T_0) 15.68 (1e-6/site), gain 25.80 (74x chi_0's round gain 0.35).
+
+| eps_rms | N(T_s) | c = loss/eps^2 | kept share | c at chi_0 |
+|---|---|---|---|---|
+| 0.0043 | 15.86 | 9.7e-3 | 0.99 | 4.1e-3 |
+| 0.014 | 17.14 | 7.2e-3 | 0.94 | 2.7e-3 |
+| 0.043 | 22.38 | 3.7e-3 | 0.74 | 2.5e-3 |
+| 0.14 | 81.74 | 3.2e-3 | -1.56 | 2.5e-3 |
+
+- Kill test (c proportional to N) did not fire: N 44x larger, c 1.3-2.7x. Predictions: kept > 80% at 0.014 HIT, > 50% at 0.043 HIT, c within 2x HIT for eps >= 0.014, MISS at 0.0043 (2.4x).
+- Measured: the tolerance for keeping half a round's gain moved from ~0.004 (chi_0) to ~0.06 here. Derived, unvalidated at 8x8: with the 8x8 round gain 46.5e-6/site (PLAN l.566) and c 3-7e-3, eps_half = sqrt(gain/2c) = 0.06-0.09.
+- Not checked: one noise draw per eps (no error bars); one start, a synthetic flattening, not a trained network; iid noise only (the cost goes as <(d_y-d_x)^2> on violating bonds, so errors smooth across a bond cost less, errors anticorrelated cost more); c per site at 8x8 itself.
+- Consequence: the 6x6 near-exact regime overstates how accurate the step inputs must be. The requirement at 8x8 is a step-input source with error <= ~0.06 at fixed depth cost. The spin-only stand-in (0.54) stays dead. Confidence in the scaling now ~75% (was 60-65%).

@@ -835,6 +835,13 @@ Passed over: more width or steps (c6_cap a8030866, null), over-relaxing the stor
 3. Cheapest next test (paper, no run, ~1 h): count what an exact one-step guide costs per walker step when the z neighbour evaluations share work inside the network (two-spin change), for our loop and for the baseline alike; if sharing gives both the same factor, our only edge over the baseline is the lossy stored part, and its size at 8x8 is the number to bound.
 Passed over: more truncation rules (same cancelling sum); larger copy network (width 128, 3x steps: no change).
 
+## PI task 2026-11-30: 8x8 accumulation demonstration
+- Spec (PI, verbatim): "gnoring computational cost for amoment, can we demonstrate at 8x8 that our new copying procedure retains and accumulates the improvements from successive rounds, and quantify the remaining gap to exact copying?"
+- Done-test: fixed-node energy per site at 8x8 under sgn(M1) for stored rounds k = 1, 2, 3 (each with error bar, two independent chains), falling with k beyond errors; plus the exact round 1 on the same code, so the round-1 gap (stored vs exact) is a number. KILL: N_2 not below N_1 by 3 sigma.
+- Paper count (FN-lead, derived from STORAGE_PROBLEM 'CARRIED COLUMNS AT 8x8' (a),(b); unvalidated): exact inputs reach 2k, cost z^(2k)/(2k)! per amplitude: round 1 ~43x the baseline walker step (affordable), round 2 ~1e4x (not affordable even as a one-off). So the exact reference exists at 8x8 only for round 1. Rounds 2-3 need the running sum with a stand-in inside the step (~14k x baseline, ~40x at round 3), which is only valid if the stand-in meets the eps <= 0.06 bar: the amp lead's open objective is therefore the prerequisite of this task, not a competitor.
+- Gap for rounds 2-3: no exact reference at 8x8; quoted from the 6x6 exact chain (kept shares 0.73/0.96/0.78) and labelled as 6x6.
+- Owner: amp lead, after its eps measurement on existing 8x8 samples. Design and cost reach FN-lead before any 8x8 spend.
+
 ## Cockpit
 - STATUS (in progress, high): The stored rounds need their step inputs far less accurately when a round gains a lot: the tolerated error rose from 0.4% to 6% at 6x6 from a worse start, and 8x8 rounds gain that much, so 6x6 overstated the difficulty.
 - NEXT (in progress, high): Measure at 8x8, on data we already have, how accurate the cheap step inputs are against the 6% tolerance, then design the two-round 8x8 test.

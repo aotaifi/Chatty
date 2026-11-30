@@ -2981,3 +2981,26 @@ HOW THE COPY LOSS PER SITE SCALES 6x6 -> 8x8, PAPER (amplitude lead 2026-11-30; 
       Size dependence enters through V*_w = (1/N) sum_viol 2|H| phi*_x phi*_y, through the bond-difference residual, and through the gap (via R). It does not enter through V_w alone.
     Corrected account: at 8x8 the copy loss per site is <= (1/2) V*_w <(Delta delta)^2>_viol, minus R, plus a first-order term set by T's distance from g*.
     The bound is conservative for the tolerance. Not checked: lattice-structured H, how R/L scales with N, toys where g* has zeros.
+
+FIT THE COPY IN THE NORM THE ENERGY USES?, PAPER CHECK (FN-lead, 2026-11-30; PI: "do the paper check first ... then send it to astra")
+Question: the stored copy chi = T e^d is fitted in the MSE norm (weights n T^2). Would fitting the same class in the violated-bond cost norm, on rows drawn where the FN state sits, lower the copy loss L per round?
+Derivation: nothing new to derive. [exact] '8x8 TRAINING-ROW SAMPLING, PAPER CHECK' (11-18): L <= sum_x phi_x^2 sum_{y viol x} |H_xy| (T_y/T_x)(e^{d_y - d_x} - 1), phi the FN state of T (Rayleigh-Ritz on H_FN[chi] with trial phi; sign frozen).
+  [2nd order, cond: phi ~ T on the bond] L ~ (1/2) d^T K d, K the graph Laplacian with weights |H_xy| phi_x phi_y on violated bonds (amp lead's (1/2) V_w <eps^2>_viol of today is this form).
+  [exact, linear algebra] For a class d = u - F w (u the target correction, F the features): the MSE fit minimises d^T W d (W = diag n T^2), the cost fit minimises d^T K d. If u lies in the span of F both give d = 0 and the norm is irrelevant;
+  the norm matters only for the part of u the inputs cannot reach, and then the gain is rho = min_w d^T K d / (d_MSE^T K d_MSE) <= 1. Deciding term: rho, which the equations do not fix; it is a property of u, F, K at 6x6.
+  K has a null space (d constant on each cluster connected by violated bonds): errors smooth across violated bonds are free, so the cost fit may leave a large MSE residual and still lose little.
+Checked: bound, second route (concavity of E_0 in a diagonal shift), limits, ten Haaf PRB 51, 13039 conditions: done 11-18, confidence 97%. Second-order form: the linear term |H|(phi_x^2 T_y/T_x - phi_y^2 T_x/T_y) d_bond does not vanish away from the FN optimum
+  (11-18 correction). Measured size at T_1: odd part 0.079 of L 0.226 = 0.35 ('FIRST OR SECOND ORDER?, RESULT'); the quadratic form therefore covers ~65% of L at best.
+Prior results (conditions beside each):
+  - cx_c1fit (11-17/18, ViT add-on): already had a bond term on violating bonds drawn ~|H| phi_y/phi_x (l.517). Rows decade-stratified, not phi^2. So the idea is NOT new for that class.
+  - c6 copies (11-27 on, step-column inputs): MSE norm n T^2. 'the fix being a loss weighted by the violated-bond cost instead of n T^2' written at l.1904, made the a/L <= 0.2 branch on 11-28; result a/L 0.35 = BETWEEN, branch not taken, loss NOT run.
+  - For: S240 cut the MSE 17% with L unchanged (+0.003): L is not set by the MSE residual. Even part 0.326 lam^2 dominates the line scan.
+  - Against: 11-23 'PRE-CORRECTED REFIT' (s2): the copy repeats its error, cos 0.87; 11-28 reading 'the lever is the inputs, not the loss or the target'. Binding only as 'target shifting is closed'; a change of norm was not what it tested.
+  - Sampling rows from the walker law at 8x8: 11-18 data check (c) FAILED at the zero add-on (7.6e7 rows for 10%), to be re-evaluated at a trained residual; still open.
+  - C15 / Test G (direct E_FN force on the network): fails sampled, force SNR collapses near the fixed point. The linear term of the bound is that force; this check uses only the quadratic part, with exact labels (a regression, no cancelling sum).
+Known case: bound_toy (11-18, sha e380e166): 0 violations; broken versions (sign flipped, all bonds) fail. Not repeated.
+Not covered: the 35% first-order part; the Lanczos factor in N (uses all bonds); whether a network trained by gradient steps reaches the cost-norm optimum (K is ill-conditioned: null space); cost of bond labels at 8x8 (target at x AND its violating partners: ~z/2 more target evaluations per row).
+Next rung (existing 6x6 tables, CPU, no network): same features as fit0 (and the cubic of 'CAPACITY CALIBRATION'), solve the two least-squares problems in closed form, grade both tables by FN energy.
+  Quantity: rho_E = L(cost-norm fit) / L(MSE fit), both FN-graded. PASS <= 0.5; KILL >= 0.8; between: report rho and the first-order share of what remains.
+  Broken version: K built on the kept (non-violating) bonds instead: must NOT lower L. Prediction (mine): pass 30%, kill 40%.
+Status: paper check DONE for the question 'can the norm matter, and what decides it'. My sentence to the PI today ('never tried', '50% for a factor two') was wrong on the first count (tried for the ViT class, registered for c6) and too high on the second.

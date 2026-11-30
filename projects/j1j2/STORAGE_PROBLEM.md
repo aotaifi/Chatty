@@ -2856,3 +2856,24 @@ ONE EXACT ROUND ON A STORED COPY, RESULT (amplitude lead 2026-11-29; runs/j1j2/c
     Mine ("> 0.05 on every chi"): MISSED on C2 k >= 2.
   Reading: c1-only on the best uncarried copy reaches 0.592 (C2 chi_1). The full round on the carried copy reaches 0.427.
     The c2 part (the sign-coupled step) is worth 0.08-0.14 wherever the copy is good. It shrinks to ~0.03 where the C2 chain degrades.
+
+FIXED-DEPTH STEP INPUTS AT 8x8, OBJECTIVE (FN-lead 2026-11-30, after c6_tol2; amplitude lead owns it end to end)
+  FN-lead's text: "decide whether a fixed-depth-cost source of the step inputs meets eps <= 0.06 at 8x8, and if one does, bring me the design and cost of the
+    8x8 two-stored-round test against M1 p=1 FN -0.498946(5)." Candidates in FN-lead's order: (1) shadow step, c1 from a reach-1 fit sigma_k of the stored copy (X7, q 0.67);
+    (2) residual sampling on top of (1); own candidates welcome. Order: paper, existing 8x8 tables/samples, then a run. Measure eps (rms vs exact step input on a few
+    thousand 8x8 configurations) and its correlation across a bond. Also wanted: error bars on c6_tol2 (several noise draws, a trained start).
+  FN-lead's bar: 8x8 round gain ~46.5e-6/site (PLAN, headline_p1/prodA) and c 3-7e-3 -> eps ~0.06-0.09 for half the gain (derived, unvalidated at 8x8).
+  FN-lead's predictions: shadow-step eps at 8x8 0.05-0.12 (55%); bond-difference error below iid by >= 1.5x (50%). KILL: every fixed-depth candidate has bond eps > 0.15.
+  Report: met / closed with diagnosis / one physics question. No 8x8 production spend before the design reaches FN-lead.
+  PAPER NOTES (amplitude lead 2026-11-30, first pass, not a paper check yet):
+    (a) [exact, code] eps_rms (standin_eps.py l.7) is ALREADY a bond quantity: sqrt(sum_y w_y sum_k (H_k r_k)^2 eps_k^2 / norm), eps_k the ln-ratio error on bond k,
+        w_y = n p_out^2. c6_tol/c6_tol2's x-axis is this. So "bond difference vs iid" must be posed as: at EQUAL eps_rms, does a trained error cost less than iid?
+        iid per-representative noise gives every bond of row y the common -eta_y, which adds coherently in dE_L = sum_k H_k r_k eps_k; a trained error need not.
+        Quantity: c_eff = (N(T[sigma]) - N(T_0)) / eps_rms^2 of a trained stand-in in a DIRECT round T = chi + c1[sigma] + c2[sigma], against c_iid 2.5-4e-3 (chi_0).
+    (b) Existing 6x6 data can give c_eff now: c6_sh shadow (eps 0.067, optimistic reach-2 inputs) and c6_si sigma (eps 0.54), both on chi_0. Their L_0 (0.176, 0.337) are COPY
+        losses (the copy can ignore a bad input: c6_si real = shuffled), not direct-round costs; iid at eps 0.067 would cost ~11e-6 directly. Two direct grades, ~25 min A40 each.
+    (c) [counting, from 11-24 COST CORRECTION and 'WHICH INPUT' step 2 (5)] Fixed-depth candidates and cost per walker step vs M1 p=1 (which already needs ~z^2 B evals for E_L):
+        spin-only sigma: ~0.07k x (cheap) but eps 0.54 (dead); Phi-input reach-1 shadow (X7): z^2 B evals per amplitude, z^3 per walker step = ~z x p=1 (z ~ 142 at 8x8), flat in rounds;
+        sigma = ln B + g: z^3/6 per amplitude (worse). So the cost question for (1) is the prefactor ~z x p=1, a PI call already flagged 11-24.
+  NEXT: paper check (paper-check skill) of the 8x8 bar (does c6_tol's c transfer: violation weight V at 8x8 under sgn(M1)), then c_eff from (b), then 8x8 eps of a Phi-input shadow
+    on existing 8x8 samples (headline_p1). Session migrated here (context compacted once, c6_tol2 closed).

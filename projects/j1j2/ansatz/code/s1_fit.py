@@ -1,0 +1,73 @@
+"""s1_fit.py: fit the 8x8 S1 copy r(x) (RatNet8 = ratnet 'lse_lin', lin_s1 recipe) to the E1 log step c1 on the stored pool targets (s1_targets.py output).
+usage: python s1_fit.py OUTDIR SPEC.json     spec keys: targets (dir), seed, net_seed (8000), steps (55000), mb (1024), lr (1e-3), warmup (200), end_frac (0.02), clip (1.0), ho_every (500), ckpt_every (2000), shuffle (bool; BROKEN arm), name
+Recipe = ratnet lin_s1 (STORAGE_PROBLEM.md FIX D): Adam lr 1e-3, warmup 200, cosine to 2%, global-norm clip 1.0, 1024 rows/step, 55000 steps, net_seed 8000, float32 network (linear-channel sum in float32), output layer 0 at init.
+Loss: mean over a minibatch of (r(x) - c1(x))^2, rows drawn with probability W_i (the FN-mixed weights, s1_8x8_lib.fn_weights: ~ |B_0|^2 |u| = |g S1|) from the training rows (pool 'ho' False): importance resampling, so the minibatch mean estimates
+ the W-weighted mean square, the same quantity as the gate (held-out rows, held-out weights).  shuffle=True (BROKEN): the inputs (lr, sg, spins) of row i are those of a random row of the same pool decade; target and weights stay row i.
+Writes OUTDIR: progress.txt (PROGRESS every 100 steps, HO every ho_every, GATE_S1 at the end), theta_last.npy (flat float32), ckpt.npz (resume), r_all.npy (float32, r on every target row), fit_result.json, weights.npz."""
+import os, sys, json, time
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import s1_8x8_lib as S
+import jax, jax.numpy as jnp
+OUT = sys.argv[1]; sp = json.load(open(sys.argv[2])); os.makedirs(OUT, exist_ok=True)
+T = sp['targets']; steps = int(sp.get('steps', 55000)); mb = int(sp.get('mb', 1024)); lr0 = float(sp.get('lr', 1e-3)); wu = int(sp.get('warmup', 200)); endf = float(sp.get('end_frac', 0.02)); clipn = float(sp.get('clip', 1.0))
+ho_every = int(sp.get('ho_every', 500)); ck_every = int(sp.get('ckpt_every', 2000)); shuffle = bool(sp.get('shuffle', False)); name = sp.get('name', 'S1fit'); net_seed = int(sp.get('net_seed', 8000))
+t0 = time.time(); pf = open(f'{OUT}/progress.txt', 'a')
+def log(m): s = f'{time.strftime("%Y-%m-%dT%H:%M:%S")} {m}'; pf.write(s + '\n'); pf.flush(); print(s, flush=True)
+log(f'PROGRESS [s1_fit {name}] start host {os.uname().nodename} devices {jax.devices()} steps {steps} shuffle {shuffle} targets {T}')
+meta = json.load(open(f'{T}/meta.json')); assert S.sha256(meta['pool']) == S.POOL_SHA if os.path.exists(meta['pool']) else True
+prow = np.load(f'{T}/pool_row.npy'); n = len(prow); c1 = np.load(f'{T}/c1.npy'); assert np.all(np.isfinite(c1))
+z = np.load(meta['pool']); ho = z['ho'][prow]; chain = z['chain'][prow]; lnB = z['lnB_x'][prow]; betas = z['betas']; med = float(z['med2lnB']); decs_rel = z['decs_rel'].tolist()
+dec = S.decades_of(lnB, chain, med); assert np.array_equal(dec, z['dec'][prow])
+Wtr, info_tr = S.fn_weights(lnB, chain, betas, dec, c1, ~ho, decs_rel); Who, info_ho = S.fn_weights(lnB, chain, betas, dec, c1, ho, decs_rel)
+ess = lambda W: float(1.0 / np.sum(W ** 2))
+np.savez(f'{OUT}/weights.npz', Wtr=Wtr, Who=Who, ho=ho, dec=dec, chain=chain)
+log(f'PROGRESS weights: n {n} train {int((~ho).sum())} ho {int(ho.sum())}; Kish ESS train {ess(Wtr):.0f} ho {ess(Who):.0f}; rms_w(c1) train {np.sqrt(np.sum(Wtr * c1 ** 2)):.5f} ho {np.sqrt(np.sum(Who * c1 ** 2)):.5f}')
+smap = S.within_decade_perm(dec, 1234) if shuffle else np.arange(n)
+lr_d = jnp.asarray(np.load(f'{T}/lr.npy', mmap_mode='r')[:], jnp.float32); sg_d = jnp.asarray(np.load(f'{T}/sg.npy')); wd_d = jnp.asarray(np.load(f'{T}/words.npy'))
+c1_d = jnp.asarray(c1, jnp.float32); smap_d = jnp.asarray(smap, jnp.int32); cdf = jnp.asarray(np.cumsum(Wtr) / Wtr.sum(), jnp.float64)
+ho_idx = np.nonzero(ho)[0]; Who_ho = Who[ho_idx]; ho_idx_d = jnp.asarray(ho_idx, jnp.int32)
+model = S.RatNet8(dt=jnp.float32); theta, unravel = S.init_flat(model, net_seed); npar = int(theta.size); log(f'PROGRESS params {npar}')
+def r_rows(th, idx):
+    src = smap_d[idx]; return model.apply({'params': unravel(th)}, S.features(lr_d[src], sg_d[src], S.bits_pm(wd_d[src]), jnp.float32))
+@jax.jit
+def step_fn(th, m, v, t, key):
+    key, k = jax.random.split(key); idx = jnp.minimum(jnp.searchsorted(cdf, jax.random.uniform(k, (mb,), jnp.float64)), n - 1)
+    loss, g = jax.value_and_grad(lambda q: jnp.mean((r_rows(q, idx) - c1_d[idx]) ** 2))(th)
+    gn = jnp.sqrt(jnp.sum(g ** 2)); g = g * jnp.minimum(1.0, clipn / (gn + 1e-12))
+    lr_t = lr0 * jnp.where(t < wu, (t + 1) / wu, endf + (1 - endf) * 0.5 * (1 + jnp.cos(jnp.pi * (t - wu) / jnp.maximum(1, steps - wu))))
+    m = 0.9 * m + 0.1 * g; v = 0.999 * v + 0.001 * g ** 2; mh = m / (1 - 0.9 ** (t + 1)); vh = v / (1 - 0.999 ** (t + 1))
+    return th - lr_t * mh / (jnp.sqrt(vh) + 1e-8), m, v, key, loss, gn
+@jax.jit
+def r_chunk(th, idx): return r_rows(th, idx)
+def r_all_rows(th, idx_all, ch=4096):
+    out = []
+    for i in range(0, len(idx_all), ch):
+        q = idx_all[i:i + ch]; k = len(q); q = np.concatenate([q, np.repeat(q[:1], ch - k)]) if k < ch else q
+        out.append(np.asarray(r_chunk(th, jnp.asarray(q, jnp.int32)))[:k])
+    return np.concatenate(out).astype(np.float64)
+def ho_metrics(th):
+    r = r_all_rows(th, ho_idx); e = r - c1[ho_idx]; rms = float(np.sqrt(np.sum(Who_ho * e ** 2))); base = float(np.sqrt(np.sum(Who_ho * c1[ho_idx] ** 2)))
+    return rms, base, r
+m = jnp.zeros_like(theta); v = jnp.zeros_like(theta); key = jax.random.PRNGKey(sp.get('seed', 1)); t_start = 0
+if os.path.exists(f'{OUT}/ckpt.npz'):
+    c = np.load(f'{OUT}/ckpt.npz'); theta, m, v = jnp.asarray(c['theta']), jnp.asarray(c['m']), jnp.asarray(c['v']); key = jnp.asarray(c['key']); t_start = int(c['t']); log(f'PROGRESS resume at step {t_start}')
+rms0, base0, _ = ho_metrics(theta); log(f'HO step {t_start} rms_w_ho {rms0:.6f} (r = c1 baseline {base0:.6f})'); curve = [(t_start, rms0)]
+tl = time.time(); acc = []; secs = []
+for t in range(t_start, steps):
+    theta, m, v, key, loss, gn = step_fn(theta, m, v, jnp.asarray(t, jnp.int32), key); acc.append(loss)
+    if (t + 1) % 100 == 0:
+        la = float(np.mean([float(a) for a in acc])); acc = []; dt = (time.time() - tl) / 100; tl = time.time(); secs.append(dt)
+        log(f'PROGRESS step {t + 1}/{steps} train_loss {la:.4e} gnorm {float(gn):.3e} s/step {dt:.4f}')
+        if not np.isfinite(la): log('FAILED non-finite loss'); sys.exit(6)
+    if (t + 1) % ho_every == 0 or t + 1 == steps:
+        rms, base, _ = ho_metrics(theta); curve.append((t + 1, rms)); log(f'HO step {t + 1} rms_w_ho {rms:.6f} (baseline {base:.6f}, ratio {rms / base:.4f})')
+    if (t + 1) % ck_every == 0 or t + 1 == steps:
+        np.savez(f'{OUT}/ckpt.tmp.npz', theta=np.asarray(theta), m=np.asarray(m), v=np.asarray(v), key=np.asarray(key), t=t + 1); os.replace(f'{OUT}/ckpt.tmp.npz', f'{OUT}/ckpt.npz')
+np.save(f'{OUT}/theta_last.npy', np.asarray(theta, np.float32))
+rms, base, rho = ho_metrics(theta); r_all = r_all_rows(theta, np.arange(n)); np.save(f'{OUT}/r_all.npy', r_all.astype(np.float32))
+e_all = r_all - c1; decs = np.unique(dec); bydec = {int(d): dict(rms_ho=float(np.sqrt(np.mean(e_all[ho & (dec == d)] ** 2))), n_ho=int((ho & (dec == d)).sum()), rms_c1=float(np.sqrt(np.mean(c1[ho & (dec == d)] ** 2)))) for d in decs}
+res = dict(name=name, steps=steps, shuffle=shuffle, npar=npar, rms_w_ho=rms, rms_w_ho_baseline_r0=base, ratio=rms / base, rms_w_train=float(np.sqrt(np.sum(Wtr * e_all ** 2))), median_s_per_step=float(np.median(secs)) if secs else None,
+           ho_curve=curve, by_decade=bydec, ess_train=ess(Wtr), ess_ho=ess(Who), weights_info_ho=info_ho, wall_s=time.time() - t0, theta_sha256=S.sha256(f'{OUT}/theta_last.npy'))
+json.dump(res, open(f'{OUT}/fit_result.json', 'w'), indent=1)
+log(f'GATE_S1 name={name} rms_w_ho={rms:.6f} baseline_r0={base:.6f} ratio={rms / base:.4f} rms_w_train={res["rms_w_train"]:.6f} steps={steps} shuffle={shuffle}')

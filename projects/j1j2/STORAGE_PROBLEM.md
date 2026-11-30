@@ -3293,3 +3293,14 @@ SURVIVAL OF A STORED ROUND THROUGH THE FINAL LANCZOS STEP, 6x6 CHECK, REGISTERED
       It changes where the guide's violated bonds sit relative to its weight, not the low moments of H. So its survival through a Lanczos step cannot be predicted from E_var moments.
       It must be measured in FN grades: 6x6 s_FN 0.38; 8x8 P29 0.32(12).
       By FN-lead's registered rule, its 8x8 prediction (2.0-3.5e-5 below the baseline over three rounds) is withdrawn.
+
+BOTH FACTORS ON THE BASE AS THE GUIDE (Eb), REGISTERED (amplitude lead 2026-11-30; FN-lead's checks, PI "yes"; paper: docs/theory/2026-11-26_resting_energy.md 'THE FIXED-NODE FACTOR IS A LANCZOS FACTOR WITH A LOCAL STEP SIZE')
+  Guide g = chi |1 + alpha(E_L[chi] - E)| exp(c f_J[chi]). Both factors are on the base, reach one, no copy, baseline cost. This is formula (b) of 11-18/19 used as the guide itself.
+  Prior record: old chain (s2, A_0 N 8.683e-6), (b) = 0.94 l + 0.72 f_J[A_0] graded exactly kept 0.946 of round 1 (job 18042890; STORAGE 'MANY ROUNDS' / arm H notes). Not done on the c6 chain or at 8x8.
+  (i) 6x6, chi_0 under S_R1, GPU grader (grade_gpu.py with its known-case guard), small (alpha, c) grid + (b)'s coefficients.
+    References: start 0.9455; Lanczos only 0.7357; full round (f_J on G) 0.5943.
+    Known cases: c = 0 reproduces 0.7357 at its alpha; alpha = 0, c = 0 reproduces 0.9455. Report the surviving share (0.7357 - N_best) / (0.9455 - N[alpha = 0, c best]).
+    PASS N <= 0.615. KILL N >= 0.70. Predictions: FN-lead pass 60%. Mine N = 0.61 +- 0.02 from the old-chain 0.946 retention, pass 55%.
+  (ii) 8x8 arms Eb13, Eb4 (or Eb at the better EJ c if EJ is in first): sgn(M1)|B_0| |1 + alpha(E_L[B_0] - E)| exp(c f_J[B_0]), alpha = M1's. Same code, chains and cost class as E1. Run after K passes, with the others.
+    Known cases: c = 0 reproduces E1's local energies (<= 1e-12); alpha = 0 reproduces EJ's. KILL: within 1e-5 of E1.
+    Predictions: FN-lead E_Eb - E_E1 = -(2-4)e-5 (50%). Mine -(1-3)e-5 (50%); f_J's 8x8 gain overlaps the Lanczos factor's (P29), so less than additive.

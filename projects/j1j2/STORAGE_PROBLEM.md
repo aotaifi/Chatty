@@ -2915,3 +2915,10 @@ LOCALITY OF THE STEP DIFFERENCE (B), REGISTERED (amplitude lead 2026-11-30; FN-l
   Stage 1 (~15 H100-h): K, E1, S1. Gives the c1 round-1 gap at 8x8 and validates the code. Stage 2 (~125 H100-h): E, S. Early stop on E: sequential chain-scatter error <= 1e-5 or gap/sigma >= 5.
   Unknowns to scope before staging: ratnet input pipeline at 8x8 (B_0 complex; one-swap ratios from pp2_lemma), the c2 evaluation inside the walker (new code on gfmc_b2.P1Guide), two_swap_ratios cost as a cheaper E.
   [pull] none: PI's go covers round 1; the cost and staging go to FN-lead before any submission.
+
+FLAT-COST STEP OUTPUT ON THE c6 CHAIN, REGISTERED (amplitude lead 2026-11-30; FN-lead's reposed (A): stored output predicts the full step s_k(y) = c1_k + c2_k from spins + exact B one-hop ratios at y + its own earlier predicted steps)
+  Records: done on the OLD chain only (s2, A_0 8.683e-6): lin_s1 N_1 4.444; CPU cubic L2h (B one-hop features + previous head) N_2 3.0605, N_3 2.6672 (round3_approx/summary.json); abs copy error
+    0.494/0.494/0.539e-6 per round; cumulative kept 0.896/0.897/0.889. Not done on the c6 chain (chi_0 0.946; exact 0.594/0.448/0.368; all-carried 0.448; arm C 0.7745).
+  Two readings: relative (kept 0.89) -> N_3 ~0.43; absolute (error ~0.5e-6 per round, c6 arm C 0.22-0.26e-6 with more input) -> N_3 >= 0.75.
+  Bars (FN-lead): pass N_3 <= 0.55, kill N_3 >= 0.70. Early stop at round 0: L_0 >= 0.17 stop; <= 0.12 continue. Predictions: FN-lead N_3 0.55-0.65 (50%), pass 25%; mine kill 65%, pass 15%.
+  Deciding term: per-bond B ratios vs arm C's z moments + exact c1[chi_k] (arm C had the exact c1 and still L 0.22).

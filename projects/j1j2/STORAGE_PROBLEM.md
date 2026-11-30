@@ -2880,3 +2880,8 @@ FIXED-DEPTH STEP INPUTS AT 8x8, OBJECTIVE (FN-lead 2026-11-30, after c6_tol2; am
   ADDED (FN-lead 2026-11-30): PI task 'PI task 2026-11-30: 8x8 accumulation demonstration' (PLAN.md block of that name) sits on this objective. After the eps measurement,
     FN-lead wants the design and H100-h of (i) exact round 1 and stored round 1 on one code, two chains each; (ii) stored rounds 2 and 3 with the stand-in step;
     and a check of FN-lead's paper count in that PLAN block (exact inputs ~43x baseline at round 1) against mine (STORAGE_PROBLEM 'WHICH INPUT' step 2 (5), paper note (c) above).
+  PI GO (via FN-lead 2026-11-30, PI's words "go ahead with round 1 at 8x8 ansd the restart I guess"): round 1 of the 8x8 accumulation task approved for spend.
+    Round 1 spec (FN-lead): exact round 1 and its stored copy (with carry) at 8x8 under sgn(M1), one code, two independent chains each, FN energy/site with chain-scatter errors;
+    reuse headline_p1/prodA where it is the same quantity; design so the 11-09 caveat (R0 3.8 sigma from arm B; block errors on heavy-tailed energies) cannot recur; size from 7.9 H100-h.
+    Done-test: round-1 gap (stored - exact) with its error, both chains agreeing. Session continues here (no clear; FN-lead cannot clear a Remote Control session).
+  IN FLIGHT: read-only map of headline_p1/prodA (code, arms, errors, cost, 8x8 pools); worker staging c_eff direct grades (c6_ceff) + c6_tol2 noise draws (launchers to be read before submit).

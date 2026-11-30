@@ -2922,3 +2922,18 @@ FLAT-COST STEP OUTPUT ON THE c6 CHAIN, REGISTERED (amplitude lead 2026-11-30; FN
   Two readings: relative (kept 0.89) -> N_3 ~0.43; absolute (error ~0.5e-6 per round, c6 arm C 0.22-0.26e-6 with more input) -> N_3 >= 0.75.
   Bars (FN-lead): pass N_3 <= 0.55, kill N_3 >= 0.70. Early stop at round 0: L_0 >= 0.17 stop; <= 0.12 continue. Predictions: FN-lead N_3 0.55-0.65 (50%), pass 25%; mine kill 65%, pass 15%.
   Deciding term: per-bond B ratios vs arm C's z moments + exact c1[chi_k] (arm C had the exact c1 and still L 0.22).
+  STAGE 1 GO (FN-lead 2026-11-30; stage 2 held for FN-lead + PI after stage 1). Additions before submission:
+  1. K gate: K must match M1 p=1 -0.498946(5) (and prodBx -0.4989390(45)) within 2 sigma. If not, E1 and S1 do not run; diagnose the code first.
+  2. Predictions:
+    E1: gain G = E(p=0 guide sgn(M1)|B_0|) - E(E1). Reference p=0 = grade_bare B_0 -0.498755(39) (M 1024; same code to be rerun as arm P0 if the K code differs). Prediction G = 1.3e-4/site
+      (0.9-1.8e-4, 60%). The term if it misses is the share of M1 p=1's 1.9e-4 that comes from p=1's own sign/phase change rather than the magnitude |u|.
+      G >= 1.8e-4: the sign change is negligible; the magnitude round carries the whole p=1 gain. G < 0.9e-4: p=1's gain is mostly sign; the amplitude round at 8x8 is small and the tolerance tightens.
+    S1: kept share q = (E(P0) - E(S1)) / G. Prediction 0.93 (0.88-0.98, 65%). FN-lead >= 0.9 (70%). The term if it misses is the input pipeline (complex B one-hop ratios -> |rho|, sgn(M1) at neighbours) or the |u| kink.
+      Known case for the class: hand-set weights reproduce c1 exactly (FIX D's CPU test), run before the fit.
+      Branches: q >= 0.9: the fit pipeline is valid at 8x8, so ask for stage 2. 0.75-0.9: diagnose fit quality against the hand-set known case. < 0.75: pipeline bug or kink, not physics.
+  3. CAVEAT: c1 is an exact function of S1's inputs, since E_L[B_0](x) is a sum over B's one-hop ratios at x. So the S1 gap measures fit quality, NOT the storage problem. The storage problem lives in c2 (two hops, stage 2).
+  4. Tolerance transfer [units, amp lead]: c6 c = (N - N0)/eps^2 is in 1e-6/site (3-10e-3 x 1e-6 per site). sqrt(46.5e-6/(2 x 5e-3)) = 0.068 uses c in plain per-site units, so it assumes c_8x8 ~ 1e6 x c_6x6.
+     At 6x6's c, any eps < ~80 would pass at 8x8, which is not credible: c scales with the violated-bond weight under the frozen sign, which is far larger at 8x8.
+     So E1's gain alone does not fix the 8x8 tolerance. Candidate arm E1n: E1 with iid noise s = 0.03 on the step input, which measures c_8x8 directly. About 1.5 H100-h; needs FN-lead's OK.
+  5. Stage 2 cost check: the two-swap timing is measured. t2/t1 = 57-71 per walker state (PLAN_sign 'TWO-SWAP TIMING RESULT', job 18230995).
+     E needs E_L[B] at every 2-hop point, i.e. a one-swap call at ~z^2/2 points (~1e4), or z two_swap calls from the neighbours (~144 x 64 t1 ~ 9e3 t1). Same order, so E stays ~70x baseline.

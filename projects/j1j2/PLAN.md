@@ -842,6 +842,14 @@ Passed over: more truncation rules (same cancelling sum); larger copy network (w
 - Gap for rounds 2-3: no exact reference at 8x8; quoted from the 6x6 exact chain (kept shares 0.73/0.96/0.78) and labelled as 6x6.
 - Owner: amp lead, after its eps measurement on existing 8x8 samples. Design and cost reach FN-lead before any 8x8 spend.
 
+## State for a fresh FN-lead (2026-11-30, PI clears this session: "you are not helping")
+- PI's complaint: step-by-step tests instead of a whole view; long text; failed ideas presented as options; caveats buried. Fresh lead: plain words, few lines, failures first, never list a route that already failed without saying in one line what exactly is new.
+- Block: the stored network needs the earlier step sizes as inputs; computing them costs the reach (distinct configurations within 2k exchanges), ~z per extra hop. Account: docs/theory/2026-11-26_resting_energy.md, last three sections.
+- Corrected today: no exact round was ever run at 8x8; the "46.5e-6 gain" was a fitted f_J-only copy. The 8x8 tolerance estimate (0.06-0.09) has no measured gain behind it.
+- With the amp lead (local_15c8f868), outcomes only: (1) 8x8 round 1 design + H100-h, PI go-ahead given for round 1 only; (2) 6x6 table check: is the change of E_L between neighbouring configurations local (absolute bar); (3) question: was the base-ratio-input chain (ratnet type) ever run to rounds 2-3; if not, test N_3 pass <= 0.55, kill >= 0.70. My last message to it (answer on (A)(i)) was queued, not confirmed read.
+- Open with the PI: deletion of two old Python environments (Chatty/sign_prob/code/.venv_step11_netket*), three older data sets. Nothing deleted.
+- Nothing of mine is running; no jobs, no workers.
+
 ## Cockpit
 - STATUS (in progress, high): The stored rounds need their step inputs far less accurately when a round gains a lot: the tolerated error rose from 0.4% to 6% at 6x6 from a worse start, and 8x8 rounds gain that much, so 6x6 overstated the difficulty.
 - NEXT (in progress, high): Measure at 8x8, on data we already have, how accurate the cheap step inputs are against the 6% tolerance, then design the two-round 8x8 test.

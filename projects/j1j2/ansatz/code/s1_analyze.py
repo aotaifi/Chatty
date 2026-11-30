@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""s1_analyze.py: gate/readout of the 8x8 stage-1 arms (K, P0, E1, E1n, S1).  usage: s1_analyze.py ARM RUNDIR [--root /project/.../r8x8_stage1]
+"""s1_analyze.py: gate/readout of the 8x8 stage-1 arms (K, P0, E1, E1n, S1; EJ4, EJ13, B1 added 2026-11-30: G_EJ4, G_EJ13, q_B1).  usage: s1_analyze.py ARM RUNDIR [--root /project/.../r8x8_stage1]
 ARM RUNDIR/out/<ARM>_k/{blocks.jsonl,E_mix.npy,run_info.json}, k = 0..3, 4 chains x (50 burn + 65 post-burn) blocks, M 256.
 Per arm: chain means of E_mix/site (post-burn), error = chain scatter std(ddof=1)/sqrt(n) of the chain means (3 dof; t_3 = 3.18 for 95%), per-chain blocked error (tools/quotable.py series_chain) next to it,
  quotable.py 'series' verdict line quoted verbatim (65 blocks may be NOT QUOTABLE: the quoted error is then the chain scatter, labelled), heavy-tail line (max E_L/site over all blocks, top weight share), V = violated-bond diagonal mixed mean per site.
@@ -68,6 +68,20 @@ else:
         g = by['P0']['mean'] - by['E1']['mean']; ge = float(np.hypot(by['P0']['err_scatter'], by['E1']['err_scatter'])); gs = by['P0']['mean'] - by['S1']['mean']; gse = float(np.hypot(by['P0']['err_scatter'], by['S1']['err_scatter']))
         q = gs / g; qe = float(abs(q) * np.hypot(gse / gs, ge / g)) if gs != 0 else float('nan'); l = by['S1']['mean'] - by['E1']['mean']; le = float(np.hypot(by['S1']['err_scatter'], by['E1']['err_scatter']))
         print(f'  S1 kept share q = (E(P0) - E(S1))/G = {q:.3f} +- {qe:.3f} (gain of S1 {gs:.3e} +- {gse:.1e}; G {g:.3e} +- {ge:.1e}); S1 loss E(S1) - E(E1) = {l:.3e} +- {le:.1e} per site ({l / le:.1f} sigma); prediction q 0.93 (0.88-0.98); branches q >= 0.9 ask for stage 2, 0.75-0.9 diagnose fit quality, < 0.75 pipeline bug or kink')
+if a.arm in ('EJ4', 'EJ13', 'B1', 'Eb13', 'Eb4'):
+    ej = {x: arm_value(x, f'{a.root}/{x}') for x in ('P0', 'E1', 'EJ4', 'EJ13', 'B1', 'Eb13', 'Eb4')}
+    for x in ('EJ4', 'EJ13', 'B1', 'Eb13', 'Eb4'):
+        if ej[x]: print(f'  [{x}] {ej[x]["mean"]:.7f} +- {ej[x]["err_scatter"]:.1e}')
+    h = lambda u, v: float(np.hypot(ej[u]['err_scatter'], ej[v]['err_scatter']))
+    for x, pr in (('EJ4', 'prediction 0.6-1.2e-4 (FN-lead), 0.6-1.0e-4 (amp lead); <= 6e-5 -> B_1 kept >= 0.8; >= 2e-4 -> kept <= 0.25'), ('EJ13', 'no prediction registered')):
+        if ej['P0'] and ej[x]: g = ej['P0']['mean'] - ej[x]['mean']; print(f'  GAIN G_{x} = E(P0) - E({x}) = {g:.3e} +- {h("P0", x):.1e} per site ({g / h("P0", x):.1f} sigma); {pr}')
+    for x, cj in (('Eb13', 'EJ13'), ('Eb4', 'EJ4')):
+        if ej['E1'] and ej[x]:
+            d = ej[x]['mean'] - ej['E1']['mean']; print(f'  Eb: E({x}) - E(E1) = {d:.3e} +- {h(x, "E1"):.1e} per site ({d / h(x, "E1"):.1f} sigma); prediction -(2-4)e-5 (FN-lead 50%), -(1-3)e-5 (amp lead 50%); KILL: within 1e-5 of E1' + (f'; E({x}) - E({cj}) = {ej[x]["mean"] - ej[cj]["mean"]:.3e} +- {h(x, cj):.1e}' if ej[cj] else ''))
+    if ej['P0'] and ej['EJ4'] and ej['B1']:
+        g = ej['P0']['mean'] - ej['EJ4']['mean']; ge = h('P0', 'EJ4'); gb = ej['P0']['mean'] - ej['B1']['mean']; gbe = h('P0', 'B1'); q = gb / g; qe = float(abs(q) * np.hypot(gbe / gb, ge / g)) if gb != 0 else float('nan')
+        print(f'  q_B1 = (E(P0) - E(B1))/(E(P0) - E(EJ4)) = {q:.3f} +- {qe:.3f} (B1 gain {gb:.3e} +- {gbe:.1e}; EJ4 gain {g:.3e} +- {ge:.1e}); B1 loss E(B1) - E(EJ4) = {ej["B1"]["mean"] - ej["EJ4"]["mean"]:.3e} +- {h("B1", "EJ4"):.1e}; EJ branches: G_EJ4 <= 6e-5 -> kept >= 0.8, no storage problem for the PP route at round 1; G_EJ4 >= 2e-4 -> kept <= 0.25, S1_PP decides')
+        print('  (E_B1 here is grade_pp.py M 256 in the stage-1 code family; P29 -0.498803(32) is grade_bare.py M 1024 and is NOT mixed in)')
 if a.arm != 'K':
     print(f'VERDICT arm {a.arm}: E/site = {r["mean"]:.7f} +- {r["err_scatter"]:.1e} (chain scatter, {r["n_chains"]} chains); readout only, the lead reads the gain/loss lines above')
 json.dump(r, open(f'{a.rundir}/analysis_{a.arm}.json', 'w'), indent=1)

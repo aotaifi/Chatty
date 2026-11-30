@@ -85,6 +85,11 @@ def words_of(Z, xp=np):
     return ((Z > 0).astype(xp.uint64) << xp.arange(n, dtype=xp.uint64)[None, :]).sum(1, dtype=xp.uint64)
 
 
+EJ_MODES = {'EJ0': 0.0, 'EJ4': 4.0, 'EJ13': 1.3}
+EB_MODES = {'EB0': 0.0, 'EB4': 4.0, 'EB13': 1.3}         # mode name -> c of the f_J-only round
+EJ_F0 = 1.22; EJ_EP = -31.920416                         # pool_x2/comb/spec.json
+
+
 class P1Guide(GuideBase):
     """mode 'K' (default, the arm-B guide of grade_hl.py, code path unchanged):  psi = Re[w B (1 + alpha (E_L - E))], complex E_L of B, own sign.
     Round-1 modes (stage 1 of the 8x8 round; sign FROZEN to sgn(M1) = sgn Re[w B] = the sign of g = sgn(M1)|B|, B = rb8_prod = M1's network):
@@ -97,9 +102,18 @@ class P1Guide(GuideBase):
       'S1' : the stored copy of E1 (s1_8x8_lib.S1Copy, ratnet class 'lse_lin'):  psi(z) = s(z) |B(z)| exp(r(z)),  s = sgn(M1) as P0/E1 (the same jitted parts(), sx),
              r(z) = S1Copy.r_from_lemma(z, lnB(z), r_b(z)) from the SAME one-swap lemma call that E1 makes at z (x and every one-swap endpoint y_b; no extra lemma call).
              ratio psi(y)/psi(x) = s(x) s(y) exp(Re lnB(y) - Re lnB(x) + r(y) - r(x)).  r == 0 is P0; r = ln|u| (the class's hand-set exact weights) is E1.  Needs s1_theta (path) or s1 (an S1Copy-like object).
-    alpha, E, w as for K.  broken (TEST ONLY): 'alpha_zero' (alpha -> 0), 'alpha_flip' (alpha -> -alpha)."""
-    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None):
-        assert mode in ('K', 'P0', 'E1', 'E1n', 'S1'), mode
+      'EJ0','EJ4','EJ13' (EJ round, 2026-11-30; STORAGE_PROBLEM.md 'EXACT f_J-ONLY ROUND (EJ)'): psi(z) = s(z) |B(z)| exp(add(z)),  add = pp2_lemma._apply_mode(f_J[B; sgn(M1)](z), 'fix', c, f0, node) = c sign(f_J) min(|f_J|, f0),
+             f_J = log SK - log(H_xx + VA - EP) from B_0's one-swap lemma ratios at z and the signs sgn(M1) of z and of each neighbour (pp2_lemma._fj_parts, the arithmetic of the pool labeller
+             pool_x2_label.FastNeighbours -> PL.fJ_fixed(..., at_y=False)); c = 4, 1.3, 0 (EJ_MODES), f0 = 1.22, EP = -31.920416 (pool_x2/comb/spec.json).  node = -69 where z has no kept bond (as the labels);
+             for c = 0 (known case = P0) the node is 0 so that EJ0 == P0.  One lemma call per row at x and at every endpoint, as E1.  ratio psi(y)/psi(x) = s(x) s(y) exp(Re lnB(y) - Re lnB(x) + add(y) - add(x)).
+      'EB0','EB4','EB13' (Eb arms, STORAGE_PROBLEM.md 'BOTH FACTORS ON THE BASE AS THE GUIDE (Eb)'): psi(z) = s(z) |B(z)| |1 + alpha (E_L[g](z) - E)| exp(add(z)): E1's factor (E_L[g] of g = sgn(M1)|B_0|) times EJ's f_J factor
+             (same c, f0, EP, node rule as EJ).  c = 0 == E1 (node 0), alpha = 0 (broken 'alpha_zero') == EJ.  One lemma call per row at x and every endpoint, as E1.
+    alpha, E, w as for K.  broken (TEST ONLY): 'alpha_zero' (alpha -> 0), 'alpha_flip' (alpha -> -alpha), 'c_flip' (EJ: c -> -c)."""
+    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None, ej_c=None, ej_f0=EJ_F0, ej_EP=EJ_EP):
+        if mode in EJ_MODES: ej_c = EJ_MODES[mode]; mode = 'EJ'
+        if mode in EB_MODES: ej_c = EB_MODES[mode]; mode = 'EB'
+        assert mode in ('K', 'P0', 'E1', 'E1n', 'S1', 'EJ', 'EB'), mode
+        assert (mode in ('EJ', 'EB')) == (ej_c is not None), 'mode EJ/EB needs ej_c'
         self.mode = mode; self.noise = float(noise); self.s1 = None; self.s1_time = 0.0; self.max_abs_r = 0.0
         if mode == 'S1':
             import s1_8x8_lib as S1L
@@ -149,6 +163,27 @@ class P1Guide(GuideBase):
             lB, r, sx, sy = parts(p, z)
             return lB, r, sx
         self._lem = lem
+        if mode in ('EJ', 'EB'):
+            cEJ = float(ej_c) * (-1.0 if broken == 'c_flip' else 1.0); f0j = float(ej_f0); EPj = float(ej_EP); nodeEJ = PL.NODE_ADD if float(ej_c) != 0.0 else 0.0
+            self.ej_c = float(ej_c); self.ej_f0 = f0j; self.ej_EP = EPj; self.n_nokept = 0
+            NBn = lat.NB; BIj = jnp.asarray(BI); BJj = jnp.asarray(BJ)
+
+            @jax.jit
+            def ejf(p, z):
+                lB, r, sx, sy = parts(p, z)
+                am = z[:, BIj] != z[:, BJj]; d = dict(a=jnp.where(am, jnp.arange(NBn)[None, :], -1), am=am, r1=r)
+                fx, _ = PL._fj_parts(lat, z, d, sx, sy, None, EPj, False)
+                return lB, PL._apply_mode(fx, 'fix', cEJ, f0j, nodeEJ), sx
+            self._ejf = ejf
+
+            @jax.jit
+            def ebf(p, z):
+                lB, r, sx, sy = parts(p, z)
+                am = z[:, BIj] != z[:, BJj]; d = dict(a=jnp.where(am, jnp.arange(NBn)[None, :], -1), am=am, r1=r)
+                fx, _ = PL._fj_parts(lat, z, d, sx, sy, None, EPj, False)
+                diag = 0.25 * jnp.sum(JBj * z[:, BIj] * z[:, BJj], 1)
+                return lB, diag + jnp.sum(HWj * sx[:, None] * sy * jnp.abs(r), 1), PL._apply_mode(fx, 'fix', cEJ, f0j, nodeEJ), sx
+            self._ebf = ebf
         self.n_rows = 0; self.n_eval = 0; self.n_calls = 0; self.max_im = 0.0; self._s = None; self.min_abs_u = np.inf
 
     def _chunks(self, Z, fn, nout):
@@ -170,6 +205,10 @@ class P1Guide(GuideBase):
             L, R, sx = self._chunks(Z, self._lem, 3); self._s = sx; t0 = time.time()
             self._r = self.s1.r_from_lemma(np.asarray(Z, np.float64), L, R); self.s1_time += time.time() - t0; self.max_abs_r = max(self.max_abs_r, float(np.max(np.abs(self._r))))
             return L, np.zeros(len(Z))
+        if self.mode == 'EB':
+            L, E, A, sx = self._chunks(Z, self._ebf, 4); self._s = sx; self._add = A; return L, E
+        if self.mode == 'EJ':
+            L, A, sx = self._chunks(Z, self._ejf, 3); self._s = sx; return L, A                    # the 'E_L' slot carries add = c sign(f_J) min(|f_J|, f0) (node where no kept bond)
         L, E, sx = self._chunks(Z, self._elg, 3); self._s = sx; return L, E
 
     def values(self, Z):
@@ -179,6 +218,8 @@ class P1Guide(GuideBase):
             cx = (self.w * np.exp(1j * l.imag) * (1.0 + self.alpha * (E - self.E))).real
             return dict(lnB=l, EL=E, sign=np.where(cx >= 0, 1.0, -1.0), logabs=l.real + np.log(np.abs(cx)))
         if self.mode == 'S1': la = l.real + self._r; return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=la, r=self._r.copy())
+        if self.mode == 'EJ': return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=l.real + E)
+        if self.mode == 'EB': return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=l.real + np.log(np.abs(1.0 + self.alpha * (E - self.E))) + self._add)
         la = l.real + (np.log(np.abs(1.0 + self.alpha * (E - self.E))) if self.mode != 'P0' else 0.0)
         return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=la)
 
@@ -200,6 +241,12 @@ class P1Guide(GuideBase):
         elif self.mode == 'S1':
             sg = self._s; rx, ry = self._r[:B], self._r[B:]
             rr = sg[B:] * sg[:B][wi] * np.exp(ly.real - lx.real[wi] + ry - rx[wi])
+        elif self.mode == 'EB':
+            sg = self._s; ad = self._add; fx = np.abs(1.0 + self.alpha * (Ex - self.E)); fy = np.abs(1.0 + self.alpha * (Ey - self.E))
+            self.min_abs_u = min(self.min_abs_u, float(fx.min()), float(fy.min()) if len(fy) else np.inf)
+            rr = sg[B:] * sg[:B][wi] * np.exp(ly.real - lx.real[wi] + ad[B:] - ad[:B][wi]) * fy / fx[wi]
+        elif self.mode == 'EJ':
+            sg = self._s; rr = sg[B:] * sg[:B][wi] * np.exp(ly.real - lx.real[wi] + Ey - Ex[wi])
         else:
             sg = self._s; fx = np.abs(1.0 + self.alpha * (Ex - self.E)); fy = np.abs(1.0 + self.alpha * (Ey - self.E))
             self.min_abs_u = min(self.min_abs_u, float(fx.min()), float(fy.min()) if len(fy) else np.inf)   # min |u| = min |1 + alpha (E_L - E)| over visited x and one-swap rows

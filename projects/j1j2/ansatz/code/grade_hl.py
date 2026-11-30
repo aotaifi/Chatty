@@ -100,6 +100,8 @@ def build_guide(net, wchunk, dtype='f64', mode='K', noise=0.0, broken=None, thet
         p0 = GB.theta_to_pp2(); pj, psha = GB.THETA_TAIL, GB.THETA_TAIL_SHA         # asserts the sha cbeecc75
     al, E, w = G8.m1_consts()
     inf = dict(net=net, mode=mode, noise=noise, params=pj, params_sha256=psha, alpha=al, E=E, w=[w.real, w.imag], consts=G8.M1CONSTS, consts_sha256=sha(G8.M1CONSTS))
+    if mode in G2.EB_MODES: inf.update(ej_c=G2.EB_MODES[mode], ej_f0=G2.EJ_F0, ej_EP=G2.EJ_EP)
+    if mode in G2.EJ_MODES: inf.update(ej_c=G2.EJ_MODES[mode], ej_f0=G2.EJ_F0, ej_EP=G2.EJ_EP)
     if mode == 'S1' and theta is not None: inf.update(theta=theta, theta_sha256=sha(theta), theta_md5=hashlib.md5(open(theta, 'rb').read()).hexdigest())
     return P1GuideRec(p0, al, E, w, chunk=wchunk, dtype=dtype, mode=mode, noise=noise, broken=broken, s1_theta=theta, s1=s1, s1_consts=G8.M1CONSTS if mode == 'S1' else None), inf
 
@@ -109,7 +111,7 @@ def parse(argv=None):
     ap.add_argument('out'); ap.add_argument('--net', required=True, choices=['B0', 'B1']); ap.add_argument('--M', type=int, default=1024); ap.add_argument('--dtau', type=float, default=0.1)
     ap.add_argument('--blocks', type=int, default=100); ap.add_argument('--burn', type=int, default=0); ap.add_argument('--seed', type=int, default=1); ap.add_argument('--X0', required=True)
     ap.add_argument('--maxsec', type=float, default=1e18); ap.add_argument('--wchunk', type=int, default=128)
-    ap.add_argument('--mode', default='K', choices=['K', 'P0', 'E1', 'E1n', 'S1']); ap.add_argument('--noise', type=float, default=0.0)
+    ap.add_argument('--mode', default='K', choices=['K', 'P0', 'E1', 'E1n', 'S1'] + list(G2.EJ_MODES) + list(G2.EB_MODES)); ap.add_argument('--noise', type=float, default=0.0)
     ap.add_argument('--theta', default=None, help='mode S1: theta_last.npy of the S1 fit (s1_8x8_lib.S1Copy)')
     return ap.parse_args(argv)
 

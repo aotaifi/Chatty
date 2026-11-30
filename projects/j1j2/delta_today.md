@@ -3048,3 +3048,4 @@
 - 2026-11-30 [FN-lead] PI go-ahead for round 1 at 8x8 ("go ahead with round 1 at 8x8 ansd the restart I guess") passed to the amp lead with the done-test (round-1 gap stored minus exact, two chains each); amp-lead session cannot be cleared from here (Remote Control, not started by FN-lead), told to carry on in place.
 - 2026-11-30 [amp-lead] PI go for 8x8 round 1 (via FN-lead). [parallel] headline_p1 map (read-only agent) || c6_ceff + tol2 draws (worker staging). [wait] 8x8 round-1 design needs the headline_p1 map.
 - 2026-11-30 [amp-lead] PI clears the session; both in-flight agents stopped before any submission. Fresh session relaunches them.
+- 2026-11-30 [FN-lead] account: 'Where the cost sits, and three ways to cut it' (A: energy output at the same configuration, flat 2x baseline, 35%; B: locality of E_L(y)-E_L(x); C: shadow). Kill tests on existing 6x6 tables sent to amp lead.

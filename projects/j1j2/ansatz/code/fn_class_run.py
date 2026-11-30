@@ -1,8 +1,8 @@
 """fn_class_run.py MODE OUTDIR : COPY-CLASS FLOOR (STORAGE_PROBLEM.md 'COPY-CLASS FLOOR, REGISTERED'). MODE = check | arms | arm3. Env: FNC_NTHR (matvec threads), FNC_DEADLINE (seconds after start; arm3 stops cleanly).
 check : known-case solves, timing of one cold/warm solve and one gradient, finite-difference test of the Hellmann-Feynman gradient (2 random directions, alpha=0 and fixed alpha), writes OUTDIR/check.json.
 arms  : arm 0 (w_fit0 itself), arm 1 (MSE head LS, fit0's training rows and weights), arm 2 (K-norm, violated bonds, phi = p_out), arm 2b (same, phi = FN state of T_1 at alpha 0),
-        arm 4 (broken: K on kept bonds, phi = p_out); each graded by round_map's line search; T_1 graded as the grader's known case. Writes OUTDIR/arms.json and OUTDIR/tables/*.npy.
-arm3  : L-BFGS on the exact E_FN of the Lanczos-stepped guide at fixed alpha (alpha re-searched between stages), start = arm 1's w; writes OUTDIR/arm3.json, arm3_w.npy, tables/arm3.npy.
+        arm 4 (broken: K on kept bonds, phi = p_out); each graded by round_map's line search; T_1 graded as the grader's known case. Writes OUTDIR/arms.json and <arm>_w.npy (65 weights; tables are lB + w@FT, not stored: scratch is at the soft quota).
+arm3  : L-BFGS on the exact E_FN of the Lanczos-stepped guide at fixed alpha (alpha re-searched between stages), start = arm 1's w; writes OUTDIR/arm3.json, arm3_w.npy.
 All grades use fn_class_lib.Sector.search = round_map.py search() (grid, parabola) on the same operators bond_split.build (sign S_R1)."""
 import os, sys, json, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
@@ -69,7 +69,7 @@ elif MODE == 'arms':
                                                    Q_viol=LapV.quad(d), Q_kept=LapK.quad(d))
         rec.update(sec.search(la, name)); rec['L'] = rec['N'] - N_T1
         if extra: rec.update(extra)
-        res['arms'][name] = rec; np.save(f'{OUT}/{name}_w.npy', w); np.save(f'{OUT}/tables/{name}.npy', la.astype(np.float32 if False else np.float64)); res['maxrss_GB'] = state(sec); jdump(res, 'arms.json')
+        res['arms'][name] = rec; np.save(f'{OUT}/{name}_w.npy', w); res['maxrss_GB'] = state(sec); jdump(res, 'arms.json')
         log(f'ARM {name}: N {rec["N"]:.7e} alpha {rec["alpha"]} N_alpha0 {rec["N_alpha0"]:.7e} wmse {rec["wmse_all"]:.4e} Q_viol {rec["Q_viol"]:.4e} Q_kept {rec["Q_kept"]:.4e}')
         return rec
     # arm 0: fit0's own head (known case 0.8202)
@@ -133,5 +133,5 @@ elif MODE == 'arm3':
         if ALPHA0_OBJ: break
         if st + 1 < STAGES:
             g = sec.search(lB + w @ FT, f'{tag}_stage{st}_search'); alpha = float(g['alpha']); res['stages'][-1]['search'] = g; jdump(res, f'{tag}.json')
-    la = lB + w @ FT; np.save(f'{OUT}/tables/{tag}.npy', la); fin = sec.search(la, f'{tag}_final'); fin['L'] = fin['N'] - N_T1
+    la = lB + w @ FT; fin = sec.search(la, f'{tag}_final'); fin['L'] = fin['N'] - N_T1
     res['final'] = fin; res['R'] = (fin['N'] - N_T1) / (N_CHI1 - N_T1); res['n_evals'] = nev[0]; res['maxrss_GB'] = state(sec); res['status'] = 'DONE'; jdump(res, f'{tag}.json'); log(f'ARM3 DONE N {fin["N"]:.7e} R {res["R"]:.3f}')

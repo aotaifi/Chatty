@@ -891,3 +891,10 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
   f64 fraction: 1.68% of the 1.32M S1 rows (tail 2.2%, bulk 0). Net factor MEASURED 6.79x end to end (f64 146.9 s vs mixed 21.6 s per 100k rows), below the registered >= 7.2x; host post-processing caps the f32 pass at 6330 rows/s.
   Error-model hole: 1 unflagged wrong row (|u| 6.2e-3, u_f32 0.24, W-share 5e-12). On 100k uniform rows (unregistered, unweighted): 0.9981 within 1e-2.
   Stage 2 running (mixed targets for 1.32M rows + identical S1 refit; PASS within 5% of 6.201e-3). Then the walker lemma path, with its own known case.
+- TWO-SWAP + BURN/STOPPING, interim (worker; speed/fn_twoswap, job1 18331420 A40; final job 18336836 pending; merged code uncommitted in the worktree):
+  Two-swap lemma path, with a one-swap audit guard (audit 2, tol 1e-11), runs 62-73 s/block vs one-swap 150-158 s/block (2.3x, ~15 s of recompiles now removed). E_mix per block identical to 8 digits.
+  Known case: unguarded twoswap misses 1e-10 on 6/300 walkers (max 1.8e-7; 2e-6 on one walker) from the disjoint-pair lemma. The guard redoes those walkers (flags 12%, none > 1e-10 missed on this set; calibration on one 300-walker set only).
+  Dedup path 4.9x on rows without the guard.
+  Burn/stats from traces: K needs ~2 burn blocks (MSER), P0 20-30. tau per block K 1.2, P0 2.7. sigma per block per site K 1.5e-4.
+    Gap arms at 1e-5 with 4 chains: 56-64 post-burn blocks per chain (P0-like 210-400). A K test sharp enough for a 1e-5 shift at ~50% power needs ~1350 blocks per chain (2.2e-6 total), so K at 65 blocks tests only ~1e-5-level code errors.
+  Expected per-arm factor on an A40: ~2.5-2.8 (two-swap) x ~1.35 (burn 50 -> 20) ~3.5x, i.e. a chain 4.8 h -> ~1.4 h (estimate until 18336836).

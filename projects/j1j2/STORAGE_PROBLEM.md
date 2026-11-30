@@ -3101,3 +3101,15 @@ POOLED MOMENTS TO LENGTH 4, REGISTERED (amplitude lead 2026-11-30; FN-lead GO on
   Predictions: FN-lead L4 >= 0.85 at 20%, L4 + r_1* >= 0.85 at 30%, kill 40%.
     Mine: L4 >= 0.85 at 15%; L4 + r_1* >= 0.85 at 25%; kill 45%.
     Reason: the |u| kink at each neighbour carried 0.16 of round 2 on 11-19 (r_1* at x), and pooled sums cannot form a per-neighbour absolute value. On 11-19 the cubic on raw moments also had 1e4-sd tails.
+  LOCALITY (B), RESULT (worker; job 18324177; runs/j1j2/consol_6x6/c6_loc/result.json md5 7188d3d7; code loc_step.py/loc_gate.py 2b989ea; known case d0=inf max err 2.4e-12 chi_0, 6.0e-13 start; broken canonicalisation 2.1e6)
+    20000 x ~ w, 1.63M pairs, d = torus Manhattan bond distance. rms D: chi_0 0.655, start 1.753.
+      d0   S chi_0       |a| rms(far) chi_0   S start        |a| rms(far) start
+      0    -222 (17)     1.19                 -10.7 (0.25)   1.02
+      1    -143 (12)     0.956                -7.30 (0.19)   0.858
+      2    -41.8 (4.6)   0.521                -1.40 (0.13)   0.462
+      3    -5.29 (0.65)  0.200                +0.61 (0.025)  0.187
+    The individual bond terms are far larger than D (mean square of the d = 0..3 terms / E[D^2] for chi_0: 224, 438, 196, 47), so D is a cancelling sum over all distances.
+    Bar conversion, |alpha| rms(E_L[sigma_s] - E_L[A]) at the kept-50 point: start 0.092, chi_0 0.066 (my estimate 0.035 was low by ~2x). The far remainder at d0 = 2 is ~5x above it, at d0 = 3 ~2x.
+    Both bars FAIL (FN-lead's share >= 0.95; my absolute bar). Predictions: FN-lead 0.6-0.85 at d0 = 2 MISSED (the share is negative). Mine, share >= 0.9 MISSED; absolute above the bar HIT.
+    Diagnosis pending before the verdict: S_R1 is not a local sign, so s(y^b)s(y) != s(x^b)s(x) for a far b gives non-cancelling far terms whatever the amplitude does.
+      Runs (CPU, same draws): fraction of sign-product mismatches per d; a sign-free variant (amplitude-ratio change only); a Marshall-sign variant.

@@ -898,3 +898,16 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
   Burn/stats from traces: K needs ~2 burn blocks (MSER), P0 20-30. tau per block K 1.2, P0 2.7. sigma per block per site K 1.5e-4.
     Gap arms at 1e-5 with 4 chains: 56-64 post-burn blocks per chain (P0-like 210-400). A K test sharp enough for a 1e-5 shift at ~50% power needs ~1350 blocks per chain (2.2e-6 total), so K at 65 blocks tests only ~1e-5-level code errors.
   Expected per-arm factor on an A40: ~2.5-2.8 (two-swap) x ~1.35 (burn 50 -> 20) ~3.5x, i.e. a chain 4.8 h -> ~1.4 h (estimate until 18336836).
+- A40 AUDIT, RESULT (jobs 18331232/3/4; speed/a40_audit/TABLE.md + table.json; code 940ce34, e2576a4). Seconds per K block, one chain, M 256 (derived from calls/s; production K blocks 147.6-149.9 s on slices and on full A40):
+    setting                          a40-24gb  a40-16gb  full A40   E_L rel max vs f64
+    f64 (launcher, autotune 0)       152.1     152.0     151.9      ref
+    f64 autotune default / highest   152.0     152.0     151.9      0.0
+    f32 TF32 default                 14.4      14.4      14.5       1.8 (KILL)
+    f32 highest (TF32 off)           14.8      14.9      14.8       6.0e-4
+    H100 (records, prodBx): ~10 s per chain-block.
+  Findings: a slice gives the same rate as a full A40 (678 calls/s f64). One chain saturates the card; two processes on one card lose 27%. Rate stable to 0.4% across windows (no co-tenant seen; sibling slice not visible).
+    TF32 gains ~2% in speed and costs O(1) in E_L. NVIDIA_TF32_OVERRIDE=0 alone restores TF32-off numbers.
+    f64 saturates at batch 256 (flat to 1536). Memory ~4.4 GiB per chain, so 5 chains fit a 24gb slice and 3 a 16gb (memory only; throughput does not grow).
+  Docs read: A40 datasheet (no FP64 row; MIG 'No'); NVIDIA vGPU User Guide 21.x sec 2.1.1 (time-sliced, processes scheduled in series; A40-24Q 2/GPU, A40-16Q 3/GPU); JAX lax.Precision DEFAULT = TF32 where available; XLA xla_gpu_autotune_level default 4.
+  ADOPTED for the five later arms: f64, wchunk 256, one chain per card, slices = full cards, all arms in parallel on as many cards as start.
+    JAX_DEFAULT_MATMUL_PRECISION=highest and NVIDIA_TF32_OVERRIDE=0 in every launcher. No f32 in the walker until the registered mixed check covers it.

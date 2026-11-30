@@ -3398,3 +3398,16 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
     Share by walker weight (pool W) and by boundary Born weight (4 |H| a_x^2 x kept bonds of the target that the flip makes violating).
     Bars (FN-lead): < 0.3 by the Born-type weight -> one term per lap cannot store the flips (paper next: terms per lap); > 0.7 -> design as written.
     Predictions: FN-lead between 50%, > 0.7 25%. Mine between 50%, > 0.7 20%, < 0.3 30%.
+  Eb vs FULL ROUND, MATCHED GRID, RESULT (job 18333629, A40; c6_eb/ext/result.json md5 dd74f486; eb_tables.py 3ef6861; TRIED_IDEAS S155 in 5080b04)
+    Known case: full round at (alpha*, c 1.307) = 0.5942835 (rel 0). E' = -18.1371135 fixed for every table (round_map would recompute it per alpha; the effect is untested).
+    Graded N (1e-6/site), Eb | full, at c = 1.307 / 2 / 2.5 / 3 / 4:
+      alpha*        0.669|0.594  0.637|0.608  0.616|0.610  0.599|0.601  0.571|0.579
+      1.25 alpha*   0.623|0.575  0.596|0.576  0.579|0.575  0.566|0.570  0.548|0.565
+      1.5 alpha*    0.586|0.534  0.565|0.541  0.553|0.544  0.544|0.547  0.537|0.567
+      1.75 alpha*   0.560|0.496  0.545|0.511  0.538|0.522  0.534|0.535  0.537|0.586
+      2 alpha*      0.546|0.461  0.537|0.489  0.535|0.509  0.536|0.535  0.548|0.622
+    Bests: Eb 0.5342 (1.75 alpha*, c 3; interior). Full 0.4613 (2 alpha*, c 1.307; on the edge, larger alpha and smaller c untried).
+    Best vs best: Eb keeps (0.7357 - 0.534)/(0.7357 - 0.461) = 0.73 of the full round's extra gain, an upper bound while the full round sits on its edge.
+    Matched share: 0.47 (alpha*, 1.307); 0.69-0.88 at c <= 2; 0.89-1.02 at c 2.5-3; > 1 at c = 4 only because the full round is past its own optimum there.
+    Reading: putting f_J on the base instead of on G = chi|u| loses 0.27+ of the round's extra gain at 6x6. The full round's f_J needs reach 2, i.e. ~z/2 x the baseline cost (8x8 count).
+      So the Eb guide buys baseline cost for ~70% of the round. That is the trade to put to the PI.

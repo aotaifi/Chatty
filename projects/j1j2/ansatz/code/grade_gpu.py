@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""grade_gpu.py MANIFEST.json OUTDIR [--cache DIR] [--threads N] [--no-cache-write]
+"""grade_gpu.py MANIFEST.json OUTDIR [--cache DIR] [--threads N] [--no-cache-write] [--known-N X (test only: wrong expected N, must fail loudly)]
 GPU version of the exact 6x6 FN grader (grade_tol.py -> round_map.search -> delta0.efn_vec). Same mathematics:
   H_FN[a, S] = D0 + (Vm a)/a  -  K   (rotated orbit basis; K = kept hops J/2 sqrt(n_r/n_r'), Vm = violating hops J/2; bond_split.build),
   a = guide(la) = exp(la - max) normalised to sum n a^2 = 1, floored 1e-15; preconditioner den = 1/max(Dg - th, 1), th = Rayleigh quotient of the start vector;
@@ -187,6 +187,16 @@ class Grader:
         rec['n_solves'] = len(cache); rec['n_A_calls'] = sum(r['n_A_calls'] for r in rec['solves']); rec['iters_total'] = sum(r['iters'] for r in rec['solves'])
         return ak, d, cache, rec
 
+SC = '/scratch/a/A.Otaifi/ansatz_runs/consol_6x6'
+KNOWN = dict(tag='known_a_s0_c12', parts=[f'{SC}/ref2hop/NNx/x1/x1fit/tables/t_R.npy', f'{SC}/c6_tol/s0/cols/c1_si.npy', f'{SC}/c6_tol/s0/cols/c2_si.npy'],
+             N=5.942835229354337e-07, alpha=-0.125334, rel=1e-8, source='cpu/result_prof_s0_c12.json (grade_tol.py, job 18328227)')
+
+def known_case(G, nexp=None):
+    """Grade the recorded s0 c12 table under S_R1 (faithful mode) and compare to the CPU grade_tol.py record: N rel <= 1e-8 and the same best alpha."""
+    lA = load_table(KNOWN)[0]; nexp = KNOWN['N'] if nexp is None else nexp; t = time.time(); ak, _, _, rec = G.search(lA, KNOWN['tag'], mode='faithful')
+    rel = abs(rec['N'] / nexp - 1); ok = bool(rel <= KNOWN['rel'] and ak == KNOWN['alpha'])
+    return dict(passed=ok, N=rec['N'], N_recorded=nexp, rel=rel, alpha=ak, alpha_recorded=KNOWN['alpha'], tol_rel=KNOWN['rel'], source=KNOWN['source'], mode='faithful', sec=time.time() - t)
+
 def load_table(e):
     parts = e.get('parts') or [e['table']]; lA = np.load(parts[0]).astype(np.float64)
     for p in parts[1:]: lA = lA + np.load(p).astype(np.float64)
@@ -197,17 +207,23 @@ def main():
     cache_root = args[args.index('--cache') + 1] if '--cache' in args else CACHE_DEFAULT; nthr = int(args[args.index('--threads') + 1]) if '--threads' in args else 16; wc = '--no-cache-write' not in args
     man = json.load(open(MAN)); os.makedirs(OUTD, exist_ok=True); TT = dict(host=os.uname().nodename, job=os.environ.get('SLURM_JOB_ID'), device=str(jax.devices()[0]), grades=[], manifest=MAN)
     def dumpT(): TT['wall_so_far'] = time.time() - T0; json.dump(TT, open(f'{OUTD}/batch_timing.json', 'w'), indent=1, default=float)
-    G = None; cur = None
-    order = sorted(range(len(man)), key=lambda i: (man[i].get('sign', SR1), i))     # one K at a time: group by sign table
+    G = None; cur = None; kc = None; kN = float(args[args.index('--known-N') + 1]) if '--known-N' in args else None
+    if any(e.get('sign', SR1) == SR1 for e in man):      # known-case check before any grade, once per process, on the S_R1 K
+        G = Grader(SR1, cache_root, nthr, wc); cur = SR1; TT.setdefault('setups', []).append(dict(sign=SR1, sign_md5=G.sign_md5, cached=G.cached, **G.T))
+        kc = known_case(G, kN); TT['known_case'] = kc; dumpT(); log(f'KNOWN CASE s0 c12 [faithful] N {kc["N"]:.10e} rel {kc["rel"]:.2e} alpha {kc["alpha"]} -> ' + ('PASS' if kc['passed'] else 'FAIL'))
+        if not kc['passed']:
+            json.dump(dict(status='KNOWN_CASE_FAILED', known_case=kc), open(f'{OUTD}/KNOWN_CASE_FAILED.json', 'w'), indent=1)
+            print(f'VERDICT_GRADE_GPU FAILED known case s0 c12: N {kc["N"]:.10e} vs {kc["N_recorded"]:.10e} rel {kc["rel"]:.2e} (> 1e-8) or alpha {kc["alpha"]} != {kc["alpha_recorded"]}; no table graded', flush=True); sys.stdout.flush(); os._exit(7)
+    order = sorted(range(len(man)), key=lambda i: (man[i].get('sign', SR1) != SR1, man[i].get('sign', SR1), i))     # one K at a time: group by sign table
     for i in order:
-        e = man[i]; sign = e.get('sign', SR1); mode = e.get('mode', 'warm')
+        e = man[i]; sign = e.get('sign', SR1); mode = e.get('mode', 'faithful')
         res = dict(status='RUNNING', tag=e['tag'], mode=mode, sign=sign, job=os.environ.get('SLURM_JOB_ID'), task=os.environ.get('SLURM_ARRAY_TASK_ID'), host=os.uname().nodename)
         try:
             tg = time.time()
             if cur != sign:
                 if G is not None: del G
                 import gc; gc.collect(); G = Grader(sign, cache_root, nthr, wc); cur = sign; TT.setdefault('setups', []).append(dict(sign=sign, sign_md5=G.sign_md5, cached=G.cached, **G.T)); dumpT()
-            res['sign_md5'] = G.sign_md5
+            res['sign_md5'] = G.sign_md5; res['known_case'] = kc if kc is not None else dict(passed=None, note='not run: no S_R1 entry in this manifest')
             lA, res['md5_parts'] = load_table(e); assert np.isfinite(lA).all() and lA.shape == (G.D,)
             t = time.time(); ak, _, _, rec = G.search(lA, e['tag'], mode=mode, tol=e.get('tol')); tgrade = time.time() - t
             res.update(N=rec['N'], alpha=ak, N_alpha0=rec['N_alpha0'], grid=rec['grid'], E_at_alpha=rec['E_at_alpha'], alpha_vertex=rec['alpha_vertex'], n_solves=rec['n_solves'], n_A_calls=rec['n_A_calls'],

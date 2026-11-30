@@ -20,6 +20,12 @@ Start here:
 Files are not moved between folders: many scripts hardcode absolute
 `/Users/...` or `/pc2/...` paths and running jobs write into `results/`.
 
+## 6x6 exact grader (FN energy of a ln|A| table under a fixed sign)
+- Default: `ansatz/code/grade_gpu.py MANIFEST.json OUTDIR` (A40, `--gres=gpu:a40:1`, venv_jax_0.8.2; commit f8c9f6a + known-case guard). Manifest = list of `{tag, out, parts:[npy ln A summed], sign (default S_R1), mode faithful|warm, known}`; one result json per entry (grade_tol keys + `known_case` block). Default mode faithful; 13-19 s per grade in a batch, 843 s on CPU.
+- Every run first grades the recorded s0 c12 table (N 5.942835229354337e-07, rel <= 1e-8, best alpha -0.125334) and exits 7 with `VERDICT_GRADE_GPU FAILED` if it misses.
+- K, Vm cache (12 GB per sign table, keyed by md5 of the sign file): `/project/theorie/a/A.Otaifi/runs/j1j2/speed/grade6/cache/<md5>/` (S_R1 = ecb4b8b5...). First process on a new sign builds it (~30 s) and writes it.
+- Reference (untouched, CPU, 843 s): `ansatz/code/grade_tol.py`. Validation: `speed/grade6/gpu_grader/` (job 18330405), gate `ansatz/code/grade_gpu_gate.py`.
+
 ## Folders
 
 | Folder | Contents |

@@ -3086,3 +3086,9 @@ ARM REGISTERED for the 8x8 round-1 test (same code, sign, chains as K/E1/S1): S1
  PASS q_PP >= 0.5; KILL q_PP <= 0.2 (then one component per round is too little at 8x8 and the route needs several per round: cost count on paper before anything else). Between: report q_PP and the fit's own train curve.
  Caveat stated in advance: S1 (network) is expected near 0.9 because c1 is an exact function of its inputs; the comparison that matters is the full round (stage 2: S against S_PP against E), and S1_PP is its cheap first leg and the validation of the PP-sum fit in the new code.
 Status: paper diagnosis DONE as far as the records reach; arm REGISTERED, owner amp lead (sizes and stages it; I read the launcher numbers before submission).
+ CORRECTION to 'FULL CONTRACTION INPUTS (WORDS TO LENGTH 4)' (FN-lead 2026-11-30, from the amp lead's reading of word_moments.py de2d487 l.3, 123-126; not re-read by me):
+  WRONG (mine): 'the 11-19 fit lacked crossed contractions'. The L2 inputs are pooled OPERATOR moments mu_w(x) = (w B)(x)/B(x), exact path sums by sparse matvecs on the exact table; crossed contractions are inside them, summed.
+  Also: at 6x6 the base A_0 is a complex Pfaffian times a fitted add-on, so G/R/Q tables do not give its ratios and are not on disk. The contraction-table version is not an existing-data check.
+  VERSION THAT RUNS (amp lead's proposal, my go): pooled operator moments to length 3 and 4 (8 + 16 words over {K, B}), arms L2 (known case 0.591), L3, L4, L4 + exact r_1*; pass/kill unchanged; ~3-4 h CPU.
+  Readings registered before the run: PASS -> reach is the limit and pooled sums suffice. KILL -> pooled path sums to four exchanges do not carry round 2: the missing part is per-neighbour detail (the |u(y)| kink, unpooled structure), not reach; loop words stay open only on a pure pair-product base.
+  Predictions for this version (mine): q_2(L4) >= 0.85 at 20%; q_2(L4 + r_1*) >= 0.85 at 30%; kill at 40%.

@@ -888,3 +888,6 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
   compute 66% (55% without the S-amp 53 h), queue 13% (17%), failed/cancelled 14% (18%), design to submit 7% (9%), verdict to next action median 2 min.
   Median test 6 h. Top losses: A40 queue on cip 37 h (C2's fit pended 5 h, then ran 4.5 min on the Paderborn H100); TIMEOUTs 10 h (no checkpoint, walltime misjudged); smoke/known-case failures 4.3 h.
   Reading: "2 weeks" is chains of sequential ~6 h tests. 10x needs compute x placement x fewer failed attempts, plus running a chain's steps in parallel where the design allows.
+- Step 1b, pool build (job 18328499, runs/j1j2/speed/pool, code 38e2cdb): compute-bound. The f64 lemma kernel is 92% of the loop on the A40 (688 calls/s, flat in chunk size).
+  The rest: writes 6%, startup 7 s, queue 17 s (18324580). f32 kernel 8-11x faster (accuracy unchecked).
+  Inside the lemma: the per-configuration O(N^3) part for all 128 images is 36%, the one-swap updates 64%. Levers: f32/mixed precision (~6x on the loop, after a c1 precision check), or H100 f64 (~9x the A40), then overlapping writes.

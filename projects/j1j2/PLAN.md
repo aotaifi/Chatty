@@ -913,3 +913,12 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
   Default A40 matmul (TF32): rms 9.1e-2 -> KILL. Full f32: (a) rms 9.4e-5 on the drawn rows (pass), (b) signs agree (pass), (c) 0.827 of rows within 1e-2 vs 0.999 required -> FAIL.
   Max |d| 4.2: the failures sit on cancellation rows (|u| 1e-5..6e-3) in decades -9..-4, each with W-share <= 1e-11. f32 kernel 7326 vs 684 calls/s (10.7x).
   Not adopted. Candidate (new registration needed): f32 everywhere + f64 recompute where |u_f32| < threshold.
+- MIXED f32/f64 POOL TARGETS, REGISTERED (amplitude lead 2026-11-30, FN-lead go; bars (a)(b)(c) unchanged from the f32 check):
+  Lemma in f32 with full-f32 matmuls (JAX_DEFAULT_MATMUL_PRECISION=highest, i.e. TF32 off). Rows are recomputed in f64 if |u_f32| < 0.05 OR the predicted f32 error e = 1e-5 |alpha| sum_b |H_b r_b| / |u_f32| > 1e-3.
+    The 1e-5 is f32 eps x ~100 for lemma conditioning. Margin: the failing rows had |u| 1e-5..6e-3.
+  On the S1 rows, |u| < 0.05 alone is 0.74% of rows (W-share 8.6e-7). Expected f64 fraction with the e-criterion <= 5%, giving a net factor >= 1/(0.95/10.7 + 0.05) = 7.2x. The measured fraction gives the real factor.
+  Second gate (can fail): the recomputed rows equal the pure-f64 values to <= 1e-10 rel.
+  On pass, the same switch for the walker's lemma path in the FN grade, with its own known case (K-type local energies on 300 configurations <= 1e-8 rel, then K within chain scatter).
+- Paderborn normal queue (test-only 30-11 ~17:00, gpu_h100, 1 GPU): lowcont start 15-12 for any walltime 30 min..6 h; nocont 16-12; cont NOT offered.
+  Our association lists express_hpcalot / lowcont / nocont. The class follows the account's 30/90-day usage, so our use moved us from cont (11-17) to lowcont. Shorter pieces do not backfill earlier.
+  The PI's "140s" = the A40s (PI via FN-lead).

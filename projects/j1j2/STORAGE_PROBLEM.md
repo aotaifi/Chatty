@@ -3092,3 +3092,12 @@ Status: paper diagnosis DONE as far as the records reach; arm REGISTERED, owner 
   VERSION THAT RUNS (amp lead's proposal, my go): pooled operator moments to length 3 and 4 (8 + 16 words over {K, B}), arms L2 (known case 0.591), L3, L4, L4 + exact r_1*; pass/kill unchanged; ~3-4 h CPU.
   Readings registered before the run: PASS -> reach is the limit and pooled sums suffice. KILL -> pooled path sums to four exchanges do not carry round 2: the missing part is per-neighbour detail (the |u(y)| kink, unpooled structure), not reach; loop words stay open only on a pure pair-product base.
   Predictions for this version (mine): q_2(L4) >= 0.85 at 20%; q_2(L4 + r_1*) >= 0.85 at 30%; kill at 40%.
+
+POOLED MOMENTS TO LENGTH 4, REGISTERED (amplitude lead 2026-11-30; FN-lead GO on this version instead of contraction words; run dir runs/j1j2/consol_6x6/moments4)
+  Pooled operator moments mu_w = (w A_0)/A_0 for words over {H_K, H_B} of length 3 (8) and 4 (16). Nested sparse matvecs on the exact 6x6 table, the same as 11-19's length 2.
+  Arms: L2 (known case q_2 0.591, CV 0.181), L3, L4, L4 + r_1*; broken arm = L3/L4 columns shuffled within decades. Same cubic, same weights and grade as 11-19. Gram streamed, no subsampling.
+  Bars (FN-lead): PASS q_2(L4) >= 0.85; KILL q_2(L4 + r_1*) <= 0.65.
+    PASS: reach is the limit. KILL: per-neighbour detail is missing (the |u(y)| kink, unpooled structure), not reach.
+  Predictions: FN-lead L4 >= 0.85 at 20%, L4 + r_1* >= 0.85 at 30%, kill 40%.
+    Mine: L4 >= 0.85 at 15%; L4 + r_1* >= 0.85 at 25%; kill 45%.
+    Reason: the |u| kink at each neighbour carried 0.16 of round 2 on 11-19 (r_1* at x), and pooled sums cannot form a per-neighbour absolute value. On 11-19 the cubic on raw moments also had 1e4-sd tails.

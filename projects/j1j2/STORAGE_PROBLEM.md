@@ -3208,3 +3208,19 @@ EXACT f_J-ONLY ROUND (EJ), REGISTERED (amplitude lead 2026-11-30; FN-lead's arm;
   Branches (FN-lead): gain <= 6e-5 -> B_1 kept >= 0.8, no storage problem for the PP route at round 1; gain >= 2e-4 -> kept <= 0.25, and S1_PP decides.
   Base: rb8_prod B_0 = M1, the same as P29.
   EJ GO (FN-lead 2026-11-30): EJ4, EJ13, B1 run after K PASS once the three known cases pass, placed by the finish-first rule; P0 is the shared reference; report E_P0, E_EJ4, E_EJ13, E_B1 (chain scatter) and q_B1.
+  POOLED MOMENTS TO LENGTH 4, RESULT (chain 18326017 / 18326928-31; runs/j1j2/consol_6x6/moments4/{grade_*.json, gate_output.txt, ANALYSIS.md, RESULT_MD5.txt}; code b6a566c; gate PASS)
+    Known cases: L2 reproduces 11-19 (q_2 0.5915 / CV 0.18060). The length-4 words vs explicit nested H: 2.2e-15. Identities 2.3e-12 / 3.8e-11.
+      Broken (L3/L4 columns shuffled): q_2 0.598, CV 0.212, no gain over L2. Shuffled target: CV 1.002.
+      arm     q_2      CV eps2   N (1e-6/site)   params
+      L2      0.5915   0.1806    3.334           165
+      L3      0.7115   0.1704    3.108           969
+      L4      0.7502   0.1636    3.036           6545
+      L4+r1*  0.8294   0.1218    2.887           7140
+    VERDICT: BETWEEN (PASS q_2(L4) >= 0.85 not met; KILL q_2(L4 + r1*) <= 0.65 not fired).
+      Predictions: FN-lead L4 >= 0.85 (20%) and L4+r1* >= 0.85 (30%) both missed, kill (40%) not fired. Mine: kill (45%) not fired.
+    Reading [measured]: reach helps with diminishing steps (+0.12 for length 3, +0.04 for length 4). L4 (0.750) ~ 11-19's L2 + exact r_1* (0.747).
+      So pooled words up to four exchanges carry about what the exact round-1 step at x carries. Adding r_1* on top reaches 0.83, i.e. 0.17 of round 2 is still missing.
+      Its form: the per-neighbour kink |u(y)| and unpooled structure, as registered. A sum over paths cannot form it.
+    Cost note [counting]: at 6x6 the words are cheap only because the exact table exists (~9 s per pair of words on 15.8M rows).
+      On sampled 8x8 configurations a length-4 pooled word needs B on the four-exchange ball, ~z^4/24 ~ 1.7e7 evaluations per configuration, the same reach as an exact round 2.
+      So even a pass would not have been a flat-cost route at 8x8.

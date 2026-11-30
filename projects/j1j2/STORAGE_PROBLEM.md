@@ -3207,3 +3207,4 @@ EXACT f_J-ONLY ROUND (EJ), REGISTERED (amplitude lead 2026-11-30; FN-lead's arm;
   Predictions: FN-lead, E_P0 - E_EJ4 = 0.6-1.2e-4/site (50%), so kept 0.4-0.8. Mine, 0.6-1.0e-4 (50%), kept 0.5-0.8.
   Branches (FN-lead): gain <= 6e-5 -> B_1 kept >= 0.8, no storage problem for the PP route at round 1; gain >= 2e-4 -> kept <= 0.25, and S1_PP decides.
   Base: rb8_prod B_0 = M1, the same as P29.
+  EJ GO (FN-lead 2026-11-30): EJ4, EJ13, B1 run after K PASS once the three known cases pass, placed by the finish-first rule; P0 is the shared reference; report E_P0, E_EJ4, E_EJ13, E_B1 (chain scatter) and q_B1.

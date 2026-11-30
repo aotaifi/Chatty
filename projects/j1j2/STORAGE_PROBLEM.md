@@ -3269,3 +3269,6 @@ COMPLETE LOOP AT 8x8, DESIGN (amplitude lead 2026-11-30 evening; PLAN 'PI TASK 2
     (c) The per-round record names the rule: 'with flip' = sgn u (Lanczos-step sign) in the default arm; 'R1' only in the optional round-0 arm.
     'The copy carries the sign' means: a signed pair-product sum fitted to the signed target T_k. The closed separate-sign-network route (cycle2_ssign 0.901; sign lead STEP 22/24) is not reopened.
       Only a fallback to the ratnet class would bring a separate sign back, and that goes to the PI first.
+  DESIGN APPROVED (FN-lead 2026-11-30): Lanczos-step sign (u < 0) stored in a signed PP sum; no R1 round-0 arm. R1 is the fallback if the flip shows nothing after round 1. The PI is informed and may veto.
+    Added to the per-round record: the share of the target's flips (u < 0) that the fitted PP sum reproduces, by walker weight and by bond weight |H| a_x a_y, and its false flips, on held-out rows.
+    Reason: a signed PP sum storing flips is untested; the closed route was a spin-input sign network.

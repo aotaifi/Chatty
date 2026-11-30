@@ -14,6 +14,13 @@ How the three sign rules that were tested compare (6x6, error after three exact 
  So: fixed node tells us WHICH configurations are wrong (it suppresses them), but that signal is too small to read off a stored copy; R1 reads the same information from the neighbour sums, where it is an order-one comparison.
 Not established: any gain from the sign step at 8x8 (R1 on gated rows vs sgn(M1): +1.05(0.55)e-6/site, no gain; runs/j1j2/sign_bad/branched/step23/B_R1); the loop with stored amplitudes AND R1 every round at 6x6 beyond arm Cr; everything at 8x8 beyond one round.
 
+## PI TASK 2026-11-30 (evening): ONE COMPLETE-LOOP EXPERIMENT AT 8x8, WITH A STOPPING RULE (agreed by the PI: "agree and we dont give up we look at why it failed")
+- Spec (agreed wording): the complete loop at 8x8 for three rounds (amplitude round, copy, sign flip by the neighbour rule R1 on the stored copy, round again), graded with one final exact Lanczos step + fixed node, against the baseline -0.498946(5)/site at equal cost, errors near 3e-6 from chain scatter.
+- PASS: below the baseline by more than 3 sigma -> scale up. FAIL: stop running pieces and this version; FN-lead brings the PI the ONE number that limited it; the PI decides whether to fix that term or close the route. A fail does not refute the principle (exact loop converges; Kairon-Clark arXiv:2609.16308, our exact 6x6 arms 0.37 vs 0.96).
+- Recorded every round, so a fail can be read: (1) the round's gain and how fast it shrinks; (2) the copy loss; (3) the walker weight on configurations the rule flips, and the energy with and without the flip after the NEXT amplitude round (the flip alone cannot show a gain: flipped rows carry almost no amplitude until they regrow).
+- No new piece tests meanwhile. Kept: K, P0, E1, S1, S1_PP, EJ4, EJ13, B1 (they validate the code and give the exact round gain this experiment needs).
+- Design, cost and dated timeline: amp lead, to FN-lead before any spend. FN-lead's odds of a pass: ~30%.
+
 ## LEAD AND OPEN QUESTION (2026-11-26 18:30)
 Owner of this file: FN-lead (session local_4c22bf95-3fd4-4a6c-9ec5-12bb52e46d62; thinks and derives, runs nothing). Runs go through the amplitude lead
 (round map, copy, FN refresh; STORAGE_PROBLEM.md) and the sign lead (PLAN_sign.md); both report to FN-lead.

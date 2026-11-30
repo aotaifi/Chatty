@@ -3260,3 +3260,12 @@ COMPLETE LOOP AT 8x8, DESIGN (amplitude lead 2026-11-30 evening; PLAN 'PI TASK 2
     Needed for a pass after three rounds: final <= baseline - 9e-6. If psi_1 + p=1 is not below the baseline at all, the gains contract (kappa ~0.5 per round, 6x6), and copy losses add, then three rounds cannot reach -9e-6. That is the FAIL, read after round 0.
   PREDICTION (written before any run): final below baseline by > 3 sigma: 20%. P29's survival of a stored bare gain through the final Lanczos step was ~0.18, and the PP copy keeps 0.4-0.8 per round.
     FN-lead: 30%.
+  SIGN RULE IN THE DESIGN (amplitude lead, answering FN-lead 2026-11-30):
+    (a) T_k as written implements the LANCZOS-STEP sign: flip where u = 1 + alpha(E_L[psi_k] - E) < 0. It does NOT implement the agreed R1 (flip iff VA > SK on G = A|u|, l.1890).
+    (b) Cost [counting]: sgn u at a pool row needs psi_k's one-swap ratios at x, one lemma call per PP term. R1 needs G at every neighbour y, i.e. u(y), i.e. E_L at every y, i.e. 1 + z ~145 lemma calls per row (~64 one-swap equivalents with two-swap ratios).
+      Target build per round: ~0.5 H100-h for sgn u vs ~23 H100-h for R1 (~10 with two-swap). Not the same cost.
+      Records: at 6x6 both signs gave the same three-round N_3 (exact Lanczos sign 0.373; R1 0.368 / 0.359). A signed PP sum stores sgn u for free, since it comes with the signed factor.
+      Hence the default is the Lanczos-step sign. R1 is an optional second arm at round 0 only: target sign from R1 on G, one extra target build (~10-23 H100-h), fit (1.7) and grade (~1.3-4). FN-lead's call.
+    (c) The per-round record names the rule: 'with flip' = sgn u (Lanczos-step sign) in the default arm; 'R1' only in the optional round-0 arm.
+    'The copy carries the sign' means: a signed pair-product sum fitted to the signed target T_k. The closed separate-sign-network route (cycle2_ssign 0.901; sign lead STEP 22/24) is not reopened.
+      Only a fallback to the ratnet class would bring a separate sign back, and that goes to the PI first.

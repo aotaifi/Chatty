@@ -886,3 +886,8 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
 - STATUS (in progress, high): The round is now understood as one Lanczos-type step with a step size that varies between configurations, so the first lap can be computed exactly at the baseline's cost with nothing stored; copies matter only from lap two on, and they must be trained on signs as well as amplitudes.
 - NEXT (in progress, high): Read the short 8x8 runs (expected 2 December): does the exact first-lap guide come out below the Lanczos-only guide, and what share of an exact lap do the network copy and the pair-product copy keep.
 - NEXT (open, high): Three-lap experiment at 8x8 against the baseline with the agreed stopping rule, on our own H100 cards from about 5 December.
+- MIXED f32/f64 POOL TARGETS, RESULT stage 1 (job 18330975, a40-24gb; speed/pool_mixed/check/result.json md5 818e2710; s1_mixed_check.py dd96a1f): PASS on every registered bar.
+  (a) rms 9.4e-5; (b) 0 sign differences; (c) 0.99986 of rows within 1e-2; recomputed rows bit-identical to f64.
+  f64 fraction: 1.68% of the 1.32M S1 rows (tail 2.2%, bulk 0). Net factor MEASURED 6.79x end to end (f64 146.9 s vs mixed 21.6 s per 100k rows), below the registered >= 7.2x; host post-processing caps the f32 pass at 6330 rows/s.
+  Error-model hole: 1 unflagged wrong row (|u| 6.2e-3, u_f32 0.24, W-share 5e-12). On 100k uniform rows (unregistered, unweighted): 0.9981 within 1e-2.
+  Stage 2 running (mixed targets for 1.32M rows + identical S1 refit; PASS within 5% of 6.201e-3). Then the walker lemma path, with its own known case.

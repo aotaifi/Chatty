@@ -109,9 +109,71 @@ def gate(RUN, SCR):
     print(('VERDICT_EB GATE FAIL ' + '; '.join(bad)) if (bad or not (k0 and k1)) else 'VERDICT_EB GATE PASS: both known cases within 1e-8 rel, all 29 tables graded, grade_gpu guard passed')
     sys.exit(1 if (bad or not (k0 and k1)) else 0)
 
+# ---------------------------------------------------------------- ext: wider grid, Eb vs the FULL round at matched (alpha, c)   (lead 2026-11-30)
+# Eb   : chi_0 + l(alpha) + c f_J[chi_0]          (f_J[chi_0] from prep, E' = EPRIME)
+# full : G = chi_0 + l(alpha);  G + c f_J[G]       (round_map's form; E' = EPRIME for every alpha, the value round_map uses at alpha*; f_J[G] recomputed per alpha)
+XA = [1.0, 1.25, 1.5, 1.75, 2.0]; XC = [1.307, 2.0, 2.5, 3.0, 4.0]
+def grid_ext(): return [dict(fam=f, k=k, alpha=round(m * ASTAR, 6), m=m, c=c, tag=f'{f}_m{m:g}_c{c:g}') for f in ('E', 'F') for k, m in enumerate(XA) for c in XC]
+def prep_ext(SCR):
+    os.makedirs(f'{SCR}/ext', exist_ok=True); chi = np.load(CHI0).astype(np.float64); d = np.load(f'{SCR}/d.npy'); fJ = fJ_and_VsK_factory(); rec = {}
+    for k, m in enumerate(XA):
+        lG = chi + lanc_l(d, m * ASTAR); t = time.time(); fG, _, nb = fJ(lG, EPRIME); assert np.isfinite(fG).all() and nb == 0, (m, nb); np.save(f'{SCR}/ext/fJG_{k}.npy', fG)
+        rec[str(m)] = dict(range=[float(fG.min()), float(fG.max())], nbad=nb)
+        if m == 1.0:
+            chk = float(np.abs(fG - np.load(FJG0)).max()); rec[str(m)]['chk_vs_map0_fJG'] = chk; log(f'f_J[G] at alpha*: max|diff| vs stored map0/fJG.npy {chk:.3e}'); assert chk < 1e-6
+        log(f'm={m}: f_J[G] range {fG.min():.4f} {fG.max():.4f} ({time.time() - t:.0f}s)')
+    json.dump(rec, open(f'{SCR}/ext/prep_ext.json', 'w'), indent=1); log('PREP_EXT DONE')
+def make_ext(SCR, RUN, I, NB):
+    chi = np.load(CHI0).astype(np.float64); d = np.load(f'{SCR}/d.npy'); fJ0 = np.load(f'{SCR}/fJ.npy'); os.makedirs(f'{SCR}/ext/tabs', exist_ok=True); os.makedirs(f'{RUN}/ext/grades', exist_ok=True)
+    prev = json.load(open(f'{RUN}/result.json'))['rows']; man = []; cache = {}
+    for j, e in enumerate(grid_ext()):
+        if j % NB != I: continue
+        l = lanc_l(d, e['alpha'])
+        if e['fam'] == 'E': T = chi + l + e['c'] * fJ0
+        else:
+            if e['k'] not in cache: cache = {e['k']: np.load(f'{SCR}/ext/fJG_{e["k"]}.npy')}
+            T = chi + l + e['c'] * cache[e['k']]
+        assert np.isfinite(T).all(); p = f'{SCR}/ext/tabs/{e["tag"]}.npy'; np.save(p, T)
+        m = dict(tag=e['tag'], out=f'{RUN}/ext/grades/{e["tag"]}.json', table=p, mode='faithful')
+        if e['fam'] == 'F' and e['m'] == 1.0 and e['c'] == 1.307: m['known'] = dict(N=5.942835229354337e-07, alpha=-0.125334, rel=1e-8)
+        if e['fam'] == 'E' and e['m'] == 1.0 and e['c'] == 1.307:
+            pr = prev['a-0.121589_s1_c1.307']; m['known'] = dict(N=pr['N'], alpha=pr['alpha_grade'], rel=1e-8)    # repeat of the first batch (same table, same grader)
+        man.append(m)
+    json.dump(man, open(f'{RUN}/ext/manifest_{I}.json', 'w'), indent=1); log(f'ext batch {I}: {len(man)} tables')
+def gate_ext(RUN, SCR):
+    R = {}; bad = []
+    for e in grid_ext():
+        p = f'{RUN}/ext/grades/{e["tag"]}.json'
+        if not os.path.exists(p): bad.append('missing ' + e['tag']); continue
+        r = json.load(open(p))
+        if r.get('status') != 'DONE': bad.append(f'{e["tag"]} status {r.get("status")}'); continue
+        R[e['tag']] = dict(e, N=r['N'], alpha_grade=r['alpha'], N_bare=r['N_alpha0'], known_rel=r.get('known_rel'), known_pass=r.get('known_pass'), guard=r['known_case']['passed'])
+        if r.get('known_pass') is False: bad.append('known case failed ' + e['tag'])
+        if not r['known_case']['passed']: bad.append('guard failed ' + e['tag'])
+    out = dict(rows=R, problems=bad, Eprime=EPRIME, alpha_star=ASTAR, note='N graded = grader best alpha; N_bare = grader alpha 0; share = (0.7357 - N_Eb)/(0.7357 - N_full) at matched (alpha, c)')
+    if not bad:
+        for f, nm in (('E', 'Eb'), ('F', 'full')):
+            rows = [r for r in R.values() if r['fam'] == f]; b = min(rows, key=lambda r: r['N']); ib = XA.index(b['m']); ic = XC.index(b['c'])
+            out['best_' + nm] = dict(N=b['N'], m=b['m'], alpha=b['alpha'], c=b['c'], alpha_grade=b['alpha_grade'], N_bare=b['N_bare'], edge_alpha=bool(ib in (0, len(XA) - 1)), edge_c=bool(ic in (0, len(XC) - 1)))
+        out['share'] = {f'm{m:g}_c{c:g}': (N_C1BASE - R[f'E_m{m:g}_c{c:g}']['N']) / (N_C1BASE - R[f'F_m{m:g}_c{c:g}']['N']) for m in XA for c in XC}
+    json.dump(out, open(f'{RUN}/ext/result.json', 'w'), indent=1, default=float)
+    print('m(alpha) c | Eb graded (a_g) bare | full graded (a_g) bare | share')
+    for m in XA:
+        for c in XC:
+            if bad: break
+            a = R[f'E_m{m:g}_c{c:g}']; b = R[f'F_m{m:g}_c{c:g}']
+            print(f'{m:g} ({a["alpha"]:+.4f}) {c:g} | {a["N"] * 1e6:.4f} ({a["alpha_grade"]:+.3f}) {a["N_bare"] * 1e6:.4f} | {b["N"] * 1e6:.4f} ({b["alpha_grade"]:+.3f}) {b["N_bare"] * 1e6:.4f} | {out["share"][f"m{m:g}_c{c:g}"]:.3f}')
+    if not bad: print('best Eb', out['best_Eb']); print('best full', out['best_full'])
+    k = R.get('F_m1_c1.307'); print('known full (alpha*, c 1.307):', None if not k else f'N {k["N"]:.10e} rel {k["known_rel"]:.2e}')
+    ok = (not bad) and k is not None and k['known_pass']
+    print('VERDICT_EB_EXT GATE PASS: full-round known case 0.5942835 within 1e-8, all 50 tables graded, guards passed' if ok else 'VERDICT_EB_EXT GATE FAIL ' + '; '.join(bad)); sys.exit(0 if ok else 1)
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'prep': prep(a[1])
     elif a[0] == 'make': make(a[1], a[2], int(a[3]), int(a[4]))
     elif a[0] == '--gate': gate(a[1], a[2])
+    elif a[0] == 'prep_ext': prep_ext(a[1])
+    elif a[0] == 'make_ext': make_ext(a[1], a[2], int(a[3]), int(a[4]))
+    elif a[0] == '--gate_ext': gate_ext(a[1], a[2])
     else: sys.exit('usage')

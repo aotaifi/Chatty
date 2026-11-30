@@ -3335,3 +3335,20 @@ RELAXED COST OF A WRONG SIGN, REGISTERED (amplitude lead 2026-11-30; FN-lead's e
   Bars: measured/predicted(phi^2 W) within a factor 2 on all cases. If bare phi^2 fits and W spoils it, the resolvent is not local. Broken: larger-end Born weight (1503 on case 1) stays far off.
   Predictions: FN-lead, phi^2 W within 2x on all (55%). Mine 40%; I expect bare phi^2 closer (case 1 hint: 0.553 vs 0.474), 50%.
   Run dir: runs/j1j2/consol_6x6/c6_relaxcost.
+  Eb (i) 6x6, RESULT (job 18332929, A40; c6_eb/result.json md5 f8512ec7; eb_tables.py c7b709a; TRIED_IDEAS S152)
+    Convention: N 'graded' includes the grader's own Lanczos step (alpha -0.05..-0.15), as do the references 0.9455 / 0.7357 / 0.5943.
+    Known cases: alpha=0, c=0 -> 0.9455100396 (rel 0); alpha*=-0.121589, c=0 -> 0.73568284 (c6_ex1 c1_base/N, rel 1.3e-10). grade_gpu guard passed in every batch.
+    E' = -18.1371135 (round_map's Eprime_used for chi_0); f_J on G = chi_0 + l_part reproduces map0/fJG.npy exactly.
+    Graded N (1e-6/site), c = 0 / 0.72 / 1.307 / 2.0:
+      alpha 0        0.9455 / 0.8318 / 0.7662 / 0.7481
+      0.75 alpha*    0.7589 / 0.7449 / 0.7196 / 0.6863
+      alpha*         0.7357 / 0.6986 / 0.6689 / 0.6369
+      1.25 alpha*    0.6857 / 0.6492 / 0.6226 / 0.5955
+      (b) (0.94 l + 0.72 f_J at alpha*): 0.7109
+    VERDICT: PASS by the registered line (N_best 0.5955 <= 0.615; also 0.6105 at 1.25 alpha*, c 1.6). Surviving share (0.7357 - 0.5955)/(0.9455 - 0.7481) = 0.71.
+      Predictions: FN-lead pass 60% HIT; mine N 0.61 +- 0.02 HIT.
+    Caveats:
+      (1) The best is on the grid edge in alpha and in c; the optimum may be lower.
+      (2) Matched parameters vs the full round (alpha*, c = 1.307): Eb 0.6689 vs full 0.5943, keeping 0.47 of the extra gain. The 0.5943 was not re-tuned on the same grid, so 'Eb matches the full round' is not shown.
+      (3) (b)'s own coefficients give 0.7109, inside the KILL band if read alone.
+    Open (cheap, GPU grader, minutes): extend the grid (alpha up to 2 alpha*, c up to 4) AND grade the full round (f_J on G) on the same grid, for a matched comparison.

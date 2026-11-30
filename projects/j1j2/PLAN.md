@@ -908,3 +908,7 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
   Per grade: CPU 843 s -> GPU 13-19 s in batch (56x); single grade with cached K 24 s (35x); cold with K build 46 s (18x). K cache for S_R1: 12 GB in speed/grade6/cache.
   Faithful (cold, tol 1e-6) is the default; warm is ~30% slower.
   Wall per test still includes the A40 queue (cip: 4-job cap, A40 contention).
+- f32 pool build, RESULT (jobs 18330599 default matmul, 18330721 JAX_DEFAULT_MATMUL_PRECISION=highest; speed/pool_f32{,_hp}/check/result.json md5 6a3e014d / 1244f44e; code babc086): FAIL as registered.
+  Default A40 matmul (TF32): rms 9.1e-2 -> KILL. Full f32: (a) rms 9.4e-5 on the drawn rows (pass), (b) signs agree (pass), (c) 0.827 of rows within 1e-2 vs 0.999 required -> FAIL.
+  Max |d| 4.2: the failures sit on cancellation rows (|u| 1e-5..6e-3) in decades -9..-4, each with W-share <= 1e-11. f32 kernel 7326 vs 684 calls/s (10.7x).
+  Not adopted. Candidate (new registration needed): f32 everywhere + f64 recompute where |u_f32| < threshold.

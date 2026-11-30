@@ -36,8 +36,9 @@ run "$S JAX_DEFAULT_MATMUL_PRECISION=highest" setting $OUT --batch $BT --seconds
 run "XLA_FLAGS=$A0 $S NVIDIA_TF32_OVERRIDE=0" setting $OUT --batch $BT --seconds $SETS --tag s6_f32_nv_tf32_override0 --dtype f32 --ref $REF
 run "XLA_FLAGS=$A0 $S JAX_DEFAULT_MATMUL_PRECISION=high" setting $OUT --batch $BT --seconds $SETS --tag s7_f32_high --dtype f32 --ref $REF
 # 1b. two concurrent processes (aggregate rate; memory fraction 0.4 each)
-W=$(( $(date +%s) + 40 ))
-for i in 1 2; do env XLA_FLAGS=$A0 XLA_PYTHON_CLIENT_MEM_FRACTION=0.1 $PY $CODE/a40_audit.py rate $OUT --tag conc$i --dtype f64 --batch $BT --seconds $CONCS --wait-until $W >> $OUT/audit.log 2>&1 & done; wait %2 %3 2>/dev/null; sleep 1; wait
+W=$(( $(date +%s) + 40 )); CP=()
+for i in 1 2; do env XLA_FLAGS=$A0 XLA_PYTHON_CLIENT_MEM_FRACTION=0.4 $PY $CODE/a40_audit.py rate $OUT --tag conc$i --dtype f64 --batch $BT --seconds $CONCS --wait-until $W >> $OUT/audit.log 2>&1 & CP+=($!); done
+wait "${CP[@]}"     # NOT a bare wait: it would also wait for the nvidia-smi logger (hung the 18331232-34 jobs after this stage, 2026-11-30)
 log "concurrent pair done"
 # real K chain block (prof_fn_grade chain, 2 blocks), as prof.sbatch stage k1
 if [ $CHB -gt 0 ] && [ $(( $(date +%s) - T0 )) -lt 2700 ]; then

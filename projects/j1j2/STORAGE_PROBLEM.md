@@ -3411,3 +3411,10 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
     Matched share: 0.47 (alpha*, 1.307); 0.69-0.88 at c <= 2; 0.89-1.02 at c 2.5-3; > 1 at c = 4 only because the full round is past its own optimum there.
     Reading: putting f_J on the base instead of on G = chi|u| loses 0.27+ of the round's extra gain at 6x6. The full round's f_J needs reach 2, i.e. ~z/2 x the baseline cost (8x8 count).
       So the Eb guide buys baseline cost for ~70% of the round. That is the trade to put to the PI.
+  ITEM 1, RESULT (job 18333899; r8x8_stage1/flipreach/result.json md5 0a6cc674; flipreach.py cbc8f56; TRIED_IDEAS S156): NOT READABLE. My registered window was ill-posed.
+    B_0 (rb8_prod) is REAL on every row: Im lnB = 0 or pi (max |sin| 6.8e-13). So delta = 1 everywhere and the window delta < lambda_max is empty by construction (shares 0 for flips and non-flips alike).
+    Facts: the flip set F (u < 0) is 59438 of 1.32M rows (4.5%), all in the tail. Walker weight 6.6e-5 (train) / 6.0e-5 (held-out); Born share 1.0e-4. 100/100 flips agree with a direct E_L (3.5e-12).
+    Reachable lambda (R1' at 8x8): 0.037 -> 0.057, i.e. |lambda P_2/P_1| ~0.05-0.08.
+    Correct condition for a real B_0: one added term flips x only if lambda P_2(x)/B_0(x) < -1, i.e. |P_2/B_0| >= 13-20 at the flip rows, with the opposite sign, and smaller elsewhere.
+      That needs a fitted P_2. Next: evaluate it with the S1_PP theta when its first checkpoint lands (fit 18330712; save at step 150 of 1500), and with any later signed fit.
+    Item 1 stays OPEN; (B) does not go ahead on it.

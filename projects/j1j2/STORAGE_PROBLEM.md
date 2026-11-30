@@ -2937,3 +2937,23 @@ FLAT-COST STEP OUTPUT ON THE c6 CHAIN, REGISTERED (amplitude lead 2026-11-30; FN
      So E1's gain alone does not fix the 8x8 tolerance. Candidate arm E1n: E1 with iid noise s = 0.03 on the step input, which measures c_8x8 directly. About 1.5 H100-h; needs FN-lead's OK.
   5. Stage 2 cost check: the two-swap timing is measured. t2/t1 = 57-71 per walker state (PLAN_sign 'TWO-SWAP TIMING RESULT', job 18230995).
      E needs E_L[B] at every 2-hop point, i.e. a one-swap call at ~z^2/2 points (~1e4), or z two_swap calls from the neighbours (~144 x 64 t1 ~ 9e3 t1). Same order, so E stays ~70x baseline.
+  6. S1 ABSOLUTE LOSS (FN-lead 2026-11-30): predicted L(S1) = (1 - 0.93) x 1.3e-4 ~ 0.9e-5/site (0.3-1.6e-5). Resolution: gap error ~1.4e-5 (two arms at 1e-5), so stage 1 resolves only q <~ 0.7 at 2 sigma;
+     an S1 loss of ~1e-5 is NOT resolvable in this design. A precise S1 loss needs ~4x the S1/E1 blocks (+~3 H100-h) — decide after K and E1 are in.
+  FLAT-COST c6 TEST: WITHDRAWN (FN-lead objection; old-chain eps ~0.5e-6/round exceeds every c6 round gain 0.35/0.15/0.08e-6, so the kill is predicted).
+
+HOW THE COPY LOSS PER SITE SCALES 6x6 -> 8x8, PAPER (amplitude lead 2026-11-30; FN-lead's question; step 1, not yet reviewed)
+  Setup [exact]: frozen sign s, guide magnitude g, stored copy g e^delta, delta(x) the log fit error. Fixed-node H_FN[g]: off-diagonal kept on non-violating bonds, and on each violated bond (x,y)
+    the diagonal gets |H_xy| g_y/g_x. Only the violated-bond terms depend on g's magnitude ratios, so a magnitude error moves E_FN only through them.
+  (1) [exact, first order, Hellmann-Feynman] dE_FN = (1/N) sum_x phi_x^2 sum_{y viol x} |H_xy| (g_y/g_x) (delta_y - delta_x) + O(delta^2), phi the normalised FN ground state of H_FN[g].
+  (2) [cond: fit error uncorrelated with the violated-bond structure, mean zero per bond] The first order averages out; the leading loss is
+        L ~ (1/2N) sum_x phi_x^2 sum_{y viol x} |H_xy| r_xy eps_xy^2  - (relaxation of phi, second order, <= 0),   eps_xy = delta_y - delta_x the bond log-ratio error.
+      So L/site = (1/2) V_w <eps^2>_viol, with V_w = (1/N) sum_x phi_x^2 sum_{viol} |H| r the violation energy per site under the frozen sign, and <eps^2>_viol the
+      fit's bond error averaged on violated bonds with weight phi^2 |H| r.
+  (3) The term that scales [the deciding term]: V_w. It is set by the sign, not by the amplitude's distance from the optimum. That matches c6_tol2: N up 44x, c up only 1.3-2.7x; the sign S_R1 was fixed, phi moved.
+      <eps^2>_viol per bond is size-independent for a local (translation-equivariant) copy of a local target [cond: per-bond target complexity the same]. So
+        L_8x8 / L_6x6 = V_w(8x8, sgn(M1)) / V_w(6x6, S_R1) x <eps^2>_8 / <eps^2>_6.
+      At 6x6, S_R1 is near the exact sign (wrong on 2.7% of orbits, weight 1.2e-6). At 8x8, sgn(M1) sits ~6e-5/site above a better sign (PLAN_sign). So V_w,8 / V_w,6 >> 1, plausibly 10-100 [conj, 50%].
+  (4) Stall condition (old chain, FN-lead's account): rounds accumulate while G_k > L. Fixed point N* = N_inf + L/(1 - kappa). At 8x8 the decision is G_1(8x8) (stage 1's E1 gain) against L_8x8 from (3).
+  Measurable without a new run [rung 2]: V_w at 8x8 is the mixed-estimator mean of the violated-bond diagonal sum, which the FN code already forms (E_L = d_FN - R).
+    It is likely in prodBx/prodA block output (check), and it can be written by K/E1 for free. V_w at 6x6 under S_R1 comes from the exact FN tables in the cycle5 grader.
+    Test of (2): c6_tol2's c = (1/2) V_w x <eps^2>_viol / eps_rms^2. Predicted from tables before the c6_ceff/draws numbers are read.

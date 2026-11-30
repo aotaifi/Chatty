@@ -3139,3 +3139,17 @@ NOISE COST FROM A WORSE START, ERROR BARS (c6_tol2 stage3_draws; job 18323976; r
       The amplitude ratios alone are local in share (0.96 at d0 = 2).
     VERDICT: (B) CLOSED for the loop's guides, whose sign comes from a Lanczos step (S_R1-type). The far remainder is the sign's non-locality, not the amplitude's.
       Open, not tested: a guide with a LOCAL sign and an amplitude consistent with it (none on disk at 6x6). For a fixed sign such as sgn(M1) at 8x8, the share question would have to be redone with that sign.
+
+LOCALITY UNDER THE FROZEN sgn(M1) AT 8x8, REGISTERED (amplitude lead 2026-11-30; FN-lead's objective; existing configurations, no sampling)
+  Quantities, as in c6_loc/diag, for g = sgn(M1)|B_0| (stage-1 P0/E1 guide), alpha = M1's -0.17543:
+    (i) the flip fraction of s(y^b)s(y) vs s(x^b)s(x) by bond distance d = 1..6 (torus Manhattan on 8x8);
+    (ii) S(d0) for E_L[g](y) - E_L[g](x);
+    (iii) |alpha| rms of the far remainder at d0 = 2, 3.
+  Configurations: 2000 x from the beta=1 draws of pool_x/prod (|B_0|^2), all active p. One-swap lemma calls at x and at each y = x^p, about 3e5 calls, ~0.2 A40-h.
+  Bar for (iii): the iid bar, not the c_eff one. The truncation error at y is alpha R(x,p) with exact E_L at x, i.e. a bond difference of discarded far terms.
+    Nothing makes that difference smooth across bonds; c_eff's discount was measured only for an amplitude-fitted stand-in.
+    Value: 6x6's 0.066, rescaled to 8x8 by eps_half,8 / eps_half,6 = sqrt(G_E1 / 2 c_E1n) / 0.059 once E1 and E1n are in; provisional 0.066.
+  PASS: (iii) at d0 = 3 below the bar. KILL: (i) above 3% at d >= 3 and not decaying.
+  Predictions: FN-lead, flips decay (55%), pass 35%. Mine, flips decay (50%), pass 30%. sgn Re[w psi_rb8] is a global phase object (Pfaffian x RBM), so it can flip far products as S_R1 does, through a different mechanism.
+  Known case: the same generic code (sign function, ratio function) on the 6x6 tables under S_R1 reproduces c6_loc and c6_loc/diag (S(2) -41.8/-1.40, flip fractions 0.190/0.114/...).
+  If PASS: count the terms per walker step with the truncated inner sum.

@@ -15,6 +15,9 @@ REF = dict(prodBx=(-0.4989390, 4.5e-6), M1=(-0.498946, 5e-6)); N = 64
 
 # 2026-12-01 (amp lead): P0 is the 4 x 400-block rerun (job 18339621, QUOTABLE -0.498753(14)), not the old 65-block r8x8_stage1/P0/out.
 OUTDIR = {'P0': '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/P0_theorie/out_r2'}
+# per-arm output subdir override for a second placement, e.g. S1A_OUT='E1=out_a40,S1=out_a40' (A40 fallback 12-01; Paderborn chains stay in out/)
+for _kv in filter(None, os.environ.get('S1A_OUT', '').split(',')):
+    _k, _v = _kv.split('='); OUTDIR[_k] = f'/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/{_k}/{_v}'
 
 
 def load(arm, rundir):

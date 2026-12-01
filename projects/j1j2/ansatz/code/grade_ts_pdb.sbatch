@@ -19,7 +19,7 @@ export JAX_COMPILATION_CACHE_DIR=$R/jaxcache JAX_PERSISTENT_CACHE_MIN_COMPILE_TI
 { echo job=$SLURM_JOB_ID task=$K; hostname; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; date -Is; (cd $R/code; sha256sum *.py m1/*.py); sha256sum $R/inputs/params_final.npz $R/inputs/consts.json $R/inputs/X0_${start}.npy $R/chains_$ARM.txt; } > $OUT/$NAME.d/run_metadata.txt
 nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,power.draw --format=csv,noheader -l 5 > $OUT/$NAME.d/gpu_util.csv &
 SM=$!
-cd $R/code; PY=$R/../venv_jax_0.8.2/bin/python; I=$R/inputs
+cd $R/code; PY=$R/../../venv_jax_0.8.2/bin/python; I=$R/inputs
 GROUP=$OUT/${ARM}_0,$OUT/${ARM}_1,$OUT/${ARM}_2,$OUT/${ARM}_3
 STOP="--stop_group $GROUP --stop_bar 1e-5 --stop_floor 65 --stop_every 5 --stop_confirm 2"
 COMMON="--M $M --dtau 0.1 --blocks $blocks --burn $burn --seed $seed --wchunk 256 --maxsec $maxsec --X0 $I/X0_${start}.npy"

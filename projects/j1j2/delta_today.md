@@ -3396,3 +3396,6 @@
 2026-12-01 12:35 cleanup deleted [G2 pfaffian_c/fake_r dry/fake bulk] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_c/fake_r/t_real.npy
 2026-12-01 12:35 cleanup deleted [G2 pfaffian_c/fake_r dry/fake bulk] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_c/fake_r/la_table.npy
 2026-12-01 12:35 cleanup deleted [G7a pfaffian_r3c/cpu_check/new] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_r3c/cpu_check/new/round_1/la_table.npy
+2026-12-01 12:41 VERDICT job 18339621: COMPLETED, P0 r2 E/site = -0.4987522 ± 1.4e-05 (chain scatter, 4 chains, 400 post-burn blocks each); quotable.py QUOTABLE; both gates exit 0; NEXT: gate pass -> report to the amplitude lead (new and combined 8-chain value). The combined old+new value is not in the gate output; the owner computes it.  [/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/P0_theorie/r2/ANALYSIS.md]
+2026-12-01 12:51 VERDICT job 18339620: COMPLETED, K GATE PASS: E1/P0 may run. E/site = -0.4989382 ± 8.3e-06; prodBx +0.08σ PASS, M1 +0.80σ PASS.; NEXT: K GATE PASS: report to the amplitude lead.  [/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/K_theorie/r2/ANALYSIS.md]
+2026-12-01 amp lead: K PASS -0.4989382(83) (+0.08 sigma vs prodBx); P0 -0.498753(14) QUOTABLE; K-P0 = -1.86(16)e-4/site. TRIED_IDEAS S158. Held arms unblocked.

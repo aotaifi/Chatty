@@ -3471,3 +3471,8 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
     Consequence: the adopted signed Dirichlet form IS a cut. For a flipped set D it charges 4 sum over kept bonds crossing the boundary of D of |H| phi_x phi_y, the boundary Born law's structure with phi_x phi_y for phi_wrong^2, and no C term. The clustered-flip overcount check is therefore moot; dropped.
     Not checked: that the true F has no sharp change at u = 0 (rows leaving the FN walk); complex psi_c; real tables.
     Next: rung 2 tail check (m quantiles of the S1_PP copy on the pool, bar above) once fit 4519059 gives its theta.
+8x8 STAGE 1, K AND P0 (amplitude lead 12-01; jobs 18339617-20 K, 18339621 P0, theorie inter A40; lead recomputed both from E_mix.npy; TRIED_IDEAS S158)
+  K (code check): -0.4989382(83) per site, chain scatter over 4 chains of 65 post-burn blocks (chi2/dof 1.13; quotable NOT QUOTABLE for binning, 65 samples). vs prodBx -0.4989390(45): +0.08 sigma; vs M1 p=1 -0.498946(5): +0.80 sigma. PASS. Resolution ~2e-5: a code error below that is not excluded.
+  P0: -0.498753(14) per site, 4 chains x 400 blocks, quotable QUOTABLE. (The worker's "-0.4987522(14)" misplaced the error by 10x.) Old 65-block P0 -0.4987707(220) agrees (0.8 sigma). Same X0 files as the old chains, new seeds.
+  K - P0 = -1.86(16)e-4 per site: the Lanczos factor's gain at 8x8 on this guide, 11 sigma.
+  The five held arms (EJ4, EJ13, B1, Eb13, Eb4) plus E1 and S1 are now unblocked on the code side: two-swap (6a15829, guard 1e-11, independent check passed), f64, A40 or H100 by finish time.

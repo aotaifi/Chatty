@@ -862,6 +862,8 @@ Passed over: more truncation rules (same cancelling sum); larger copy network (w
 
 ## Step back 2026-11-30
 
+Angle (PI 2026-12-01): results audit, 'what can we report', plan file PLAN_results.md, session local_6d054a5e; report docs/reports/2026-12-01_what_we_can_report.md; done = PI has a three-line verdict with every number sourced.
+
 Step back 2026-12-01 (PI asked; FN-lead's view, opinion not result):
 1. Verdict: continue the two registered 8x8 tests unchanged; no new work.
 2. Thought: the gain from fixing signs is bounded by the weight on the wrong-sign configurations (6.6e-5 at 8x8 on this guide, S156), so the loop pays least on the best guide and most on a poor one; the exact first lap at baseline cost (no copy) is the strongest card and stands without the loop.

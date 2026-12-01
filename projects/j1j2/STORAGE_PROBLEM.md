@@ -3518,3 +3518,8 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
       limits: delta -> 0 reproduces (a)/(b); delta large -> (c) = P0 0.9455, (d) = pure sign flip s_new |chi_0|.
     Read: (b)-(a) = the 8x8 comparison's analogue; (d)-(c) = flip gain with the kink filled; (c)-(a) = kink cost.
     Predictions. FN-lead: (c)-(a) < 0, carrying a large share of (b)-(a). Mine: (c)-(a) < 0 (85%); (d)-(c) < 0 (80%); share of (b)-(a) carried by (d)-(c) at delta 0.1: 30-60% (50%), < 30% (35%).
+  KINK vs FLIP, CORRECTION before any grade (worker CPU readout 12-02; kf_tables.py staged, uncommitted):
+    My known case "(b) = 0.7357" was mislabelled. 0.7357 is |chi_0||u| under S_R1, i.e. (a) (c6_eb/result.json, rel 1.3e-10 to c1_base). S_R1 (cycle5_r1, the adopted R1 sign) is already near-good.
+    Under S_R1 the flip set (u < 0) is 2.99% of rows but only 7.3e-8 of the n chi_0^2 weight. At 8x8 under sgn(M1) it is ~6.6e-5 by pool weight, ~1000x more. So S_R1 cannot reproduce the 8x8 confound: the test would be non-discriminating.
+    Change: pick s_old among the stored 6x6 signs whose flip set's weight (n chi_0^2 |u|, the 8x8 pool weighting) is closest to 6.6e-5: S_R1, s2 (compress6 refresh_17409419), S_avg2 (cycle2_ssign), signdepth T_s2. Grade (a)-(d) for that sign, and keep S_R1 as the near-good control.
+    Known cases: (a) under S_R1 = 0.7357; P0 of the chosen sign = its own start N (recorded if it exists, else first graded); delta -> 0 limits; broken s_new -> s_old = (c).

@@ -13,9 +13,13 @@ ap = argparse.ArgumentParser(); ap.add_argument('arm'); ap.add_argument('rundir'
 REF = dict(prodBx=(-0.4989390, 4.5e-6), M1=(-0.498946, 5e-6)); N = 64
 
 
+# 2026-12-01 (amp lead): P0 is the 4 x 400-block rerun (job 18339621, QUOTABLE -0.498753(14)), not the old 65-block r8x8_stage1/P0/out.
+OUTDIR = {'P0': '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/P0_theorie/out_r2'}
+
+
 def load(arm, rundir):
     ch = []
-    for d in sorted(glob.glob(f'{rundir}/out/{arm}_*/')):
+    for d in sorted(glob.glob(f"{OUTDIR.get(arm, rundir + '/out')}/{arm}_*/")):
         d = d.rstrip('/')
         if not os.path.exists(d + '/E_mix.npy'): continue
         e = np.load(d + '/E_mix.npy'); b = [json.loads(l) for l in open(d + '/blocks.jsonl')]

@@ -3954,3 +3954,4 @@
 2026-12-01 14:02 cleanup deleted [S4 sign_scale/val6 samples.npz] /scratch/a/A.Otaifi/ansatz_runs/sign_scale/val6/table_s12/samples.npz
 2026-12-01 14:02 cleanup deleted [S4 sign_scale/val6 samples.npz] /scratch/a/A.Otaifi/ansatz_runs/sign_scale/val6/table_s13/samples.npz
 2026-12-01 14:02 cleanup deleted [S4 sign_scale/val6 samples.npz] /scratch/a/A.Otaifi/ansatz_runs/sign_scale/val6/table_s14/samples.npz
+- 2026-12-01 FN-lead step back (PI asked): verdict continue; view recorded in PLAN.md 'Step back 2026-12-01' (sign gain bounded by wrong-sign weight, loop pays most on poor guides, first lap is the strongest card).

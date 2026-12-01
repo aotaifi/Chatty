@@ -860,7 +860,13 @@ Passed over: more width or steps (c6_cap a8030866, null), over-relaxing the stor
 3. Cheapest next test (paper, no run, ~1 h): count what an exact one-step guide costs per walker step when the z neighbour evaluations share work inside the network (two-spin change), for our loop and for the baseline alike; if sharing gives both the same factor, our only edge over the baseline is the lossy stored part, and its size at 8x8 is the number to bound.
 Passed over: more truncation rules (same cancelling sum); larger copy network (width 128, 3x steps: no change).
 
-## Step back 2026-11-30 (FN-lead, fresh session; PI: "are we moving towards resolution or are we grinding")
+## Step back 2026-11-30
+
+Step back 2026-12-01 (PI asked; FN-lead's view, opinion not result):
+1. Verdict: continue the two registered 8x8 tests unchanged; no new work.
+2. Thought: the gain from fixing signs is bounded by the weight on the wrong-sign configurations (6.6e-5 at 8x8 on this guide, S156), so the loop pays least on the best guide and most on a poor one; the exact first lap at baseline cost (no copy) is the strongest card and stands without the loop.
+3. Cheapest next test: none new; the short 8x8 first-lap arm (Eb) already measures point 2's first half, the three-lap run the regrowth.
+ (FN-lead, fresh session; PI: "are we moving towards resolution or are we grinding")
 1. Verdict: grinding today. Four ideas I brought (loss weighting, class floor, longer sums as inputs, locality under the 6x6 sign) were already in the records or follow from them. No new idea from me until the 8x8 stage 1 numbers are in; the one thing built now is the index (below).
 2. Thought that changed it: TRIED_IDEAS.md has no row after P38 (11-24) and none for the 11-17..11-30 storage work (ratnet, word moments, capacity calibration, cubic-head loop, all c6_* runs, cost counts). A lead who greps the index finds nothing and re-proposes. The index is the tool that makes "was this tried" take minutes.
 3. Cheapest next test: none new. Running and decisive: 8x8 stage 1 (K 4513974, then E1, S1, S1_PP; ~5 H100-h) = first exact round gain at 8x8 and the first head-to-head of network copy vs pair-product sum against it. Audit: TRIED_IDEAS_audit_2026-11-30.md (worker, records only), merged into TRIED_IDEAS.md after I check it.

@@ -24,8 +24,8 @@ cites a path covering the file (depth >= 2 below the run root) or its distinctiv
 
 ## Status
 DONE 2026-12-01 12:37: manifest docs/cleanup_manifest_2026-12-01_amp_cleanup.md; script run on the High and Medium rows; freed (quotatool): /scratch 4.9 Gi + 14.9k files, /project 5.0 Gi + 80 files; 14,027 files deleted, listed in docs/cleanup_deleted_2026-12-01.txt and delta_today.md.
-Low list (~85 GB cited or read bulk) sent to the PI; decisions pending, no deletion. Closed rows (dead ends, measured result and path): G1-G9 in the manifest; regeneration costs there.
+Low rows: amp lead and sign angle gave per-row verdicts; PI said 'go' 14:02; second script (docs/cleanup_run_2026-12-01b.sh) deleted 549 files: /scratch -34.1 Gi, /project -11.6 Gi (manifest docs/cleanup_manifest_2026-12-01b_lead_verdicts.md). Remaining KEEP rows are the owners' (pfaffian_8x8_*, stall6, a40slice venv, sign_bad, r1prime_*); consol_6x6 flipcurve*/cycle3_gate smoke deletable from 2026-12-05 (sign angle). Closed rows (dead ends, measured result and path): G1-G9 in the manifest; regeneration costs there.
 
 ## Cockpit
-- STATUS (done, medium): About 10 GB of closed-route and dry-run bulk is deleted (5 Gi on each filesystem); the other ~85 GB is cited or still read and waits for the PI.
-- NEXT (open, medium): The PI picks from the Low list, mainly the pfaffian round tables (21.5 GB) and the c2_t0b_6x6 tables (6.7 GB).
+- STATUS (done, medium): About 52 GB of closed-route data is deleted on the leads' verdicts (34 Gi on scratch, 17 Gi on project over both rounds); the rest is still read by code.
+- NEXT (open, low): After 2026-12-05 delete the sign angle's flipcurve and cycle3_gate smoke arms in consol_6x6.

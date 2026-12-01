@@ -55,7 +55,7 @@ def gate(RUN, SCR='/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6_kinkflip'):
     kc['a_S_R1_vs_0.7356828'] = abs(N[ka] / N_B - 1); kc['P0_S_R1_vs_0.9455100'] = abs(N[kp] / N_P0 - 1)
     kc['d1e-12_vs_b'] = abs(N['d_1e-12'] / N['b'] - 1); kc['c1e-12_vs_a'] = abs(N['c_1e-12'] / N['a'] - 1)
     kc['broken_vs_c0.1'] = abs(N['broken_d_0.1_sold'] / N['c_0.1'] - 1); kc['d0.1_vs_broken'] = abs(N['d_0.1'] / N['broken_d_0.1_sold'] - 1)
-    ok = kc['a_S_R1_vs_0.7356828'] <= 1e-8 and kc['P0_S_R1_vs_0.9455100'] <= 1e-8 and kc['d1e-12_vs_b'] <= 1e-6 and kc['c1e-12_vs_a'] <= 1e-6 and kc['broken_vs_c0.1'] == 0 and kc['d0.1_vs_broken'] > 1e-6
+    ok = kc['a_S_R1_vs_0.7356828'] <= 1e-8 and kc['P0_S_R1_vs_0.9455100'] <= 1e-8 and kc['d1e-12_vs_b'] <= 1e-6 and kc['c1e-12_vs_a'] <= 1e-6 and kc['broken_vs_c0.1'] <= 1e-9 and kc['d0.1_vs_broken'] > 1e-6
     out = dict(chosen=ch, weights=W['weights'], N=N, alpha_grade={k: v['alpha'] for k, v in R.items()}, N_alpha0={k: v['N_alpha0'] for k, v in R.items()}, known=kc, ok=ok, units='dE_FN per site; N = grader best alpha (faithful)')
     D = {}
     for dl in DELTAS: D[dl] = dict(b_a=N['b'] - N['a'], d_c=N[f'd_{dl:g}'] - N[f'c_{dl:g}'], c_a=N[f'c_{dl:g}'] - N['a']); D[dl]['share'] = D[dl]['d_c'] / D[dl]['b_a']

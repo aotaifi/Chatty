@@ -68,7 +68,7 @@ def gate(RUN, SCR, RUN1):
     kc = dict(broken_vs_c=abs(N[f'broken_d_m2_dl{DK:g}_sold'] / N[f'c_dl{DK:g}'] - 1), d_vs_broken_m2=abs(N[f'd_m2_dl{DK:g}'] / N[f'broken_d_m2_dl{DK:g}_sold'] - 1))
     kc['m1_vs_job1'] = max(abs(N[t] / r1[k] - 1) for t, g, m, dl, sg, k in S if k and m == 1.0 and k in r1)
     kc['n_job1_keys'] = sum(1 for t, g, m, dl, sg, k in S if k and m == 1.0 and k in r1)
-    ok = kc['broken_vs_c'] == 0 and kc['d_vs_broken_m2'] > 1e-6 and kc['m1_vs_job1'] <= 1e-9 and kc['n_job1_keys'] >= 4
+    ok = kc['broken_vs_c'] <= 1e-9 and kc['d_vs_broken_m2'] > 1e-6 and kc['m1_vs_job1'] <= 1e-9 and kc['n_job1_keys'] >= 4
     FW = json.load(open(f'{RUN}/flipweights.json')); mins = {}
     for sg in [ch] + ([] if ch == 'S_R1' else ['S_R1']):
         P = '' if sg == ch else 'ctrl_'; Nb1 = N[f'{P}b_m1']

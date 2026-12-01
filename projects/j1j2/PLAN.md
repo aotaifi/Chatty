@@ -904,6 +904,12 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
   Gate: one FAIL line only ("broken EJ0" does not differ). EJ0 is c = 0 = P0 and never takes the swapped path, so the line is vacuous. Accepted.
   Tolerance tuned on the same 300 configs: independent 300-config check running (speed/fn_twoswap/indep) before the five arms use it.
   Per arm (burn 20 + 65 blocks): 85 x 67.6 s = 1.6 h per chain on an A40, vs 4.8 h before (3.0x with the shorter burn).
+  INDEPENDENT GUARD CHECK (job 18355151, a40-16gb; speed/fn_twoswap/indep/, out_5 + out_30, 600 configs not in out_40): every f64 mode (K, E1, E1n, EJ*, EB*, P0) <= 5.2e-11, 0 sign differences, fallback 0.110; broken bc_swap differs in every mode.
+    S1 mode: r (the f32 ratnet output) differs by up to 1.04e-7 between the two paths, at f32 resolution (eps 6e-8); its f64 inputs agree <= 3.3e-9. Not separated from the TF32-off environment by a rerun. Energy effect <= 1e-7 relative in r, far below the 1e-5 arm bar. ACCEPTED: the guard holds on the f64 modes; S1 is judged at f32 resolution.
+  MIXED POOL STAGE 2 FAIL (job 18354607, a40-16gb; speed/pool_mixed/stage2/eval/eval.json): the refit on mixed targets has held-out rms 6.776e-3 vs 6.201e-3 (+9.3%, bar 5%); the control reproduces 6.2013e-3.
+    The fit misses its OWN mixed targets by 6.72e-3, so it is the training, not the scoring. 2765 unflagged rows (0.21%) carry target errors > 1e-2 (max 3.9; 1248 of them in decade -9). Their walker weight is 1e-4, but the fit's loss counts pool rows by decade, so the deep tail pulls the fit.
+    Stage 1's one unflagged row was this hole, seen at 100k rows. The f64 flag does not catch cancellation in the deep tail. Build only 3.0x on the 16gb slice (6.79x in stage 1).
+    Next: an f32-visible flag that covers every row with |dc1| > 1e-2, from the stage-2 data (CPU), and its f64 fraction. The mixed pool is not used until that passes.
   10x NOT reached on the 8x8 FN walker. The remaining lever is f32 lemma passes with an f64 guard (A40 audit: f32 TF32-off is 10.3x per block, E_L rel 6e-4 unguarded), after the mixed pool check's stage 2 passes.
 - A40 AUDIT, RESULT (jobs 18331232/3/4; speed/a40_audit/TABLE.md + table.json; code 940ce34, e2576a4). Seconds per K block, one chain, M 256 (derived from calls/s; production K blocks 147.6-149.9 s on slices and on full A40):
     setting                          a40-24gb  a40-16gb  full A40   E_L rel max vs f64

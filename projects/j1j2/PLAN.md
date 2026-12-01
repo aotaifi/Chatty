@@ -890,6 +890,20 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
 - Open with the PI: deletion of two old Python environments (Chatty/sign_prob/code/.venv_step11_netket*), three older data sets. Nothing deleted.
 - Nothing of mine is running; no jobs, no workers.
 
+## Amplitude lead state (2026-12-01 evening, before clear; PI /takeover in force: amp lead decides, questions go to FN-lead, never the PI)
+- RUNNING: 6x6 KINK vs FLIP, job 18377156 (cip a40, pending, est. start 12-02 ~00:00); run dir /scratch/a/A.Otaifi/j1j2_runs/consol_6x6/c6_kinkflip/ (ANALYSIS_BRIEF.md md5 3bdc3900, watcher pid 4052082 --wake none, code kf_tables/kf_weights/kf_nbtables in ea53b75). It first rebuilds nb_J1/nb_J2 (deleted by my cleanup verdict, sha256-checked), picks the stored 6x6 sign whose flip weight is closest to 8x8's 6.6e-5, then grades (a)-(d). Spec + predictions: STORAGE 'KINK vs FLIP, REGISTERED' + 'CORRECTION'. On VERDICT: read ANALYSIS.md, check the gate, report (b)-(a), (d)-(c), (c)-(a) and the share to FN-lead; TIMEOUT/FAIL -> resubmit once (walltime 2x measured, cap 8 h). TRIED_IDEAS row S160 goes in with the result.
+- SETTLED today (numbers + paths in STORAGE / TRIED_IDEAS):
+  - K (baseline, trained net + 1 Lanczos step + FN) -0.4989382(83), no tails; P0 -0.498753(14). S158; r8x8_stage1/{K_theorie,P0_theorie}/r2.
+  - Seven stage-1 arms are tail-dominated, not orderable at 5e-5. Trimmed gains of E1/EJ4/S1/Eb13: 1.2-1.35e-4. B1 robust, q_B1 0.28-0.30. Every frozen-sign arm sits 4.5e-5 to 1.5e-4 above K. S159; STORAGE '8x8 STAGE 1, SEVEN ARMS' and 'vs K'.
+  - K - E1 mixes the |u|-zero wall with the flip gain: flip gain bracketed 0..~5e-5 (my ">= 6e-5" retracted). STORAGE 'RETRACTION'.
+  - The S1_PP fit (one added PP term) barely learns: held-out 2.038e-2 -> 2.010e-2 over 1500 steps. Paderborn 4519059; outputs in r8x8_stage1/S1_PP/fit/remote/round_1.
+  - Planted flip (S157): the loss value holds (0.967); the spec loss cannot flip a sign (copy-amplitude wall). Signed Dirichlet form adopted as a surrogate, but it charges a wrong row ~20x the relaxed cost (Astra REPORT (4): 10.27 vs 0.614 vs 0.474e-6). Which form serves the lap-2 loss is OPEN, on paper. STORAGE 'ITEM 3' .. 'CORRECTION (Astra)'.
+  - Speed: two-swap 2.24x per block (6a15829, guard 1e-11, independent check passed). f32 walker CLOSED (image-sum cancellation). The mixed-precision pool is parked. The 10x route is H100 f64. PLAN 'TWO-SWAP, FINAL' .. 'WHERE 10x COMES FROM'.
+- OPEN, ON PAPER: alpha / shift of the signed step. FN-lead derives it (u psi = |alpha|(Lambda - H)psi; R1 = Jacobi shift H_xx - E). No alpha scan runs before the derivation is in the account, and the block then goes to a reviewer worker (point 6). The PI rebuked a scan without a paper check; [pull] logged.
+- NEXT 8x8 (only after KINK vs FLIP, design to FN-lead first): the pair that isolates the sign with a kink-free amplitude; then a signed copy of K (lap-1 storage with flips). The PI wants a bad-start full loop later, judged against K. PI pass line: within 1e-5 relative of K, or below it.
+- Takeover ceiling this stretch: <= 5 H100-h Paderborn express (about 20 H100-h left this month before stage 1's usage is read), <= 3 theorie A40. No deletion beyond own cleanup High rows. /project is at its FILE quota: new run dirs go on /scratch.
+- KEEP: /scratch/a/A.Otaifi/ansatz_runs/c2_t0b_6x6/tables nb_J1/nb_J2 (grade_gpu needs them for any new 6x6 sign).
+
 ## Cockpit
 - STATUS (in progress, high): The round is now understood as one Lanczos-type step with a step size that varies between configurations, so the first lap can be computed exactly at the baseline's cost with nothing stored; copies matter only from lap two on, and they must be trained on signs as well as amplitudes.
 - NEXT (in progress, high): Read the short 8x8 runs (expected 2 December): does the exact first-lap guide come out below the Lanczos-only guide, and what share of an exact lap do the network copy and the pair-product copy keep.

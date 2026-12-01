@@ -898,6 +898,13 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
   Burn/stats from traces: K needs ~2 burn blocks (MSER), P0 20-30. tau per block K 1.2, P0 2.7. sigma per block per site K 1.5e-4.
     Gap arms at 1e-5 with 4 chains: 56-64 post-burn blocks per chain (P0-like 210-400). A K test sharp enough for a 1e-5 shift at ~50% power needs ~1350 blocks per chain (2.2e-6 total), so K at 65 blocks tests only ~1e-5-level code errors.
   Expected per-arm factor on an A40: ~2.5-2.8 (two-swap) x ~1.35 (burn 50 -> 20) ~3.5x, i.e. a chain 4.8 h -> ~1.4 h (estimate until 18336836).
+- TWO-SWAP, FINAL (job 18336836, A40 cip-cl-nv01; speed/fn_twoswap/timing.json, gate_output.txt; code 6a15829 on main):
+  Measured 2.24x per K chain-block (one-swap 149.7/151.5/155.6/149.7 s, two-swap dedup + guard 72.7/68.3/67.8/61.5 s); E_mix per block identical to 8 digits.
+  Known case A with the guard (tol 1e-11): every mode <= 6.6e-11, 0 sign differences, ~13% of walkers fall back to one-swap. Without the guard 4.8x on rows, but 6/300 walkers miss 1e-10 (max 2e-6): not used.
+  Gate: one FAIL line only ("broken EJ0" does not differ). EJ0 is c = 0 = P0 and never takes the swapped path, so the line is vacuous. Accepted.
+  Tolerance tuned on the same 300 configs: independent 300-config check running (speed/fn_twoswap/indep) before the five arms use it.
+  Per arm (burn 20 + 65 blocks): 85 x 67.6 s = 1.6 h per chain on an A40, vs 4.8 h before (3.0x with the shorter burn).
+  10x NOT reached on the 8x8 FN walker. The remaining lever is f32 lemma passes with an f64 guard (A40 audit: f32 TF32-off is 10.3x per block, E_L rel 6e-4 unguarded), after the mixed pool check's stage 2 passes.
 - A40 AUDIT, RESULT (jobs 18331232/3/4; speed/a40_audit/TABLE.md + table.json; code 940ce34, e2576a4). Seconds per K block, one chain, M 256 (derived from calls/s; production K blocks 147.6-149.9 s on slices and on full A40):
     setting                          a40-24gb  a40-16gb  full A40   E_L rel max vs f64
     f64 (launcher, autotune 0)       152.1     152.0     151.9      ref

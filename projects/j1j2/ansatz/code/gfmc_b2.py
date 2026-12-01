@@ -113,15 +113,27 @@ class P1Guide(GuideBase):
     ratios='twoswap' (--ratios twoswap): ONE two-swap lemma pass at x (pp2_lemma.two_swap_ratios, r1_b = B(x^b)/B(x), r2_bc = B(x^{bc})/B(x), x^{bc} = swap b then swap c on x^b) gives everything the endpoints need:
       ln B(y_b) = ln B(x) + ln r1_b;   B(y_b^c)/B(y_b) = r2_bc / r1_b  (c = b: 1/r1_b since r2_bb = 1; pairs sharing a site: the lemma's r2 is the exact amplitude ratio of that configuration, no product of independent swaps);
       c over the bonds anti-aligned in y_b (the lemma's second-swap list).  The dense (n, NB) one-swap-ratio rows of every y_b are rebuilt from r2/r1 and fed to the SAME jitted tails (E_L, signs, S1 input) as the one-swap path.
-      P0 needs no endpoint lemma call (1 evaluation per row already): ratios is accepted and ignored there.  two-swap evaluation path: eval_path 'old' | 'pack' | 'dedup' (pp2_lemma), walker chunk tswc."""
-    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None, ej_c=None, ej_f0=EJ_F0, ej_EP=EJ_EP, ratios='oneswap', eval_path=None, tswc=32, audit=2, audit_tol=1e-11):
+      P0 needs no endpoint lemma call (1 evaluation per row already): ratios is accepted and ignored there.  two-swap evaluation path: eval_path 'old' | 'pack' | 'dedup' (pp2_lemma), walker chunk tswc.
+    precision='f64' (default, everything above unchanged) | 'f32' (2026-12-01; needs ratios='twoswap', eval_path 'pack' | 'dedup', dtype='f64'): the two-swap lemma pass runs in float32 (PP2.cast('f32'); the launcher must set
+      JAX_DEFAULT_MATMUL_PRECISION=highest and NVIDIA_TF32_OVERRIDE=0: checked at construction), its outputs are upcast to complex128 and fed to the same f64 tails.  F64 GUARD (audit = k endpoints per walker, audit_tol default 1e-6 for f32):
+      the k endpoints are chosen by guard_sel='target' (ceil(k/2) smallest |r1_b|, then floor(k/2) largest cancellation score of the lemma's image sums; 'maxr1' = the f64 guard's largest |r1|; 'random' = test only) and x itself is
+      re-evaluated too (guard_x, default True); all are evaluated on the f64 one-swap lemma and compared: relative row error of R, relative error of r1_b, ln B (Re relative to max(|Re|, 1), Im absolute mod 2 pi).  A walker with any miss > audit_tol is redone
+      entirely (x and every endpoint) on the f64 one-swap lemma.  audit = 0: no guard (test only).  stats(): n_fallback_walkers / n_guarded, n_fb_x / n_fb_end, ... """
+    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None, ej_c=None, ej_f0=EJ_F0, ej_EP=EJ_EP, ratios='oneswap', eval_path=None, tswc=32, audit=2, audit_tol=None, precision='f64', guard_sel='target', guard_x=True, guard_seed=0):
         if mode in EJ_MODES: ej_c = EJ_MODES[mode]; mode = 'EJ'
         if mode in EB_MODES: ej_c = EB_MODES[mode]; mode = 'EB'
         assert mode in ('K', 'P0', 'E1', 'E1n', 'S1', 'EJ', 'EB'), mode
         assert (mode in ('EJ', 'EB')) == (ej_c is not None), 'mode EJ/EB needs ej_c'
         assert ratios in ('oneswap', 'twoswap'), ratios
+        assert precision in ('f64', 'f32'), precision; assert guard_sel in ('target', 'maxr1', 'random'), guard_sel
+        self.precision = precision; self.params0 = params; self.guard_sel = guard_sel; self.guard_x = bool(guard_x); self._grng = np.random.default_rng(guard_seed)
+        if audit_tol is None: audit_tol = 1e-6 if precision == 'f32' else 1e-11
+        if precision == 'f32':
+            assert ratios == 'twoswap' and dtype == 'f64' and (eval_path or PL.DEFAULT_PATH) in ('pack', 'dedup'), "precision f32: ratios twoswap, dtype f64 (tails + guard), eval_path pack|dedup"
+            assert os.environ.get('NVIDIA_TF32_OVERRIDE') == '0' and str(jax.config.jax_default_matmul_precision).lower() == 'highest', 'precision f32 needs NVIDIA_TF32_OVERRIDE=0 and JAX_DEFAULT_MATMUL_PRECISION=highest (no TF32)'
         self.ratios = ratios; self.broken = broken; self.eval_path = eval_path; self.tswc = int(tswc); self.dtype = dtype; self._dmax = 0; self.sec_two = 0.0; self.sec_tail = 0.0; self.n_two_walkers = 0
         self.audit = int(audit); self.audit_tol = float(audit_tol); self.n_audit_evals = 0; self.n_fallback_walkers = 0; self.n_fallback_evals = 0; self.max_audit_err = 0.0
+        self.n_guarded = 0; self.n_fb_x = 0; self.n_fb_end = 0; self.sec_guard = 0.0; self.sec_fallback = 0.0; self.sec_f32 = 0.0; self.guard_log = []; self.keep_guard_log = False
         self.mode = mode; self.noise = float(noise); self.s1 = None; self.s1_time = 0.0; self.max_abs_r = 0.0
         if mode == 'S1':
             import s1_8x8_lib as S1L
@@ -306,8 +318,11 @@ class P1Guide(GuideBase):
         dm = max(self._dmax, PL._dmax_of(self.lat, s)); self._dmax = dm
         pad = (-B) % self.tswc if B > self.tswc else 0                                      # fixed walker-chunk shapes (few compiles)
         sp = np.concatenate([s, np.repeat(s[:1], pad, 0)]) if pad else s
-        d = PL.two_swap_ratios(self.p, sp, self.dtype, dmax=dm, walker_chunk=self.tswc, eval_path=self.eval_path)
+        f32 = self.precision == 'f32'
+        d = PL.two_swap_ratios(self.params0 if f32 else self.p, sp, 'f32' if f32 else self.dtype, dmax=dm, walker_chunk=self.tswc, eval_path=self.eval_path, cond=f32 and self.guard_sel == 'target')
         lx = np.asarray(d['logB'])[:B]; r1 = np.asarray(d['r1'])[:B]; a = np.asarray(d['a'])[:B]; bb = np.asarray(d['b'])[:B]; r2 = np.asarray(d['r2'])[:B]
+        if f32:
+            lx = lx.astype(np.complex128); r1 = r1.astype(np.complex128); r2 = r2.astype(np.complex128); self.sec_f32 += time.time() - t0
         na = anti.sum(1); rank = np.arange(n) - (np.cumsum(na) - na)[wi]                    # position of bond bi in walker wi's compact first-swap list (bond order)
         assert np.array_equal(a[wi, rank], bi), 'two-swap compact first-swap list != nonzero(anti)'
         cdt = r1.dtype; ar = np.arange(B)[:, None]
@@ -318,7 +333,13 @@ class P1Guide(GuideBase):
         with np.errstate(divide='ignore', invalid='ignore'): val = r2sel / den
         q = np.arange(n)[:, None]; Ry = np.zeros((n, NB + 1), cdt); Ry[q, np.where(bsel >= 0, bsel, NB)] = np.where(bsel >= 0, val, 0.0); Ry = Ry[:, :NB]
         with np.errstate(divide='ignore'): ly = lx[wi] + np.log(r1y)
-        if self.audit > 0 and n: ly, Ry = self._audit(B, Y, wi, r1y, ly, Ry)
+        if self.audit > 0 and n:
+            if f32:
+                cn = None
+                if self.guard_sel == 'target':
+                    c1 = np.asarray(d['c1'])[:B]; c2 = np.asarray(d['c2'])[:B]; c1y = c1[wi, rank]; c2s = np.where(bsel >= 0, c2[wi, rank], 0.0); cn = np.maximum(c1y, c2s.max(1))
+                lx, Rx, ly, Ry = self._audit32(B, s, Y, wi, lx, Rx, r1y, ly, Ry, cn, rank)
+            else: ly, Ry = self._audit(B, Y, wi, r1y, ly, Ry)
         self.sec_two += time.time() - t0; self.n_two_walkers += B
         return np.concatenate([lx, ly]), np.concatenate([Rx, Ry])
 
@@ -339,7 +360,50 @@ class P1Guide(GuideBase):
             Lf, Rf = ev(Y[rows]); self.n_fallback_evals += len(rows); Ry = Ry.copy(); ly = ly.copy(); Ry[rows] = Rf; ly[rows] = Lf
         return ly, Ry
 
+    def _pick(self, wi, r1y, cn, B):
+        """indices (into the n endpoints) audited: k per walker by guard_sel (see the class docstring)."""
+        n = len(wi); k = self.audit
+        def rank_in_walker(key):                                                              # rank of every endpoint inside its walker, ascending in key
+            o = np.lexsort((key, wi)); ws = wi[o]; first = np.r_[0, np.nonzero(np.diff(ws))[0] + 1]; cnt = np.diff(np.r_[first, n])
+            rk = np.empty(n, np.int64); rk[o] = np.arange(n) - np.repeat(first, cnt); return rk
+        if self.guard_sel == 'random': return np.nonzero(rank_in_walker(self._grng.random(n)) < k)[0]
+        if self.guard_sel == 'maxr1': return np.nonzero(rank_in_walker(-np.abs(r1y)) < k)[0]
+        ns = (k + 1) // 2; s1 = rank_in_walker(np.abs(r1y)) < ns
+        sc = np.where(s1, np.inf, -cn); rk2 = rank_in_walker(sc)                              # not-yet-chosen endpoints by decreasing cancellation
+        return np.nonzero(s1 | (rk2 < k))[0]
+
+    def _audit32(self, B, s, Y, wi, lx, Rx, r1y, ly, Ry, cn, rank):
+        """f64 guard of the f32 two-swap pass (see the class docstring).  Returns the (possibly redone) lx, Rx, ly, Ry."""
+        t0 = time.time(); n = len(wi); tol = self.audit_tol
+        pick = self._pick(wi, r1y, cn, B)
+        def ev(Zr):                                                                          # f64 one-swap lemma, padded to whole chunks (one compiled shape)
+            m = len(Zr); pad = (-m) % self.chunk; Zp = np.concatenate([Zr, np.repeat(Zr[:1], pad, 0)]) if pad else Zr
+            L_, R_, _ = self._chunks(Zp, self._lem, 3); return L_[:m], R_[:m]
+        Zc = np.concatenate([s, Y[pick]]) if self.guard_x else Y[pick]
+        Lc, Rc = ev(Zc); nx = B if self.guard_x else 0; self.n_audit_evals += len(Zc); self.n_guarded += B
+        def lerr(a, b):                                                                      # ln B: Re relative to max(|Re|, 1), Im absolute mod 2 pi
+            dr = np.abs(a.real - b.real) / np.maximum(np.abs(b.real), 1.0); di = np.abs(np.angle(np.exp(1j * (a.imag - b.imag)))); return np.maximum(dr, di)
+        def rerr(a, b): return np.max(np.abs(a - b), 1) / np.maximum(np.max(np.abs(b), 1), 1e-300)
+        wx = np.zeros(B); wy = np.zeros(B)
+        if self.guard_x:
+            Lx_e, Rx_e = Lc[:B], Rc[:B]; wx = np.maximum(rerr(Rx, Rx_e), lerr(lx, Lx_e))
+        Ly_e, Ry_e = Lc[nx:], Rc[nx:]; pw = wi[pick]
+        ey = np.maximum(rerr(Ry[pick], Ry_e), lerr(ly[pick], Ly_e))
+        if self.guard_x: ey = np.maximum(ey, np.abs(r1y[pick] / np.exp(Ly_e - Lx_e[pw]) - 1.0))   # relative error of r1_b itself (the row error is relative to the row maximum)
+        np.maximum.at(wy, pw, ey)
+        werr = np.maximum(wx, wy); self.max_audit_err = max(self.max_audit_err, float(werr.max()))
+        bad = werr > tol; self.n_fallback_walkers += int(bad.sum()); self.n_fb_x += int((wx > tol).sum()); self.n_fb_end += int((wy > tol).sum())
+        if self.keep_guard_log: self.guard_log.append(dict(wx=wx, wy=wy, pick=pick, wi=wi.copy()))
+        self.sec_guard += time.time() - t0; t1 = time.time()
+        if bad.any():
+            lx = lx.copy(); Rx = Rx.copy(); ly = ly.copy(); Ry = Ry.copy()
+            Lb, Rb = ev(s[bad]); lx[bad] = Lb; Rx[bad] = Rb                                   # x redone
+            rows = np.nonzero(bad[wi])[0]; Lf, Rf = ev(Y[rows]); self.n_fallback_evals += len(rows) + int(bad.sum()); ly[rows] = Lf; Ry[rows] = Rf
+        self.sec_fallback += time.time() - t1
+        return lx, Rx, ly, Ry
+
     def stats(self):
         return dict(n_rows=self.n_rows, n_eval=self.n_eval, n_calls=self.n_calls, mode=self.mode, noise=self.noise, min_abs_u=float(self.min_abs_u), s1_net_sec=float(self.s1_time), max_abs_r=float(self.max_abs_r),
                     ratios=self.ratios, eval_path=self.eval_path or PL.DEFAULT_PATH, n_two_walkers=int(self.n_two_walkers), sec_two=float(self.sec_two),
-                    audit=self.audit, audit_tol=self.audit_tol, n_audit_evals=int(self.n_audit_evals), n_fallback_walkers=int(self.n_fallback_walkers), n_fallback_evals=int(self.n_fallback_evals), max_audit_err=float(self.max_audit_err))
+                    audit=self.audit, audit_tol=self.audit_tol, n_audit_evals=int(self.n_audit_evals), n_fallback_walkers=int(self.n_fallback_walkers), n_fallback_evals=int(self.n_fallback_evals), max_audit_err=float(self.max_audit_err),
+                    precision=self.precision, guard_sel=self.guard_sel, guard_x=self.guard_x, n_guarded=int(self.n_guarded), n_fb_x=int(self.n_fb_x), n_fb_end=int(self.n_fb_end), sec_guard=float(self.sec_guard), sec_fallback=float(self.sec_fallback), sec_f32=float(self.sec_f32))

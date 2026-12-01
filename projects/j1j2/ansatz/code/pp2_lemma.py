@@ -251,8 +251,9 @@ def _rbm_dl(th, Wimg, fl, ru, rd_, k):
     return jnp.sum(_logcosh(th[None, :] + D) - _logcosh(th)[None, :], 1)
 
 
-def _ratios_batch(p, X, ru, rd_, k, img_chunk=1, broken=False):
-    """B(x')/B(x) for K net moves per walker.  X (B, N); ru, rd_ (B, K, 2); k (B, K).  Returns (logB(x) (B,), ratios (B, K))."""
+def _ratios_batch(p, X, ru, rd_, k, img_chunk=1, broken=False, cond=False):
+    """B(x')/B(x) for K net moves per walker.  X (B, N); ru, rd_ (B, K, 2); k (B, K).  Returns (logB(x) (B,), ratios (B, K)).
+    cond=True (f32 guard, 2026-12-01): also (cnum (B, K) = sum_g |t_g| / |sum_g t_g| of every move's numerator over the images, cden (B,) = sum_g |a_g| / |S|): the image-sum cancellation; arithmetic of the ratios unchanged."""
     lat = p.lat; cd = p.f1.dtype
     prs = jax.vmap(lambda s: _prep_one(p, s, True))(X)
     a1, a2, Ssum, lB = jax.vmap(lambda pr: _amps(p, pr))(prs)               # a (B, nI)
@@ -288,15 +289,22 @@ def _ratios_batch(p, X, ru, rd_, k, img_chunk=1, broken=False):
         return jax.vmap(lambda w, a, b_, c: per_walker({**w, **sh}, a, b_, c))(wk, ru, rd_, k)
 
     def body(carry, d):
-        acc, accl = carry
+        acc, accl, cab = carry
         t, dl = jax.vmap(per_image)(d)                                     # (gc, B, K)
         acc = acc + jnp.sum(t, 0)
+        if cond: cab = cab + jnp.sum(jnp.abs(t), 0)
         if p.rbm == 'outer': accl = accl + jnp.sum(dl, 0)
-        return (acc, accl), None
-    init = (jnp.zeros((Bn, K), cd), jnp.zeros((Bn, K), cd))
-    (acc, accl), _ = jax.lax.scan(body, init, xs)
+        return (acc, accl, cab), None
+    init = (jnp.zeros((Bn, K), cd), jnp.zeros((Bn, K), cd), jnp.zeros((Bn, K), jnp.real(p.f1).dtype) if cond else jnp.zeros((), jnp.real(p.f1).dtype))
+    (acc, accl, cab), _ = jax.lax.scan(body, init, xs)
     rat = acc / Ssum[:, None]
     if p.rbm == 'outer': rat = rat * jnp.exp(accl)
+    if cond:
+        tiny = jnp.asarray(1e-30, jnp.real(p.f1).dtype)
+        cnum = cab / jnp.maximum(jnp.abs(acc), tiny)
+        aab = jnp.abs(a1) + (jnp.abs(a2) if p.has_p2 else 0.0)
+        cden = jnp.sum(aab, 1) / jnp.maximum(jnp.abs(Ssum), tiny)
+        return lB, rat, cnum, cden
     return lB, rat
 
 
@@ -377,11 +385,12 @@ def _two_j(p, X, dmax, img_chunk=1, broken=False):
     return dict(logB=lB, a=jnp.where(Am, A, -1), am=Am, r1=r1, b=Bb, bm=bm, r2=r2, ru=ru, rd=rd_, k=kk, upa=upa, dna=dna)
 
 
-def two_swap_ratios(params, x, dtype='f64', dmax=None, img_chunk=1, walker_chunk=256, _broken=False, eval_path=None):
+def two_swap_ratios(params, x, dtype='f64', dmax=None, img_chunk=1, walker_chunk=256, _broken=False, eval_path=None, cond=False):
     path = eval_path or DEFAULT_PATH
     if path != 'old':
         assert path in ('pack', 'dedup'), path
-        return _two_new(params, x, dtype, dmax, walker_chunk, path, _broken)
+        return _two_new(params, x, dtype, dmax, walker_chunk, path, _broken, cond)
+    assert not cond, "cond (cancellation scores) needs eval_path 'pack' or 'dedup'"
     p = params.cast(dtype); rd = jnp.float64 if dtype == 'f64' else jnp.float32
     x = np.asarray(x); dm = dmax or _dmax_of(p.lat, x)
     if len(x) <= walker_chunk: return _two_j(p, jnp.asarray(x, rd), dm, img_chunk=img_chunk, broken=_broken)
@@ -488,7 +497,7 @@ _UQ = {}                           # flip masks of the last new-path two_swap_ra
 QUANT = 512                           # move-list bucket quantum (K is rounded up to a multiple: few compiled shapes)
 
 
-def _two_new(params, x, dtype, dmax, walker_chunk, path, broken):
+def _two_new(params, x, dtype, dmax, walker_chunk, path, broken, cond=False):
     """two_swap_ratios on the 'pack' / 'dedup' paths: same output dict (a plain dict: exactly the old keys).  Pass 1 builds the move lists chunk by chunk;
     pass 2 sorts the walkers by their move count, packs them in chunks of walker_chunk with K = the chunk's max count rounded up to QUANT, and runs
     the old kernel (_ratios_batch: identical arithmetic per move) on the packed lists; pass 3 scatters the results back to the padded layout."""
@@ -506,6 +515,7 @@ def _two_new(params, x, dtype, dmax, walker_chunk, path, broken):
     order = np.argsort(u, kind='stable'); chunk_of = np.empty(M, np.int64); row_of = np.empty(M, np.int64)
     chunk_of[order] = np.arange(M) // walker_chunk; row_of[order] = np.arange(M) % walker_chunk
     res = np.zeros(Mtot, np.complex128 if dtype == 'f64' else np.complex64); lB = np.zeros(M, np.complex128 if dtype == 'f64' else np.complex64)
+    cres = np.zeros(Mtot, np.float64) if cond else None; cxs = np.zeros(M, np.float64) if cond else None
     t1 = time.perf_counter(); nsh = set()
     for c in range((M + walker_chunk - 1) // walker_chunk):
         ws = order[c * walker_chunk:(c + 1) * walker_chunk]; Bc = len(ws); Bp = walker_chunk if M > walker_chunk else Bc
@@ -515,14 +525,18 @@ def _two_new(params, x, dtype, dmax, walker_chunk, path, broken):
         RUp[r_, q_] = mv['ru'][sel]; RDp[r_, q_] = mv['rd'][sel]; Kp[r_, q_] = mv['k'][sel]
         Xp = x[ws]
         if Bp > Bc: Xp = np.concatenate([Xp, np.repeat(Xp[:1], Bp - Bc, 0)])
-        out = _rb_pack(p, jnp.asarray(Xp, rd), jnp.asarray(RUp), jnp.asarray(RDp), jnp.asarray(Kp), broken=(broken is True))
+        out = _rb_pack(p, jnp.asarray(Xp, rd), jnp.asarray(RUp), jnp.asarray(RDp), jnp.asarray(Kp), broken=(broken is True), cond=cond)
         lb_, r = np.asarray(out[0]), np.asarray(out[1]); res[sel] = r[r_, q_]; lB[ws] = lb_[:Bc]
+        if cond: cres[sel] = np.asarray(out[2])[r_, q_]; cxs[ws] = np.asarray(out[3])[:Bc]
         if PROGRESS is not None: PROGRESS(min((c + 1) * walker_chunk, M), M)
     t2 = time.perf_counter(); parts = []; masks = []
     for (i, m, d, mk, gidx, V, off_) in P1:
         dA = d['am'].shape[1]; dB = d['bm'].shape[2]
         r_e = np.where(V, res[np.clip(gidx + off_, 0, max(Mtot - 1, 0))], 0)
-        d['r1'] = jnp.asarray(r_e[:, :dA]); d['r2'] = jnp.asarray(r_e[:, dA:].reshape(m, dA, dB)); d['logB'] = jnp.asarray(lB[i:i + m]); parts.append(d); masks.append(mk)
+        d['r1'] = jnp.asarray(r_e[:, :dA]); d['r2'] = jnp.asarray(r_e[:, dA:].reshape(m, dA, dB)); d['logB'] = jnp.asarray(lB[i:i + m])
+        if cond:
+            c_e = np.where(V, cres[np.clip(gidx + off_, 0, max(Mtot - 1, 0))], 0.0); d['c1'] = jnp.asarray(c_e[:, :dA]); d['c2'] = jnp.asarray(c_e[:, dA:].reshape(m, dA, dB)); d['cx'] = jnp.asarray(cxs[i:i + m])
+        parts.append(d); masks.append(mk)
     out = {k_: jnp.concatenate([q[k_] for q in parts]) for k_ in parts[0]}      # a plain dict with exactly the old keys
     _UQ.clear(); _UQ['r2'] = out['r2']; _UQ['mask'] = np.concatenate(masks)     # side channel for the CNN dedup (valid while d['r2'] is this array)
     E = dA + dA * dB; nvalid = int(sum(V_.sum() for (_, _, _, _, _, V_, _) in P1))
@@ -533,10 +547,10 @@ def _two_new(params, x, dtype, dmax, walker_chunk, path, broken):
     return out
 
 
-@functools.partial(jax.jit, static_argnames=('broken',))
-def _rb_pack(p, X, ru, rd_, k, broken=False):
+@functools.partial(jax.jit, static_argnames=('broken', 'cond'))
+def _rb_pack(p, X, ru, rd_, k, broken=False, cond=False):
     """_ratios_batch (the old kernel, unchanged arithmetic) on a packed move list: X (Bc, N), ru / rd_ (Bc, K, 2), k (Bc, K); K = bucket size."""
-    return _ratios_batch(p, X, ru, rd_, k, 1, broken)
+    return _ratios_batch(p, X, ru, rd_, k, 1, broken, cond)
 
 
 def _call_sign_keys(sign_fn, keys, N, chunk):

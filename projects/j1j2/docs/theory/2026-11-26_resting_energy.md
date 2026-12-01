@@ -737,3 +737,17 @@ Next rung (existing 6x6 exact tables, inside the registered KINK vs FLIP job, no
 1.25, 1.5 alpha*. Pass (alpha is a real lever): minimum at >= 1.25 alpha* with a gain >= 15% of (b)'s residual. Kill: minimum at alpha*
 within 5%. Prediction: minimum at 1.0-1.25 alpha*, gain < 15% (65%).
 Status: NOT DONE: review of this block by a worker without the conclusion; toy part 2 (sign-only scan).
+
+Toy part 2 (same script, `--part2`; first version dropped the old sign, output discarded): sign of the alpha step with three amplitudes.
+E_FN above E_0 per site; mult = alpha/alpha_var of the SIGN; amplitude |u| always at alpha_var.
+  trial   sign-only, trial's own amplitude: best (mult)   sign + |u_var|: best (mult)   sign + max(|u_var|,0.3): best   old sign, kink filled
+  A       3.9e-4 (1.5-2.0)                                1.47e-3 (1.5-2.0)             1.29e-3 (1.5-2.0)              3.95e-3
+  B       4.44e-3 (0.5; every flip costs)                 1.18e-3 (0.5)                 1.17e-3 (0.5)                  1.143e-3  <- best of all
+  C       3.3e-3 (0.5; needs the step's amplitude)        6.3e-6 (1.0)                  8.1e-5 (1.0)                   3.43e-3
+Reading [toy]: (i) A: with a good amplitude kept, the sign alone wants 1.5-2 alpha_var and reaches 3.9e-4, 3.3x below the best joint step
+(1.29e-3): there the sign and the magnitude do want different shifts, and |u| damages a good amplitude. (ii) B: no flip helps at any
+shift; the old sign with the kink filled is best. (iii) C: sign and magnitude belong together at alpha_var; separating them loses 13x.
+So the [conj] "separate shifts" holds in A only: it is conditional on the error being a sign error over a good amplitude. Filling the
+kink under the old sign changes little in A and C (3.74 -> 3.95e-3, 3.89 -> 3.43e-3): there the whole (new sign) - (old sign) gap is flip
+gain. In B it is the best guide. KINK vs FLIP on the 6x6 tables tells which trial our base resembles; the reading rule is unchanged.
+Status: NOT DONE: worker review of the block.

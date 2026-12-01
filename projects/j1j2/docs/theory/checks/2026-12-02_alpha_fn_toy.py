@@ -97,17 +97,18 @@ sub = np.array([(i // L + i % L) % 2 for i in range(N)])
 marsh = np.array([(-1) ** int(sum(((s >> i) & 1) * sub[i] for i in range(N))) for s in states], dtype=float)
 A = marsh * np.abs(phi0)
 if A @ phi0 < 0: A = -A
-report("A: Marshall sign x |phi0|", A)
+PART1 = "--part2" not in sys.argv
+if PART1: report("A: Marshall sign x |phi0|", A)
 # Trial B: exact sign and amplitude times smooth multiplicative noise (good sign, noisy amplitude), few flips
 B = phi0 * np.exp(0.3 * rng.standard_normal(D))
-report("B: phi0 x exp(0.3 noise)", B)
+if PART1: report("B: phi0 x exp(0.3 noise)", B)
 # Trial C: phi0 mixed with low excited states (controlled spectrum)
 Es, Vs = eigsh(H, k=8, which='SA')
 o = np.argsort(Es); Es, Vs = Es[o], Vs[:, o]
 Cst = Vs[:, 0] + 0.15 * Vs[:, 1:] @ rng.standard_normal(7)
 if Cst @ phi0 < 0: Cst = -Cst
 print("\nlow spectrum E_n - E0:", np.round(Es - Es[0], 3))
-report("C: phi0 + 0.15 x seven lowest excited", Cst)
+if PART1: report("C: phi0 + 0.15 x seven lowest excited", Cst)
 
 # --- second part: sign-only scan (amplitude of psi kept, sign of the alpha step), and 'two shifts' (sign from alpha_s, amplitude |u| at alpha_var, floored)
 def part2(name, psi):
@@ -118,7 +119,7 @@ def part2(name, psi):
     uv = 1 + av * (EL - E)
     print(f"\n== part 2, {name}:  mult   E_FN[s_alpha |psi|]   E_FN[s_alpha |u_var psi|]   E_FN[s_alpha max(|u_var|,0.3) psi]   (minus E0, per site)")
     for mlt in [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0]:
-        s = np.sign(1 + av * mlt * (EL - E))
+        s = np.sign(1 + av * mlt * (EL - E)) * np.sign(psi)   # new sign = old sign times sign of u (first version dropped the old sign: bug)
         print(f"                     {mlt:4.2f}   {(efn(s*np.abs(psi))-E0)/N:.3e}            {(efn(s*np.abs(uv*psi))-E0)/N:.3e}                 {(efn(s*np.maximum(np.abs(uv),0.3)*np.abs(psi))-E0)/N:.3e}")
     print(f"   s_old max(|u_var|,0.3)|psi| (kink filled, old sign): {(efn(np.sign(psi)*np.maximum(np.abs(uv),0.3)*np.abs(psi))-E0)/N:.3e}")
 part2("A", A); part2("B", B); part2("C", Cst)

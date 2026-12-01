@@ -3476,3 +3476,23 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
   P0: -0.498753(14) per site, 4 chains x 400 blocks, quotable QUOTABLE. (The worker's "-0.4987522(14)" misplaced the error by 10x.) Old 65-block P0 -0.4987707(220) agrees (0.8 sigma). Same X0 files as the old chains, new seeds.
   K - P0 = -1.85(16)e-4 per site: the Lanczos factor's gain at 8x8 on this guide, 11 sigma.
   The five held arms (EJ4, EJ13, B1, Eb13, Eb4) plus E1 and S1 are now unblocked on the code side: two-swap (6a15829, guard 1e-11, independent check passed), f64, A40 or H100 by finish time.
+8x8 STAGE 1, SEVEN ARMS: RESULT (amplitude lead 12-02; Paderborn H100 express arrays 4535693-99, 4 chains each, two-swap f64; lead recomputed every number from <arm>/out/*/E_mix.npy; TRIED_IDEAS S159)
+  Raw chain-scatter means (per site; gain = E_P0 - E_arm, P0 = -0.4987522(140)); every quotable line NOT QUOTABLE (<= 220 blocks per chain):
+    arm    E                 gain        stop              trimmed-5MAD gain (diagnostic only)
+    E1     -0.4988474(35)    9.5(14)e-5  bar               1.25e-4
+    EJ4    -0.4988934(35)    1.41(14)e-4 bar               1.29e-4
+    S1     -0.4988507(110)   9.9(18)e-5  ceiling           1.35e-4
+    EJ13   -0.4988613(480)   1.1(5)e-4   ceiling           0.60e-4
+    Eb13   -0.4988497(190)   9.8(23)e-5  ceiling (1 err)   1.18e-4
+    Eb4    -0.4988066(190)   5.4(23)e-5  ceiling err       0.60e-4
+    B1     -0.4987913(95)    3.9(17)e-5  ceiling           3.8e-5
+  RAW CURVES: the means are TAIL-DOMINATED. Blocks reach 7-28 MAD (EJ13: one block at -191 MAD, elvar 736 vs typical 0.036). The spike blocks are single-walker local-energy excursions (el_max / el_min in blocks.jsonl; wmax_share normal, so no weight collapse).
+    The sign depends on the guide. E1 (|u| factor): HIGH spikes only, el_max up to +0.15 (typical -0.49). f_J arms (EJ4, EJ13): LOW spikes only, el_min down to -1.1 (EJ4) and -5.2 (EJ13). B1 has no spikes.
+    Trimming at 5 MAD moves E1's gain from 0.95 to 1.25e-4 and EJ4's from 1.41 to 1.29e-4. So the raw ordering EJ4 > E1 (9 sigma by chain scatter) comes from the tails, and the chain-scatter errors understate the uncertainty. Trimmed means are biased (the tails belong to E_FN); they are shown only to show that the tails decide the ordering.
+  DIAGNOSIS [cond, equations from the guide forms; not yet measured per walker]:
+    E_L[G](x) = H_xx + sum_kept -|H_xy| G(y)/G(x) + sum_viol |H_xy| G(y)/G(x). A heavy tail needs G(y)/G(x) large on some bond.
+    E1, G = |B_0||u|: where u(x) -> 0 with finite u at the neighbours, every ratio G(y)/G(x) ~ 1/|u(x)|. The observed sign (high) says the violating sum wins at those rows.
+    f_J arms, G = |B_0| e^{c f_J}: at a spurious dip of B_0 (|B_0(y)| = eps, A'(y) = O(1)), G(y) ~ eps^{1-c} DIVERGES for c > 1 (11-17 [cond], killed then on POOL rows only: "deeper or unsampled dips not excluded"). The walk finds such y as kept neighbours of x, giving E_L(x) << 0. Measured: this tail is real at 8x8, so the 11-17 kill was a pool-sampling artefact.
+    B1 (a stored copy with no f_J and no u): no tail, as predicted.
+  READING: (1) B1's gain 3.9(17)e-5 is robust; q_B1 = 3.9/12.9-14.1 = 0.28-0.30 (+-0.13), the 'kept <= 0.25 -> S1_PP decides' side. (2) E1, EJ4, S1 and Eb13 cannot be ordered at 5e-5 with these estimators. All four trimmed gains sit at 1.2-1.35e-4. S1's q is 1.03(25) raw and 1.08 trimmed: no evidence of a copy loss. (3) Registered predictions: E1 1.3e-4 (raw low, trimmed on it); EJ (0.6-1.2e-4, both leads) missed high raw, on the edge trimmed; Eb 'E_Eb - E_E1 = -(1-4)e-5': Eb13 KILL fires raw (-2(19)e-6) and is unresolved trimmed.
+  NEXT (paper first): the tail law of E_L near u = 0 and near B_0 dips, from the guide forms. Is the variance per block finite, P(|E_L| > t) ~ t^-a with a > 2? Then the fix that changes the named term: cap f_J where the true correction is ~ 1 x ln(1/eps), not c x; regularise |u| near 0. Existing data first: the per-walker E_L records of the spike blocks, if stored.

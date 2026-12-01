@@ -3428,3 +3428,20 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
     Known cases: F[t] of rounds 0-3 reproduces cycle1 E_FN_alpha0 (rel 1e-6); r0 avg2 reproduces c6_signbound (0.473985 / 0.614021); copy = target gives 0.
     Boundary law on 14 cases now: measured/P_born 0.56-0.88. P_W stays 3-8x too high.
     DECISION: a^2 is the stand-in for the lap-2 loss (error <= 0.7% wherever measured). Forward walking is not built unless an 8x8 check shows a and phi apart at the wrong rows.
+  ITEM 3 (PLANTED FLIP), RESULT (job 18336928; consol_6x6/c6_plant/result.json md5 6882f025; plant_flip.py in 35c845b; TRIED_IDEAS S157)
+    Loss value right: planted copy, measured F[copy]-F[t] = 2.561e-7/site vs kappa P_born 2.648e-7 (0.967); measured/P_born 0.677 (15th case of the boundary law, inside 0.56-0.88).
+    Fit FAILS both registered tests: test 1 (start mu*, target unflipped) stays at mu* (grad 6e-9); test 2 (start 0, target = planted) stays at 0. Broken arm (beta 0.1) also fails, so it did not discriminate.
+  ITEM 3 DIAGNOSIS (amplitude lead 12-01, from plant_flip.py make_loss, not a new run) [exact for the planted family]
+    Planted family on R: psi_c(x) = a_t(x) u, u = 1 - 2 mu/mu*; partners y outside R. The two orientations of a boundary bond give the ratio u and 1/u.
+    Large beta, softplus(-beta q)/beta -> max(-q, 0). On u < 0 the sign term goes as |u| + 1/|u|: minimum at u = -1 (mu = mu*), infinite at u -> 0 (mu = mu*/2).
+    The amplitude term 4 w sinh^2(lambda/2), lambda = ln|u|, is (|u| + 1/|u| - 2) -> 1/|u| as well.
+    So every term that divides by the copy's own amplitude has an infinite wall at the copy's node, and a continuous parameter path that changes s_c(x) must cross psi_c(x) = 0. The fit cannot change a sign: each sign sector is its own basin.
+    The true F[copy] has no such wall (a guide zero only removes rows from the FN walk). The wall comes from the bond formula's 1/psi_c(x), i.e. from the per-bond bound, not from the physics.
+    Point 3 (step back counts mechanisms): this is the B16-B27 mechanism again, a log or ratio of a vanishing amplitude at a node, re-entered through the bound's ratio form. My design error; the loss review did not catch it.
+  ITEM 3 FIX [derived on paper for the planted family; conj for a real copy]: divide by the TARGET's amplitude, which is fixed per row, never by the copy's.
+    Sign term per row: kappa W_x softplus(-beta m_x)/beta, m_x = s_t(x) Re[w psi_c(x)] / a_t(x), W_x = 4 sum_y |H_xy| a_x^2 over the target's kept bonds of x (a^2 stand-in, item 2).
+    Amplitude term: w (|psi_c(x)|/a_t(x) - 1)^2 on rows on the target's side (replaces sinh^2 of the copy ratio; equal to it to second order at self-consistency).
+    Planted family: m_x = +-u is linear in mu, the sign term is monotone through the node, and the amplitude term (|u| - 1)^2 has its minima at u = +-1 only. Test 2 has a unique minimum at mu*, test 1 at 0. Passes both by construction: no run needed for the planted case.
+    The original spec (copy's amplitude in the denominator) is the broken version that must fail, and it does (result above).
+    Departure from the Born law: the row weight assumes x's kept partners keep their sign; for flips in clusters it overcounts by the share of kept bonds with both ends flipped (computable on the S1_PP pool from the target's flip set, CPU).
+    Open: (i) whether the row form's minimiser stays within the boundary-law error of the bond form's on a non-planted copy; (ii) review of this chunk by a worker given the equations without the conclusion (point 6) before it gates any fit.

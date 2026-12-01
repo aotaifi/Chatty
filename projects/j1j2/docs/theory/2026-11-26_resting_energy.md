@@ -751,3 +751,19 @@ So the [conj] "separate shifts" holds in A only: it is conditional on the error 
 kink under the old sign changes little in A and C (3.74 -> 3.95e-3, 3.89 -> 3.43e-3): there the whole (new sign) - (old sign) gap is flip
 gain. In B it is the best guide. KINK vs FLIP on the 6x6 tables tells which trial our base resembles; the reading rule is unchanged.
 Status: NOT DONE: worker review of the block.
+
+Review of the block (Opus worker via the amp lead, docs/theory/checks/2026-12-02_alpha_block_review.md, 0e6e0ca) and my corrections (FN-lead 12-02):
+- Item 2, completed: e_n < tau damped; tau < e_n < 2 tau + (E - E_0) damped AND sign-reversed; above that amplified with reversed sign;
+  nothing is amplified when tau > (E_max + E_0)/2 - E.
+- Item 3, corrected (I re-derived it: orthonormal basis psi, r/sqrt(m2); H = [[E, sqrt m2],[sqrt m2, E + m3/m2]]): [exact]
+  tau_var = [m3 + sqrt(m3^2 + 4 m2^3)] / (2 m2) = m3/m2 + m2^2/m3 + ...   My "[exact] tau_var -> m3/m2" was the small-variance limit only.
+  m2 and m3 are extensive, so m2^3/m3^2 grows like N and tau_var -> sqrt(m2) at large N. Any transfer of tau_FN/tau_var between sizes must
+  use the exact form; this is a first statement on the size dependence listed under 'Not covered'.
+- Item 4 holds where H_xx - E > 0 on every row (toy: 3.96-12.39; not checked at 6x6 / 8x8).
+- Item 5, completed: E_FN is discontinuous in alpha where a row passes through u = 0 (toy C, one row: 3.32e-3 on the same-sign side,
+  8.01e-3 just flipped, per site). A row flipped at tiny |u| costs a finite amount, so E_FN(alpha) is a step function between flip events
+  and "smooth single-minimum curve" in my reading is withdrawn: single minimum on the grid, not smooth.
+- Toy: trial C depends on eigsh's choice inside degenerate levels (changes run to run at ~1e-4 per site); C's numbers are good to ~1e-4
+  only. The script has no asserts; the bounds were read by eye.
+Status of the paper step: DONE with these corrections (derivation, review, known case with broken version, pass/kill line). The readings
+marked [toy] stay conjectures for 6x6 and 8x8.

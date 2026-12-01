@@ -3284,3 +3284,115 @@
 2026-12-01 06:20 fn_f32 worker: job 18363524 (a40-16gb, cip) submitted, run dir /project/theorie/a/A.Otaifi/runs/j1j2/speed/fn_f32, code 13783ff; local T1000 diagnostic predicts ~100% fallback at tol 1e-6 (f32 x-row error median 2.2e-6, f32 two-swap endpoints median 7e-5); watcher pid 3259945; verdict line will follow from job_finish.sh.
 2026-12-01 07:50 VERDICT job 18363524: COMPLETED, FN_F32 GATE PASS. Bars (a)–(c) ok, but only because 100% of walkers fall back to f64. There is no speed-up.; NEXT: Branch 1 (all of (a)–(c) PASS): report numbers and speed-up, commit. The fallback fraction shows the speed-up is not real.  [/project/theorie/a/A.Otaifi/runs/j1j2/speed/fn_f32/ANALYSIS.md]
 2026-12-01 amp lead: f32 walker + f64 guard CLOSED (18363524, speed/fn_f32): image-sum cancellation makes f32 row error ~eps/kappa (median 2.7e-6 at x), guard falls back 100% at 1e-6; tol 1e-3 biases E_mix 2e-5-4e-4/site. 10x per chain needs f64 on H100s (~15x per card vs A40) + two-swap. PLAN updated.
+2026-12-01 12:35 cleanup deleted [G4 sign_b2p1 caches] /scratch/a/A.Otaifi/ansatz_runs/sign_b2p1/cache_sG_B5.npz
+2026-12-01 12:35 cleanup deleted [G4 sign_b2p1 caches] /scratch/a/A.Otaifi/ansatz_runs/sign_b2p1/cache_sG_B6.npz
+2026-12-01 12:35 cleanup deleted [G4 sign_b2p1 caches] /scratch/a/A.Otaifi/ansatz_runs/sign_b2p1/cache_sP_B6.npz
+2026-12-01 12:35 cleanup deleted [G2 pfaffian_c/dry_real dry/fake bulk] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_c/dry_real/la_table.npy
+2026-12-01 12:35 cleanup deleted [G7b pfaffian_m5pp/cpu_check/out/etable] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_m5pp/cpu_check/out/etable/la_start_sigma0.05.npy
+2026-12-01 12:35 cleanup deleted [G7b pfaffian_m5pp/cpu_check/out/etable] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_m5pp/cpu_check/out/etable/la_start_sigma0.02.npy
+2026-12-01 12:35 cleanup deleted [G7b pfaffian_m5pp/cpu_check/out/etable] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_m5pp/cpu_check/out/etable/la_start_sigma0.1.npy
+2026-12-01 12:35 cleanup deleted [G7b pfaffian_m5pp/cpu_check/out/etable] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_m5pp/cpu_check/out/etable/la_start_sigma0.003.npy
+2026-12-01 12:35 cleanup deleted [G6a rangelimit_6x6/features/first_attempt] /scratch/a/A.Otaifi/ansatz_runs/rangelimit_6x6/features/first_attempt/feat.npy
+2026-12-01 12:35 cleanup deleted [G7a pfaffian_r3c/cpu_check/old_v1] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_r3c/cpu_check/old_v1/round_1/la_table.npy
+2026-12-01 12:35 cleanup deleted [G7a pfaffian_r3c/cpu_check/new_v1] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_r3c/cpu_check/new_v1/round_1/la_table.npy
+2026-12-01 12:35 cleanup deleted [G8 r1prime_fit/diag_ho/gn/chk1 arrays] /project/theorie/a/A.Otaifi/runs/j1j2/r1prime_fit/diag_ho/gn/chk1/c_Aex.npy
+2026-12-01 12:35 cleanup deleted [G8 r1prime_fit/diag_ho/gn/chk1 arrays] /project/theorie/a/A.Otaifi/runs/j1j2/r1prime_fit/diag_ho/gn/chk1/c_Abd.npy
+2026-12-01 12:35 cleanup deleted [G6c rangelimit_6x6/moving/failed_attempt1] /scratch/a/A.Otaifi/ansatz_runs/rangelimit_6x6/moving/failed_attempt1/p_0.npy
+2026-12-01 12:35 cleanup deleted [G6c rangelimit_6x6/moving/check_broken] /scratch/a/A.Otaifi/ansatz_runs/rangelimit_6x6/moving/check_broken/lA_1_broken.npy
+2026-12-01 12:35 cleanup deleted [G6c rangelimit_6x6/moving/check_broken] /scratch/a/A.Otaifi/ansatz_runs/rangelimit_6x6/moving/check_broken/p_0_broken.npy
+2026-12-01 12:35 cleanup deleted [G6c rangelimit_6x6/moving/check_broken] /scratch/a/A.Otaifi/ansatz_runs/rangelimit_6x6/moving/check_broken/S_1_broken.npy
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0000.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0001.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0002.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0003.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0004.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0005.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0006.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0007.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0008.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0009.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0010.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0011.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0012.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0013.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0014.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0015.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0016.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0017.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0018.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0019.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0020.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0021.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0022.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0023.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0024.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0025.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0026.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0027.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0028.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0029.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0030.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0031.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0032.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0033.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0034.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0035.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0036.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0037.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0038.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0039.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0040.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0041.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0042.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0043.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0044.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0045.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0046.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0047.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0048.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0049.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0050.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0051.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0052.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0053.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0054.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0055.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0056.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0057.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0058.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0059.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0060.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0061.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0062.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0063.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0064.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0065.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0066.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0067.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0068.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0069.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0070.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0071.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0072.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0073.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0074.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0075.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0076.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0077.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0078.npz
+2026-12-01 12:35 cleanup deleted [G9 sign_bad/r1/data label chunks] /project/theorie/a/A.Otaifi/runs/j1j2/sign_bad/r1/data/chunk_0079.npz
+2026-12-01 12:35 cleanup deleted [G7a pfaffian_r3c/cpu_check/old] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_r3c/cpu_check/old/round_1/la_table.npy
+2026-12-01 12:35 cleanup deleted [G2 pfaffian_c/dry_cplx dry/fake bulk] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_c/dry_cplx/la_table.npy
+2026-12-01 12:35 cleanup deleted [G5 b10_6x6/tests/cache] /scratch/a/A.Otaifi/ansatz_runs/b10_6x6/tests/cache/laG_4f9d86c55dbddb45.npy
+2026-12-01 12:35 cleanup deleted [G5 b10_6x6/tests/cache] /scratch/a/A.Otaifi/ansatz_runs/b10_6x6/tests/cache/laG_848bc263077d874d.npy
+2026-12-01 12:35 cleanup deleted [G5 b10_6x6/tests/cache] /scratch/a/A.Otaifi/ansatz_runs/b10_6x6/tests/cache/p_4b7193ec132ddfc6.npy
+2026-12-01 12:35 cleanup deleted [G5 b10_6x6/tests/cache] /scratch/a/A.Otaifi/ansatz_runs/b10_6x6/tests/cache/p_848bc263077d874d.npy
+2026-12-01 12:35 cleanup deleted [G5 b10_6x6/tests/cache] /scratch/a/A.Otaifi/ansatz_runs/b10_6x6/tests/cache/laG_4b7193ec132ddfc6.npy
+2026-12-01 12:35 cleanup deleted [G5 b10_6x6/tests/cache] /scratch/a/A.Otaifi/ansatz_runs/b10_6x6/tests/cache/p_4f9d86c55dbddb45.npy
+2026-12-01 12:35 cleanup deleted [G1 sign_r0 env copy (ls_env)] all 13916 files under /scratch/a/A.Otaifi/ansatz_runs/sign_r0/env/ed6x6/ls_env (1.049 GB); per-file list docs/cleanup_deleted_2026-12-01.txt
+2026-12-01 12:35 cleanup deleted [G3 pfaffian_r1/cpu/dry bulk] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_r1/cpu/dry/round_1/la_table.npy
+2026-12-01 12:35 cleanup deleted [G2 pfaffian_c/fake_c dry/fake bulk] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_c/fake_c/la_table.npy
+2026-12-01 12:35 cleanup deleted [G6b rangelimit_6x6/roundmap_broken] /scratch/a/A.Otaifi/ansatz_runs/rangelimit_6x6/roundmap_broken/lA_next_broken.npy
+2026-12-01 12:35 cleanup deleted [G2 pfaffian_c/fake_r dry/fake bulk] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_c/fake_r/t_real.npy
+2026-12-01 12:35 cleanup deleted [G2 pfaffian_c/fake_r dry/fake bulk] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_c/fake_r/la_table.npy
+2026-12-01 12:35 cleanup deleted [G7a pfaffian_r3c/cpu_check/new] /scratch/a/A.Otaifi/ansatz_runs/pfaffian_r3c/cpu_check/new/round_1/la_table.npy

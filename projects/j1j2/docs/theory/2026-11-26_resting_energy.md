@@ -767,3 +767,11 @@ Review of the block (Opus worker via the amp lead, docs/theory/checks/2026-12-02
   only. The script has no asserts; the bounds were read by eye.
 Status of the paper step: DONE with these corrections (derivation, review, known case with broken version, pass/kill line). The readings
 marked [toy] stay conjectures for 6x6 and 8x8.
+
+Next rung, RESULT (amp lead, job 18379933, 6x6 exact tables; STORAGE_PROBLEM 'ALPHA OF THE SIGNED STEP, 6x6 RESULT', TRIED_IDEAS S161,
+ce356f4; relayed, not recomputed by FN-lead): KILL fires. E_FN of the signed step has its minimum at alpha* on both stored signs:
+bare E_FN (1e-6 per site) at 1.0 / 1.25 / 1.5 alpha*: bad sign 1.651 / 2.448 / 3.554; S_R1 0.957 / 1.004 / 1.115. Sign-only with the
+filled alpha* amplitude at 1 / 1.5 / 2: bad sign 1.651 / 1.661 / 1.702. Fill 0.3 vs 0.1 changes <= 0.002. My prediction (minimum at
+1.0-1.25, gain < 15%) held; toy trial A's "the sign alone wants 1.5-2 alpha_var" does NOT carry to our 6x6 signs. Closed: alpha of the
+signed step is not a lever at 6x6; the baseline K stands; no 8x8 alpha scan. Open and parked (lap-2 question): the grader's two-step
+number N falls with a larger first step on S_R1 (0.7555 / 0.7147 / 0.6814) while the bare energy rises.

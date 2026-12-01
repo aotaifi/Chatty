@@ -3509,3 +3509,12 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
   CORRECTION (Astra REPORT (4), 12-01): the Dirichlet boundary weight is phi_x phi_y, not phi_wrong^2. In c6_signbound: Dirichlet 10.2673e-6, Born 0.614021e-6, measured loss 0.473985e-6.
     My "exactly P_born's bond weight" (REVIEW OF ITEM 3 FIX) was wrong: at a wrong row phi_wrong << phi_partner. The Dirichlet/Rayleigh form is a valid upper bound but charges a wrong row ~20x its FN-relaxed cost, so as a loss it over-weights sign errors against amplitude errors by that factor.
     The calibrated weight is the Born row form (phi_wrong^2, with the clustered-flip term C). Open, on paper: which form for the lap-2 loss; the c6_signbound numbers decide the factor.
+  RETRACTION (12-02, FN-lead's point accepted): "flip gain >= 6e-5" is wrong as stated. E1 = sgn(M1)|B_0||u| vanishes on u = 0 WITHOUT a sign change. That zero is artificial for the frozen sign (the frozen-sign FN state does not vanish there) and acts as an extra wall.
+    E_E1 - E_K = (cost of the artificial zero under the old sign) + (flip gain). EJ4, with the same sign and no |u| zero, sits +4.5e-5 (+5.6e-5 trimmed) above K. So the flip gain is bracketed by 0 and ~5e-5, not floored at 6e-5. The 'magnitude + sign' split above inherits the confound.
+  KINK vs FLIP, REGISTERED (FN-lead's rung 2, 12-02; existing 6x6 exact tables, GPU grader, no training, no sampling):
+    Same alpha* as the Eb grid, chi_0 = the 6x6 start (N 0.9455), u = 1 + alpha*(E_L[chi_0] - E), s_new = s_old sgn(u). Graded N (1e-6/site):
+      (a) s_old |chi_0||u|   (b) s_new |chi_0||u| = the Lanczos step itself (known case: 0.7357)
+      (c) s_old |chi_0| max(|u|, delta)   (d) s_new |chi_0| max(|u|, delta), delta in {0.05, 0.1, 0.2, 0.5} (absolute, |u| median ~1)
+      limits: delta -> 0 reproduces (a)/(b); delta large -> (c) = P0 0.9455, (d) = pure sign flip s_new |chi_0|.
+    Read: (b)-(a) = the 8x8 comparison's analogue; (d)-(c) = flip gain with the kink filled; (c)-(a) = kink cost.
+    Predictions. FN-lead: (c)-(a) < 0, carrying a large share of (b)-(a). Mine: (c)-(a) < 0 (85%); (d)-(c) < 0 (80%); share of (b)-(a) carried by (d)-(c) at delta 0.1: 30-60% (50%), < 30% (35%).

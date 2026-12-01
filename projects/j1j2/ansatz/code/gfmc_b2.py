@@ -108,12 +108,20 @@ class P1Guide(GuideBase):
              for c = 0 (known case = P0) the node is 0 so that EJ0 == P0.  One lemma call per row at x and at every endpoint, as E1.  ratio psi(y)/psi(x) = s(x) s(y) exp(Re lnB(y) - Re lnB(x) + add(y) - add(x)).
       'EB0','EB4','EB13' (Eb arms, STORAGE_PROBLEM.md 'BOTH FACTORS ON THE BASE AS THE GUIDE (Eb)'): psi(z) = s(z) |B(z)| |1 + alpha (E_L[g](z) - E)| exp(add(z)): E1's factor (E_L[g] of g = sgn(M1)|B_0|) times EJ's f_J factor
              (same c, f0, EP, node rule as EJ).  c = 0 == E1 (node 0), alpha = 0 (broken 'alpha_zero') == EJ.  One lemma call per row at x and every endpoint, as E1.
-    alpha, E, w as for K.  broken (TEST ONLY): 'alpha_zero' (alpha -> 0), 'alpha_flip' (alpha -> -alpha), 'c_flip' (EJ: c -> -c)."""
-    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None, ej_c=None, ej_f0=EJ_F0, ej_EP=EJ_EP):
+    alpha, E, w as for K.  broken (TEST ONLY): 'alpha_zero' (alpha -> 0), 'alpha_flip' (alpha -> -alpha), 'c_flip' (EJ/EB: c -> -c), 'bc_swap' (ratios='twoswap': B(y_b^c)/B(y_b) divided by r1_c instead of r1_b).
+    ratios='oneswap' (default, unchanged): K/E1/E1n/S1 evaluate the one-swap lemma at x and at every endpoint y_b (1 + n_anti(x) evaluations per walker).
+    ratios='twoswap' (--ratios twoswap): ONE two-swap lemma pass at x (pp2_lemma.two_swap_ratios, r1_b = B(x^b)/B(x), r2_bc = B(x^{bc})/B(x), x^{bc} = swap b then swap c on x^b) gives everything the endpoints need:
+      ln B(y_b) = ln B(x) + ln r1_b;   B(y_b^c)/B(y_b) = r2_bc / r1_b  (c = b: 1/r1_b since r2_bb = 1; pairs sharing a site: the lemma's r2 is the exact amplitude ratio of that configuration, no product of independent swaps);
+      c over the bonds anti-aligned in y_b (the lemma's second-swap list).  The dense (n, NB) one-swap-ratio rows of every y_b are rebuilt from r2/r1 and fed to the SAME jitted tails (E_L, signs, S1 input) as the one-swap path.
+      P0 needs no endpoint lemma call (1 evaluation per row already): ratios is accepted and ignored there.  two-swap evaluation path: eval_path 'old' | 'pack' | 'dedup' (pp2_lemma), walker chunk tswc."""
+    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None, ej_c=None, ej_f0=EJ_F0, ej_EP=EJ_EP, ratios='oneswap', eval_path=None, tswc=32, audit=2, audit_tol=1e-11):
         if mode in EJ_MODES: ej_c = EJ_MODES[mode]; mode = 'EJ'
         if mode in EB_MODES: ej_c = EB_MODES[mode]; mode = 'EB'
         assert mode in ('K', 'P0', 'E1', 'E1n', 'S1', 'EJ', 'EB'), mode
         assert (mode in ('EJ', 'EB')) == (ej_c is not None), 'mode EJ/EB needs ej_c'
+        assert ratios in ('oneswap', 'twoswap'), ratios
+        self.ratios = ratios; self.broken = broken; self.eval_path = eval_path; self.tswc = int(tswc); self.dtype = dtype; self._dmax = 0; self.sec_two = 0.0; self.sec_tail = 0.0; self.n_two_walkers = 0
+        self.audit = int(audit); self.audit_tol = float(audit_tol); self.n_audit_evals = 0; self.n_fallback_walkers = 0; self.n_fallback_evals = 0; self.max_audit_err = 0.0
         self.mode = mode; self.noise = float(noise); self.s1 = None; self.s1_time = 0.0; self.max_abs_r = 0.0
         if mode == 'S1':
             import s1_8x8_lib as S1L
@@ -128,29 +136,39 @@ class P1Guide(GuideBase):
         wc = self.w; nz = self.noise; noisy = (mode == 'E1n')
         MASK = jnp.asarray((np.uint64(1) << np.asarray(BI, np.uint64)) | (np.uint64(1) << np.asarray(BJ, np.uint64)))
 
+        def el_c(z, lB, r):
+            return lB, 0.25 * jnp.sum(JBj * z[:, BI] * z[:, BJ], 1) + jnp.sum(HWj * r, 1)
+
         @jax.jit
         def el(p, z):
             lB, r = PL._one_j(p, z)
-            return lB, 0.25 * jnp.sum(JBj * z[:, BI] * z[:, BJ], 1) + jnp.sum(HWj * r, 1)
-        self._el = el
+            return el_c(z, lB, r)
+        self._el = el; self._el_t = jax.jit(el_c)
 
-        def parts(p, z):
-            lB, r = PL._one_j(p, z)
+        def parts_t(lB, r):
             ph = wc * jnp.exp(1j * jnp.imag(lB))
             sx = jnp.where(jnp.real(ph) >= 0, 1.0, -1.0)
             sy = jnp.where(jnp.real(ph[:, None] * r) >= 0, 1.0, -1.0)
             return lB, r, sx, sy
 
-        @jax.jit
-        def elg(p, z):
-            lB, r, sx, sy = parts(p, z)
+        def parts(p, z):
+            lB, r = PL._one_j(p, z)
+            return parts_t(lB, r)
+
+        def elg_c(z, lB, r):
+            lB, r, sx, sy = parts_t(lB, r)
             mag = jnp.abs(r)
             if noisy:
                 wd = words_of(z, jnp); eta0 = eta_of_word(wd, jnp); eta1 = eta_of_word(wd[:, None] ^ MASK[None, :], jnp)
                 mag = mag * jnp.exp(nz * (eta1 - eta0[:, None]))
             diag = 0.25 * jnp.sum(JBj * z[:, BI] * z[:, BJ], 1)
             return lB, diag + jnp.sum(HWj * sx[:, None] * sy * mag, 1), sx
-        self._elg = elg
+
+        @jax.jit
+        def elg(p, z):
+            lB, r = PL._one_j(p, z)
+            return elg_c(z, lB, r)
+        self._elg = elg; self._elg_t = jax.jit(elg_c)
 
         @jax.jit
         def sgr(p, z):
@@ -158,32 +176,44 @@ class P1Guide(GuideBase):
             return lB, sx, sy * jnp.abs(r)
         self._sgr = sgr
 
+        def lem_c(z, lB, r):
+            lB, r, sx, sy = parts_t(lB, r)
+            return lB, r, sx
+
         @jax.jit
         def lem(p, z):
-            lB, r, sx, sy = parts(p, z)
-            return lB, r, sx
-        self._lem = lem
+            lB, r = PL._one_j(p, z)
+            return lem_c(z, lB, r)
+        self._lem = lem; self._lem_t = jax.jit(lem_c)
         if mode in ('EJ', 'EB'):
             cEJ = float(ej_c) * (-1.0 if broken == 'c_flip' else 1.0); f0j = float(ej_f0); EPj = float(ej_EP); nodeEJ = PL.NODE_ADD if float(ej_c) != 0.0 else 0.0
             self.ej_c = float(ej_c); self.ej_f0 = f0j; self.ej_EP = EPj; self.n_nokept = 0
             NBn = lat.NB; BIj = jnp.asarray(BI); BJj = jnp.asarray(BJ)
 
-            @jax.jit
-            def ejf(p, z):
-                lB, r, sx, sy = parts(p, z)
+            def ejf_c(z, lB, r):
+                lB, r, sx, sy = parts_t(lB, r)
                 am = z[:, BIj] != z[:, BJj]; d = dict(a=jnp.where(am, jnp.arange(NBn)[None, :], -1), am=am, r1=r)
                 fx, _ = PL._fj_parts(lat, z, d, sx, sy, None, EPj, False)
                 return lB, PL._apply_mode(fx, 'fix', cEJ, f0j, nodeEJ), sx
-            self._ejf = ejf
 
             @jax.jit
-            def ebf(p, z):
-                lB, r, sx, sy = parts(p, z)
+            def ejf(p, z):
+                lB, r = PL._one_j(p, z)
+                return ejf_c(z, lB, r)
+            self._ejf = ejf; self._ejf_t = jax.jit(ejf_c)
+
+            def ebf_c(z, lB, r):
+                lB, r, sx, sy = parts_t(lB, r)
                 am = z[:, BIj] != z[:, BJj]; d = dict(a=jnp.where(am, jnp.arange(NBn)[None, :], -1), am=am, r1=r)
                 fx, _ = PL._fj_parts(lat, z, d, sx, sy, None, EPj, False)
                 diag = 0.25 * jnp.sum(JBj * z[:, BIj] * z[:, BJj], 1)
                 return lB, diag + jnp.sum(HWj * sx[:, None] * sy * jnp.abs(r), 1), PL._apply_mode(fx, 'fix', cEJ, f0j, nodeEJ), sx
-            self._ebf = ebf
+
+            @jax.jit
+            def ebf(p, z):
+                lB, r = PL._one_j(p, z)
+                return ebf_c(z, lB, r)
+            self._ebf = ebf; self._ebf_t = jax.jit(ebf_c)
         self.n_rows = 0; self.n_eval = 0; self.n_calls = 0; self.max_im = 0.0; self._s = None; self.min_abs_u = np.inf
 
     def _chunks(self, Z, fn, nout):
@@ -195,21 +225,35 @@ class P1Guide(GuideBase):
             for o, q in zip(outs, res): o.append(np.asarray(q)[:m])
         self.n_eval += K; return [np.concatenate(o) for o in outs]
 
-    def amp(self, Z):
+    def _chunks_t(self, Z, L, R, fn, nout):
+        """as _chunks, but the lemma output (ln B (K,), one-swap ratios (K, NB)) is GIVEN (two-swap path): the jitted tail only, padded chunks of self.chunk."""
+        K = len(Z); outs = [[] for _ in range(nout)]; cd = jnp.complex128 if self.dtype == 'f64' else jnp.complex64
+        for i in range(0, K, self.chunk):
+            blk = Z[i:i + self.chunk]; lb = L[i:i + self.chunk]; rb = R[i:i + self.chunk]; m = len(blk)
+            if m < self.chunk:
+                pad = self.chunk - m; blk = np.concatenate([blk, np.repeat(blk[:1], pad, 0)]); lb = np.concatenate([lb, np.repeat(lb[:1], pad, 0)]); rb = np.concatenate([rb, np.repeat(rb[:1], pad, 0)])
+            res = fn(jnp.asarray(blk, self.rd), jnp.asarray(lb, cd), jnp.asarray(rb, cd))
+            for o, q in zip(outs, res): o.append(np.asarray(q)[:m])
+        self.n_eval += K; return [np.concatenate(o) for o in outs]
+
+    def _run(self, Z, name, nout, pre):
+        return self._chunks(Z, getattr(self, '_' + name), nout) if pre is None else self._chunks_t(Z, pre[0], pre[1], getattr(self, '_' + name + '_t'), nout)
+
+    def amp(self, Z, pre=None):
         """Z (K, N) -> (ln B complex (K,), E_L (K,)), padded chunks of self.chunk (one compile).  K: complex E_L of B.  E1/E1n: real E_L[g] (sign of z in self._s).  P0: E_L[g] not formed (zeros)."""
         if self.mode == 'K':
-            L, E = self._chunks(Z, self._el, 2); return L, E
+            L, E = self._run(Z, 'el', 2, pre); return L, E
         if self.mode == 'P0':
             L, sx, sr = self._chunks(Z, self._sgr, 3); self._s = sx; self._sr = sr; return L, np.zeros(len(Z))
         if self.mode == 'S1':
-            L, R, sx = self._chunks(Z, self._lem, 3); self._s = sx; t0 = time.time()
+            L, R, sx = self._run(Z, 'lem', 3, pre); self._s = sx; t0 = time.time()
             self._r = self.s1.r_from_lemma(np.asarray(Z, np.float64), L, R); self.s1_time += time.time() - t0; self.max_abs_r = max(self.max_abs_r, float(np.max(np.abs(self._r))))
             return L, np.zeros(len(Z))
         if self.mode == 'EB':
-            L, E, A, sx = self._chunks(Z, self._ebf, 4); self._s = sx; self._add = A; return L, E
+            L, E, A, sx = self._run(Z, 'ebf', 4, pre); self._s = sx; self._add = A; return L, E
         if self.mode == 'EJ':
-            L, A, sx = self._chunks(Z, self._ejf, 3); self._s = sx; return L, A                    # the 'E_L' slot carries add = c sign(f_J) min(|f_J|, f0) (node where no kept bond)
-        L, E, sx = self._chunks(Z, self._elg, 3); self._s = sx; return L, E
+            L, A, sx = self._run(Z, 'ejf', 3, pre); self._s = sx; return L, A                    # the 'E_L' slot carries add = c sign(f_J) min(|f_J|, f0) (node where no kept bond)
+        L, E, sx = self._run(Z, 'elg', 3, pre); self._s = sx; return L, E
 
     def values(self, Z):
         """per-configuration guide value, for the checks: dict(lnB, EL, sign, logabs) with psi(z) = sign * exp(logabs) up to the factor common to all modes (none: logabs includes Re ln B)."""
@@ -232,7 +276,9 @@ class P1Guide(GuideBase):
             if not (np.all(np.isfinite(rr)) and np.all(rr != 0)): raise FloatingPointError('P1Guide P0: non-finite or zero ratio')
             return self.finish(X, anti, wi, bi, rr)
         Y = s[wi].copy(); q = np.arange(len(wi)); Y[q, self.BI[bi]] = s[wi, self.BJ[bi]]; Y[q, self.BJ[bi]] = s[wi, self.BI[bi]]
-        l, E = self.amp(np.concatenate([s, Y])); lx, Ex = l[:B], E[:B]; ly, Ey = l[B:], E[B:]
+        if self.ratios == 'twoswap': l, E = self.amp(np.concatenate([s, Y]), self._two_pre(s, anti, wi, bi, Y))
+        else: l, E = self.amp(np.concatenate([s, Y]))
+        lx, Ex = l[:B], E[:B]; ly, Ey = l[B:], E[B:]
         if self.mode == 'K':
             fx = 1.0 + self.alpha * (Ex - self.E); fy = 1.0 + self.alpha * (Ey - self.E)
             ph = np.exp(1j * lx.imag); cx = (self.w * ph * fx).real; cy = (self.w * np.exp(ly - lx.real[wi]) * fy).real
@@ -254,5 +300,46 @@ class P1Guide(GuideBase):
         if not (np.all(np.isfinite(rr)) and np.all(rr != 0)): raise FloatingPointError('P1Guide: non-finite or zero ratio')
         return self.finish(X, anti, wi, bi, rr)
 
+    def _two_pre(self, s, anti, wi, bi, Y):
+        """(ln B, dense one-swap ratios) of the B rows x and of the n endpoints y_b (concatenated, x first) from ONE two-swap lemma pass at x (see the class docstring)."""
+        B = s.shape[0]; NB = self.NB; n = len(wi); t0 = time.time()
+        dm = max(self._dmax, PL._dmax_of(self.lat, s)); self._dmax = dm
+        pad = (-B) % self.tswc if B > self.tswc else 0                                      # fixed walker-chunk shapes (few compiles)
+        sp = np.concatenate([s, np.repeat(s[:1], pad, 0)]) if pad else s
+        d = PL.two_swap_ratios(self.p, sp, self.dtype, dmax=dm, walker_chunk=self.tswc, eval_path=self.eval_path)
+        lx = np.asarray(d['logB'])[:B]; r1 = np.asarray(d['r1'])[:B]; a = np.asarray(d['a'])[:B]; bb = np.asarray(d['b'])[:B]; r2 = np.asarray(d['r2'])[:B]
+        na = anti.sum(1); rank = np.arange(n) - (np.cumsum(na) - na)[wi]                    # position of bond bi in walker wi's compact first-swap list (bond order)
+        assert np.array_equal(a[wi, rank], bi), 'two-swap compact first-swap list != nonzero(anti)'
+        cdt = r1.dtype; ar = np.arange(B)[:, None]
+        Rx = np.zeros((B, NB + 1), cdt); Rx[ar, np.where(a >= 0, a, NB)] = r1; Rx = Rx[:, :NB]
+        r1y = r1[wi, rank]; bsel = bb[wi, rank]; r2sel = r2[wi, rank]                      # (n,), (n, dB), (n, dB)
+        if self.broken == 'bc_swap': dc = Rx[wi[:, None], np.maximum(bsel, 0)]; den = np.where((bsel >= 0) & (dc != 0), dc, 1.0)   # BROKEN: divide by r1_c instead of r1_b (1 where c is not anti-aligned in x)
+        else: den = r1y[:, None]
+        with np.errstate(divide='ignore', invalid='ignore'): val = r2sel / den
+        q = np.arange(n)[:, None]; Ry = np.zeros((n, NB + 1), cdt); Ry[q, np.where(bsel >= 0, bsel, NB)] = np.where(bsel >= 0, val, 0.0); Ry = Ry[:, :NB]
+        with np.errstate(divide='ignore'): ly = lx[wi] + np.log(r1y)
+        if self.audit > 0 and n: ly, Ry = self._audit(B, Y, wi, r1y, ly, Ry)
+        self.sec_two += time.time() - t0; self.n_two_walkers += B
+        return np.concatenate([lx, ly]), np.concatenate([Rx, Ry])
+
+    def _audit(self, B, Y, wi, r1y, ly, Ry):
+        """guard of the two-swap path.  r2 of DISJOINT pairs loses digits on ill-conditioned x (pool_x/prod out_40, 300 walkers: one walker misses by 2e-6, 2% of the walkers by > 1e-10, k = 0 and k = 1 entries stay <= 1e-8).
+        The `audit` endpoints with the largest |r1_b| of every walker are re-evaluated on the ONE-swap lemma (self._lem, the default path's own call) and their derived rows compared:
+        err = max_c |R_derived - R_exact| / max_c |R_exact|.  A walker with err > audit_tol at any audited endpoint is redone entirely on the one-swap path (all its endpoints).  audit = 0: no guard."""
+        n = len(wi); o = np.lexsort((-np.abs(r1y), wi)); ws = wi[o]; first = np.r_[0, np.nonzero(np.diff(ws))[0] + 1]; cnt = np.diff(np.r_[first, n])
+        rk = np.arange(n) - np.repeat(first, cnt); pick = o[rk < self.audit]
+        def ev(Yr):                                                                          # padded to whole chunks: one compiled shape (mode K does not pad small calls itself)
+            m = len(Yr); pad = (-m) % self.chunk; Yp = np.concatenate([Yr, np.repeat(Yr[:1], pad, 0)]) if pad else Yr
+            L_, R_, _ = self._chunks(Yp, self._lem, 3); return L_[:m], R_[:m]
+        Lx, Rex = ev(Y[pick]); self.n_audit_evals += len(pick)
+        err = np.max(np.abs(Ry[pick] - Rex), 1) / np.maximum(np.max(np.abs(Rex), 1), 1e-300); wbad = np.zeros(B); np.maximum.at(wbad, wi[pick], err)
+        self.max_audit_err = max(self.max_audit_err, float(wbad.max())); bad = wbad > self.audit_tol; self.n_fallback_walkers += int(bad.sum())
+        rows = np.nonzero(bad[wi])[0]
+        if len(rows):
+            Lf, Rf = ev(Y[rows]); self.n_fallback_evals += len(rows); Ry = Ry.copy(); ly = ly.copy(); Ry[rows] = Rf; ly[rows] = Lf
+        return ly, Ry
+
     def stats(self):
-        return dict(n_rows=self.n_rows, n_eval=self.n_eval, n_calls=self.n_calls, mode=self.mode, noise=self.noise, min_abs_u=float(self.min_abs_u), s1_net_sec=float(self.s1_time), max_abs_r=float(self.max_abs_r))
+        return dict(n_rows=self.n_rows, n_eval=self.n_eval, n_calls=self.n_calls, mode=self.mode, noise=self.noise, min_abs_u=float(self.min_abs_u), s1_net_sec=float(self.s1_time), max_abs_r=float(self.max_abs_r),
+                    ratios=self.ratios, eval_path=self.eval_path or PL.DEFAULT_PATH, n_two_walkers=int(self.n_two_walkers), sec_two=float(self.sec_two),
+                    audit=self.audit, audit_tol=self.audit_tol, n_audit_evals=int(self.n_audit_evals), n_fallback_walkers=int(self.n_fallback_walkers), n_fallback_evals=int(self.n_fallback_evals), max_audit_err=float(self.max_audit_err))

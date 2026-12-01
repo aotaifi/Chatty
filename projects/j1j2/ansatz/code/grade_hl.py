@@ -83,14 +83,14 @@ class GFMCRec(GFMC):
 
 class P1GuideRec(G2.P1Guide):
     """P1Guide + last_lb = 2 Re ln B(x) for the rows of the last rows() call (the GFMC refresh set); amp() output is only stashed."""
-    def amp(self, Z):
-        l, E = super().amp(Z); self._lx = l; return l, E
+    def amp(self, Z, pre=None):
+        l, E = super().amp(Z, pre); self._lx = l; return l, E
 
     def rows(self, X):
         out = super().rows(X); self.last_lb = 2.0 * np.real(self._lx[:X.shape[0]]); return out
 
 
-def build_guide(net, wchunk, dtype='f64', mode='K', noise=0.0, broken=None, theta=None, s1=None):
+def build_guide(net, wchunk, dtype='f64', mode='K', noise=0.0, broken=None, theta=None, s1=None, ratios='oneswap', eval_path=None, tswc=32, audit=2, audit_tol=1e-11):
     assert net in ('B0', 'B1'); assert mode == 'K' or net == 'B0', 'modes P0/E1/E1n/S1 freeze the sign of B_0 = rb8_prod = sgn(M1): net B0 only'
     assert mode != 'S1' or (theta is not None or s1 is not None), 'mode S1 needs --theta (the S1 fit theta_last.npy)'
     import grade_bare as GB
@@ -99,11 +99,11 @@ def build_guide(net, wchunk, dtype='f64', mode='K', noise=0.0, broken=None, thet
     else:
         p0 = GB.theta_to_pp2(); pj, psha = GB.THETA_TAIL, GB.THETA_TAIL_SHA         # asserts the sha cbeecc75
     al, E, w = G8.m1_consts()
-    inf = dict(net=net, mode=mode, noise=noise, params=pj, params_sha256=psha, alpha=al, E=E, w=[w.real, w.imag], consts=G8.M1CONSTS, consts_sha256=sha(G8.M1CONSTS))
+    inf = dict(net=net, mode=mode, noise=noise, ratios=ratios, eval_path=eval_path, tswc=tswc, audit=audit, audit_tol=audit_tol, params=pj, params_sha256=psha, alpha=al, E=E, w=[w.real, w.imag], consts=G8.M1CONSTS, consts_sha256=sha(G8.M1CONSTS))
     if mode in G2.EB_MODES: inf.update(ej_c=G2.EB_MODES[mode], ej_f0=G2.EJ_F0, ej_EP=G2.EJ_EP)
     if mode in G2.EJ_MODES: inf.update(ej_c=G2.EJ_MODES[mode], ej_f0=G2.EJ_F0, ej_EP=G2.EJ_EP)
     if mode == 'S1' and theta is not None: inf.update(theta=theta, theta_sha256=sha(theta), theta_md5=hashlib.md5(open(theta, 'rb').read()).hexdigest())
-    return P1GuideRec(p0, al, E, w, chunk=wchunk, dtype=dtype, mode=mode, noise=noise, broken=broken, s1_theta=theta, s1=s1, s1_consts=G8.M1CONSTS if mode == 'S1' else None), inf
+    return P1GuideRec(p0, al, E, w, chunk=wchunk, dtype=dtype, mode=mode, noise=noise, broken=broken, s1_theta=theta, s1=s1, s1_consts=G8.M1CONSTS if mode == 'S1' else None, ratios=ratios, eval_path=eval_path, tswc=tswc, audit=audit, audit_tol=audit_tol), inf
 
 
 def parse(argv=None):
@@ -112,6 +112,9 @@ def parse(argv=None):
     ap.add_argument('--blocks', type=int, default=100); ap.add_argument('--burn', type=int, default=0); ap.add_argument('--seed', type=int, default=1); ap.add_argument('--X0', required=True)
     ap.add_argument('--maxsec', type=float, default=1e18); ap.add_argument('--wchunk', type=int, default=128)
     ap.add_argument('--mode', default='K', choices=['K', 'P0', 'E1', 'E1n', 'S1'] + list(G2.EJ_MODES) + list(G2.EB_MODES)); ap.add_argument('--noise', type=float, default=0.0)
+    ap.add_argument('--ratios', default='oneswap', choices=['oneswap', 'twoswap'], help="endpoint amplitudes: 'oneswap' (default, 1 + n_anti lemma evaluations per walker) or 'twoswap' (one two-swap lemma pass at x; modes K/E1/E1n/S1; P0 unaffected)")
+    ap.add_argument('--eval_path', default=None, choices=[None, 'old', 'pack', 'dedup'], help='--ratios twoswap: pp2_lemma evaluation path (default pp2_lemma.DEFAULT_PATH)'); ap.add_argument('--tswc', type=int, default=32, help='--ratios twoswap: walkers per two-swap lemma chunk')
+    ap.add_argument('--audit', type=int, default=2, help='--ratios twoswap: endpoints per walker re-evaluated on the one-swap lemma as a guard (0 = off)'); ap.add_argument('--audit_tol', type=float, default=1e-11, help='walker redone on the one-swap path if an audited endpoint row misses by more than this (relative)')
     ap.add_argument('--theta', default=None, help='mode S1: theta_last.npy of the S1 fit (s1_8x8_lib.S1Copy)')
     return ap.parse_args(argv)
 
@@ -123,7 +126,7 @@ def main(argv=None):
         line = f'{time.strftime("%Y-%m-%dT%H:%M:%S")} PROGRESS {msg}'; print(line, flush=True); open(prog, 'a').write(line + '\n')
     import jax
     if 'cuda' not in str(jax.devices()[0]).lower() and not os.environ.get('G8_ALLOW_CPU'): sys.exit('grade_bare: no CUDA device (%s); set G8_ALLOW_CPU=1 for CPU' % jax.devices()[0])
-    G8.patch_timers(); g, info = build_guide(a.net, a.wchunk, mode=a.mode, noise=a.noise, theta=a.theta)
+    G8.patch_timers(); g, info = build_guide(a.net, a.wchunk, mode=a.mode, noise=a.noise, theta=a.theta, ratios=a.ratios, eval_path=a.eval_path, tswc=a.tswc, audit=a.audit, audit_tol=a.audit_tol)
     info.update(sys=8, arm='p1_guide_' + a.net + ('' if a.mode == 'K' else '_' + a.mode), p=1, M=a.M, dtau=a.dtau, seed=a.seed, wchunk=a.wchunk, burn=a.burn, MED=MED, X0=a.X0, X0_sha256=sha(a.X0),
                 label='HEADLINE (PLAN_pfaffian.md): B_k + p=1, M1 alpha/E/w', device=str(jax.devices()[0]), jax=jax.__version__,
                 code_sha256={f: sha(os.path.join(HERE, f)) for f in ('grade_hl.py', 'grade_bare.py', 'gfmc_b2.py', 'gfmc_aug8.py', 'gfmc_aug.py', 'pp2_lemma.py') + (('s1_8x8_lib.py', 's1_weights.py') if a.mode == 'S1' else ())},

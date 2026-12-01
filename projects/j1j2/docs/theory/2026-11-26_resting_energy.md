@@ -683,3 +683,57 @@ My prediction sum_wrong phi_x^2 W_x: measured / predicted = 0.184 / 0.189 / 0.19
 Failing term: 'a wrongly signed row is deleted'. It is not deleted; it is cut from its KEPT neighbours only, and W_x (140-260 on these rows) is the wrong energy scale: the resolvent at x is not local.
 Empirical law (amp lead), fits all six: loss ~ kappa x 4 sum |H_xy| phi_wrong-end^2 over bonds the target keeps and that have exactly one wrongly signed end, with kappa = measured / P_born = 0.772 / 0.792 / 0.785 / 0.792 / 0.644 / 0.562. Measured losses 0.474, 0.772, 0.883, 0.938, 1.494, 2.915 (1e-6/site). Status: EMPIRICAL, range 0.56-0.79, no derivation of kappa.
 So the cost of a wrong sign is the wrong configuration's own weight (amplitude squared) times its coupling to the neighbours it should have kept. Quadratic in its amplitude. My two statements of today on this weight (linear in amplitude; phi^2 W) are both withdrawn.
+
+## WHICH STEP SIZE DOES THE SIGNED LANCZOS STEP WANT UNDER FIXED NODE? PAPER STEP (FN-lead, 2026-12-02)
+
+Asked by the PI ("where is the paper check, not just scan alpha"). No run on alpha until this block is reviewed. [pull] logged: the amp lead
+proposed a scan and I agreed to it before this existed.
+
+Derivation.
+1. [exact] u(x) psi(x) = psi + alpha (H - E) psi = |alpha| [(Lambda - H) psi](x), Lambda = E + tau, tau = 1/|alpha| (alpha < 0).
+   One signed Lanczos step is one power-method step with shift Lambda. Row x flips iff E_L(x) - E > tau.
+2. [exact] In the eigenbasis psi = sum c_n phi_n: the step multiplies c_n by (tau - e_n), e_n = E_n - E. Components with e_n < tau are damped
+   relative to the ground state, e_n = tau is removed, e_n > 2 tau + (E - E_0) is AMPLIFIED with reversed sign. So tau is a filter edge:
+   smaller tau (larger |alpha|) cleans low excitations and pumps high ones.
+3. [exact] Variational optimum: the 2x2 problem in span{psi, (H-E)psi}; for small variance tau_var -> m3/m2 = the (e_n^2 c_n^2)-weighted mean
+   excitation energy. It balances magnitude and sign errors by their energy cost.
+4. [exact] The neighbour-sum rule R1 is the same family with a row shift: u_x = 1 - (E_L(x) - E)/(H_xx - E) = (K_x - V_x)/(H_xx - E),
+   one Jacobi step, psi' = -D^{-1} H_off psi, D = H_xx - E. "Which alpha" is "which shift tau(x)": constant (Lanczos) or H_xx - E (R1), or
+   c (H_xx - E).
+5. [exact] E_FN[g] depends on g only through sgn g and the ratios g(y)/g(x) on violating bonds (the sign-flip potential). So alpha enters
+   E_FN through (i) the flip set {E_L - E > tau}, (ii) the magnitude |u| only on and next to violating bonds, and (iii) a guide zero at
+   u = 0. Nothing ties tau_FN to tau_var. [conj] tau_FN <= tau_var when the trial's error is a sign error on rows of good amplitude (more
+   flips are right), tau_FN = tau_var or flips harmful when the error is in the amplitude (rows with high E_L are bad amplitudes, not bad signs).
+
+Known case and broken version: 4x4 periodic J1-J2, J2 = 0.5, Sz = 0 (12870 states), exact FN energies
+(docs/theory/checks/2026-12-02_alpha_fn_toy.py). Identity 4 holds to 7e-14 .. 1e-11; alpha -> 0 returns the trial's own E_FN (broken version
+of "the step does something"); E_0 <= E_FN <= E_var on every line. Energies above E_0, per site:
+  trial                                   E_FN(trial)  alpha_FN/alpha_var   E_FN at 1.0   at alpha_FN   at 2.0    wrong-sign weight 0 -> 1.0 -> 1.5
+  A  Marshall sign x exact amplitude      7.28e-3      ~1.25                1.560e-3      1.289e-3      2.45e-3   1.27e-2 -> 1.6e-3 -> 3.7e-4
+  B  exact sign x noisy amplitude         4.43e-3      1.0                  1.213e-3      1.213e-3      4.82e-3   0 -> 7.8e-5 -> 2.2e-4 (flips WRONG)
+  C  exact + 0.15 x seven low excited     3.31e-3      1.0 (sharp)          6.3e-6        6.3e-6        2.39e-3   6.9e-3 -> 7.8e-7 -> 1.7e-4
+  tau_var: A 5.87 (m3/m2 5.72), B 7.64 (7.21), C 0.83 (0.76); H_xx - E spans 4-12.
+  Row shift c (H_xx - E): A best at c = 0.5 (1.95e-3; R1 c = 1 gives 2.00e-3, worse than Lanczos 1.56e-3); B best c = 1-2 (1.37-1.39e-3);
+  C best c = 0.25 (6.9e-4, far worse than Lanczos 6e-6). No single c serves all three.
+  Kink vs flip at alpha_var (E_FN above E_0): A: old sign |u| 3.74e-3, new sign |u| 1.56e-3, new sign with the trial's own amplitude 1.27e-3
+  (the flip carries it; |u| hurts a good amplitude). B: old sign |u| 1.153e-3 is BELOW new sign |u| 1.213e-3 (the flips cost 6e-5).
+  C: old sign |u| 3.89e-3 vs new sign 6e-6.
+
+Reading [toy, three trials, 4x4; not a statement about 6x6 or 8x8].
+- E_FN(alpha) is a smooth single-minimum curve; alpha_FN sits in [1, 1.25] alpha_var in all three; 2 alpha_var is worse than alpha_var in
+  all three (by 1.6x to 380x of the residual). The amp lead's [conj 55%] "falls to 1.5-2 alpha*" has no support here.
+- The shift moves beyond alpha_var only in A, the pure sign-error case, and gains 17% of the residual there. So alpha_FN/alpha_var is a
+  DIAGNOSTIC of which kind of error the trial has, not a free knob.
+- The sign of (new-sign |u|) minus (old-sign |u|) tells the same thing: negative when the flips are right (A, C), positive when the trial's
+  sign was already right (B). At 8x8 it is negative, K - E1 = -9.1(9)e-5 (S159, tail-affected): [conj 60%] the 8x8 flips are net right,
+  to be settled by KINK vs FLIP with the wall filled.
+- S155 (6x6, full round with f_J: E_FN falls to 2 alpha*) is not contradicted: there f_J rebuilds the magnitude, so alpha acts through the
+  flip set alone, and in A the wrong-sign weight keeps falling to 1.5-2 alpha_var. [conj 55%] the sign wants a smaller shift than the
+  magnitude does; sign and magnitude should take their shifts separately (toy part 2 pending).
+
+Not covered: the size dependence (tau is a total-energy shift; whether tau_FN/tau_var is size independent); trained trials (the three toys
+are synthetic); complex guides; statistical cost (smaller tau puts more rows near u = 0).
+Next rung (existing 6x6 exact tables, inside the registered KINK vs FLIP job, no new 8x8 run): E_FN[s_alpha |u_alpha| B_0] at alpha = 1,
+1.25, 1.5 alpha*. Pass (alpha is a real lever): minimum at >= 1.25 alpha* with a gain >= 15% of (b)'s residual. Kill: minimum at alpha*
+within 5%. Prediction: minimum at 1.0-1.25 alpha*, gain < 15% (65%).
+Status: NOT DONE: review of this block by a worker without the conclusion; toy part 2 (sign-only scan).

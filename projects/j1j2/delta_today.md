@@ -4036,3 +4036,5 @@
 - 2026-12-02 FN-lead: equal-cost table read (audit 'Equal cost', bc5a256); consequence written into THE GOAL: bad starts show convergence, the equal-cost claim needs a start at training step >= 1000 and a stored round keeping >= ~30% of the exact round (derived, unvalidated).
 - 2026-12-02 FN-lead: cost-scaling argument on paper (docs/theory/2026-12-02_cost_scaling_argument.md, NOT DONE), one paragraph added to THE GOAL. Worker reading Wang-He-Lu 2502.01264 (question only, no view given).
 - 2026-12-02 FN-lead: worker read Wang-He-Lu 2502.01264 in full: no iterated loop was run, one Lanczos pass from Marshall, fit-limited (sign accuracy 89% at L=10). My 'published warning' corrected in the cost-scaling note. Step back (PI asked): continue, reordered; three lines in PLAN.
+2026-12-02 17:46 VERDICT job 18401693: FAILED | shrinkable: 1 code files to move to git (RETENTION.md) [/scratch/a/A.Otaifi/j1j2_runs/consol_6x6/marshall_loop/ANALYSIS.md]
+- 2026-12-02 FN-lead: break-even corrected by amp lead (required kept share 119/61/55/28/26% from steps 200/300/500-750/1000/1500); THE GOAL updated. Deciding unknown unchanged: the share an 8x8 stored round keeps.

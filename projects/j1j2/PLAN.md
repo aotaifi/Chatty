@@ -864,6 +864,11 @@ Passed over: more truncation rules (same cancelling sum); larger copy network (w
 
 Angle (PI 2026-12-01): results audit, 'what can we report', plan file PLAN_results.md, session local_6d054a5e; report docs/reports/2026-12-01_what_we_can_report.md; done = PI has a three-line verdict with every number sourced.
 
+Step back 2026-12-02 (countable: second failed 8x8 sign test through a |u| guide, K vs E1 and K vs F; S159, S162):
+1. Verdict: switch. No more 8x8 comparisons through guides that carry |u| across its zero until the baseline K is quotable.
+2. Thought: the spikes are the fixed-node Hamiltonian itself (sign-flip potential ~ 1/|u| on bulk rows at 8x8, where u crosses zero on ~9% of configurations; at 6x6 |u| is within 0.3% of 1), so the pass line of the PI task rests on a baseline known only to ~2e-5 (three K values: -0.498946(5), -0.4989382(83), -0.4989552(36)).
+3. Cheapest next test: one tail-free arm, sgn(M1) sgn(u) |B_0| against the quotable P0 (inside the amp lead's ceiling); and on existing data the tail exponent of E_L for K, which fixes the run length a 5e-6 baseline needs.
+
 Step back 2026-12-01 (PI asked; FN-lead's view, opinion not result):
 1. Verdict: continue the two registered 8x8 tests unchanged; no new work.
 2. Thought: the gain from fixing signs is bounded by the weight on the wrong-sign configurations (6.6e-5 at 8x8 on this guide, S156), so the loop pays least on the best guide and most on a poor one; the exact first lap at baseline cost (no copy) is the strongest card and stands without the loop.

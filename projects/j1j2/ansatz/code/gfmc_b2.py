@@ -100,6 +100,8 @@ class P1Guide(GuideBase):
       'F'  : (2026-12-02, 8x8 K-vs-F pair) E1 with the amplitude kink removed: psi(z) = s(z) |B(z)| max(|u(z)|, delta),  u = 1 + alpha (E_L[g](z) - E),  s = sgn(M1), delta = ctor arg `delta` (default 0.1, CLI --delta).
              delta = 0 is E1 exactly; delta -> inf is P0 (the factor max(|u|, delta) is then the constant delta, which cancels in every ratio).  broken (TEST ONLY) 'sgn_u': psi -> sgn(u) psi (sgn(0) = +1), i.e. sgn(M1) sgn(u) |B| max(|u|, delta):
              at delta = 0 this is mode K when B_0 is real up to the M1 phase (K = Re[w B u] with complex E_L[B_0]).  stats(): n_x_rows, n_x_u_lt_delta = rows x with |u(x)| < delta.
+      'SN' : (2026-12-02, 8x8 sign test) the pure flip: psi(z) = s(z) sgn(u(z)) |B(z)|,  u = 1 + alpha (E_L[g](z) - E) (same u, alpha, E as K/E1/F), s = sgn(M1), sgn(0) = +1.  No |u| in the magnitude: the ratio is P0's |B(y)/B(x)| times s(x) s(y) sgn(u_y) sgn(u_x), so no 1/|u| tail.
+             Needs E_L[g] at x and at every one-swap endpoint (as E1/F; use ratios='twoswap').  u > 0 everywhere along a move => SN == P0.  broken (TEST ONLY) 'no_sgn_u': the sgn(u) factor dropped (== P0 exactly).  stats(): n_x_rows, n_x_u_neg = rows x with u(x) < 0.
       'E1n': E1 with the step input noisy: inside E_L only, |g(z_b)/g(z)| -> |r_b| exp(noise (eta(z_b) - eta(z))), i.e. sigma(z) = ln|B(z)| + noise eta(z); outer |B(x)| unchanged.
              eta(z) = eta_of_word(word(z)) deterministic N(0,1) (splitmix64 + Box-Muller, see eta_of_word), z_b = z with bond b swapped (word ^ (2^i + 2^j)).
       'S1' : the stored copy of E1 (s1_8x8_lib.S1Copy, ratnet class 'lse_lin'):  psi(z) = s(z) |B(z)| exp(r(z)),  s = sgn(M1) as P0/E1 (the same jitted parts(), sx),
@@ -125,7 +127,7 @@ class P1Guide(GuideBase):
     def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None, ej_c=None, ej_f0=EJ_F0, ej_EP=EJ_EP, ratios='oneswap', eval_path=None, tswc=32, audit=2, audit_tol=None, precision='f64', guard_sel='target', guard_x=True, guard_seed=0, delta=0.1):
         if mode in EJ_MODES: ej_c = EJ_MODES[mode]; mode = 'EJ'
         if mode in EB_MODES: ej_c = EB_MODES[mode]; mode = 'EB'
-        assert mode in ('K', 'P0', 'E1', 'E1n', 'S1', 'EJ', 'EB', 'F'), mode; assert delta >= 0, delta
+        assert mode in ('K', 'P0', 'E1', 'E1n', 'S1', 'EJ', 'EB', 'F', 'SN'), mode; assert delta >= 0, delta
         assert (mode in ('EJ', 'EB')) == (ej_c is not None), 'mode EJ/EB needs ej_c'
         assert ratios in ('oneswap', 'twoswap'), ratios
         assert precision in ('f64', 'f32'), precision; assert guard_sel in ('target', 'maxr1', 'random'), guard_sel
@@ -137,7 +139,7 @@ class P1Guide(GuideBase):
         self.ratios = ratios; self.broken = broken; self.eval_path = eval_path; self.tswc = int(tswc); self.dtype = dtype; self._dmax = 0; self.sec_two = 0.0; self.sec_tail = 0.0; self.n_two_walkers = 0
         self.audit = int(audit); self.audit_tol = float(audit_tol); self.n_audit_evals = 0; self.n_fallback_walkers = 0; self.n_fallback_evals = 0; self.max_audit_err = 0.0
         self.n_guarded = 0; self.n_fb_x = 0; self.n_fb_end = 0; self.sec_guard = 0.0; self.sec_fallback = 0.0; self.sec_f32 = 0.0; self.guard_log = []; self.keep_guard_log = False
-        self.mode = mode; self.delta = float(delta); self.n_x_rows = 0; self.n_x_u_lt_delta = 0; self.noise = float(noise); self.s1 = None; self.s1_time = 0.0; self.max_abs_r = 0.0
+        self.mode = mode; self.delta = float(delta); self.n_x_rows = 0; self.n_x_u_lt_delta = 0; self.n_x_u_neg = 0; self.noise = float(noise); self.s1 = None; self.s1_time = 0.0; self.max_abs_r = 0.0
         if mode == 'S1':
             import s1_8x8_lib as S1L
             self.s1 = s1 if s1 is not None else S1L.S1Copy(s1_theta, params=params, **({} if s1_consts is None else dict(consts=s1_consts)))
@@ -283,6 +285,10 @@ class P1Guide(GuideBase):
             u = 1.0 + self.alpha * (E - self.E); sg = self._s.copy()
             if self.broken == 'sgn_u': sg = sg * np.where(u >= 0, 1.0, -1.0)
             return dict(lnB=l, EL=E, sign=sg, logabs=l.real + np.log(np.maximum(np.abs(u), self.delta)))
+        if self.mode == 'SN':
+            u = 1.0 + self.alpha * (E - self.E); sg = self._s.copy()
+            if self.broken != 'no_sgn_u': sg = sg * np.where(u >= 0, 1.0, -1.0)
+            return dict(lnB=l, EL=E, sign=sg, logabs=l.real.copy())
         la = l.real + (np.log(np.abs(1.0 + self.alpha * (E - self.E))) if self.mode != 'P0' else 0.0)
         return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=la)
 
@@ -315,6 +321,11 @@ class P1Guide(GuideBase):
             self.min_abs_u = min(self.min_abs_u, float(np.abs(ux).min()), float(np.abs(uy).min()) if len(uy) else np.inf); self.n_x_rows += B; self.n_x_u_lt_delta += int(np.sum(np.abs(ux) < self.delta))
             rr = sg[B:] * sg[:B][wi] * np.exp(ly.real - lx.real[wi]) * fy / fx[wi]
             if self.broken == 'sgn_u': rr = rr * np.where(uy >= 0, 1.0, -1.0) * np.where(ux >= 0, 1.0, -1.0)[wi]
+        elif self.mode == 'SN':
+            sg = self._s; ux = 1.0 + self.alpha * (Ex - self.E); uy = 1.0 + self.alpha * (Ey - self.E)
+            self.min_abs_u = min(self.min_abs_u, float(np.abs(ux).min()), float(np.abs(uy).min()) if len(uy) else np.inf); self.n_x_rows += B; self.n_x_u_neg += int(np.sum(ux < 0))
+            rr = sg[B:] * sg[:B][wi] * np.exp(ly.real - lx.real[wi])
+            if self.broken != 'no_sgn_u': rr = rr * np.where(uy >= 0, 1.0, -1.0) * np.where(ux >= 0, 1.0, -1.0)[wi]
         elif self.mode == 'EJ':
             sg = self._s; rr = sg[B:] * sg[:B][wi] * np.exp(ly.real - lx.real[wi] + Ey - Ex[wi])
         else:
@@ -415,7 +426,7 @@ class P1Guide(GuideBase):
         return lx, Rx, ly, Ry
 
     def stats(self):
-        return dict(delta=self.delta, n_x_rows=int(self.n_x_rows), n_x_u_lt_delta=int(self.n_x_u_lt_delta), n_rows=self.n_rows, n_eval=self.n_eval, n_calls=self.n_calls, mode=self.mode, noise=self.noise, min_abs_u=float(self.min_abs_u), s1_net_sec=float(self.s1_time), max_abs_r=float(self.max_abs_r),
+        return dict(delta=self.delta, n_x_rows=int(self.n_x_rows), n_x_u_lt_delta=int(self.n_x_u_lt_delta), n_x_u_neg=int(self.n_x_u_neg), n_rows=self.n_rows, n_eval=self.n_eval, n_calls=self.n_calls, mode=self.mode, noise=self.noise, min_abs_u=float(self.min_abs_u), s1_net_sec=float(self.s1_time), max_abs_r=float(self.max_abs_r),
                     ratios=self.ratios, eval_path=self.eval_path or PL.DEFAULT_PATH, n_two_walkers=int(self.n_two_walkers), sec_two=float(self.sec_two),
                     audit=self.audit, audit_tol=self.audit_tol, n_audit_evals=int(self.n_audit_evals), n_fallback_walkers=int(self.n_fallback_walkers), n_fallback_evals=int(self.n_fallback_evals), max_audit_err=float(self.max_audit_err),
                     precision=self.precision, guard_sel=self.guard_sel, guard_x=self.guard_x, n_guarded=int(self.n_guarded), n_fb_x=int(self.n_fb_x), n_fb_end=int(self.n_fb_end), sec_guard=float(self.sec_guard), sec_fallback=float(self.sec_fallback), sec_f32=float(self.sec_f32))

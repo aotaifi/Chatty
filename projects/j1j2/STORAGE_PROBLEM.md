@@ -3614,3 +3614,17 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
       Consequence for G1: "below P0 within 3 rounds" cannot pass from the A50 state, since the map halves the gap per round.
         - Round gains after round 3 are <= 2e-5 and need grades at sigma <= 5e-6, about 3 H100-h each (K-run rate).
         - A fair line is the per-round contraction against the exact map's factor, not crossing P0.
+      Wrong-sign weight per round (A^2-weighted, 1 - agreement with sgn(psi0)) next to N (1e-6 rel), A1 |chi|:
+        k:  0       1       2       3       4       5       6
+        w:  1.87e-2 7.95e-3 4.45e-3 2.31e-3 1.24e-3 6.45e-4 2.74e-4
+        N:  4643    2697    1721    942     491     264     124
+        N/w (1e5): 2.5  3.4  3.9  4.1  4.0  4.1  4.5. N is about linear in w (cf. cycle1 'N_3 ~ 0.31 + 0.52 w', resting_energy (10)). w shrinks x1.8-2.4 per round.
+      Why A50 contracted faster in rounds 1-2 (x5.4, x6.2 vs x1.6-1.7 here). The rules differ in one term, the flip threshold.
+        Flip iff E_L > T, where T = E + 1/|alpha|.
+        - A50 (T-BAD FINAL): alpha -0.1754 and E -31.9151, both FIXED at M1's own values (the good state). T is anchored to the target.
+        - Here: E = E_var(psi_k) and alpha_k from the current, bad psi_k. T moves with the state.
+        At 6x6 the fixed-alpha arm (alpha = ASTAR, E current) diverges, so "fixed alpha" alone is not what makes A50 fast. The anchoring of E is untested at 6x6.
+        Two other differences cannot be separated on paper:
+        - A50's labels pass through a D4-averaged CNN fit, a smoothing of about 10% held-out disagreement.
+        - Its gap is measured to sgn(M1), which need not be the limit of its map.
+        Cheapest discriminator: the same 6x6 exact loop with A50's rule, T fixed at the target's E and alpha (S_R1|chi| values). Existing tables, about 15 GPU-min.

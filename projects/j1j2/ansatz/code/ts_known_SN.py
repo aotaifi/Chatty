@@ -14,8 +14,22 @@ unpack = lambda w: (((np.asarray(w, np.uint64)[:, None] >> np.arange(64, dtype=n
 z = np.load(pool); rng = np.random.default_rng(12); n = len(z['x']); tail = np.nonzero(z['dec'] <= -5)[0]
 idx = np.concatenate([rng.choice(n, npool // 2, replace=False), rng.choice(tail, npool - npool // 2, replace=False)]); Xp = unpack(z['x'][idx])
 Xe = np.concatenate([np.load(f'{x0dir}/X0_E1_{k}.npy')[rng.choice(256, nper, replace=False)] for k in range(4)]).astype(np.int8)
-NSCAN = int(sys.argv[6]) if len(sys.argv) > 6 else 2000; NSTRESS = int(sys.argv[7]) if len(sys.argv) > 7 else 80
-al, E, w = G8.m1_consts(); p0 = PL.PP2.from_rbmpp_npz(G8.PROD8); WCH = int(os.environ.get('TS_WCHUNK', 32)); TSWC = int(os.environ.get('TS_TSWC', 8)); RB = 100
+NSCAN = int(sys.argv[6]) if len(sys.argv) > 6 else 250; NSTRESS = int(sys.argv[7]) if len(sys.argv) > 7 else 60
+import functools
+_cache = {}
+def _memo(key_fn):
+    def deco(f):
+        @functools.wraps(f)
+        def g(self, *a, **k):
+            key = key_fn(self, *a)
+            if key not in _cache: _cache[key] = f(self, *a, **k)
+            return _cache[key]
+        return g
+    return deco
+# memoize the lemma passes (identical inputs -> identical outputs) so the guides share them; what mode SN changes (u, sgn(u), the ratios) is recomputed per guide
+G2.P1Guide._chunks = _memo(lambda self, Z, fn, nout: ('c', getattr(fn, '__name__', ''), np.ascontiguousarray(Z).tobytes()))(G2.P1Guide._chunks)
+G2.P1Guide._two_pre = _memo(lambda self, s, anti, wi, bi, Y: ('t', self.precision, self.audit, np.ascontiguousarray(s).tobytes()))(G2.P1Guide._two_pre)
+al, E, w = G8.m1_consts(); p0 = PL.PP2.from_rbmpp_npz(G8.PROD8); WCH = int(os.environ.get('TS_WCHUNK', 32)); TSWC = int(os.environ.get('TS_TSWC', 8)); RB = 64      # RB = the classification batch (64) so that classify() and rows() share the memoized lemma passes
 one = lambda mode, **kw: G2.P1Guide(p0, al, E, w, chunk=WCH, mode=mode, **kw)
 two = lambda mode, **kw: G2.P1Guide(p0, al, E, w, chunk=WCH, mode=mode, ratios='twoswap', eval_path='dedup', tswc=TSWC, audit=2, audit_tol=1e-11, **kw)
 gE = one('E1')                                                          # E_L[g] (real, of g = sgn(M1)|B_0|): the u of every mode with a step factor

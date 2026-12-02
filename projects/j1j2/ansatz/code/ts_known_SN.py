@@ -76,9 +76,11 @@ def cmp(a, b):
     (r1, d1), (r2, d2) = a[:2], b[:2]
     return dict(n=len(r1), max_rate=float(np.max(np.abs(r1 - r2))), max_rate_rel=float(np.max(np.abs(r1 - r2)) / np.max(np.abs(r2))), max_dFN=float(np.max(np.abs(d1 - d2))), max_dFN_rel=float(np.max(np.abs(d1 - d2)) / np.max(np.abs(d2))), n_rate_sign_diff=int(np.sum(np.sign(r1) != np.sign(r2))))
 def rcmp(a, b, m=None):
-    """elementwise ratios (a[2], b[2]) on mask m: max relative difference and sign differences"""
+    """elementwise ratios (a[2], b[2]) on mask m: max relative difference per element (max_ratio_rel: dominated by tiny-|ratio| elements where the lemma's cancellation shows) and relative to the largest |ratio| of the same configuration
+    (max_ratio_relcfg: the scale on which a ratio enters the rate and d_FN), and sign differences"""
     x, y = a[2], b[2]; m = np.ones(len(x), bool) if m is None else m
-    return dict(n=int(m.sum()), max_ratio_rel=float(np.max(np.abs(x[m] - y[m]) / np.abs(y[m]))), n_ratio_sign_diff=int(np.sum(np.sign(x[m]) != np.sign(y[m]))))
+    cmax = np.zeros(len(X)); np.maximum.at(cmax, W, np.abs(y))
+    return dict(n=int(m.sum()), max_ratio_rel=float(np.max(np.abs(x[m] - y[m]) / np.abs(y[m]))), max_ratio_relcfg=float(np.max(np.abs(x[m] - y[m]) / cmax[W][m])), n_ratio_sign_diff=int(np.sum(np.sign(x[m]) != np.sign(y[m]))))
 def rowdiff(a, b):
     (r1, d1), (r2, d2) = a[:2], b[:2]; m = np.maximum(np.max(np.abs(r2), 1), 1e-300)
     return np.maximum(np.max(np.abs(r1 - r2), 1) / m, np.abs(d1 - d2) / np.maximum(np.abs(d2), 1e-300))
@@ -94,7 +96,7 @@ sub = lambda r, m: (r[0][m], r[1][m])
 log('a_rows_oneswap_SN_vs_P0_POS', cmp(sub(rSN, pos), sub(rP0, pos)))
 log('a_ratios_oneswap_SN_vs_P0_bothpos', rcmp(rSN, rP0, MASK))
 log('b_rows_oneswap_SNbroken_vs_P0_ALL', cmp(rSb, rP0)); log('b_ratios_oneswap_SNbroken_vs_P0_ALL', rcmp(rSb, rP0))
-x = rSN[2] / rP0[2]; log('c_ratio_formula_oneswap', dict(n=len(x), max_dev_from_sgn_factor=float(np.max(np.abs(x - SGN))), n_flipped=int(np.sum(SGN < 0))))
+x = rSN[2] / rP0[2]; cm = np.zeros(len(X)); np.maximum.at(cm, W, np.abs(rP0[2])); log('c_ratio_formula_oneswap', dict(n=len(x), max_dev_from_sgn_factor=float(np.max(np.abs(x - SGN))), max_dev_relcfg=float(np.max(np.abs(rSN[2] - rP0[2] * SGN) / cm[W])), n_flipped=int(np.sum(SGN < 0))))
 dd = rowdiff(rSN, rP0); ddb = rowdiff(rSb, rP0)
 log('c_rows_oneswap_SN_vs_P0_NEG', dict(n=int(neg.sum()), min_config_rowdiff=float(dd[neg].min()), n_configs_equal_to_P0=int(np.sum(dd[neg] <= 1e-6)), max_rowdiff_POS=float(dd[pos].max()) if pos.any() else None))
 log('c_rows_oneswap_SNbroken_vs_P0_NEG_MUST_BE_EQUAL', dict(n=int(neg.sum()), min_config_rowdiff=float(ddb[neg].min()), max_config_rowdiff=float(ddb[neg].max()), n_configs_equal_to_P0=int(np.sum(ddb[neg] <= 1e-6))))

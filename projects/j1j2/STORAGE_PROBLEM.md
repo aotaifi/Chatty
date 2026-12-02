@@ -3572,3 +3572,4 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
       M1 p=1       -0.498946(5)    1860                   gfmc6_run.py (old)      /scratch/a/A.Otaifi/gfmc_m13b/prod/rb8/p1_s{1,2}
     None is 'the baseline' until a 1500-block K run.
     Sizing of the sign test: P0 out_r2 has block sd 2.9-3.8e-4 and tau 0.6-0.9 (lead, after 30 burn). For sigma 7e-6 per arm that is ~3300 blocks = ~6.3 H100-h per arm.
+  K CODE CROSS-CHECK (FN-lead's reading, numbers re-checked by the lead): with K fresh at its tau-formula error 7.3e-6, the three codes agree at 1e-5. fresh - gfmc6 = -9.2(8.8)e-6 (1.0 sigma); stage-1 - gfmc6 = +7.8(9.7)e-6 (0.8 sigma); fresh - stage-1 = -1.7(1.1)e-5 (1.5 sigma). With a ~ 2 the variance is at best marginal, so K is to be quoted with its 95% upper error, and said so.

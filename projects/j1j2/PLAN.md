@@ -866,7 +866,7 @@ Angle (PI 2026-12-01): results audit, 'what can we report', plan file PLAN_resul
 
 Step back 2026-12-02 (countable: second failed 8x8 sign test through a |u| guide, K vs E1 and K vs F; S159, S162):
 1. Verdict: switch. No more 8x8 comparisons through guides that carry |u| across its zero until the baseline K is quotable.
-2. Thought: the spikes are the fixed-node Hamiltonian itself (sign-flip potential ~ 1/|u| on bulk rows at 8x8, where u crosses zero on ~9% of configurations; at 6x6 |u| is within 0.3% of 1), so the pass line of the PI task rests on a baseline known only to ~2e-5 (three K values: -0.498946(5), -0.4989382(83), -0.4989552(36)).
+2. (Corrected 12-02 night: the tail index is ~2 for P0 as well, STORAGE 'TAIL EXPONENT AND K RUN LENGTH', 94c7a7f, so |u| is NOT the cause of the index; the baseline-uncertainty part stands.) Thought: the spikes are the fixed-node Hamiltonian itself (sign-flip potential ~ 1/|u| on bulk rows at 8x8, where u crosses zero on ~9% of configurations; at 6x6 |u| is within 0.3% of 1), so the pass line of the PI task rests on a baseline known only to ~2e-5 (three K values: -0.498946(5), -0.4989382(83), -0.4989552(36)).
 3. Cheapest next test: one tail-free arm, sgn(M1) sgn(u) |B_0| against the quotable P0 (inside the amp lead's ceiling); and on existing data the tail exponent of E_L for K, which fixes the run length a 5e-6 baseline needs.
 
 Step back 2026-12-01 (PI asked; FN-lead's view, opinion not result):

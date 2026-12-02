@@ -45,3 +45,12 @@ This is testable at ONE size, now, from a late training snapshot; it does not ne
 - Training flattening vs N: read from published curves (energy vs steps at 10x10, 16x16), not yet done.
 - Why a published stored Lanczos loop stopped high at 10x10 (Wang-He-Lu 2502.01264, -0.496102(7)): worker reading,
   results/literature/2026-12-02_wang_he_lu_2502.01264.md. PI's point: their loop does not correct signs each round.
+
+## Wang-He-Lu 2502.01264, read in full by a worker (results/literature/2026-12-02_wang_he_lu_2502.01264.md)
+CORRECTION (FN-lead): I called it "a similar stored loop that ended high at 10x10". Wrong. They never iterated
+(Sec. III.C: "Due to limited GPU computational resources, we have not done it yet"). It is ONE Lanczos pass from a
+Marshall-sign start: 10x10 J2=0.5 -0.495627(6) -> -0.496102(7), new sign and amplitude networks per Lanczos state, no
+fixed node. Their stated limit (Sec. IV): "the accuracy of the supervised learning limits the efficiency of convergence";
+sign accuracy 100% / 95% / 89% at L = 4 / 6 / 10 (Table I). So it is not evidence against an iterated loop. It IS
+evidence for leg L3 being the weak one: their copy degrades with size. Our one pass at 10x10 (T-BAD10) reached
+-0.496019(79), about the same place; our three stored rounds exist only at 8x8 (A50).

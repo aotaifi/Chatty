@@ -37,6 +37,11 @@ Not established: any gain from the sign step at 8x8 (R1 on gated rows vs sgn(M1)
 - Design, cost and dated timeline: amp lead, to FN-lead before any spend. FN-lead's odds of a pass: ~30%.
 
 ## Step back, latest (2026-12-02)
+Step back 2026-12-02 evening (PI asked, on the three-part goal + cost claim):
+1. Verdict: continue, reordered. G1-G3 from bad starts end at an energy (K) that 4 H100-h of training plus one exact step already reaches, so passing them shows the loop works, not that it is needed.
+2. Thought: the reportable core is where we already have the strong number and where the one published attempt stopped: iterated sign repair (A50, 1.058(18)e-3 over SR; Wang-He-Lu did one pass, never iterated, fit-limited). The claim against training lives only where training has flattened, and there the unknown is the size of an exact SECOND round at 8x8 (never measured; at 6x6 round gains fall 1e-5 -> 3e-6 -> 2e-6, O2b).
+3. Cheapest next test: none proposed before the 6x6 fixed-amplitude table lands; on paper next: bound the 8x8 second-round gain from the 6x6 ratio of round 2 to round 1.
+
 1. Verdict: switch. No more 8x8 comparisons through guides that carry |u| across its zero until the baseline K is quotable.
 2. (Corrected 12-02 night: the tail index is ~2 for P0 as well, STORAGE 'TAIL EXPONENT AND K RUN LENGTH', 94c7a7f, so |u| is NOT the cause of the index; the baseline-uncertainty part stands.) Thought: the spikes are the fixed-node Hamiltonian itself (sign-flip potential ~ 1/|u| on bulk rows at 8x8, where u crosses zero on ~9% of configurations; at 6x6 |u| is within 0.3% of 1), so the pass line of the PI task rests on a baseline known only to ~2e-5 (three K values: -0.498946(5), -0.4989382(83), -0.4989552(36)).
 3. Cheapest next test: one tail-free arm, sgn(M1) sgn(u) |B_0| against the quotable P0 (inside the amp lead's ceiling); and on existing data the tail exponent of E_L for K, which fixes the run length a 5e-6 baseline needs.

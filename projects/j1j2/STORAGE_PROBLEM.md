@@ -3628,3 +3628,20 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         - A50's labels pass through a D4-averaged CNN fit, a smoothing of about 10% held-out disagreement.
         - Its gap is measured to sgn(M1), which need not be the limit of its map.
         Cheapest discriminator: the same 6x6 exact loop with A50's rule, T fixed at the target's E and alpha (S_R1|chi| values). Existing tables, about 15 GPU-min.
+
+  ANCHORED THRESHOLD, EXACT 6x6: REGISTERED (12-02, before the run; FN-lead's design, verbatim below; run by the amp lead's worker)
+      FN-lead: "Mechanism: u psi = |alpha|(Lambda - H) psi with Lambda = E + tau. Anchoring puts Lambda at the target's E* + tau*, below the moving Lambda_k = E_k + tau_k of a bad state (E_k higher, tau_k ~ sqrt(m2) larger). A lower Lambda damps the low modes harder per step, ratio (Lambda - E_1)/(Lambda - E_0), at the price of sign-reversing and amplifying everything above 2 Lambda - E_0; with the amplitude fixed that amplification cannot accumulate.
+      Prediction [conj, 60%]: the anchored map shrinks the gap faster than the moving one in rounds 1-3, x2.5 to x4 per round, and then settles to the moving map's rate once E_k is near E* (the two thresholds coincide there). Wrong if: the anchored map flips too many rows from Marshall (weight above 2 Lambda - E_0 not small) and round 1 gets worse; then the term to fix is Lambda's schedule, an interpolation between the two."
+      Amp lead's note, from the existing table (marshall_loop/table.md, A1), total energies, 36 sites:
+        tau_k = 1/|alpha_k|: 6.59 (k=0), 11.9 (k=1), 13.6 (k=2), then 13.1-13.7. Target S_R1|chi|: tau* = 1/0.090051 = 11.1.
+        E_k - E*: 0.257 (k=0), 0.191 (k=1).
+        So Lambda_0 - Lambda* = 0.257 + 6.59 - 11.1 = -4.3: the moving threshold is LOWER at round 0, and anchoring RAISES it there.
+        From round 1 on, Lambda_k - Lambda* = +1.0 to +2.5: anchoring LOWERS it, as the mechanism assumes.
+        My prediction [conj, 55%]: anchored round 0 flips less and gains less than the moving map (x < 1.72). Rounds >= 2 shrink faster than the moving map, x2.2-3.
+      Arms (A = |chi| fixed, from Marshall, 6 rounds):
+        M  = moving map (done, S163).
+        AA = E and alpha anchored at S_R1|chi| (E* = E_var[S_R1|chi|], alpha* = -0.090051).
+        AE = E anchored, alpha_k variational per round.
+      Record per round: N, wrong-sign weight, flipped weight, Lambda_k of each map.
+      Gate: broken (no flip) flat; round 0 of every arm starts from the same Marshall N 4643.11.
+      G1's rule follows the faster map.

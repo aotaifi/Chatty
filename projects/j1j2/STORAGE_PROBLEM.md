@@ -3561,3 +3561,14 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
     K reproducibility: K fresh -0.4989552(36) vs stage-1 K -0.4989382(83), -1.7e-5 at 1.9 sigma (chain scatter, which understates with tails). Stage 1's "K has no tail" came from 65 blocks.
     The means and the K - F difference are in ANALYSIS_PAIR.md, labelled DIAGNOSTIC ONLY. They are not a result under the registered gate.
     NEXT (for FN-lead): a tail-free sign test needs a guide with no |u| at all. The 6x6 analogue exists: P0 = s_old|chi| 1.5749 vs F = s_new|chi| 0.9760 (S160 table), the pure flip at identical amplitude, 81% of the full step's gain there. 8x8 pair: s_new|B_0| (= sgn(M1) sgn(u) |B_0|) vs P0 = sgn(M1)|B_0|, both with ratios bounded as in P0. One new arm, ~1.75 H100-h, P0 fresh in the same array ~1.75 more.
+  TAIL EXPONENT AND K RUN LENGTH (12-02, worker; /scratch/a/A.Otaifi/j1j2_runs/tail_exponent/REPORT.md, hill_plot.png; tail_exponent.py 16dbaf9; existing blocks only). Lead spot-check: K fresh block sd 1.27-1.99e-4 per chain, simple Hill on el_max 1.5-2.0 (k 10-30).
+    Hill index on per-block maxima (the same index as the per-walker tail): K fresh a = 1.98 (1.72-2.36, N 564), stage-1 K 2.35 (1.67-3.29). Synthetic check: Pareto a = 2 / 3 recovered as 2.04 / 2.94; Gaussian walkers give 16.
+    CONTROLS FAIL THE |u| ATTRIBUTION: P0 2.37 (N 1860), B1 1.81, EJ4 2.02, EJ13 2.77. a ~ 2 is common to every guide with nodes, not specific to the |u| factor. FN-lead's V_sf ~ 1/|u| mechanism may add weight to the tail, but it does not set the index. [cond] The index comes from the near-node rows of B_0 itself.
+    K run length for 5e-6 per site: sd 1.39e-4 per block, tau 0.64 block, N = 2 tau sd^2/eps^2 = 991 blocks (1.9 H100-h). At a ~ 2 the error of the error does not shrink, so take the 95% upper sd: 1300-1400 blocks; budget 1500 blocks = 2.8 H100-h.
+    K fresh's tau-formula error is 7.3e-6, twice its quoted chain-scatter 3.6e-6.
+    THREE K BASELINES (same guide: params 0520c5be, alpha -0.17543187, E -31.9151358, M 256, dtau 0.1, p = 1; different code):
+      K fresh      -0.4989552(36)  564 post-burn blocks   two-swap f64            /scratch/a/A.Otaifi/j1j2_runs/r8x8_pair/out/K_*
+      stage-1 K    -0.4989382(83)  260                    one-swap                runs/j1j2/r8x8_stage1/K_theorie/out_r2
+      M1 p=1       -0.498946(5)    1860                   gfmc6_run.py (old)      /scratch/a/A.Otaifi/gfmc_m13b/prod/rb8/p1_s{1,2}
+    None is 'the baseline' until a 1500-block K run.
+    Sizing of the sign test: P0 out_r2 has block sd 2.9-3.8e-4 and tau 0.6-0.9 (lead, after 30 burn). For sigma 7e-6 per arm that is ~3300 blocks = ~6.3 H100-h per arm.

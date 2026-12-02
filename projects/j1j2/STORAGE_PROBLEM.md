@@ -3573,3 +3573,19 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
     None is 'the baseline' until a 1500-block K run.
     Sizing of the sign test: P0 out_r2 has block sd 2.9-3.8e-4 and tau 0.6-0.9 (lead, after 30 burn). For sigma 7e-6 per arm that is ~3300 blocks = ~6.3 H100-h per arm.
   K CODE CROSS-CHECK (FN-lead's reading, numbers re-checked by the lead): with K fresh at its tau-formula error 7.3e-6, the three codes agree at 1e-5. fresh - gfmc6 = -9.2(8.8)e-6 (1.0 sigma); stage-1 - gfmc6 = +7.8(9.7)e-6 (0.8 sigma); fresh - stage-1 = -1.7(1.1)e-5 (1.5 sigma). With a ~ 2 the variance is at best marginal, so K is to be quoted with its 95% upper error, and said so.
+
+  PI APPROVAL 2026-12-02 ~09:00 (PI, verbatim): "go ahead with the K run both asks area go". Both runs approved: (i) K baseline, (ii) sign test.
+  (i) K BASELINE 8x8 (registered by the amp lead before staging). Same guide and code as K fresh: mode K, B0 = rb8_prod, alpha -0.1754318715, E -31.915135844, M 256, dtau 0.1, two-swap f64, audit 2.
+      Paderborn express: 8 chains, one H100 each, fresh seeds 1401-1408, burn 20, ceiling 210 blocks per chain (1520 post-burn).
+      In-run stop: bar 5e-6 per site, floor 165 post-burn per chain (1320 total), every 5 blocks, confirm 2.
+      Cost: ~3.3 H100-h at the ceiling, of 12.3 left.
+      DONE-TEST: 95%-upper tail-aware error <= 5e-6 per site (tail_exponent.py), quotable.py series verdict, no chain tail beyond K fresh's 23 MAD.
+      Prediction (60%): E_K = -0.498950(5), between K fresh -0.4989552(36) and gfmc6 -0.498946(5); stage-1 -0.4989382(83) high by ~1.5 sigma.
+      NEXT: done-test passes -> this K is the baseline (replaces all three); fails -> report the error reached, no resubmission.
+  (ii) SIGN TEST 8x8 (KINK vs FLIP split at 8x8). Arms: SN = sgn(M1) sgn(u) |B_0| (new grader mode, ratios bounded as in P0) and P0 = sgn(M1)|B_0| fresh; 4 chains per arm.
+      Placement: theorie A40 or normal-QoS H100, whichever finishes first; not express.
+      Budget: <= 13 H100-h equivalent.
+      Measured quantity: flip share f = (E_SN - E_P0)/(E_K - E_P0), with E_K from (i). Target error on E_SN - E_P0: 7e-6 (gap K - P0 ~ -1.85e-4, so 4% in f).
+      Prediction (65%): f in [0.8, 1.1] (6x6: f = 1.000, S160; toy A 0.81).
+      KILL of "the flip is the whole Lanczos gain at 8x8": f < 0.5. Then the |u| amplitude carries the gain, and amplitude learning (lap 2) becomes the lever.
+      Code gate before production: SN = P0 exactly on configurations with u > 0 everywhere along the move; broken SN (sign dropped) = P0 exactly; independent guard <= 1e-10.

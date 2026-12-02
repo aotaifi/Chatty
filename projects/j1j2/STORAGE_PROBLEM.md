@@ -3598,3 +3598,19 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
       Prediction -0.498950(5): off by +9e-6 (1.4 sigma); the stage-1 K was right.
       THIS IS THE BASELINE: E_K = -0.4989409(41). The pass line for the loop is E <= E_K (1 + 1e-5), i.e. <= -0.4989359.
       Gap to P0 -0.498753(14): -1.88(1.5)e-4. This is the denominator of the 8x8 flip share.
+
+  MARSHALL LOOP, EXACT 6x6, AMPLITUDE FIXED (12-02, worker; cip 18403501; /scratch/a/A.Otaifi/j1j2_runs/consol_6x6/marshall_loop/table.md; marshall_loop6.py 77ddb9f).
+      Setup: s_{k+1} = s_k sgn(u), with alpha_k the exact 2x2 step per round. Gate: the control reproduces c6_kinkflip to 1.4e-10, and the broken map (no flip) stays flat to 4e-14.
+      A1, A = |chi|: N = 4643, 2697, 1721, 942, 491, 264, 124 (1e-6 rel) for k = 0..6. Reference S_R1|chi| = 1.42.
+        Contraction of the gap per round: x1.72, 1.57, 1.83, 1.92, 1.86, 2.13. Steady, about x1.9, with no floor in 6 rounds.
+      A2, A = |psi0|: about the same rate. The rate belongs to the sign map, not to the amplitude.
+      alpha fixed at ASTAR (the FN-optimal value) does not converge (floor about 3056, flips growing). The per-round variational alpha is needed.
+      My hypothesis "with |M1| fixed, the map's fixed point sits above sgn(M1)" is KILLED. The registered line (A1 within 10% of the gap by round 5) fired: 5.7% left.
+      Reading against A50 (8x8, stored) [derived, 60%]:
+        - A50's gap contraction was x5.4, 6.2, then x2.1. Round 3 already ran at the exact map's asymptotic rate.
+        - The map predicts round 4 = 4.5e-5/2 = 2.2e-5. Measured g_4 = -0.7(1.9)e-5, 1.5 sigma below: unresolved, not a stall.
+        - S131 (exact-gated labels beat the stored sign by 2.57(41)e-5) equals one more exact round (2.2e-5) within 0.8 sigma.
+        - So the records do not show sign storage as class-limited. They are consistent with a loop at the map's own rate whose round-4 gain was below the grading resolution.
+      Consequence for G1: "below P0 within 3 rounds" cannot pass from the A50 state, since the map halves the gap per round.
+        - Round gains after round 3 are <= 2e-5 and need grades at sigma <= 5e-6, about 3 H100-h each (K-run rate).
+        - A fair line is the per-round contraction against the exact map's factor, not crossing P0.

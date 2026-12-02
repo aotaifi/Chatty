@@ -33,6 +33,6 @@ for gj in sys.argv[2:]:
     for m in ('SN', 'P0'):
         c = g[m]['dedup']; mx = max(mx, c['max_scale']); nsd += c['n_sign_diff']
         if m == 'SN':
-            nf += c['guard']['n_fallback_walkers']; b = g[m].get('broken_bc_swap'); pb = bool(b and ('raised' in b or b['max_scale'] > 1e-3)); ok &= pb; out.append(f'd_broken bc_swap SN ({gj.split("/")[-1]}) must differ: {"raised" if b and "raised" in b else ("%.1e" % b["max_scale"] if b else "missing")} {"PASS" if pb else "FAIL"}')
+            import re; lg = open(gj.replace('.json', '.log')).read(); mm = re.search(r"SN dedup .*?'n_fallback_walkers': (\d+)", lg); nf += int(mm.group(1)) if mm else 0; b = g[m].get('broken_bc_swap'); pb = bool(b and ('raised' in b or b['max_scale'] > 1e-3)); ok &= pb; out.append(f'd_broken bc_swap SN ({gj.split("/")[-1]}) must differ: {"raised" if b and "raised" in b else ("%.1e" % b["max_scale"] if b else "missing")} {"PASS" if pb else "FAIL"}')
 p = bool(sys.argv[2:]) and mx <= 1e-10 and nsd == 0; ok &= p; out.append(f'd_guard SN+P0 over {len(sys.argv) - 2} files: max_scale {mx:.2e} (bar 1e-10), sign differences {nsd}, SN fallback walkers {nf} {"PASS" if p else "FAIL"}')
 print('KNOWN CASES SN (' + str(r['n_conf']) + ' configurations):\n  ' + '\n  '.join(out)); print('SUMMARY KNOWN CASE SN ' + ('PASS' if ok else 'FAIL') + f' (a)-(d); broken-version META line included'); sys.exit(0 if ok else 1)

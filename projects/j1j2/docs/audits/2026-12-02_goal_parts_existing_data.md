@@ -56,9 +56,8 @@ One 8x8 loop round, estimated from measured rates (STORAGE l.3249, 11-30): targe
 - Grades are measurement, not algorithm: (2..4) x 1.3 H100-h. With grades a round is 6-15 H100-h.
 - Measured rates behind this: two-swap 6.8 s per block on an H100 (K run), and the S1_PP fit at 70.6 s per step on an A40 (job 18330712).
 - No stored round at 8x8 has a measured gain. The exact one-round reference is P0 -> K = 1.88e-4 (amplitude + flip, from M1 final).
-Break-even on paper [derived, unvalidated]:
-- A loop round beats the same 2.2 H100-h of training when its kept gain exceeds 2.2 x (training rate).
-  - At steps 200-1000: > ~2e-4, the whole exact round or more. The loop cannot win there.
-  - Past step 1000: > ~5e-5, i.e. a stored round keeping >= ~30% of a 1.9e-4 exact round. Winnable.
-- Caveat 1: the training E is VMC, while the loop's figure is E_FN after a final Lanczos step. On M1 final the grading alone gains 2.7e-4 (VMC -0.498671 -> K -0.4989409). A fair comparison grades both arms the same way: K(snapshot + more training) vs K(loop from the snapshot).
-- Caveat 2: the round gain from a less-trained snapshot is larger than from M1 final, and is unmeasured.
+CORRECTION (amp lead, same day): the earlier break-even multiplied a local training rate by 2.2 H100-h; training slows inside that window.
+Read off the curve instead (trailing 100-step mean of train.json; training gain over the next 2.2 H100-h from snapshot k, divided by the exact round 1.88e-4):
+  break-even kept share q* = 1.19 (step 200), 0.61 (300), 0.55 (500-750), 0.28 (1000), 0.26 (1500); 0.19 / 0.14 / 0.23 (2000 / 2500 / 3000, extrapolated past the curve's end at -2.0e-5 per H100-h).
+  So a stored round keeping >= ~55% wins at equal cost from step ~300; one keeping ~25% wins only from step ~1000. 6x6 stored rounds kept 16-98% (round- and copy-dependent).
+  Caveat: grade both arms the same way (Lanczos step + FN); on M1 the grading alone gains 2.7e-4. The round gain from a less-trained snapshot is unmeasured.

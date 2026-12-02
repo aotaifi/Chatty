@@ -39,3 +39,26 @@ VERDICT G2: partly at 6x6, nothing at 8x8.
 | exact loop from bad states | 4x4, 20 | excited state, other sectors | in-sector content -> GS (down to weight 1e-8); other sectors trapped | none | exact | A18, C19 |
 | SR training of M1 itself (VMC control curve) | 8x8 | random init | step 100 -0.497878, 200 -0.498520, 1000 -0.498590, 4500 -0.498671(3); 3.05 s per step on an H100 | is the control | 1 | /scratch/a/A.Otaifi/rbmpp8/rb8_prod/train.json |
 VERDICT G3: partly, exact only. The exact map converges from Marshall at 6x6 and from bad in-sector states at 4x4/20. No stored loop from a bad sign and a bad amplitude has run at any size; that loop would be compared against the recorded rb8_prod SR curve.
+
+## Equal cost: rb8_prod training curve vs one 8x8 loop round (FN-lead's request; records only)
+Training curve: train.json, VMC energy, mean of the 20 steps before each step. H100-h is the cumulative t_step, 3.80 H100-h in total, equal to the wall span.
+| step | E_VMC | H100-h | gain rate to the next row (per H100-h) |
+|---|---|---|---|
+| 100 | -0.497908 | 0.085 | 7.3e-3 |
+| 200 | -0.498524 | 0.170 | 9.2e-5 |
+| 500 | -0.498547 | 0.423 | 1.0e-4 |
+| 1000 | -0.498591 | 0.845 | 5.4e-5 |
+| 2000 | -0.498637 | 1.690 | 3e-6 |
+| 3000 | -0.498639 | 2.534 | 1.7e-5 |
+| 4500 | -0.498661 | 3.801 | |
+- The step-to-step rates are noisy because each training-step E has its own error. Over steps 1000->4500: 7.0e-5 in 2.96 H100-h = 2.4e-5 per H100-h.
+One 8x8 loop round, estimated from measured rates (STORAGE l.3249, 11-30): targets ~0.5 H100-h + PP fit ~1.7 H100-h = ~2.2 H100-h of algorithm.
+- Grades are measurement, not algorithm: (2..4) x 1.3 H100-h. With grades a round is 6-15 H100-h.
+- Measured rates behind this: two-swap 6.8 s per block on an H100 (K run), and the S1_PP fit at 70.6 s per step on an A40 (job 18330712).
+- No stored round at 8x8 has a measured gain. The exact one-round reference is P0 -> K = 1.88e-4 (amplitude + flip, from M1 final).
+Break-even on paper [derived, unvalidated]:
+- A loop round beats the same 2.2 H100-h of training when its kept gain exceeds 2.2 x (training rate).
+  - At steps 200-1000: > ~2e-4, the whole exact round or more. The loop cannot win there.
+  - Past step 1000: > ~5e-5, i.e. a stored round keeping >= ~30% of a 1.9e-4 exact round. Winnable.
+- Caveat 1: the training E is VMC, while the loop's figure is E_FN after a final Lanczos step. On M1 final the grading alone gains 2.7e-4 (VMC -0.498671 -> K -0.4989409). A fair comparison grades both arms the same way: K(snapshot + more training) vs K(loop from the snapshot).
+- Caveat 2: the round gain from a less-trained snapshot is larger than from M1 final, and is unmeasured.

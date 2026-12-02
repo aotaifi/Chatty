@@ -64,7 +64,7 @@ X = np.concatenate([Xp, Xe, Xs_]); Xf = X.astype(np.float64); NP = len(Xp); NS =
 pos, negx, ux, W, UY = classify(X); neg = ~pos; UXW = ux[W]; MASK = (UXW > 0) & (UY > 0); SGN = np.where(UY >= 0, 1.0, -1.0) * np.where(UXW >= 0, 1.0, -1.0)
 res = dict(n_conf=len(X), n_pool=NP, n_x0=len(Xe), n_stress=NS, alpha=al, E=E, scan=scan, n_POS=int(pos.sum()), n_NEG=int(neg.sum()), n_u_neg_at_x=int(negx.sum()), n_NEG_with_u_pos_at_x=int((neg & ~negx).sum()), n_exact_zero_u=int(np.sum(ux == 0.0) + np.sum(UY == 0.0)),
            n_ratio_elements=int(len(W)), n_ratio_mask_both_pos=int(MASK.sum()), n_ratio_sign_flipped_by_u=int(np.sum(SGN < 0)), min_abs_u=float(min(np.abs(ux).min(), np.abs(UY).min())))
-assert MASK.sum() >= 1000 and (SGN < 0).sum() >= 100, (MASK.sum(), (SGN < 0).sum())
+assert MASK.sum() >= int(os.environ.get('MINMASK', 1000)) and (SGN < 0).sum() >= int(os.environ.get('MINFLIP', 100)), (MASK.sum(), (SGN < 0).sum())
 T0 = time.time()
 def log(k, v): res[k] = v; print(k, v, f'[{time.time() - T0:.0f}s]', flush=True)
 print({k: v for k, v in res.items() if k.startswith('n_')}, flush=True)

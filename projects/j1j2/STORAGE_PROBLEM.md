@@ -3589,3 +3589,12 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
       Prediction (65%): f in [0.8, 1.1] (6x6: f = 1.000, S160; toy A 0.81).
       KILL of "the flip is the whole Lanczos gain at 8x8": f < 0.5. Then the |u| amplitude carries the gain, and amplitude learning (lap 2) becomes the lever.
       Code gate before production: SN = P0 exactly on configurations with u > 0 everywhere along the move; broken SN (sign dropped) = P0 exactly; independent guard <= 1e-10.
+
+  K BASELINE 8x8: RESULT (Paderborn express 4556124, /scratch/a/A.Otaifi/j1j2_runs/r8x8_Kbase, ANALYSIS_KBASE.md; 8 chains x 190 post-burn = 1520, all to the ceiling, rc 0).
+      E_K = -0.4989409(41) per site. The error is err_done = max(tail-aware 95%-upper sd 4.12e-6, chain scatter 2.92e-6). Done-test (<= 5e-6) PASSES.
+      quotable.py series refuses 190-sample chains (needs >= 256). Run on the chains concatenated in pairs (01, 23, 45, 67; 380 each): QUOTABLE -0.498941 +- 3.7e-6, chains chi2/dof 0.42, fifths p >= 0.19, tau_int 0.5-0.7 (gate_pairs/QUOTABLE.txt).
+      Raw curve: half2 - half1 = -1.0e-5 (1.2 sigma). Tail max |block-median|/MAD 4.8-14.6, below K fresh's 23. Chain K_7 -0.4989586 (2 sigma low).
+      vs the older K values: stage-1 -0.4989382(83) -0.3 sigma; gfmc6 -0.498946(5) +0.8 sigma; K fresh -0.4989552 +1.7 sigma at its tau error 7.3e-6 (+2.6 at its scatter error).
+      Prediction -0.498950(5): off by +9e-6 (1.4 sigma); the stage-1 K was right.
+      THIS IS THE BASELINE: E_K = -0.4989409(41). The pass line for the loop is E <= E_K (1 + 1e-5), i.e. <= -0.4989359.
+      Gap to P0 -0.498753(14): -1.88(1.5)e-4. This is the denominator of the 8x8 flip share.

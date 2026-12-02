@@ -1,0 +1,106 @@
+<title>FN Loop Whiteboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<script>window.MathJax={tex:{inlineMath:[['$','$']]},svg:{fontCache:'global'}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
+<style>
+:root{--bg:#F7F8FA;--board:#FFFFFF;--ink:#15233D;--muted:#4A5568;--rule:#D5DBE3;--accent:#1E5AA0;--red:#B4432A;--green:#21734B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161D;--board:#1A2029;--ink:#E6EAF0;--muted:#A3ADBB;--rule:#323B48;--accent:#7FB0E8;--red:#F08A6E;--green:#6CC79A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161D;--board:#1A2029;--ink:#E6EAF0;--muted:#A3ADBB;--rule:#323B48;--accent:#7FB0E8;--red:#F08A6E;--green:#6CC79A;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',Arial,sans-serif;font-size:15px;line-height:1.45;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:'Source Serif 4',Georgia,serif;font-size:26px;margin:0 0 18px;text-wrap:balance}
+.board{display:grid;grid-template-columns:1fr 24px 1fr 24px 1.6fr 24px 1fr;align-items:stretch;gap:0}
+.col{background:var(--board);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:22px}
+h2{font-family:'Source Serif 4',Georgia,serif;font-size:19px;margin:0;color:var(--accent)}
+h3{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 0 0}
+.eq{overflow-x:auto;font-size:14px}
+.lab{font-size:13px;color:var(--muted)}
+ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:9px}
+li{padding-left:2px}
+.n{font-weight:600}
+.red{color:var(--red);font-weight:600}
+.dead{color:var(--muted)}
+.ok{color:var(--green);font-weight:600}
+svg.cyc{width:100%;max-width:300px;height:auto;align-self:center}
+.cyc text{fill:var(--ink);font-family:'IBM Plex Sans',Arial,sans-serif;font-size:13px}
+.cyc .box{fill:none;stroke:var(--accent);stroke-width:1.5}
+.cyc .ln{stroke:var(--muted);stroke-width:1.3;fill:none;marker-end:url(#ah)}
+.src{font-size:12px;color:var(--muted);margin-top:16px}
+@media (max-width:1100px){.board{grid-template-columns:1fr}.arrow{transform:rotate(90deg);height:28px}}
+</style>
+
+<h1>Fixed-node loop at 8 × 8</h1>
+<div class="board">
+
+<div class="col">
+<h2>1 · Goal</h2>
+<svg class="cyc" viewBox="0 0 300 210" role="img" aria-label="Sign net and amplitude net form the guide, the FN grade labels both nets for the next round">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+<rect class="box" x="10" y="10" width="110" height="38" rx="6"/><text x="65" y="34" text-anchor="middle">sign net S</text>
+<rect class="box" x="180" y="10" width="110" height="38" rx="6"/><text x="235" y="34" text-anchor="middle">amplitude net B</text>
+<rect class="box" x="95" y="86" width="110" height="38" rx="6"/><text x="150" y="110" text-anchor="middle">ψ = S |B|</text>
+<rect class="box" x="95" y="162" width="110" height="38" rx="6"/><text x="150" y="186" text-anchor="middle">FN grade</text>
+<path class="ln" d="M65,48 L130,86"/><path class="ln" d="M235,48 L170,86"/><path class="ln" d="M150,124 L150,160"/>
+<path class="ln" d="M95,181 C20,181 20,90 45,50"/><path class="ln" d="M205,181 C280,181 280,90 255,50"/>
+</svg>
+<div class="eq">$$\psi_{k+1}=S_{k+1}\,|B_{k+1}| \;\leftarrow\; \mathrm{FN}\big[(1+\alpha(H-E))\,\psi_k\big]$$</div>
+<p class="lab">bar to beat (Varbench, 8 × 8)</p>
+<div class="eq">$$E/N < -0.498963(2)$$</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="col">
+<h2>2 · Obstacle: copying</h2>
+<h3>Amplitude</h3>
+<div class="eq">$$\frac{\partial \ln|B(x)|}{\partial\theta}=\frac{\nabla_\theta B(x)}{B(x)}\sim\frac{1}{|B(x)|}$$</div>
+<p class="lab">near a node the fit moves the node: at step-0 θ, 5 worst rows 26–73 × the decade −9 median</p>
+<p class="lab">R1' end, held-out bond share: $f=-0.09(12)$</p>
+<h3>Sign</h3>
+<div class="eq">$$y=\mathrm{sgn}\big(C\,u+Q\big)$$</div>
+<p class="lab">own flips reproduced, decades −9..−5: <span class="n">0.216</span></p>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="col">
+<h2>3 · Attacks so far</h2>
+<h3>Amplitude</h3>
+<ol>
+<li class="dead">trust region $|\ln B_\theta-\ln B_{\theta_0}|\le 0.5$: counterfactual train bond $f$ 0.020 → 0.267</li>
+<li class="dead">soft hinge on $Jd$: overshoots, $\max|m|=1.94$ at $Jd=0.86$</li>
+<li class="dead">bound $m=\ln|1+Jd|$: refuted, $\tfrac12\,d^{\!\top}\!H_B\,d/B\propto 1/|B|$ too</li>
+<li class="dead">backtracking probe: stalled, 4/60 steps accepted</li>
+<li>clipped guide $\ln|\tilde B|=\ln|B_0|+\mathrm{clip}(\ln|B_\theta|-\ln|B_0|,\pm0.5)$: held-out $f=$ <span class="ok">0.239(29)</span>, bar 0.12</li>
+</ol>
+<h3>Sign</h3>
+<ol>
+<li class="dead">T-GROW, capacity and loss weighting: best cut $+0.9(1.8)\%$, bar 10%</li>
+<li class="dead">T-NEAR, near-threshold rows: 0.518(17) of the miss vs 0.414(9) by chance</li>
+<li class="dead">$C=1+\alpha(D-E_{\rm REF})<0$ everywhere: 97.3% of flip labels reverse the old sign</li>
+<li class="dead">T-CF, reversals removed: good flips on C-free labels 0.42(2) vs 0.52(2), bar 0.62</li>
+</ol>
+<p class="lab">10 × 10, sign round 1: $g_1=1.94(10)\times10^{-3}$ per site</p>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="col">
+<h2>4 · Open</h2>
+<h3>Clipped-guide FN grade</h3>
+<div class="eq">$$E(\text{clip})-E(\text{R1}')\overset{?}{<}0\;\;(>2\sigma)$$</div>
+<p class="lab">predicted $E(\text{clip})-E(\text{warm})=-3\,(-2..-5)\times10^{-5}$ · <span class="red">queued on Paderborn, start est. 19:00 today</span></p>
+<h3>Label rule · <span class="red">proposed, not decided</span></h3>
+<p class="lab red">C-free (sign angle's recommendation)</p>
+<div class="eq">$$y=\mathrm{sgn}\,Q$$</div>
+<p class="lab">no reversals; copies no better: 0.42(2) vs 0.52(2)</p>
+<p class="lab red">positive projector</p>
+<div class="eq">$$1+\alpha'(H-E_{\rm REF})$$ $$|\alpha'|<\frac{1}{D_{\max}-E_{\rm REF}}=0.0271$$</div>
+<p class="lab">0.82% of rows flip per step: safe but slow</p>
+<h3>Pair design</h3>
+<p class="lab">paired walkers decouple after ~170 blocks → fixed-length branched pairs</p>
+</div>
+
+</div>
+<p class="src">Sources: j1j2 PLAN.md, PLAN_pfaffian.md, PLAN_sign.md, delta_today.md (16–17 Nov 2026).</p>

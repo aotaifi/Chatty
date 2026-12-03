@@ -4088,3 +4088,5 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
 2026-12-03 19:41 round-2 fit submitted: Paderborn express 4595064 (targets gate PASS from one-swap recheck job 4594535), expected end ~20:56
 2026-12-03 20:37 VERDICT job 4595064: COMPLETED, S2_FIT_GATE PASS round 2 held-out rms_w 0.03250 vs target-0 baseline 0.05498 (ratio 0.591); round 1: 0.00620 vs 0.04975 (ratio 0.125); NEXT: S2_FIT_GATE PASS: the watcher copies theta_last.npy to inputs/theta_PSI2.npy and syncs it; submit PSI2.  [/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_exp1_r2/fit/ANALYSIS.md]
 2026-12-03 20:37 round-2 PSI2 arm submitted: Paderborn express array 4597629 (fit 4595064 gate PASS, held-out rms_w 0.0325 vs round 1 0.0062), expected end ~21:37
+2026-12-03 23:59 cancelled PSI2 array tasks 4597629_5..7 (own job): pending on QOSGrpGRESMinutes (express), never start; readout on pairs 0-4 (lead decision c)
+2026-12-04 00:00 VERDICT job 4597629: FAILED [/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_exp1_r2/PSI2/ANALYSIS.md]

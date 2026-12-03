@@ -3759,3 +3759,15 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
             Registered (FN-lead): copy-net share 0.2-0.5 [conj, 50%]; O_k share < 0.1 [conj, 65%].
             If the copy-net share is < 0.1: no fit; the class question goes to FN-lead.
         (2) Second control arm, in the later budget, not the gate's: the same enlarged class (S x e^{net}, net at zero) trained by SR for the loop arm's H100-h. For the gate, only the code path must exist.
+      ADDITION (1) RESULT (staging worker, exp1_linshare.py, commits 9c19b0d / 3a58c5a / 7dd7147; held-out R^2, shuffled-target null ~0):
+        (a) copy-net last-layer features at init (placeholder 6x6 draft CNN, 64 features): 0.002 (S subsample, 18k rows); 0.0007 (M1 full-pool proxy, 1.08M rows).
+        (b) O_k (6176 params): -0.015 (S subsample, low power); 0.017 (M1 proxy, n 75k).
+        For scale: E_L alone explains 0.61 of ln|u| at M1.
+        FN-lead's rule fires: (a) < 0.1, so NO FIT. His prediction (b) < 0.1 holds; (a) 0.2-0.5 missed.
+        Caveat [amp lead]: a random-init 64-feature span is a weak proxy for what a trained reach-0 net can learn. ln|u| is ~a function of E_L, a reach-1 quantity.
+        The decisive measurement is the 6x6 trained known case (reach-0 vs reach-1), still running.
+      Staged, not submitted: /scratch/a/A.Otaifi/j1j2_runs/r8x8_exp1_r1 (consts, targets, fit, P0/E1/C0/K grades; total est. 4.4 H100-h).
+        Mode C0 known case PASS: net = 0 is bit-identical to P0; a perturbed weight differs.
+        Pool reuse by reweighting: bulk ESS 99.6%.
+        SR enlarged-class control: smoke PASS.
+        Blocker for any submission: /scratch is over its soft quota (976.5G of 972.8G, grace 6d23h), so preflight fails.

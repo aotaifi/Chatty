@@ -4063,3 +4063,4 @@
 - 2026-12-03 staging worker (amp lead): exp-1 r1 gate STAGED, NOT SUBMITTED, in /scratch/a/A.Otaifi/j1j2_runs/r8x8_exp1_r1 (launchers launch/, briefs per job dir, submit via ansatz/code/exp1_submit.sh JOB; code commit see git log 'j1j2 exp1 r1'); S loads in the grader (G8_PROD8 + G8_PROD8_SHA); C0 known case checks/c0_known.json; reweight ESS checks/ess_S.json; no job id exists.
 2026-12-03 16:42 VERDICT job 4587687: COMPLETED; 
 VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (broken/true 1.06), converged False
+2026-12-03 17:14 amp lead: exp-1 gate staged (r8x8_exp1_r1, not submitted); FN-lead's span rule fires: copy-net init share 0.002 (<0.1) -> no fit; O_k share ~0.02; /scratch over soft quota blocks preflight. To FN-lead (blocker report).

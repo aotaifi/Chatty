@@ -42,8 +42,8 @@ Sizing: probe3 (6000 draws x 8 bonds): see probe3/out/consts_real.log; about 0.1
 NEXT (S2_CONSTS_GATE PASS): the watcher copies consts.json to inputs/consts_psi1.json; submit the fit when targets also PASS.  FAIL: report alpha, errors; no resubmission.
 """)
 w('targets', f"""# ANALYSIS_BRIEF round-2 pool targets: E_L[psi_1] on the 450,049-row W-importance subsample (STAGED, NOT SUBMITTED)
-Subsample: inputs/sub450k.npz (s2_subsample.py, seed 20261204, p = min(1, lam W), 367,948 train + 82,101 held-out rows, stage-1 held-out membership kept; HT weight W/p carried into the fit).  Builder: s2_lib.Builder8 (grader's S1 guide, two-swap f64, audit 2, guard tolerance 5e-6); the job stops (exit 7, AUDIT_FAIL) if any chunk's worst audit error exceeds 2e-5.
-Files: out/{{EL1,r1x,lnBre,nanti,chunk_audit_err}}.npy, out/progress.json, out/targets.log (last line S2_TARGETS DONE).
+Subsample: inputs/sub450k.npz (s2_subsample.py, seed 20261204, p = min(1, lam W), 367,948 train + 82,101 held-out rows, stage-1 held-out membership kept; HT weight W/p carried into the fit).  Builder: s2_lib.Builder8 (grader's S1 guide, two-swap f64, audit 2, guard tolerance 5e-6); RULE (lead decision 12-03, after job 4591245 hit a raw pre-repair audit error of 4.77e-2 on one tail chunk): per chunk record the raw pre-repair audit max, the number of walkers the guard redid on the one-swap path, and the POST-repair audit max; abort (exit 7, AUDIT_FAIL) if post-repair max > 2e-5, repaired share of a chunk > 1%, overall repaired share > 0.2% (checked from 5120 rows since the resume), or the independent one-swap recheck of up to 200 repaired rows (full E_L on the one-swap path) differs by more than 1e-9 relative.  Resume from progress.json (resumed at 20480 of 450,049).
+Files: out/{{EL1,r1x,lnBre,nanti,chunk_audit}}.npy (columns raw, n_repaired, post-repair), out/audit_summary.json, out/progress.json, out/targets.log (last line S2_TARGETS DONE).
 GATE: python3 {C}/s2_gates.py targets {L}/targets/out {L}/inputs/sub450k.npz
 WALLTIME: 01:45:00
 {BIN}

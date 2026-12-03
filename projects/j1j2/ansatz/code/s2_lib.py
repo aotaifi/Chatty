@@ -42,7 +42,27 @@ class Builder8:
         al, E, w = G8.m1_consts()
         self.g = G2.P1Guide(p0, al, E, w, chunk=wchunk, dtype='f64', mode='S1', s1_theta=theta1, s1_consts=G8.M1CONSTS, ratios=ratios, eval_path=eval_path, tswc=tswc, audit=audit, audit_tol=audit_tol, precision='f64')
         g = self.g; self.BI, self.BJ, self.NB = g.BI, g.BJ, g.NB; self.HW = np.asarray(g.lat.HW, np.float64); self.JB = np.asarray(g.lat.JB, np.float64)
-        self.n_rows = 0; self.sec = 0.0
+        self.n_rows = 0; self.sec = 0.0; self._install_monitor()
+
+    def _install_monitor(self):
+        """Replace the guide's f64 two-swap guard (gfmc_b2.P1Guide._audit) by a copy with the SAME arithmetic that also records, per call: raw pre-repair max audit error, number of walkers redone on the one-swap path,
+        the POST-repair max audit error (over the audited endpoints of the walkers NOT redone; redone walkers' endpoints are the one-swap values themselves) and which walkers were redone (g._mon)."""
+        import types
+        def audit_ex(g, B, Y, wi, r1y, ly, Ry):
+            n = len(wi); o = np.lexsort((-np.abs(r1y), wi)); ws = wi[o]; first = np.r_[0, np.nonzero(np.diff(ws))[0] + 1]; cnt = np.diff(np.r_[first, n])
+            rk = np.arange(n) - np.repeat(first, cnt); pick = o[rk < g.audit]
+            def ev(Yr):
+                m = len(Yr); pad = (-m) % g.chunk; Yp = np.concatenate([Yr, np.repeat(Yr[:1], pad, 0)]) if pad else Yr
+                L_, R_, _ = g._chunks(Yp, g._lem, 3); return L_[:m], R_[:m]
+            Lx, Rex = ev(Y[pick]); g.n_audit_evals += len(pick)
+            err = np.max(np.abs(Ry[pick] - Rex), 1) / np.maximum(np.max(np.abs(Rex), 1), 1e-300); wbad = np.zeros(B); np.maximum.at(wbad, wi[pick], err)
+            g.max_audit_err = max(g.max_audit_err, float(wbad.max())); bad = wbad > g.audit_tol; g.n_fallback_walkers += int(bad.sum())
+            rows = np.nonzero(bad[wi])[0]
+            if len(rows):
+                Lf, Rf = ev(Y[rows]); g.n_fallback_evals += len(rows); Ry = Ry.copy(); ly = ly.copy(); Ry[rows] = Rf; ly[rows] = Lf
+            g._mon = dict(raw=float(wbad.max()), n_bad=int(bad.sum()), post=float(wbad[~bad].max()) if (~bad).any() else 0.0, bad_idx=np.nonzero(bad)[0], B=B)
+            return ly, Ry
+        self.g._audit = types.MethodType(audit_ex, self.g); self.g._mon = None
 
     def eval_rows(self, X, keep=False, el0=False):
         g = self.g; t0 = time.time(); X = np.asarray(X); X = np.where(X > 0, 1, -1).astype(np.int8); B = X.shape[0]

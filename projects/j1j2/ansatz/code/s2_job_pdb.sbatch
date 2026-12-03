@@ -43,9 +43,9 @@ probe3)
   $PY s2_consts_known.py $OUT/c_real $OUT/consts_known.json $R/inputs/m1_vmc_pooled.json > $OUT/consts_known_check.log 2>&1; echo "known_exit=$?" >> $OUT/run_metadata.txt
   $PY s2_check8.py $OUT/check8.json > $OUT/check8.log 2>&1; echo "check8_exit=$?" >> $OUT/run_metadata.txt
   echo "PROBE_DONE $(date -Is)" >> $OUT/progress.txt; rc=0;;
-consts)  $PY s2_consts.py $OUT --ns $CONSTS_NS --kbonds $CONSTS_KB --xs 32 --audit_tol 1e-5 --ref $R/inputs/m1_vmc_pooled.json --theta1 $TH --pooldir $P > $OUT/stdout.txt 2>&1; rc=$?; echo "CONSTS_DONE exit=$rc" >> $OUT/progress.txt;;
-targets) $PY s2_targets.py $OUT --audit_tol 5e-6 --subsample $R/inputs/sub450k.npz --theta1 $TH > $OUT/targets.log 2>&1; rc=$?; echo "TARGETS_DONE exit=$rc" >> $OUT/progress.txt;;
-fit)     unset JAX_DEFAULT_MATMUL_PRECISION NVIDIA_TF32_OVERRIDE; $PY s2_fit.py $OUT $R/fit_spec.json > $OUT/fit.log 2>&1; rc=$?; echo "FIT_DONE exit=$rc" >> $OUT/progress.txt;;
+consts)  $PY s2_consts.py $OUT --ns $CONSTS_NS --kbonds $CONSTS_KB --xs 32 --audit_tol 1e-5 --ref $R/inputs/m1_vmc_pooled.json --theta1 $TH --pooldir $P > $OUT/stdout.txt 2>&1; rc=$?; [ $rc = 0 ] && echo "CONSTS_DONE exit=$rc" >> $OUT/progress.txt;;
+targets) $PY s2_targets.py $OUT --audit_tol 5e-6 --subsample $R/inputs/sub450k.npz --theta1 $TH > $OUT/targets.log 2>&1; rc=$?; [ $rc = 0 ] && echo "TARGETS_DONE exit=$rc" >> $OUT/progress.txt;;
+fit)     unset JAX_DEFAULT_MATMUL_PRECISION NVIDIA_TF32_OVERRIDE; $PY s2_fit.py $OUT $R/fit_spec.json > $OUT/fit.log 2>&1; rc=$?; [ $rc = 0 ] && echo "FIT_DONE exit=$rc" >> $OUT/progress.txt;;
 esac
 echo "exit=$rc finished=$(date -Is)" >> $OUT/run_metadata.txt; sacct -j ${SLURM_JOB_ID} --format=JobID,Elapsed,MaxRSS,State -P >> $OUT/run_metadata.txt 2>/dev/null
 exit $rc

@@ -3831,3 +3831,4 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         Targets: W-importance subsample of 450,049 rows (seed 20261204, Horvitz-Thompson weights; kept weight 0.9995 train / 1.0015 held-out). Guard tolerance 5e-6 (probe4 worst audit 1.11e-5 at tol 1e-5); abort above 2e-5 per chunk.
         Grades: 8 paired chains per arm, 260 post-burn blocks (quotable.py needs >= 256). PSI1 is express array 4591054, submitted 12-03.
         Cost: ~11.2 H100-h, including 0.8 of probes.
+        Targets abort moved from raw pre-repair audit to post-repair audit + repaired-share cap + one-swap recheck (job 4591245 hit raw 4.77e-2 on one tail chunk; amp lead 12-03)

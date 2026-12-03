@@ -9,10 +9,10 @@ if job == 'consts':
     m2, gm = c['check_m2_vs_gmean']; out(ok, f"alpha_2 {c['alpha']:.6f} +- {c['err']['alpha']:.1e}, E_2 {c['E']:.6f} +- {c['err']['E']:.1e} (M1: alpha -0.175432, E -31.915136), ESS {c['ESS']:.0f}/{c['ns']}, check <a^2> {m2:.5f} vs <g> {gm:.5f}")
 if job == 'targets':
     SUB = np.load(sys.argv[3] if len(sys.argv) > 3 else '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_exp1_r2/inputs/sub450k.npz'); IDX = SUB['idx']
-    n = json.load(open(f'{D}/progress.json'))['done']; EL = np.load(f'{D}/EL1.npy'); RX = np.load(f'{D}/r1x.npy'); LB = np.load(f'{D}/lnBre.npy'); N = len(EL); ce = np.load(f'{D}/chunk_audit_err.npy'); assert N == len(IDX)
+    n = json.load(open(f'{D}/progress.json'))['done']; EL = np.load(f'{D}/EL1.npy'); RX = np.load(f'{D}/r1x.npy'); LB = np.load(f'{D}/lnBre.npy'); N = len(EL); ce = np.load(f'{D}/chunk_audit.npy'); sm = json.load(open(f'{D}/audit_summary.json')); assert N == len(IDX)
     cr = np.load(f'{S1}/fit_lin_s1/r_all.npy')[IDX].astype(np.float64); cl = np.load(f'{S1}/targets/lBre.npy')[IDX]; ELb = np.load(f'{S1}/targets/EL.npy')[IDX]
-    dr = float(np.max(np.abs(RX - cr))); dl = float(np.max(np.abs(LB - cl))); ok = n == N and np.isfinite(EL).all() and dr < 5e-2 and dl < 1e-8 and ce.max() <= 2e-5
-    out(ok, f'rows {n}/{N}, finite {bool(np.isfinite(EL).all())}, max|r_x - stage-1 r_all| {dr:.1e} (stage-1 fit used TF32), worst chunk audit err {ce.max():.1e} (limit 2e-5), max|lnB - stored| {dl:.1e}, rms(E_L[psi_1] - E_L[B_0]) {float(np.sqrt(np.mean((EL - ELb) ** 2))):.3e}')
+    dr = float(np.max(np.abs(RX - cr))); dl = float(np.max(np.abs(LB - cl))); ok = n == N and np.isfinite(EL).all() and dr < 5e-2 and dl < 1e-8 and ce[:, 2].max() <= 2e-5 and sm['repaired_share'] <= 0.002 and sm['recheck_max_rel'] <= 1e-9
+    out(ok, f'rows {n}/{N}, finite {bool(np.isfinite(EL).all())}, max|r_x - stage-1 r_all| {dr:.1e} (stage-1 fit used TF32), worst POST-repair audit err {ce[:, 2].max():.1e} (limit 2e-5; raw pre-repair worst {ce[:, 0].max():.1e}), repaired share {sm["repaired_share"]:.5f} (cap 0.002), one-swap recheck of {sm["recheck_rows"]} repaired rows max rel {sm["recheck_max_rel"]:.1e} (limit 1e-9), max|lnB - stored| {dl:.1e}, rms(E_L[psi_1] - E_L[B_0]) {float(np.sqrt(np.mean((EL - ELb) ** 2))):.3e}')
 if job == 'fit':
     r = json.load(open(f'{D}/fit_result.json')); r1 = json.load(open(f'{S1}/fit_lin_s1/fit_result.json')); ok = np.isfinite(r['rms_w_ho']) and 'GATE_S2' in open(f'{D}/progress.txt').read()
     out(ok, f"round 2 held-out rms_w {r['rms_w_ho']:.5f} vs target-0 baseline {r['rms_w_ho_baseline_r0']:.5f} (ratio {r['ratio']:.3f}); round 1: {r1['rms_w_ho']:.5f} vs {r1['rms_w_ho_baseline_r0']:.5f} (ratio {r1['ratio']:.3f})")

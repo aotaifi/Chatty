@@ -94,6 +94,7 @@ class P1Guide(GuideBase):
     """mode 'K' (default, the arm-B guide of grade_hl.py, code path unchanged):  psi = Re[w B (1 + alpha (E_L - E))], complex E_L of B, own sign.
     Round-1 modes (stage 1 of the 8x8 round; sign FROZEN to sgn(M1) = sgn Re[w B] = the sign of g = sgn(M1)|B|, B = rb8_prod = M1's network):
       'P0' : psi = g = sgn(M1)|B|                                  (ratio g(y)/g(x) = s(x) s(y) |r_b|, one lemma call per row, as BareM1Sign 'abs')
+      'C0' : (experiment 1, 12-03) REACH-0 COPY: psi(z) = s(z) |B(z)| exp(net(spins z)), s = sgn(M1)-type sign of B (frozen), net = c0 (object with .net(X (n, N) +-1 float64) -> (n,) float64, exp1_c0_net.C0Net) of the spins ALONE: ratio psi(y)/psi(x) = s(x) s(y) |r_b| exp(net(y) - net(x)).  net == 0 is P0 EXACTLY (same jitted _sgr, ratio times exp(0)).  One lemma call per row at x (as P0), no endpoint lemma.
       'E1' : psi(z) = s(z) |B(z)| |1 + alpha (E_L[g](z) - E)|,  E_L[g](z) = diag(z) + sum_b (J_b/2) g(z_b)/g(z) = diag + sum_b HW_b s(z) s(z_b) |r_b(z)|,
              r_b(z) = B(z_b)/B(z) the one-swap lemma ratio at z, s(z_b) = sgn Re[w e^{i Im ln B(z)} r_b(z)] (the sign of each neighbour, from the same ratio).
              ratio psi(y)/psi(x) = s(x) s(y) exp(Re lnB(y) - Re lnB(x)) |f(y)|/|f(x)|, s(y) from y's own lnB.  No c2 term.
@@ -124,10 +125,10 @@ class P1Guide(GuideBase):
       the k endpoints are chosen by guard_sel='target' (ceil(k/2) smallest |r1_b|, then floor(k/2) largest cancellation score of the lemma's image sums; 'maxr1' = the f64 guard's largest |r1|; 'random' = test only) and x itself is
       re-evaluated too (guard_x, default True); all are evaluated on the f64 one-swap lemma and compared: relative row error of R, relative error of r1_b, ln B (Re relative to max(|Re|, 1), Im absolute mod 2 pi).  A walker with any miss > audit_tol is redone
       entirely (x and every endpoint) on the f64 one-swap lemma.  audit = 0: no guard (test only).  stats(): n_fallback_walkers / n_guarded, n_fb_x / n_fb_end, ... """
-    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None, ej_c=None, ej_f0=EJ_F0, ej_EP=EJ_EP, ratios='oneswap', eval_path=None, tswc=32, audit=2, audit_tol=None, precision='f64', guard_sel='target', guard_x=True, guard_seed=0, delta=0.1):
+    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None, ej_c=None, ej_f0=EJ_F0, ej_EP=EJ_EP, ratios='oneswap', eval_path=None, tswc=32, audit=2, audit_tol=None, precision='f64', guard_sel='target', guard_x=True, guard_seed=0, delta=0.1, c0=None):
         if mode in EJ_MODES: ej_c = EJ_MODES[mode]; mode = 'EJ'
         if mode in EB_MODES: ej_c = EB_MODES[mode]; mode = 'EB'
-        assert mode in ('K', 'P0', 'E1', 'E1n', 'S1', 'EJ', 'EB', 'F', 'SN'), mode; assert delta >= 0, delta
+        assert mode in ('K', 'P0', 'C0', 'E1', 'E1n', 'S1', 'EJ', 'EB', 'F', 'SN'), mode; assert delta >= 0, delta; assert (mode == 'C0') == (c0 is not None), "mode C0 needs c0 (object with .net(X)); no other mode takes it"; self.c0 = c0; self.c0_time = 0.0; self.max_abs_net = 0.0
         assert (mode in ('EJ', 'EB')) == (ej_c is not None), 'mode EJ/EB needs ej_c'
         assert ratios in ('oneswap', 'twoswap'), ratios
         assert precision in ('f64', 'f32'), precision; assert guard_sel in ('target', 'maxr1', 'random'), guard_sel
@@ -256,11 +257,17 @@ class P1Guide(GuideBase):
     def _run(self, Z, name, nout, pre):
         return self._chunks(Z, getattr(self, '_' + name), nout) if pre is None else self._chunks_t(Z, pre[0], pre[1], getattr(self, '_' + name + '_t'), nout)
 
+    def _net(self, Z):
+        """c0 net on the spin rows Z (n, N) +-1 float64 -> (n,) float64 (timed, max |net| tracked)."""
+        t0 = time.time(); v = np.asarray(self.c0.net(np.asarray(Z, np.float64)), np.float64); self.c0_time += time.time() - t0
+        if len(v): self.max_abs_net = max(self.max_abs_net, float(np.max(np.abs(v))))
+        return v
+
     def amp(self, Z, pre=None):
         """Z (K, N) -> (ln B complex (K,), E_L (K,)), padded chunks of self.chunk (one compile).  K: complex E_L of B.  E1/E1n: real E_L[g] (sign of z in self._s).  P0: E_L[g] not formed (zeros)."""
         if self.mode == 'K':
             L, E = self._run(Z, 'el', 2, pre); return L, E
-        if self.mode == 'P0':
+        if self.mode in ('P0', 'C0'):
             L, sx, sr = self._chunks(Z, self._sgr, 3); self._s = sx; self._sr = sr; return L, np.zeros(len(Z))
         if self.mode == 'S1':
             L, R, sx = self._run(Z, 'lem', 3, pre); self._s = sx; t0 = time.time()
@@ -289,15 +296,19 @@ class P1Guide(GuideBase):
             u = 1.0 + self.alpha * (E - self.E); sg = self._s.copy()
             if self.broken != 'no_sgn_u': sg = sg * np.where(u >= 0, 1.0, -1.0)
             return dict(lnB=l, EL=E, sign=sg, logabs=l.real.copy())
+        if self.mode == 'C0': return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=l.real + self._net(Z))
         la = l.real + (np.log(np.abs(1.0 + self.alpha * (E - self.E))) if self.mode != 'P0' else 0.0)
         return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=la)
 
     def rows(self, X):
         self.n_calls += 1; B = X.shape[0]; self.n_rows += B
         s = X.astype(np.float64); anti = X[:, self.BI] != X[:, self.BJ]; wi, bi = np.nonzero(anti)
-        if self.mode == 'P0':
+        if self.mode in ('P0', 'C0'):
             l, _ = self.amp(s); sx, sr = self._s, self._sr
             rr = sx[wi] * sr[wi, bi]                                                       # g(y)/g(x) = s(x) s(y) |r_b|  (sr = s(y)|r|)
+            if self.mode == 'C0':                                                          # reach-0 factor exp(net(y) - net(x)) from the spins alone
+                Y = s[wi].copy(); q = np.arange(len(wi)); Y[q, self.BI[bi]] = s[wi, self.BJ[bi]]; Y[q, self.BJ[bi]] = s[wi, self.BI[bi]]
+                nx = self._net(s); ny = self._net(Y); rr = rr * np.exp(ny - nx[wi])
             if not (np.all(np.isfinite(rr)) and np.all(rr != 0)): raise FloatingPointError('P1Guide P0: non-finite or zero ratio')
             return self.finish(X, anti, wi, bi, rr)
         Y = s[wi].copy(); q = np.arange(len(wi)); Y[q, self.BI[bi]] = s[wi, self.BJ[bi]]; Y[q, self.BJ[bi]] = s[wi, self.BI[bi]]

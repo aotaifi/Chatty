@@ -28,7 +28,7 @@ import pp2_lemma as PL
 
 L = 8; N = 64
 PROD8 = os.environ.get('S1_PROD8', '/scratch/a/A.Otaifi/rbmpp8/rb8_prod/params_final.npz')
-PROD8_SHA = '0520c5be4a7770d84e1968f3669fbbf8063415388c1b50a47ac043317754cbe9'
+PROD8_SHA = os.environ.get('S1_PROD8_SHA', '0520c5be4a7770d84e1968f3669fbbf8063415388c1b50a47ac043317754cbe9')   # env override (experiment 1 snapshot S): default unchanged
 CONSTS = os.environ.get('S1_CONSTS', '/scratch/a/A.Otaifi/gfmc_m13b/prod/rb8/V/consts.json')
 POOL = os.environ.get('S1_POOL', '/scratch/a/A.Otaifi/ansatz_runs/pfaffian_8x8_r1/pool_x2/comb/pool_s2b/pool.npz')
 POOL_SHA = '426487e9909eabf1b1829f056c038659f327213ffb9b6a0066baadbe486903f1'

@@ -25,7 +25,7 @@ import jax, jax.numpy as jnp
 import pp2_lemma as PL
 
 PROD8 = os.environ.get('G8_PROD8', '/scratch/a/A.Otaifi/rbmpp8/rb8_prod/params_final.npz')        # env overrides: paths only (Paderborn copies)
-PROD8_SHA = '0520c5be4a7770d84e1968f3669fbbf8063415388c1b50a47ac043317754cbe9'
+PROD8_SHA = os.environ.get('G8_PROD8_SHA', '0520c5be4a7770d84e1968f3669fbbf8063415388c1b50a47ac043317754cbe9')   # env override (experiment 1: the snapshot S, params_01000.npz): default unchanged
 M1CONSTS = os.environ.get('G8_CONSTS', '/scratch/a/A.Otaifi/gfmc_m13b/prod/rb8/V/consts.json')
 EP8 = -0.4987565 * 64
 F0_8 = 1.22

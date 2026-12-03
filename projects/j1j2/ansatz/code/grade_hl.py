@@ -90,9 +90,12 @@ class P1GuideRec(G2.P1Guide):
         out = super().rows(X); self.last_lb = 2.0 * np.real(self._lx[:X.shape[0]]); return out
 
 
-def build_guide(net, wchunk, dtype='f64', mode='K', noise=0.0, broken=None, theta=None, s1=None, ratios='oneswap', eval_path=None, tswc=32, audit=2, audit_tol=None, precision='f64', guard_sel='target', delta=0.1):
-    assert net in ('B0', 'B1'); assert mode == 'K' or net == 'B0', 'modes P0/E1/E1n/S1 freeze the sign of B_0 = rb8_prod = sgn(M1): net B0 only'
+def build_guide(net, wchunk, dtype='f64', mode='K', noise=0.0, broken=None, theta=None, s1=None, c0=None, ratios='oneswap', eval_path=None, tswc=32, audit=2, audit_tol=None, precision='f64', guard_sel='target', delta=0.1):
+    assert net in ('B0', 'B1'); assert mode == 'K' or net == 'B0', 'modes P0/C0/E1/E1n/S1 freeze the sign of B_0 = rb8_prod = sgn(M1): net B0 only'
     assert mode != 'S1' or (theta is not None or s1 is not None), 'mode S1 needs --theta (the S1 fit theta_last.npy)'
+    assert mode != 'C0' or c0 is not None or theta is not None, 'mode C0 needs --theta (reach-0 net parameters) or c0 (object)'
+    if mode == 'C0' and c0 is None:
+        import exp1_c0_net as C0M; c0 = C0M.C0Net.load(theta)
     import grade_bare as GB
     if net == 'B0':
         p0 = PL.PP2.from_rbmpp_npz(G8.PROD8); assert sha(G8.PROD8) == G8.PROD8_SHA; pj, psha = G8.PROD8, G8.PROD8_SHA
@@ -102,8 +105,9 @@ def build_guide(net, wchunk, dtype='f64', mode='K', noise=0.0, broken=None, thet
     inf = dict(net=net, mode=mode, noise=noise, delta=(delta if mode == 'F' else None), ratios=ratios, eval_path=eval_path, tswc=tswc, audit=audit, audit_tol=audit_tol, precision=precision, guard_sel=guard_sel, params=pj, params_sha256=psha, alpha=al, E=E, w=[w.real, w.imag], consts=G8.M1CONSTS, consts_sha256=sha(G8.M1CONSTS))
     if mode in G2.EB_MODES: inf.update(ej_c=G2.EB_MODES[mode], ej_f0=G2.EJ_F0, ej_EP=G2.EJ_EP)
     if mode in G2.EJ_MODES: inf.update(ej_c=G2.EJ_MODES[mode], ej_f0=G2.EJ_F0, ej_EP=G2.EJ_EP)
+    if mode == 'C0': inf.update(theta=theta, theta_sha256=(sha(theta) if theta else None), c0_arch=getattr(c0, 'ARCH', 'object'))
     if mode == 'S1' and theta is not None: inf.update(theta=theta, theta_sha256=sha(theta), theta_md5=hashlib.md5(open(theta, 'rb').read()).hexdigest())
-    return P1GuideRec(p0, al, E, w, chunk=wchunk, dtype=dtype, mode=mode, noise=noise, broken=broken, s1_theta=theta, s1=s1, s1_consts=G8.M1CONSTS if mode == 'S1' else None, ratios=ratios, eval_path=eval_path, tswc=tswc, audit=audit, audit_tol=audit_tol, precision=precision, guard_sel=guard_sel, delta=delta), inf
+    return P1GuideRec(p0, al, E, w, chunk=wchunk, dtype=dtype, mode=mode, noise=noise, broken=broken, s1_theta=theta, s1=s1, c0=c0, s1_consts=G8.M1CONSTS if mode == 'S1' else None, ratios=ratios, eval_path=eval_path, tswc=tswc, audit=audit, audit_tol=audit_tol, precision=precision, guard_sel=guard_sel, delta=delta), inf
 
 
 def parse(argv=None):
@@ -111,13 +115,13 @@ def parse(argv=None):
     ap.add_argument('out'); ap.add_argument('--net', required=True, choices=['B0', 'B1']); ap.add_argument('--M', type=int, default=1024); ap.add_argument('--dtau', type=float, default=0.1)
     ap.add_argument('--blocks', type=int, default=100); ap.add_argument('--burn', type=int, default=0); ap.add_argument('--seed', type=int, default=1); ap.add_argument('--X0', required=True)
     ap.add_argument('--maxsec', type=float, default=1e18); ap.add_argument('--wchunk', type=int, default=128)
-    ap.add_argument('--mode', default='K', choices=['K', 'P0', 'E1', 'E1n', 'S1', 'F', 'SN'] + list(G2.EJ_MODES) + list(G2.EB_MODES)); ap.add_argument('--noise', type=float, default=0.0); ap.add_argument('--delta', type=float, default=0.1, help="mode F: psi = sgn(M1)|B_0| max(|u|, delta) (default 0.1; 0 = E1, large = P0); ignored by the other modes")
+    ap.add_argument('--mode', default='K', choices=['K', 'P0', 'C0', 'E1', 'E1n', 'S1', 'F', 'SN'] + list(G2.EJ_MODES) + list(G2.EB_MODES)); ap.add_argument('--noise', type=float, default=0.0); ap.add_argument('--delta', type=float, default=0.1, help="mode F: psi = sgn(M1)|B_0| max(|u|, delta) (default 0.1; 0 = E1, large = P0); ignored by the other modes")
     ap.add_argument('--ratios', default='oneswap', choices=['oneswap', 'twoswap'], help="endpoint amplitudes: 'oneswap' (default, 1 + n_anti lemma evaluations per walker) or 'twoswap' (one two-swap lemma pass at x; modes K/E1/E1n/S1; P0 unaffected)")
     ap.add_argument('--eval_path', default=None, choices=[None, 'old', 'pack', 'dedup'], help='--ratios twoswap: pp2_lemma evaluation path (default pp2_lemma.DEFAULT_PATH)'); ap.add_argument('--tswc', type=int, default=32, help='--ratios twoswap: walkers per two-swap lemma chunk')
     ap.add_argument('--audit', type=int, default=2, help='--ratios twoswap: endpoints per walker re-evaluated on the one-swap lemma as a guard (0 = off)'); ap.add_argument('--audit_tol', type=float, default=None, help='walker redone on the one-swap path if an audited endpoint row misses by more than this (relative); default 1e-11 (f64) / 1e-6 (--precision f32)')
     ap.add_argument('--precision', default='f64', choices=['f64', 'f32'], help="'f32': the two-swap lemma pass in float32 behind the f64 guard (--audit k endpoints + x per walker); needs --ratios twoswap, --eval_path dedup|pack, NVIDIA_TF32_OVERRIDE=0, JAX_DEFAULT_MATMUL_PRECISION=highest")
     ap.add_argument('--guard_sel', default='target', choices=['target', 'maxr1', 'random'], help='--precision f32: which endpoints the guard re-evaluates (target = smallest |r1| + largest cancellation)')
-    ap.add_argument('--theta', default=None, help='mode S1: theta_last.npy of the S1 fit (s1_8x8_lib.S1Copy)')
+    ap.add_argument('--theta', default=None, help='mode S1: theta_last.npy of the S1 fit (s1_8x8_lib.S1Copy); mode C0: the reach-0 net parameters (exp1_c0_net.C0Net, npz/npy)')
     return ap.parse_args(argv)
 
 
@@ -131,7 +135,7 @@ def main(argv=None):
     G8.patch_timers(); g, info = build_guide(a.net, a.wchunk, mode=a.mode, noise=a.noise, theta=a.theta, ratios=a.ratios, eval_path=a.eval_path, tswc=a.tswc, audit=a.audit, audit_tol=a.audit_tol, precision=a.precision, guard_sel=a.guard_sel, delta=a.delta)
     info.update(sys=8, arm='p1_guide_' + a.net + ('' if a.mode == 'K' else '_' + a.mode), p=1, M=a.M, dtau=a.dtau, seed=a.seed, wchunk=a.wchunk, burn=a.burn, MED=MED, X0=a.X0, X0_sha256=sha(a.X0),
                 label='HEADLINE (PLAN_pfaffian.md): B_k + p=1, M1 alpha/E/w', device=str(jax.devices()[0]), jax=jax.__version__,
-                code_sha256={f: sha(os.path.join(HERE, f)) for f in ('grade_hl.py', 'grade_bare.py', 'gfmc_b2.py', 'gfmc_aug8.py', 'gfmc_aug.py', 'pp2_lemma.py') + (('s1_8x8_lib.py', 's1_weights.py') if a.mode == 'S1' else ())},
+                code_sha256={f: sha(os.path.join(HERE, f)) for f in ('grade_hl.py', 'grade_bare.py', 'gfmc_b2.py', 'gfmc_aug8.py', 'gfmc_aug.py', 'pp2_lemma.py') + (('s1_8x8_lib.py', 's1_weights.py') if a.mode == 'S1' else ('exp1_c0_net.py',) if a.mode == 'C0' else ())},
                 gfmc_fn_lib_sha256=sha(sys.modules['gfmc_fn_lib'].__file__))
     X0 = np.load(a.X0).astype(np.int8)[:a.M]; assert X0.shape == (a.M, 64), X0.shape
     G8.GFMC = GFMCRec                                       # run_chain(...) builds its walker object from this name

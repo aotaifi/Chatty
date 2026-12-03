@@ -3808,3 +3808,11 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
       Conditional GO: total <= 12 H100-h (or A40 equivalent, whichever finishes first). Submission only once preflight passes without deleting anything.
       Controls (trained-on M1; the enlarged class by SR, same H100-h) run only if the gate passes.
       Paper check: this block + 'BASE-INPUT COPY CLASS ... RECORDS'. Data check: S159 / STORAGE l.3497 (S1 q), 'K BASELINE 8x8: RESULT', S166.
+
+  6x6 REACH-0 vs REACH-1 COPY OF ln|u|: RESULT = TEST INVALID (worker, Paderborn H100 4587687, ~0.4 H100-h, unplanned H100 use since the A40 start was 12-06+; /scratch/a/A.Otaifi/j1j2_runs/consol_6x6/reach0_known/REPORT.md; reach0_known6.py 72cb89e)
+      Held-out rms ratio (vs fit = 0): R1 (lin_s1-class ratnet, 14.7k params) 0.905(6); R0 (spins-only CNN, 14.3k) 0.946; shuffled R0 0.9999.
+      The reference never fit: R1's train rms 0.00152 against 0.00140 at fit = 0. Broken/true is 1.06 (bar 3), and the losses had not converged.
+      Likely cause [untested]: n chi^2 |u| puts 98% of the weight on decades -10..-5, where ln|u| ~ 1e-3. At 6x6, |u| is within 0.3% of 1, so the target is precision-dominated.
+      At 8x8 the same recipe fitted (ratio 0.125).
+      No verdict on reach 0 vs reach 1. Not repeated: the gate moved to the S1 class (round 2 from M1), and the spins-only fit stays unrun.
+      Beside it, the 11-28 nulls on the amplitude copy (FN-lead's step back 11-28): width/steps (c6_cap a8030866), over-relaxation (c6_lam 206fe951), local power step (c6_where 38a54ec1). All were null; the copy loss is flat at ~0.24e-6 per round.

@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""s2_gates.py {consts|targets|fit} DIR: machine gates of the round-2 staging jobs (print S2_<JOB>_GATE PASS|FAIL lines)."""
+import sys, os, json, numpy as np
+S1 = '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1'
+job, D = sys.argv[1], sys.argv[2].rstrip('/')
+def out(ok, msg): print(f'S2_{job.upper()}_GATE ' + ('PASS' if ok else 'FAIL') + ' ' + msg); sys.exit(0 if ok else 1)
+if job == 'consts':
+    c = json.load(open(f'{D}/consts.json')); ok = np.isfinite([c['alpha'], c['E']]).all() and c['alpha'] < 0 and c['ESS'] > 0.5 * c['ns'] and abs(c['err']['alpha']) < 0.1 * abs(c['alpha'])
+    m2, gm = c['check_m2_vs_gmean']; out(ok, f"alpha_2 {c['alpha']:.6f} +- {c['err']['alpha']:.1e}, E_2 {c['E']:.6f} +- {c['err']['E']:.1e} (M1: alpha -0.175432, E -31.915136), ESS {c['ESS']:.0f}/{c['ns']}, check <a^2> {m2:.5f} vs <g> {gm:.5f}")
+if job == 'targets':
+    n = json.load(open(f'{D}/progress.json'))['done']; EL = np.load(f'{D}/EL1.npy'); RX = np.load(f'{D}/r1x.npy'); LB = np.load(f'{D}/lnBre.npy'); N = len(EL)
+    cr = np.load(f'{S1}/fit_lin_s1/r_all.npy').astype(np.float64); cl = np.load(f'{S1}/targets/lBre.npy'); ELb = np.load(f'{S1}/targets/EL.npy')
+    dr = float(np.max(np.abs(RX - cr))); dl = float(np.max(np.abs(LB - cl))); ok = n == N and np.isfinite(EL).all() and dr < 1e-4 and dl < 1e-8
+    out(ok, f'rows {n}/{N}, finite {bool(np.isfinite(EL).all())}, max|r_x - stage-1 r_all| {dr:.1e} (f32), max|lnB - stored| {dl:.1e}, rms(E_L[psi_1] - E_L[B_0]) {float(np.sqrt(np.mean((EL - ELb) ** 2))):.3e}')
+if job == 'fit':
+    r = json.load(open(f'{D}/fit_result.json')); r1 = json.load(open(f'{S1}/fit_lin_s1/fit_result.json')); ok = np.isfinite(r['rms_w_ho']) and 'GATE_S2' in open(f'{D}/progress.txt').read()
+    out(ok, f"round 2 held-out rms_w {r['rms_w_ho']:.5f} vs target-0 baseline {r['rms_w_ho_baseline_r0']:.5f} (ratio {r['ratio']:.3f}); round 1: {r1['rms_w_ho']:.5f} vs {r1['rms_w_ho_baseline_r0']:.5f} (ratio {r1['ratio']:.3f})")

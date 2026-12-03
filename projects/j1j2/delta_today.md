@@ -4091,3 +4091,4 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
 2026-12-03 23:59 cancelled PSI2 array tasks 4597629_5..7 (own job): pending on QOSGrpGRESMinutes (express), never start; readout on pairs 0-4 (lead decision c)
 2026-12-04 00:00 VERDICT job 4597629: FAILED [/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_exp1_r2/PSI2/ANALYSIS.md]
 2026-12-04 00:02 amp lead: round-2 gate RESULT: KILL (psi_2 pathological: PSI2 -0.47417(510) vs PSI1 -0.4988565(77); el_max 1e5, weight collapse); on-pool: exact 4.7e-5 vs copy loss 4.0e-5 -> class rests after round 1. S168. ~12.4 H100-h (0.4 over). To FN-lead.
+2026-12-04 00:03 amp lead: VERDICT 4597629 FAILED = the cancelled tasks 5-7 (expected); result already read on pairs 0-4 (S168).

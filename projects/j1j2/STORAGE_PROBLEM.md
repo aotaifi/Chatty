@@ -3793,3 +3793,18 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         - Prediction KILL [75%]: arm C, with richer inputs, rested at 0.774.
         - Cost: 2 rounds x (fit ~45 A40-min + exact teacher/grade ~1 A40-h) x 2 seeds ~ 6-8 A40-h.
         - What decides 8x8 is not that test. It is the ratio of the 8x8 copy loss to the 8x8 exact gain: S1 lost < ~3e-5 (q 1.03(25)) against round gains ~1e-4, a far better ratio than 6x6's 0.24 against 0.35-0.55e-6.
+      11-30 ratnet test at 6x6: NOT RUN (FN-lead 12-03, takeover). Reason: arm C, with richer inputs, rested at N_3 0.774, and the copy loss is a constant absolute amount against 6x6 gains of 0.35-0.55e-6. The 6x6 class shape does not decide 8x8.
+
+  EXPERIMENT 1, ROUND-2 GATE FROM M1 (BASE-INPUT CLASS): REGISTERED (FN-lead 12-03 under takeover, verbatim lines; replaces the spins-only round-1 gate, which stays unrun)
+      Class: psi_k = B_0 exp(net_k(spins, B_0 one-hop ratios)), the S1 class. psi_1 = the stage-1 S1 copy (fit_lin_s1 theta, FN-graded, q 1.03(25)).
+      Gate: build E_L[psi_1] targets on the pool. u_2 = 1 + alpha_2 (E_L[psi_1] - E_2), with alpha_2 and E_2 from psi_1's own moments, computed as consts.json was for M1.
+        Fit net_2 to ln|psi_1/B_0| + ln|u_2| (same inputs, lin_s1 recipe).
+        Grade psi_2 and psi_1 in the SAME code with paired chains, each to sigma <= 1e-5 on the difference (tail-aware).
+      FN-lead, registered before the fit: "stored round-2 gain = exact round-2 gain (0.4-1.1e-4, amp lead's table) minus copy loss (S1-like, <= 3e-5): predicted 0.1-1.0e-4, central 0.5e-4 [conj 45%]."
+        PASS: psi_2 below psi_1 by > 3 sigma_diff.
+        KILL: resolved gain < 1e-5 (the loop rests after one round at 8x8).
+        Term to read on a miss: the held-out fit error of round 2 against round 1's (copy loss up), versus the pool estimate of the exact round-2 gain (gain down). Record both.
+      Known case for the round-2 target builder, before it runs: at 6x6 it reproduces a stored exact E_L[psi_1] table. Broken version: drop the net term.
+      Conditional GO: total <= 12 H100-h (or A40 equivalent, whichever finishes first). Submission only once preflight passes without deleting anything.
+      Controls (trained-on M1; the enlarged class by SR, same H100-h) run only if the gate passes.
+      Paper check: this block + 'BASE-INPUT COPY CLASS ... RECORDS'. Data check: S159 / STORAGE l.3497 (S1 q), 'K BASELINE 8x8: RESULT', S166.

@@ -3696,3 +3696,18 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         - At 8x8, a constant-rate (x2) map with a limit shifted from sgn(M1) by delta cannot give 5.4, 6.2, 2.1.
           Matching 5.4 at round 1 needs delta = 2.0e-3, which makes the round-2 gap negative.
         - So A50's x5-6 is not a reference artifact.
+
+  8x8 |u| ON FLIPPED ROWS: RESULT (worker, existing S1 pool only; /scratch/a/A.Otaifi/j1j2_runs/u_flip_8x8/REPORT.md, u_flip_8x8.png; u_flip_8x8.py dd28178)
+      Set: the S1 pool (1.32M rows: 324k beta=1 MCMC draws of |B_0|^2 + 1M tempered tail rows). Born weight from exact beta=1 draws and from W/|u|. Gate: u from EL = exp(c1) to 1e-8.
+      CORRECTION of my record ('K vs F PAIR', and S164's reading): the 8.7-9.3% "u < 0" was a ROW fraction of tempered rows, dominated by decades -7..-9 (u<0 on 21% of decade -9). It is not reproduced either (4.2-6.1% on 4000-row draws).
+        By weight, u < 0 carries 1.3e-4 of the Born weight (1.0e-4 of K's). On Born draws, u has median 0.9997 and a 5-95% range of 0.95-1.05.
+        So "|u| is O(1) and crosses zero in the bulk of the 8x8 walk" is WRONG. |u| varies about +-5% in the bulk (15x the 6x6 spread of 0.3%), and the flips sit in the deep tail.
+        The 6.6e-5 figure is the same weight under the FN-mixed density |B_0|^2|u| (flipreach.py), reproduced: 6.56e-5.
+      Shares of the u<0 weight by |u| (|u| < 0.1 / < 0.3 / < 1 / >= 1):
+        Born:  21-27% / 49-54% / 87-92% / 8-13%
+        K weight |B_0|^2 u^2:  0.1% / 1.5% / 16-19% / 81-84%
+        Registered prediction hit on all Born cuts and on the K cut (< 15%: 1.5%).
+      Reading [derived, 55%]: about half of the flipped Born weight sits near the node (|u| < 0.3). K suppresses it (u^2) and keeps the flipped weight on high-E_L rows (|u| >= 1, E_L far above Lambda), sign-reversed and enlarged.
+        SN keeps the near-node half at full |B_0| with the flipped sign. That is consistent with f = -0.06 (flip alone worthless), but the flipped weight is only 1.3e-4, so the S164 node mechanism is now a weak link, not established.
+        The 2.0e-4 K gain is mostly the +-5% bulk reshaping by |u| (E1 alone ~1.3e-4), not the tail flips.
+      Per-row E1 vs K energies: not stored. Walker runs keep block scalars and histograms only.

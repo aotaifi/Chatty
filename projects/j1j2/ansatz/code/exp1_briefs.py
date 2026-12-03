@@ -39,10 +39,10 @@ Question: (1) ADDITION 1: held-out W-weighted linear share of ln|u_S| in (a) the
 Registered (FN-lead): copy-net share 0.2-0.5 [conj, 50%]; O_k share < 0.1 [conj, 65%]; if (a) < 0.1 no fit, the class question goes to FN-lead.
 Files: linshare.json linshare.log, progress.txt (LINSHARE ..., FIT_DONE ...), real/{{progress.txt, theta_last.npy, fit_result.json}}, shuf/..., c0_theta.npy.
 GATE: {G} fit {ROOT}/fit
-WALLTIME: 01:30:00
+WALLTIME: 02:00:00
 BINARY: {PY}
 STORAGE: 0.05 GB, 20 files
-Sizing: placeholder net 8.5 ms/step on a T1000 (exp1_c0_fit smoke, checks/fit_smoke) -> 2 x 55000 steps = 16 min on the small card, less on an A40; linear-share script 5-8 min (O_k of 100k rows: 51 s per 18k rows on a T1000; eigh of a 6176^2 matrix).  A real architecture may be 10x slower per step: re-size then.
+Sizing: placeholder net 8.5 ms/step on a T1000 (exp1_c0_fit smoke, checks/fit_smoke) -> 2 x 55000 steps = 16 min on the small card, less on an A40; linear-share script 5-8 min (O_k of 60k rows: 51 s per 18k rows on a T1000; Gram + eigh of a 6177^2 matrix on 8 cores: 10-40 min depending on node load (the shared workstation took > 45 min for 100k rows under load 23)).  A real architecture may be 10x slower per step: re-size then.
 NEXT (EXP1_FIT_GATE PASS): inputs/c0_theta.npy is in place; submit C0[S].  NEXT (NOFIT): report both shares to FN-lead, submit no C0 grade.  NEXT (FAIL): diagnose by the fit log, report.""")
 for arm, mode, wt, nbl, desc, rate in (('P0', 'P0', '00:40:00', 160, 'bare FN of sgn(S)|S|', '1.5 s/block (estimate; A40 measured 3.0 s/block, P0_theorie/r2, no endpoint lemma); cap 3.0'),
                                        ('E1', 'E1', '00:50:00', 125, 'bare FN of sgn(S)|S||u_S| (u_S = 1 + alpha_S (E_L[S] - E_S))', '6.8 s/block (stage-1 E1 job 4535693; K/E1 factor 1.00-1.03; Kbase run measured mean 5.5)'),

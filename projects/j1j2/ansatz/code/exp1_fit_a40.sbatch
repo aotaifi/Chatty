@@ -6,7 +6,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
-#SBATCH --time=01:30:00
+#SBATCH --time=02:00:00
 #SBATCH --no-requeue
 #SBATCH --output=/scratch/a/A.Otaifi/j1j2_runs/r8x8_exp1_r1/fit/slurm-%j.out
 #SBATCH --error=/scratch/a/A.Otaifi/j1j2_runs/r8x8_exp1_r1/fit/slurm-%j.err
@@ -22,7 +22,7 @@ export S1_PROD8=$I/params_S.npz S1_PROD8_SHA=0ae7ca5b1f72a69bbf7cacd91177a26adbd
 ( cd $R/code && sha256sum -c $R/code_sha256.txt >> $OUT/run_metadata.txt 2>&1 ) || { echo "code sha mismatch" >> $OUT/run_metadata.txt; exit 3; }
 cd $R/code
 AL=$($PY -c "import json;print(json.load(open('$I/consts_S.json'))['alpha'])"); EE=$($PY -c "import json;print(json.load(open('$I/consts_S.json'))['E'])")
-$PY exp1_linshare.py $R/targets $OUT/linshare.json --alpha $AL --E $EE --sets a,b --nmax_b 100000 --label "full pool, alpha_S E_S of consts_S.json" > $OUT/linshare.log 2>&1 || { echo "linshare failed" >> $OUT/run_metadata.txt; exit 5; }
+$PY exp1_linshare.py $R/targets $OUT/linshare.json --alpha $AL --E $EE --sets a,b --nmax_b 60000 --label "full pool, alpha_S E_S of consts_S.json" > $OUT/linshare.log 2>&1 || { echo "linshare failed" >> $OUT/run_metadata.txt; exit 5; }
 SHARE_A=$($PY -c "import json;print(json.load(open('$OUT/linshare.json'))['sets']['a_copy_net_features_init']['r2_ho'])")
 echo "LINSHARE a_copy_net_r2_ho=$SHARE_A $($PY -c "import json;r=json.load(open('$OUT/linshare.json'))['sets'];print('b_O_k_r2_ho=%s' % [v['r2_ho'] for k,v in r.items() if k.startswith('b_')][0])")" >> $OUT/progress.txt
 if $PY -c "import sys;sys.exit(0 if float('$SHARE_A') >= 0.1 else 1)"; then

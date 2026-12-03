@@ -12,21 +12,39 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 MED = -67.03209121446969; LN10 = np.log(10.0)
 
 
-def wls_share(Xtr, ytr, Wtr, Xho, yho, Who, lams=tuple(10.0 ** np.arange(-8, 1.01, 1.0)), val_frac=0.2, seed=0):
+def _chunks(n, ch=8192):
+    for i in range(0, n, ch): yield slice(i, min(n, i + ch))
+
+
+def wls_share_idx(X, y, Wt, Wh, tri, hoi, lams=tuple(10.0 ** np.arange(-8, 1.01, 1.0)), val_frac=0.2, seed=0, ch=8192):
     """weighted LS with intercept and a RIDGE CHOSEN ON A VALIDATION SPLIT OF THE TRAIN ROWS (never on the held-out rows): lambda in lams * trace(G)/p; 80/20 split of the train rows, best validation R^2, refit on all train rows.
-    Returns dict(r2_train, r2_ho, lam, p, n_train, n_ho).  Columns standardised with the train weights."""
-    Wtr = Wtr / Wtr.sum(); Who = Who / Who.sum(); mu = (Wtr[:, None] * Xtr).sum(0); sd = np.sqrt((Wtr[:, None] * (Xtr - mu) ** 2).sum(0)); ok = sd > 1e-12 * max(1.0, sd.max())
-    Z = lambda X: np.concatenate([np.ones((len(X), 1)), (X[:, ok] - mu[ok]) / sd[ok]], 1)
-    A = Z(Xtr); n = len(ytr); rng = np.random.default_rng(seed); vm = rng.random(n) < val_frac
-    def eig(Am, y, W):
-        G = Am.T @ (W[:, None] * Am); rhs = Am.T @ (W * y); sc = np.trace(G) / G.shape[0]; ev, U = np.linalg.eigh(G); return ev, U, U.T @ rhs, sc
-    def beta_of(e, lam):
-        ev, U, rt, sc = e; return U @ (rt / (ev + lam * sc))           # ridge on every column incl. the intercept (intercept column is orthogonal to the standardised ones)
-    def r2(Am, y, W, b):
-        res = y - Am @ b; ybar = (W * y).sum() / W.sum(); return float(1 - (W * res ** 2).sum() / (W * (y - ybar) ** 2).sum())
-    e = eig(A[~vm], ytr[~vm], Wtr[~vm]); sc = [r2(A[vm], ytr[vm], Wtr[vm], beta_of(e, l)) for l in lams]; lam = lams[int(np.argmax(sc))]
-    b = beta_of(eig(A, ytr, Wtr), lam)
-    return dict(r2_train=r2(A, ytr, Wtr, b), r2_ho=r2(Z(Xho), yho, Who, b), lam=float(lam), r2_val_best=float(max(sc)), p=int(ok.sum()), n_train=int(n), n_ho=int(len(yho)))
+    X (n, p) any float dtype (not copied: rows are read by chunks), y (n,), Wt/Wh (n,) weights of the train / held-out rows (normalised here), tri/hoi: row index arrays.  Columns standardised with the train weights.
+    Returns dict(r2_train, r2_ho, lam, r2_val_best, p, n_train, n_ho).  Memory: one chunk of A (ch x p float64) + the p x p Gram matrices."""
+    w = np.zeros(len(y)); w[tri] = Wt[tri] / Wt[tri].sum(); wh = np.zeros(len(y)); wh[hoi] = Wh[hoi] / Wh[hoi].sum()
+    mu = np.zeros(X.shape[1]); m2 = np.zeros(X.shape[1])
+    for c in _chunks(len(tri), ch): r = tri[c]; Xc = np.asarray(X[r], np.float64); mu += (w[r][:, None] * Xc).sum(0); m2 += (w[r][:, None] * Xc ** 2).sum(0)
+    sd = np.sqrt(np.maximum(m2 - mu ** 2, 0.0)); ok = sd > 1e-9 * max(1e-300, sd.max()); sd[~ok] = 1.0
+    Ablk = lambda r: np.concatenate([np.ones((len(r), 1)), (np.asarray(X[r], np.float64)[:, ok] - mu[ok]) / sd[ok]], 1)
+    def gram(rows, wv):
+        G = 0.0; rhs = 0.0
+        for c in _chunks(len(rows), ch): r = rows[c]; A = Ablk(r); G = G + A.T @ (wv[r][:, None] * A); rhs = rhs + A.T @ (wv[r] * y[r])
+        return G, rhs
+    def r2(rows, wv, b):
+        ws = wv[rows].sum(); yb = (wv[rows] * y[rows]).sum() / ws; num = 0.0; den = 0.0
+        for c in _chunks(len(rows), ch): r = rows[c]; res = y[r] - Ablk(r) @ b; num += (wv[r] * res ** 2).sum(); den += (wv[r] * (y[r] - yb) ** 2).sum()
+        return float(1 - num / den)
+    rng = np.random.default_rng(seed); vm = rng.random(len(tri)) < val_frac; fit, val = tri[~vm], tri[vm]
+    def eig(G, rhs): sc = np.trace(G) / G.shape[0]; ev, U = np.linalg.eigh(G); return ev, U, U.T @ rhs, sc
+    beta_of = lambda e, lam: e[1] @ (e[2] / (e[0] + lam * e[3]))
+    e = eig(*gram(fit, w)); sc = [r2(val, w, beta_of(e, l)) for l in lams]; lam = lams[int(np.argmax(sc))]; del e
+    b = beta_of(eig(*gram(tri, w)), lam)
+    return dict(r2_train=r2(tri, w, b), r2_ho=r2(hoi, wh, b), lam=float(lam), r2_val_best=float(max(sc)), p=int(ok.sum()), n_train=int(len(tri)), n_ho=int(len(hoi)))
+
+
+def wls_share(Xtr, ytr, Wtr, Xho, yho, Who, **kw):
+    """array-split wrapper (self-test / small cases): concatenates train and held-out rows and calls wls_share_idx."""
+    X = np.concatenate([Xtr, Xho]); y = np.concatenate([ytr, yho]); Wt = np.concatenate([Wtr, np.zeros(len(yho))]); Wh = np.concatenate([np.zeros(len(ytr)), Who])
+    return wls_share_idx(X, y, Wt, Wh, np.arange(len(ytr)), np.arange(len(ytr), len(y)), **kw)
 
 
 def selftest():
@@ -56,8 +74,8 @@ def main():
     for d in np.unique(dec):
         ids = np.nonzero(dec == d)[0]; shuf[ids] = c1[rng.permutation(ids)]
     def run(F, name, rows=None):
-        rows = np.arange(len(c1)) if rows is None else rows; t = tr[rows]; h = he[rows]; r = rows
-        out = wls_share(F[t], c1[r][t], Wtr[r][t], F[h], c1[r][h], Who[r][h]); out['shuffled_r2_ho'] = wls_share(F[t], shuf[r][t], Wtr[r][t], F[h], shuf[r][h], Who[r][h])['r2_ho']
+        rows = np.arange(len(c1)) if rows is None else rows; r = rows; tri = np.nonzero(tr[r])[0]; hoi = np.nonzero(he[r])[0]       # F row j <-> pool row r[j]
+        out = wls_share_idx(F, c1[r], Wtr[r], Who[r], tri, hoi); out['shuffled_r2_ho'] = wls_share_idx(F, shuf[r], Wtr[r], Who[r], tri, hoi)['r2_ho']
         out['p_over_n'] = out['p'] / out['n_train']; res['sets'][name] = out; print(f'{name:28s} lam {out["lam"]:.0e} p {out["p"]:6d} n_train {out["n_train"]:7d} (p/n {out["p_over_n"]:.3f})  R2 train {out["r2_train"]:.4f}  R2 held-out {out["r2_ho"]:.4f}  shuffled-target held-out {out["shuffled_r2_ho"]:+.4f}', flush=True)
     if 'a' in a.sets.split(','):
         import exp1_c0_net as C0M
@@ -81,7 +99,7 @@ def main():
         if len(rows) > a.nmax_b:
             keep_h = rng.choice(np.nonzero(he)[0], min(int(he.sum()), a.nmax_b // 4), replace=False); keep_t = rng.choice(np.nonzero(tr)[0], a.nmax_b - len(keep_h), replace=False); rows = np.sort(np.concatenate([keep_h, keep_t]))
             res['b_rows_subsampled'] = int(len(rows))
-        t0 = time.time(); O = np.empty((len(rows), 6176 * (2 if a.with_im else 1)), np.float64); CH = 32
+        t0 = time.time(); O = np.empty((len(rows), 6176 * (2 if a.with_im else 1)), np.float32); CH = 32
         for i in range(0, len(rows), CH):
             blk = X[rows[i:i + CH]]; m = len(blk)
             if m < CH: blk = np.concatenate([blk, np.repeat(blk[:1], CH - m, 0)])
@@ -89,8 +107,8 @@ def main():
             if a.with_im: O[i:i + m, 6176:] = np.asarray(regi(jnp.asarray(th0), jnp.asarray(blk)))[:m]
         res['b_sec_O'] = time.time() - t0; print(f'O_k on {len(rows)} rows: {res["b_sec_O"]:.0f}s', flush=True)
         # known case: the exact gradient direction: a target that IS a linear combination of O_k must give R^2 = 1 (held out)
-        ytest = O[:, :6176] @ np.random.default_rng(2).standard_normal(6176) * 1e-3; t = tr[rows]; h = he[rows]
-        res['b_known_linear_target_r2_ho'] = wls_share(O[t][:, :6176], ytest[t], Wtr[rows][t], O[h][:, :6176], ytest[h], Who[rows][h], lams=(1e-12,))['r2_ho']; print('known case (target = O beta): held-out R2', res['b_known_linear_target_r2_ho'])
+        ytest = np.asarray(O[:, :6176], np.float64) @ np.random.default_rng(2).standard_normal(6176) * 1e-3; tri = np.nonzero(tr[rows])[0]; hoi = np.nonzero(he[rows])[0]
+        res['b_known_linear_target_r2_ho'] = wls_share_idx(O[:, :6176], ytest, Wtr[rows], Who[rows], tri, hoi, lams=(1e-12,))['r2_ho']; print('known case (target = O beta): held-out R2', res['b_known_linear_target_r2_ho'])
         run(O, 'b_O_k' + ('_re_im' if a.with_im else '_re'), rows)
     json.dump(res, open(a.out, 'w'), indent=1)
 

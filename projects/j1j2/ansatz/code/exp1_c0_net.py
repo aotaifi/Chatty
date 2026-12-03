@@ -5,7 +5,7 @@ ARCH = 'PLACEHOLDER_CNN8' -- PLACEHOLDER ARCHITECTURE.  The 6x6 worker (consol_6
     .net(X)   X (n, 64) +-1 float64 (site = x + 8 y) -> (n,) float64     (what gfmc_b2.P1Guide mode C0 calls at x and at every endpoint)
     .features(X) (n, F) float64  last-layer input (penultimate activations) -- the 'copy-net last-layer features' of the linear-share check (exp1_linshare.py)
     .n_params, .theta (flat float32), .save(path)
-Placeholder: periodic 8x8 lattice, 2 x [3x3 circular conv, 16 ch, GELU], mean-pool over sites, Dense 32 GELU = features, Dense 1 (zero init).  Not translation-symmetrised beyond the pooling; no spin-flip symmetry (net(-X) != net(X)): the placeholder
+Placeholder = the DRAFT arm r0 of the 6x6 worker's reach0_known6.py (not yet the named result): periodic 8x8 lattice, 3 x [3x3 circular conv, 26 ch, GELU], global mean over sites, Dense 64 GELU = features, Dense 1 (zero init).  Translation-invariant by construction (circular convs + global mean); no spin-flip symmetry (net(-X) != net(X)): the placeholder
 does NOT fix the symmetry choice (the real architecture must; the guide psi must keep the Z2 x translation structure of S or the copy leaves S's class).
 """
 import os, sys, numpy as np
@@ -20,14 +20,15 @@ L = 8
 
 
 class NetModule(nn.Module):
-    ch: int = 16
-    hid: int = 32
+    ch: int = 26
+    hid: int = 64
+    nconv: int = 3
     dt: object = jnp.float32
 
     @nn.compact
     def __call__(self, X, ret=None):
         h = X.reshape(X.shape[0], L, L, 1)
-        for i in range(2):
+        for i in range(self.nconv):
             h = jnp.pad(h, ((0, 0), (1, 1), (1, 1), (0, 0)), mode='wrap')
             h = nn.gelu(nn.Conv(self.ch, (3, 3), padding='VALID', dtype=self.dt, param_dtype=self.dt)(h.astype(self.dt)))
         h = h.mean(axis=(1, 2))

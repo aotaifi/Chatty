@@ -2,7 +2,7 @@
 The SR step is the one that produced rb8_prod, UNCHANGED: experiments/rbmpp_6x6/rbmpp_train.py (sha256 475c175f..., identical to the copy in rb8_prod/code) -- same Metropolis sampler (sweep of N exchange proposals, f32 acceptance), same O = d log psi/d theta (complex), S = Re cov(O,O),
 F = Re cov(O,E_L), d = -lr (S + shift diag S)^-1 F in the diagonally rescaled basis, max_dnorm cap; lr/shift cosine schedule, resume from state.npz.  What changes: the amplitude psi = psi_S exp(net) enters through (i) the sampler's log psi (+ net(sigma)), (ii) E_L(x) = diag + sum_b (J_b/2) [psi_S(y_b)/psi_S(x)] exp(net(y_b) - net(x))
 (the fast bond ratios of rbmpp_lib.eloc_full, times the net factor), (iii) the Jacobian over ALL parameters (S's 6176 + the net's).  rbmpp_lib: the repo copy (experiments/rbmpp_6x6/rbmpp_lib.py 0ce17b70) = the rb8_prod production lib (5fa08acc, /scratch/a/A.Otaifi/rbmpp8/scout/h100nvl/code) + the eloc_full refactor (same arithmetic; the diff is 3 hunks, no math).
-usage: python exp1_sr_enlarged.py OUT SPEC.json    SPEC keys as rbmpp_train.py plus  init_S (npz, default params_01000.npz), net_theta (npy of the net's flat params, optional), train_S (true: S's parameters are trained too [default]; false: net only), steps, chains, lr, lr_end, shift, shift_end, max_dnorm, chunk, ckpt_every, seed
+usage: python exp1_sr_enlarged.py OUT SPEC.json    SPEC keys as rbmpp_train.py plus  init_S (npz, default params_01000.npz), net_theta (npy of the net's flat params, optional), train_S (true: S's parameters are trained too [default]; false: net only), net_ch/net_hid/net_nconv (default 26/64/3 = the placeholder; the SR matrix is P x P float64 with P = 6176 + net params: 20449 -> 3.3 GB x ~4, needs a >= 40 GB card; the smoke on the 4 GB workstation card uses a small net), steps, chains, lr, lr_end, shift, shift_end, max_dnorm, chunk, ckpt_every, seed
        python exp1_sr_enlarged.py OUT SPEC.json --smoke      checks only: (1) with net == 0 the enlarged E_L equals rbmpp_lib's E_L of S on the same configurations (<= 1e-10); BROKEN: one head weight perturbed must change E_L; (2) ONE SR step runs and E at step 0 is printed with its error.
 NO production run is staged by this file (the second control arm is in the later budget, not the gate's)."""
 import json, os, sys, time
@@ -21,7 +21,7 @@ g = SPEC.get
 lat = Lattice(g('L', 8), g('J2', 0.5), g('proj', 'translations')); N = lat.N; NB = lat.NB
 BI = jnp.asarray(lat.BI); BJ = jnp.asarray(lat.BJ); JB = jnp.asarray(lat.JB, jnp.float64)
 zS = np.load(g('init_S', '/scratch/a/A.Otaifi/rbmpp8/rb8_prod/params_01000.npz')); pS = {k: jnp.asarray(zS[k]) for k in ('f', 'bre', 'bim', 'Wre', 'Wim')}
-mod = C0M.NetModule(dt=jnp.float64); pnet = mod.init(jax.random.PRNGKey(g('seed', 0)), jnp.zeros((2, N), jnp.float64))['params']
+mod = C0M.NetModule(ch=g('net_ch', 26), hid=g('net_hid', 64), nconv=g('net_nconv', 3), dt=jnp.float64); pnet = mod.init(jax.random.PRNGKey(g('seed', 0)), jnp.zeros((2, N), jnp.float64))['params']
 if g('net_theta'):
     _, unr = ravel_pytree(pnet); pnet = unr(jnp.asarray(np.load(g('net_theta')), jnp.float64))
 P0 = {'S': pS, 'net': pnet}; flat, unravel = ravel_pytree(P0); P = flat.size

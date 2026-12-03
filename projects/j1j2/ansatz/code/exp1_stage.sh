@@ -16,7 +16,7 @@ cp $S1/ts/inputs/theta_tail.npy $L/inputs/theta_tail.npy
 cat > $L/inputs/consts_w.json <<J
 {"alpha": -0.1754318714549749, "E": -31.915135844116154, "w": [-1.0, 0.0], "source": "PROVISIONAL placeholders for the modes that do not read alpha, E (P0, C0); w_S = -1 from the exp1_targets phase moments on the S pool subsample (checks/prelim_S/phase.json: w -1 + 1.2e-12 i, im_weight 5.6e-17)", "params": "params_01000.npz"}
 J
-python3 $C/exp1_make_x0.py $L/inputs
+/project/theorie/a/A.Otaifi/Chatty/runs/a40slice/venv_jax_0.8.2/bin/python $C/exp1_make_x0.py $L/inputs
 # chains table: name mode seed blocks burn maxsec M   (post-burn blocks per chain: P0 160 -> 640, E1 125 -> 500, C0 125 -> 500, K 170 -> 680)
 { echo "# EXPERIMENT 1 ROUND-1 GATE grades of S = rb8_prod params_01000 (4 chains per arm, one H100 each), two-swap f64, M 256, dtau 0.1; burn 20; fixed length (stop floor = blocks = ceiling); seeds 2101-2134 are fresh (not 301-308, 1121-1204, 1301-1304, 1401-1408); columns: name mode seed blocks burn maxsec M"
   for k in 0 1 2 3; do echo "P0_$k P0 $((2101 + k)) 160 20 1500 256"; done

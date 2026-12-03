@@ -3751,3 +3751,11 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
       Known case before the fit (6x6 exact tables): a reach-0 net fitted to ln|u| reaches a held-out rms within 2x of the reach-1 ratnet (lin_s1-type) on the same rows.
         Broken version: shuffled targets must be >= 3x worse.
       Paper check: this block + the design doc. Data check: STORAGE l.3497 (S1/B1 q), S166 (bulk |u| +-5%), 'K BASELINE 8x8: RESULT'.
+      ADDITIONS (FN-lead, 12-03, after his step back; the GO stands):
+        (1) Before the 8x8 fit, from the pool targets only: the W-weighted linear share of the target ln|u_S| inside the span of
+            (a) the reach-0 copy net's last-layer features at init, and
+            (b) the snapshot's own log-derivatives O_k.
+            Reason: at a flattened snapshot, alpha (H - E) psi is first-order orthogonal to the trained class (SR stationarity).
+            Registered (FN-lead): copy-net share 0.2-0.5 [conj, 50%]; O_k share < 0.1 [conj, 65%].
+            If the copy-net share is < 0.1: no fit; the class question goes to FN-lead.
+        (2) Second control arm, in the later budget, not the gate's: the same enlarged class (S x e^{net}, net at zero) trained by SR for the loop arm's H100-h. For the gate, only the code path must exist.

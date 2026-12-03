@@ -1,0 +1,26 @@
+GB	newest_age_d	live_job	real_cites	foreign_cites	old_ckpt_files	old_ckpt_GB	path	first_cites
+73.67	1.70	0	4	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/consol_6x6	PLAN.md;PLAN_sign.md
+4.64	1.70	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/c2_t0b_6x6	PLAN.md;PLAN_ansatz.md
+2.80	24.70	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_8x8build	PLAN_pfaffian.md
+1.76	35.80	0	4	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_l	PLAN.md;PLAN_pfaffian.md
+1.62	21.20	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_8x8_r1	PLAN_pfaffian.md;PLAN_sign.md
+0.70	2.20	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/rangelimit_6x6	docs/plan_history/PLAN_full_2026-12-02.md
+0.52	31.90	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_s2	PLAN.md;PLAN_sign.md
+0.41	2.20	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/paired_fn	PLAN_sign.md;ansatz/code/paired_fn/README.md
+0.41	24.80	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_gate	PLAN_sign.md
+0.40	24.20	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_soft2	PLAN_sign.md
+0.40	2.20	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_scale	PLAN_pfaffian.md;PLAN_sign.md
+0.37	2.20	0	4	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r5	PLAN.md;PLAN_pfaffian.md
+0.36	2.20	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r1	PLAN.md;PLAN_pfaffian.md
+0.35	2.20	0	4	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r3	PLAN.md;PLAN_pfaffian.md
+0.35	34.70	0	4	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_lswo	PLAN.md;PLAN_pfaffian.md
+0.25	29.40	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_tcap	PLAN_sign.md
+0.25	2.20	0	4	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r6	PLAN.md;PLAN_pfaffian.md
+0.24	2.20	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r4	PLAN_pfaffian.md;docs/plan_history/PLAN_full_2026-12-02.md
+0.24	2.20	0	2	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_lswo2	PLAN_pfaffian.md;docs/reports/2026-10-31_label_free_loop_6x6.md
+0.24	34.00	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_theta	PLAN.md;PLAN_pfaffian.md
+0.24	2.20	0	4	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_r2g	PLAN.md;PLAN_pfaffian.md
+0.22	34.10	0	4	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/gpu_profile	PLAN.md;PLAN_tooling.md
+0.22	2.20	0	3	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/pfaffian_mr	PLAN.md;PLAN_pfaffian.md
+0.22	37.10	0	0	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/t_flat	
+0.21	2.20	0	1	0	0	0.00	/scratch/a/A.Otaifi/ansatz_runs/sign_deep	PLAN_sign.md

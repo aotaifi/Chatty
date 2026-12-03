@@ -3816,3 +3816,18 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
       At 8x8 the same recipe fitted (ratio 0.125).
       No verdict on reach 0 vs reach 1. Not repeated: the gate moved to the S1 class (round 2 from M1), and the spins-only fit stays unrun.
       Beside it, the 11-28 nulls on the amplitude copy (FN-lead's step back 11-28): width/steps (c6_cap a8030866), over-relaxation (c6_lam 206fe951), local power step (c6_where 38a54ec1). All were null; the copy loss is flat at ~0.24e-6 per round.
+      ROUND-2 GATE, STAGING DECISIONS (amp lead, 12-03 evening; run dir /project/theorie/a/A.Otaifi/runs/j1j2/r8x8_exp1_r2, preflight PASS)
+        Known case of the round-2 target builder (6x6, full float64 psi_1 table; known_6x6.json):
+          true max relative error 4.1e-13 (limit 1e-9);
+          broken (no net term) off by up to 1.1e4, equal to E_L[B_0] to 5e-12;
+          wrong hop off by up to 1.6e3. PASS.
+        8x8 (probe2): theta = 0 against stored E_L[B_0] 5e-11; two-swap against one-swap 1.9e-8.
+        Constants of psi_1: the sampled estimator is REJECTED. On 6000 draws, alpha is unresolved even for B_0 (-0.069(95) vs -0.1754), and the control variate adds noise.
+        DEVIATION (registered before any target is built):
+          u_2 uses alpha = M1's -0.1754318715 and E_2 = E_var[psi_1] = -31.9333(32), the pool-reweighted estimate from probe3.
+          The E_2 error moves Lambda by 0.003 against tau 5.7: negligible.
+          Cost of a non-optimal alpha [derived]: E_FN(alpha) is quadratic at its minimum. At 6x6 a +25% alpha error cost ~13% of a round's gain (S161), so a 10-20% error costs ~2-8%.
+          So the measured round-2 gain is a LOWER BOUND on the optimal-alpha round. This makes the KILL line (< 1e-5) conservative, not lenient.
+        Targets: W-importance subsample of 450,049 rows (seed 20261204, Horvitz-Thompson weights; kept weight 0.9995 train / 1.0015 held-out). Guard tolerance 5e-6 (probe4 worst audit 1.11e-5 at tol 1e-5); abort above 2e-5 per chunk.
+        Grades: 8 paired chains per arm, 260 post-burn blocks (quotable.py needs >= 256). PSI1 is express array 4591054, submitted 12-03.
+        Cost: ~11.2 H100-h, including 0.8 of probes.

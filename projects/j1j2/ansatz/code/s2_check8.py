@@ -17,7 +17,7 @@ def run(theta, **kw):
 z, st = run(tz); res['a_zero_theta_vs_stage1_EL'] = dict(max_abs=float(np.max(np.abs(z['EL'] - ELs))), max_r=float(np.max(np.abs(z['r_x']))))
 t, st = run(th1); res['a_BROKEN_true_theta_vs_stored_EL_B0'] = dict(max_abs=float(np.max(np.abs(t['EL'] - ELs))), rms=float(np.sqrt(np.mean((t['EL'] - ELs) ** 2))))
 res['c_r_x_vs_stage1_r_all_INFO_tf32_fit_value'] = float(np.max(np.abs(t['r_x'] - rall)))
-cp = S1L.S1Copy(th1); lr_ = np.load(f'{T}/lr.npy', mmap_mode='r')[rows]; sg_ = np.load(f'{T}/sg.npy', mmap_mode='r')[rows]; res['c_r_x_vs_grader_evaluator_on_stored_inputs'] = float(np.max(np.abs(t['r_x'] - cp.r_from_inputs(X.astype(np.float64), lr_, sg_))))
+cp = S1L.S1Copy(th1, consts=os.environ.get('G8_CONSTS', S1L.CONSTS)); lr_ = np.load(f'{T}/lr.npy', mmap_mode='r')[rows]; sg_ = np.load(f'{T}/sg.npy', mmap_mode='r')[rows]; res['c_r_x_vs_grader_evaluator_on_stored_inputs'] = float(np.max(np.abs(t['r_x'] - cp.r_from_inputs(X.astype(np.float64), lr_, sg_))))
 o1, st1 = run(th1, ratios='oneswap'); res['b_twoswap_vs_oneswap'] = dict(max_abs=float(np.max(np.abs(t['EL'] - o1['EL']))), max_rel=float(np.max(np.abs(t['EL'] - o1['EL']) / np.maximum(1, np.abs(o1['EL'])))))
 res['twoswap_stats'] = st
 res['PASS'] = bool(res['a_zero_theta_vs_stage1_EL']['max_abs'] <= 1e-9 and res['a_BROKEN_true_theta_vs_stored_EL_B0']['max_abs'] > 1e-3 and res['b_twoswap_vs_oneswap']['max_rel'] <= 1e-7 and res['c_r_x_vs_grader_evaluator_on_stored_inputs'] <= 1e-5)

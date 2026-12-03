@@ -3683,3 +3683,16 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
           A50 used -0.1754, the K-grade alpha. The 6x6 analogue is ASTAR -0.1216 with E*: Lambda = Lambda* - 2.9. NOT RUN.
         - A lower Lambda early is better within this family, and the gain compounds: AE ends x3.8 below M after 6 rounds.
         - The yardstick for G1 is the best Lambda schedule, not one rule's rate.
+
+  8x8 |u| ON FLIPPED ROWS: REGISTERED (12-03, amp lead; existing 8x8 files only; FN-lead's item (b))
+      Question: how the Born weight of the u < 0 rows (u = 1 + alpha(E_L[B_0] - E), alpha -0.1754319, E -31.9151358) splits over |u|, and whether per-row E1 vs K contributions exist on disk.
+      Prediction [derived, 55%], from a Gaussian E_L with P(u<0) ~ 9% (threshold ~1.3 sd): the flipped rows have |u| = (E_L - Lambda)/tau.
+        Expected Born-weight share of u < 0 rows: |u| < 0.1: 20-35%; |u| < 0.3: 45-60%; |u| < 1: 80-95%.
+        Heavy E_L tails shift weight to large |u|. So "most flipped weight at small |u|" is expected only for the cut 0.3, not 0.1.
+        Under K's own weight (|B_0|^2 u^2), the share at |u| < 0.3 is < 15%.
+      Open discrepancy to settle first: 'K vs F' records u < 0 on 8.7-9.3% of configurations, while 'KINK vs FLIP, CORRECTION' records ~6.6e-5 "by pool weight". The worker states which weighting each used.
+      A50 reference question, on paper (no data needed):
+        - At 6x6, measuring M's shrink to sgn(psi0)|chi| (1.609) instead of S_R1|chi| (1.419) changes each factor by < 0.1% (e.g. round 6: 2.148 vs 2.147). The reference shift 0.19 is tiny against N_k >= 124.
+        - At 8x8, a constant-rate (x2) map with a limit shifted from sgn(M1) by delta cannot give 5.4, 6.2, 2.1.
+          Matching 5.4 at round 1 needs delta = 2.0e-3, which makes the round-2 gap negative.
+        - So A50's x5-6 is not a reference artifact.

@@ -8,7 +8,7 @@
 #SBATCH --mem=64G
 #SBATCH --no-requeue
 #SBATCH --time=01:00:00
-# ROUND-2 GATE FROM M1, non-grade jobs on one Paderborn H100: JOB=probe|probe2|probe3|probe4|probe5|consts|targets|fit.  usage (through s2_submit.sh JOB): sbatch --qos=<qos> --time=<walltime> --job-name=s2_$JOB --output=$R/run/$JOB/slurm-%j.out --export=ALL,JOB=$JOB s2_job_pdb.sbatch
+# ROUND-2 GATE FROM M1, non-grade jobs on one Paderborn H100: JOB=probe|probe2|recheck|probe3|probe4|probe5|consts|targets|fit.  usage (through s2_submit.sh JOB): sbatch --qos=<qos> --time=<walltime> --job-name=s2_$JOB --output=$R/run/$JOB/slurm-%j.out --export=ALL,JOB=$JOB s2_job_pdb.sbatch
 #   probe   : s2_targets.py --probe 1000, s2_consts.py 64 samples (all bonds) and 256 samples (8 bonds): timing only.
 #   consts  : alpha_2, E_2 of psi_1 (s2_consts.py; NS, KB set in $R/jobparams.sh).   targets : E_L[psi_1] on all 1,324,237 pool rows (s2_targets.py).   fit : net_2 (s2_fit.py, spec $R/fit_spec.json; needs run/consts/out/consts.json and run/targets/out).
 set -uo pipefail
@@ -32,6 +32,8 @@ probe2)
   $PY s2_consts.py $OUT/c_known --ns 8000 --kbonds 8 --xs 32 --audit_tol 1e-5 --theta1 $R/inputs/theta_zero.npy --pooldir $P > $OUT/consts_known.log 2>&1; echo "consts_known_exit=$?" >> $OUT/run_metadata.txt
   $PY s2_consts_known.py $OUT/c_known $OUT/consts_known.json > $OUT/consts_known_check.log 2>&1; echo "consts_known_check_exit=$?" >> $OUT/run_metadata.txt
   echo "PROBE_DONE $(date -Is)" >> $OUT/progress.txt; rc=0;;
+recheck)
+  $PY s2_recheck.py $OUT/recheck.json --targets_out $R/run/targets/out --sub $R/inputs/sub450k.npz --log $R/run/targets/out/targets.log > $OUT/recheck.log 2>&1; rc=$?; mkdir -p $OUT; cp $OUT/recheck.json $OUT/recheck.json.bak 2>/dev/null; [ $rc = 0 ] && echo "RECHECK_DONE exit=$rc" >> $OUT/progress.txt;;
 probe5)
   $PY s2_check8.py $OUT/check8.json > $OUT/check8.log 2>&1; echo "check8_exit=$?" >> $OUT/run_metadata.txt; echo "PROBE_DONE $(date -Is)" >> $OUT/progress.txt; rc=0;;
 probe4)

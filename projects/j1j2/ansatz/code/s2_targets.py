@@ -25,7 +25,7 @@ EL, RX, LB, NA = mm('EL1', np.float64), mm('r1x', np.float64), mm('lnBre', np.fl
 pr = f'{a.out}/{pref}progress.json'; done = json.load(open(pr))['done'] if os.path.exists(pr) and not a.probe else 0
 if done == 0: json.dump(dict(theta1=a.theta1, theta1_sha256=th_sha, rows=rows[:3].tolist() if a.probe else 'all', n=n, targets=T, code_sha256=S1L.sha256(L.__file__)), open(f'{a.out}/{pref}meta.json', 'w'), indent=1)
 else: log(f'resume from {done}')
-t0 = time.time(); tl = t0; k = 0; d0 = done; t_first = None; chunk_err = []; rows_new = 0; bad_new = 0; recheck_rel = []; B1 = None
+t0 = time.time(); tl = t0; k = 0; d0 = done; t_first = time.time(); n_first = 0; chunk_err = []; rows_new = 0; bad_new = 0; recheck_rel = []; B1 = None
 for i in range(done, n, a.chunk):
     j = min(n, i + a.chunk); X = S1L.unpack_words(np.asarray(words[rows[i:j]])).astype(np.int8)
     if j - i < a.chunk and n > a.chunk: X = np.concatenate([X, np.repeat(X[:1], a.chunk - (j - i), 0)])     # fixed shapes (few compiles)
@@ -47,7 +47,7 @@ for i in range(done, n, a.chunk):
         if not a.probe: json.dump(dict(done=j, sec=time.time() - t0), open(pr, 'w'))
         st = B8.stats(); log(f'[s2_targets] PROGRESS {j}/{n} rows elapsed {time.time() - t0:.0f}s rows_per_s {(j - d0) / (time.time() - t0):.2f} fallback {st["n_fallback_walkers"]}/{st["n_guarded"]} max_audit_err {st["max_audit_err"]:.1e}')
 for v in (EL, RX, LB, NA): v.flush()
-sec = time.time() - t0; st = B8.stats(); rps = (n - d0) / sec; rps_ss = (n - d0 - n_first) / max(1e-9, time.time() - t_first) if n - d0 > n_first else float('nan')
+sec = time.time() - t0; st = B8.stats(); rps = (n - d0) / sec; rps_ss = float('nan')   # steady-state rate no longer tracked (job 4592975 lost its audit summary to a NameError here: n_first undefined)
 bad = int((~np.isfinite(EL[:])).sum())
 if a.probe:
     cr = np.load(f'{S1}/fit_lin_s1/r_all.npy', mmap_mode='r')[rows].astype(np.float64); cl = np.load(f'{T}/lBre.npy', mmap_mode='r')[rows]

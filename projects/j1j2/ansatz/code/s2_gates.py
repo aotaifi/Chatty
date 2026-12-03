@@ -3,6 +3,7 @@
 import sys, os, json, numpy as np
 S1 = '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1'
 job, D = sys.argv[1], sys.argv[2].rstrip('/')
+L2 = '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_exp1_r2'
 def out(ok, msg): print(f'S2_{job.upper()}_GATE ' + ('PASS' if ok else 'FAIL') + ' ' + msg); sys.exit(0 if ok else 1)
 if job == 'consts':
     c = json.load(open(f'{D}/consts.json')); ok = np.isfinite([c['alpha'], c['E']]).all() and c['alpha'] < 0 and c['ESS'] > 0.5 * c['ns'] and abs(c['err']['alpha']) < 0.1 * abs(c['alpha'])
@@ -16,3 +17,14 @@ if job == 'targets':
 if job == 'fit':
     r = json.load(open(f'{D}/fit_result.json')); r1 = json.load(open(f'{S1}/fit_lin_s1/fit_result.json')); ok = np.isfinite(r['rms_w_ho']) and 'GATE_S2' in open(f'{D}/progress.txt').read()
     out(ok, f"round 2 held-out rms_w {r['rms_w_ho']:.5f} vs target-0 baseline {r['rms_w_ho_baseline_r0']:.5f} (ratio {r['ratio']:.3f}); round 1: {r1['rms_w_ho']:.5f} vs {r1['rms_w_ho_baseline_r0']:.5f} (ratio {r1['ratio']:.3f})")
+
+if job == 'recheck':
+    r = json.load(open(f'{D}/recheck.json')); ok_n = r['rows'] == r['rows_expected'] == 450049; ok_f = all(r['finite'].values()); i_ = r['i_uniform']; ii = r['ii_repaired']
+    ok_i = i_['n_done'] >= 1000 and i_['max_rel'] <= 2e-5; ok_ii = ii['n'] > 0 and ii['max_rel'] <= 1e-9
+    ok = ok_n and ok_f and ok_i and ok_ii
+    msg = (f"rows {r['rows']} (expected 450049), finite {r['finite']}; (i) uniform one-swap recheck {i_['n_done']} rows: max rel {i_['max_rel']:.2e} (limit 2e-5), p99 {i_['p99_rel']:.1e}; "
+           f"(ii) guard-repaired rows re-identified in {len(r['windows_rerun'])} windows ({r['repaired_rows_found']} rows of the log's {r['log_total_repaired']} total): max rel {ii['max_rel']} (limit 1e-9), two-swap rerun vs stored max rel {r['rerun_vs_stored_max_rel']:.1e}; "
+           "job 4592975's audit summary was lost to a NameError after the last row and replaced by this independent one-swap recheck (amp lead's decision)")
+    print('S2_TARGETS_RECHECK ' + ('PASS' if ok else 'FAIL') + ' ' + msg)
+    if ok: print('S2_TARGETS_GATE PASS (from the one-swap recheck) ' + msg[:200])
+    sys.exit(0 if ok else 1)

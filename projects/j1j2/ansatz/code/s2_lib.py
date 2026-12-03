@@ -44,18 +44,23 @@ class Builder8:
         g = self.g; self.BI, self.BJ, self.NB = g.BI, g.BJ, g.NB; self.HW = np.asarray(g.lat.HW, np.float64); self.JB = np.asarray(g.lat.JB, np.float64)
         self.n_rows = 0; self.sec = 0.0
 
-    def eval_rows(self, X, keep=False):
+    def eval_rows(self, X, keep=False, el0=False):
         g = self.g; t0 = time.time(); X = np.asarray(X); X = np.where(X > 0, 1, -1).astype(np.int8); B = X.shape[0]
         s = X.astype(np.float64); anti = X[:, self.BI] != X[:, self.BJ]; wi, bi = np.nonzero(anti)
         Y = s[wi].copy(); q = np.arange(len(wi)); Y[q, self.BI[bi]] = s[wi, self.BJ[bi]]; Y[q, self.BJ[bi]] = s[wi, self.BI[bi]]
         Z = np.concatenate([s, Y])
-        l, _ = g.amp(Z, g._two_pre(s, anti, wi, bi, Y)) if g.ratios == 'twoswap' else g.amp(Z)
+        pre = g._two_pre(s, anti, wi, bi, Y) if g.ratios == 'twoswap' else None
+        l, _ = g.amp(Z, pre)
+        EL0 = None
+        if el0:                                    # E_L[B_0] (the r == 0 guide) at x and at every y_b from the SAME lemma rows (s1_8x8_lib.inputs_from_lemma, stage 1's formula): control variate of s2_consts
+            assert pre is not None; lr_, sg_, _ = self.S1L.inputs_from_lemma(Z, np.asarray(l), np.asarray(pre[1]), g.s1.m1); EL0 = self.S1L.c1_from_inputs(lr_, sg_, self.S1L.D0_of(Z), 1.0, 0.0)[1]
         lx, ly = np.asarray(l[:B]), np.asarray(l[B:]); sg = np.asarray(g._s); rr_ = np.asarray(g._r)
         rx, ry = rr_[:B], rr_[B:]; sgn = sg[B:] * sg[:B][wi]; lnrho = ly.real - lx.real[wi]
         diag = 0.25 * np.sum(self.JB[None, :] * s[:, self.BI] * s[:, self.BJ], 1)
         EL = el_from_r(diag, self.HW, wi, bi, sgn, lnrho, rx, ry, B)
         self.n_rows += B; self.sec += time.time() - t0
         out = dict(EL=EL, r_x=rx.astype(np.float64), lnB_x=lx.real.astype(np.float64), n_anti=anti.sum(1).astype(np.int16), diag=diag)
+        if el0: out.update(EL0=EL0[:B], EL0_y=EL0[B:])
         if keep: out.update(wi=wi, bi=bi, sgn=sgn, lnrho=lnrho, r_y=ry, Y=Y)
         return out
 

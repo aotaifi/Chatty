@@ -6,7 +6,7 @@
 import sys, json, numpy as np
 ROOT = sys.argv[1]; S1 = '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1'; G1 = 9.524e-5
 r2 = json.load(open(f'{ROOT}/fit/out/fit_result.json')); r1 = json.load(open(f'{S1}/fit_lin_s1/fit_result.json'))
-W = np.load(f'{S1}/fit_lin_s1/weights.npz'); Who = W['Who']; ho = W['ho']; c1_r1 = np.load(f'{S1}/targets/c1.npy')
+SUB = np.load(f'{ROOT}/inputs/sub450k.npz'); IDX = SUB['idx']; W = np.load(f'{S1}/fit_lin_s1/weights.npz'); ho = W['ho'][IDX]; Who = W['Who'][IDX] / SUB['p']; Who = Who / Who.sum(); c1_r1 = np.load(f'{S1}/targets/c1.npy')[IDX]
 Z = np.load(f'{ROOT}/fit/out/c2_all.npz'); c2 = Z['c2']; r1x = Z['r1']; u2 = Z['u2']; step2 = c2 - r1x
 K = json.load(open(f'{ROOT}/consts/out/consts.json')); M1 = json.load(open('/scratch/a/A.Otaifi/gfmc_m13b/prod/rb8/V/vmc_pooled.json'))
 m_step1 = float(np.sum(Who * c1_r1 ** 2)); m_step2 = float(np.sum(Who * step2 ** 2))

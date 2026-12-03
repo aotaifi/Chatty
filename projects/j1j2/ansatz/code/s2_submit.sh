@@ -11,8 +11,8 @@ LOC=$L/$JOB; [ -f $LOC/ANALYSIS_BRIEF.md ] || { echo "no brief in $LOC"; exit 1;
 W=$(grep -m1 '^WALLTIME:' $LOC/ANALYSIS_BRIEF.md | awk '{print $2}')
 wake() { echo "owner wake: R='^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} VERDICT job $1:'; until grep -qE \"\$R\" $DELTA; do sleep 120; done; grep -E \"\$R\" $DELTA"; }
 case $JOB in
-probe|probe2|consts|targets|fit) LAU=s2_job_${JOB}_pdb.sbatch; ARR=""; NAMEJ=s2_$JOB; RUNR=$R/run/$JOB; STATE=state_pdb.sh; EXP="ALL,JOB=$JOB"
-  case $JOB in probe|probe2) DK=$LOC/out/progress.txt; KEY=PROBE_DONE; POST="true";;
+probe|probe2|probe3|probe4|consts|targets|fit) LAU=s2_job_${JOB}_pdb.sbatch; ARR=""; NAMEJ=s2_$JOB; RUNR=$R/run/$JOB; STATE=state_pdb.sh; EXP="ALL,JOB=$JOB"
+  case $JOB in probe|probe2|probe3|probe4) DK=$LOC/out/progress.txt; KEY=PROBE_DONE; POST="true";;
     consts) DK=$LOC/out/progress.txt; KEY=CONSTS_DONE; POST="python3 $C/s2_gates.py consts $LOC/out | tee $LOC/ANALYSIS_CONSTS.md; grep -q 'S2_CONSTS_GATE PASS' $LOC/ANALYSIS_CONSTS.md && cp $LOC/out/consts.json $L/inputs/consts_psi1.json";;
     targets) DK=$LOC/out/progress.txt; KEY=TARGETS_DONE; POST="python3 $C/s2_gates.py targets $LOC/out | tee $LOC/ANALYSIS_TARGETS.md";;
     fit) DK=$LOC/out/progress.txt; KEY=FIT_DONE; POST="python3 $C/s2_gates.py fit $LOC/out | tee $LOC/ANALYSIS_FIT.md; grep -q 'S2_FIT_GATE PASS' $LOC/ANALYSIS_FIT.md && cp $LOC/out/theta_last.npy $L/inputs/theta_PSI2.npy && rsync -a -e '$SSHO' $L/inputs/theta_PSI2.npy paderborn:$R/inputs/theta_PSI2.npy";;

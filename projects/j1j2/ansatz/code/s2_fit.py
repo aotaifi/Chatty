@@ -18,18 +18,21 @@ ho_every = int(sp.get('ho_every', 500)); ck_every = int(sp.get('ckpt_every', 200
 t0 = time.time(); pf = open(f'{OUT}/progress.txt', 'a')
 def log(m): s = f'{time.strftime("%Y-%m-%dT%H:%M:%S")} {m}'; pf.write(s + '\n'); pf.flush(); print(s, flush=True)
 log(f'PROGRESS [s2_fit {name}] start host {os.uname().nodename} devices {jax.devices()} steps {steps} shuffle {shuffle} targets {T}')
-meta = json.load(open(f'{T}/meta.json')); L_ = lambda k: np.load(f'{T}/{k}.npy')
+meta = json.load(open(f'{T}/meta.json')); SUB = np.load(sp['subsample']) if sp.get('subsample') else None; IDX = SUB['idx'] if SUB is not None else slice(None)
+L_ = lambda k: np.load(f'{T}/{k}.npy', mmap_mode='r')[IDX]
 import s2_lib
-n = len(L_('pool_row')); K2 = json.load(open(sp['consts2'])); EL1 = np.load(f"{sp['s2dir']}/EL1.npy"); R1 = np.load(f"{sp['s2dir']}/r1x.npy"); assert EL1.shape == (n,) and R1.shape == (n,)
+n = len(L_('pool_row')); log(f'PROGRESS rows {n} (subsample {sp.get("subsample")}, seed {None if SUB is None else int(SUB["seed"])})'); K2 = json.load(open(sp['consts2'])); EL1 = np.load(f"{sp['s2dir']}/EL1.npy"); R1 = np.load(f"{sp['s2dir']}/r1x.npy"); assert EL1.shape == (n,) and R1.shape == (n,)
 c1, U2 = s2_lib.round2_step(EL1, R1, float(K2['alpha']), float(K2['E'])); assert np.all(np.isfinite(c1)), int((~np.isfinite(c1)).sum()); ho = L_('ho'); chain = L_('chain'); src = L_('src'); lnB = L_('lnB'); med = float(meta['med2lnB'])
 dec = S.decades_of(lnB, chain, med)
-ZW = np.load(sp['weights']); Wtr, Who = ZW['Wtr'], ZW['Who']; assert np.array_equal(ZW['ho'], ho); info_tr = info_ho = {}   # stage-1 weights (rows and split identical)
+ZW = np.load(sp['weights']); Wtr, Who = ZW['Wtr'][IDX], ZW['Who'][IDX]; assert np.array_equal(ZW['ho'][IDX], ho)
+if SUB is not None: Wtr = Wtr / SUB['p']; Who = Who / SUB['p']; Wtr = Wtr / Wtr.sum(); Who = Who / Who.sum()   # Horvitz-Thompson weights W/p, renormalised per split
+info_tr = info_ho = {}
 ess = lambda W: float(1.0 / np.sum(W ** 2))
 np.savez(f'{OUT}/c2_all.npz', c2=c1, EL1=EL1, r1=R1, u2=U2)
 bulk_share = float(Wtr[src == 1].sum()); log(f'PROGRESS weights: n {n} train {int((~ho).sum())} ho {int(ho.sum())}; Kish ESS train {ess(Wtr):.0f} ho {ess(Who):.0f}; rms_w(c1) train {np.sqrt(np.sum(Wtr * c1 ** 2)):.5f} ho {np.sqrt(np.sum(Who * c1 ** 2)):.5f}; bulk (decades >= -1) weight share train {bulk_share:.3f} ho {float(Who[src == 1].sum()):.3f}')
 log(f'PROGRESS round-2 target: alpha2 {K2["alpha"]} E2 {K2["E"]}; rms_w(c2 - r1) = rms_w(ln|u2|) ho {np.sqrt(np.sum(Who * (c1 - R1) ** 2)):.5f}; frac u2<0 {float(np.mean(U2 < 0)):.2e}')
 smap = S.within_decade_perm(dec, 1234) if shuffle else np.arange(n)
-lr_d = jnp.asarray(np.load(f'{T}/lr.npy', mmap_mode='r')[:], jnp.float32); sg_d = jnp.asarray(np.load(f'{T}/sg.npy')); wd_d = jnp.asarray(np.load(f'{T}/words.npy'))
+lr_d = jnp.asarray(np.load(f'{T}/lr.npy', mmap_mode='r')[IDX], jnp.float32); sg_d = jnp.asarray(np.load(f'{T}/sg.npy', mmap_mode='r')[IDX]); wd_d = jnp.asarray(np.load(f'{T}/words.npy', mmap_mode='r')[IDX])
 c1_d = jnp.asarray(c1, jnp.float32); smap_d = jnp.asarray(smap, jnp.int32); cdf = jnp.asarray(np.cumsum(Wtr) / Wtr.sum(), jnp.float64)
 ho_idx = np.nonzero(ho)[0]; Who_ho = Who[ho_idx]; ho_idx_d = jnp.asarray(ho_idx, jnp.int32)
 model = S.RatNet8(dt=jnp.float32); theta, unravel = S.init_flat(model, net_seed); npar = int(theta.size); log(f'PROGRESS params {npar}')

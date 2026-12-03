@@ -775,3 +775,33 @@ filled alpha* amplitude at 1 / 1.5 / 2: bad sign 1.651 / 1.661 / 1.702. Fill 0.3
 1.0-1.25, gain < 15%) held; toy trial A's "the sign alone wants 1.5-2 alpha_var" does NOT carry to our 6x6 signs. Closed: alpha of the
 signed step is not a lever at 6x6; the baseline K stands; no 8x8 alpha scan. Open and parked (lap-2 question): the grader's two-step
 number N falls with a larger first step on S_R1 (0.7555 / 0.7147 / 0.6814) while the bare energy rises.
+
+## WHICH LOSS FOR A SIGNED COPY: WHY THE DIRICHLET FORM OVER-CHARGES A WRONG SIGN (FN-lead, 2026-12-03, paper step)
+Question: Astra found the signed Dirichlet form charges a wrong-sign row 10.27e-6 where the true cost is 0.47-0.61e-6 (~20x). Which term?
+Notation: t target (guide), phi its FN ground state, copy c = m phi (m may be negative), kept / viol = bonds of t with
+t_x H_xy t_y < 0 / > 0, K_x = sum_kept |H_xy| phi_y/phi_x, V_x = sum_viol |H_xy| phi_y/phi_x.
+1. [exact] <c|H_FN[t] - E_FN[t]|c> = (1/2) sum_kept |H_xy| phi_x phi_y (m_x - m_y)^2 =: D_kept[m].  (adopted loss; STORAGE l.3462)
+2. [exact] <c|H_FN[c]|c> = <c|H|c>: a guide's own FN Hamiltonian has the plain variational energy in that guide. So the
+   true object right below R_t[c] in the chain R_t[c] >= E_var[c] >= F[c] is E_var[c], which knows the copy's OWN signs.
+3. [cond: t_y/t_x = phi_y/phi_x on the violating bonds] E_var[c] - E_FN[t] = D_kept[m] - D_viol[m] (per <c|c>),
+   D_viol[m] = (1/2) sum_viol |H_xy| phi_x phi_y (m_x - m_y)^2. Derivation: a violating bond gives H_FN[t] the diagonal
+   |H|(t_y/t_x c_x^2 + t_x/t_y c_y^2) and gives H the off-diagonal 2|H| phi_x phi_y m_x m_y (in t's gauge); the difference
+   is -|H| phi_x phi_y (m_x - m_y)^2 under the condition. No 1/c anywhere; the wall enters only through the condition.
+4. [exact consequence of 3] one wrong-sign row x (m_x = -1, neighbours +1): D_kept charges 4 phi_x^2 K_x; the variational
+   cost is 4 phi_x^2 (K_x - V_x). The missing term is -4 phi_x^2 V_x: a flip turns x's violating bonds into kept ones, and
+   the Dirichlet form of t cannot see that. Check: cost < 0 iff V_x > K_x, which is rule R1 (already in the account). 
+5. [derived] The 20x: rows that flip are the marginal ones, K_x ~ V_x. Over-charge = K_x/(K_x - V_x); 20x means
+   (K - V)/K ~ 5% on those rows. The residual 0.61 -> 0.47 (E_var vs true FN cost) is relaxation of phi, second order.
+6. [reading] At 8x8 the same formula says why a flip on the bare amplitude gains nothing (S164): the gain of a flip is
+   4 phi_x^2 (V_x - K_x), small on marginal rows unless the amplitude is also changed; with |u| -> 0 on those rows the
+   ratios phi_y/phi_x in K and V change, which D_kept - D_viol sees and a sign-only label does not. [conj, 50%]
+Candidate loss for the signed copy: D_kept[m] - lambda D_viol[m], lambda in [0,1]. lambda = 0: adopted form, stable,
+over-charges signs by K/(K-V). lambda = 1: variational energy on the target's fixed pool (correlated sampling around
+phi), right charge, indefinite, same reach cost (c on neighbours). Not new as a measurement: S153 computed the four
+bond sums (kept/kept, viol/viol, kept->viol, viol->kept) at 6x6 on 11-30.
+Checked: limits m = 1 (zero), single flip (R1), sign of each term; second route = item 2 directly. Confidence in 1-4: 85%.
+Not covered: the a_t stand-in for phi (S24's wall term returns through the condition in 3); stability of lambda = 1
+on a fixed pool; whether the fit, not the loss, limits the copy.
+Existing-data rung (no run): from S153's stored sums, does D_kept - D_viol reproduce 0.61e-6 where D_kept gives 10.27e-6?
+Pass: within 30% of 0.614e-6. Kill: still above 3e-6 (then the over-charge is not the violating-bond term). Prediction: pass, 70%.
+Status: NOT DONE (no reviewer yet; existing-data rung not read).

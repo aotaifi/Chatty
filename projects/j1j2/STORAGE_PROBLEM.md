@@ -3771,3 +3771,25 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         Pool reuse by reweighting: bulk ESS 99.6%.
         SR enlarged-class control: smoke PASS.
         Blocker for any submission: /scratch is over its soft quota (976.5G of 972.8G, grace 6d23h), so preflight fails.
+
+  BASE-INPUT COPY CLASS psi_k = B_0 exp(net_k(x, r_B0(x))): RECORDS (amp lead 12-03; FN-lead's question, no run)
+      Reach: FN-lead is right, and my design (docs/designs/2026-12-03) was wrong for this class.
+        - Evaluating psi_k needs B_0 one hop out at every k; E_L[psi_k] needs two hops at every k.
+        - My "reach grows a hop per round" holds only for inputs taken from psi_{k-1} (11-19 PI objection: "computes rather than copies").
+        - Per round in S1-arm units, constant in k:
+            targets: E_L[psi_k] on the pool ~ 1 S1-grade (round 1 is only E_L[B_0], ~0.06 H100-h);
+            fit: 0.15-1.7 H100-h;
+            kept-share grades: 1-2 S1-grades.
+      Was the chain run to rounds 2-3 at 6x6? Partly, from the OLD start A_0 (N ~4.4e-6), not from today's chi_0:
+        - 11-19 ratnet r2_s1 (B's own one-hop ratios, lin_s1 recipe; job 18070490): q_2 = 0.563.
+        - 11-19 cubic on B's moments (base inputs, flat cost): q_2 0.737, q_3 0.422 (KILL by its lines; round3_approx/summary.json). Cumulative kept 0.90 / 0.90 / 0.89.
+        - Ratnet round 3 never ran (teacher job 18070867 orphaned).
+      From today's chi_0, only stronger-input classes ran:
+        - arm C (net with c1[chi_k] as input, i.e. reach grows): N 0.946 / 0.820 / 0.801 / 0.774, N_3 0.774. Kept per round 0.36 / 0.07 / 0.10. Copy loss L 0.23-0.26e-6, flat.
+        - arm C2 (+c2 input): N_3 0.770.
+      Common reading [measured at 6x6, two starts]: the copy's absolute loss per round is about constant (0.5e-6 old start, 0.24e-6 today's).
+        So q falls as exact gains shrink, and the loop rests where exact gain = copy loss (FN-lead's approximate-value-iteration floor, 11-28).
+      The 11-30 test (ratnet, today's chi_0, N_3 pass <= 0.55 / kill >= 0.70):
+        - Prediction KILL [75%]: arm C, with richer inputs, rested at 0.774.
+        - Cost: 2 rounds x (fit ~45 A40-min + exact teacher/grade ~1 A40-h) x 2 seeds ~ 6-8 A40-h.
+        - What decides 8x8 is not that test. It is the ratio of the 8x8 copy loss to the 8x8 exact gain: S1 lost < ~3e-5 (q 1.03(25)) against round gains ~1e-4, a far better ratio than 6x6's 0.24 against 0.35-0.55e-6.

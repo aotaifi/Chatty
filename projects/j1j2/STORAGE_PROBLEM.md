@@ -3832,3 +3832,12 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         Grades: 8 paired chains per arm, 260 post-burn blocks (quotable.py needs >= 256). PSI1 is express array 4591054, submitted 12-03.
         Cost: ~11.2 H100-h, including 0.8 of probes.
         Targets abort moved from raw pre-repair audit to post-repair audit + repaired-share cap + one-swap recheck (job 4591245 hit raw 4.77e-2 on one tail chunk; amp lead 12-03)
+      ROUND-2 GATE, PRE-RESULT RECORD (amp lead, 12-03 ~20:50, before PSI2 4597629 lands):
+        PSI1 (stage-1 S1 copy, 8 paired chains, express 4591054): E = -0.498862(7), QUOTABLE.
+        Targets 4592975: the audit summary was lost to a NameError after the last row. Independent one-swap recheck 4594535: max relative error 3.1e-6 on 2000 uniform rows (limit 2e-5); 5.6e-15 on 29 of the 89 repaired rows; all finite. PASS.
+        Fit 4595064 (net_2 refit from scratch, lin_s1 recipe): held-out weighted rms 0.0325 against target rms 0.0550 (ratio 0.59; round 1: 0.125).
+          The round-2 step c2 - r_1 has rms 0.0351. The residual 0.0325 is ~93% of it, so if the residual lies along the step, the copy holds only ~15% of the step's variance.
+          Train rms is 0.024. u_2 < 0 on 9e-5 of rows.
+        Amended prediction, written before the PSI2 result [conj, 55%]: stored round-2 gain < 1e-5 (KILL). Term: copy loss up.
+          The B_0-one-hop class cannot hold a step that is a function of E_L[psi_1], a two-hop quantity, as at 6x6 (L1 moments q_2 0.32 vs L2 0.59, 11-19).
+          Secondary: the from-scratch refit re-learns r_1 (11-20: "refit from scratch drops the previous head").

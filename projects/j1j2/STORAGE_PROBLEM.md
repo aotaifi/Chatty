@@ -3711,3 +3711,20 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         SN keeps the near-node half at full |B_0| with the flipped sign. That is consistent with f = -0.06 (flip alone worthless), but the flipped weight is only 1.3e-4, so the S164 node mechanism is now a weak link, not established.
         The 2.0e-4 K gain is mostly the +-5% bulk reshaping by |u| (E1 alone ~1.3e-4), not the tail flips.
       Per-row E1 vs K energies: not stored. Walker runs keep block scalars and histograms only.
+
+  WHICH LOSS FOR A SIGNED COPY: REVIEW + EXISTING-DATA RUNG (12-03; FN-lead's section in resting_energy.md)
+      Reviewer (opus, claims given cold; /scratch/a/A.Otaifi/j1j2_runs/review_signed_copy_loss/REVIEW.md; scripts/check_signed_copy_loss.py 8ee6621):
+        1 TRUE (unnormalised; D with |phi_x phi_y|; 1/2 over ordered pairs).
+        2 TRUE (residual <= 2e-15).
+        3 TRUE ONLY under the condition. In general E_var[c] - E_FN = [D_kept - D_viol + R]/<c|c>, with R = sum_x m_x^2 phi_x^2 (V_x - V^t_x).
+          Off the condition the gap is large: on 4x4, for a sign-only copy R is 46% of the FN error.
+        4 D_kept = 4 phi^2 K TRUE. The flip rule "V_x > K_x" holds unconditionally against E_var[phi], and against E_FN only under the condition.
+        The condition holds exactly only when t is an eigenvector of H.
+      Rung (S153 tables, recomputed with the same phi solve and bond loop; /scratch/a/A.Otaifi/j1j2_runs/s153_dviol/REPORT.md, s153_dviol.py f5cd10f; known case D_kept = stored 4 W3 = 10.267e-6):
+        Stored "case 4" is NOT D_viol: it is the condition defect on sign-flipped violating bonds.
+        1e-6/site, D_kept / D_viol / difference:
+          literal m:    10.554 / 9.899 / 0.655  (+6.7% vs 0.614)
+          sign-only m:  10.267 / 9.723 / 0.544  (-11%)
+        Registered PASS (within 30% of 0.614e-6). Against the measured FN loss 0.474: +38% / +15%.
+        Condition ratio on violating bonds: by count 0.83-1.21 (1-99%); by weight 0.994-1.006. It holds on the weight, not on the tail.
+      Caveat for a loss with lambda = 1: D_kept and D_viol cancel to about 95% (10.55 vs 9.90). A sampled estimate of the difference will be noise-dominated unless both are computed on the same pool with correlated weights.

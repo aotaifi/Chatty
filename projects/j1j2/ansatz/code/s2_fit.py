@@ -22,7 +22,6 @@ meta = json.load(open(f'{T}/meta.json')); L_ = lambda k: np.load(f'{T}/{k}.npy')
 import s2_lib
 n = len(L_('pool_row')); K2 = json.load(open(sp['consts2'])); EL1 = np.load(f"{sp['s2dir']}/EL1.npy"); R1 = np.load(f"{sp['s2dir']}/r1x.npy"); assert EL1.shape == (n,) and R1.shape == (n,)
 c1, U2 = s2_lib.round2_step(EL1, R1, float(K2['alpha']), float(K2['E'])); assert np.all(np.isfinite(c1)), int((~np.isfinite(c1)).sum()); ho = L_('ho'); chain = L_('chain'); src = L_('src'); lnB = L_('lnB'); med = float(meta['med2lnB'])
-zp = np.load(meta['pool']); betas = zp['betas']; m_d = {int(k): v for k, v in meta['px_decade_counts'].items()}; del zp
 dec = S.decades_of(lnB, chain, med)
 ZW = np.load(sp['weights']); Wtr, Who = ZW['Wtr'], ZW['Who']; assert np.array_equal(ZW['ho'], ho); info_tr = info_ho = {}   # stage-1 weights (rows and split identical)
 ess = lambda W: float(1.0 / np.sum(W ** 2))

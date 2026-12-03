@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 S1 = os.environ.get('S2_STAGE1', '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1')
 ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--theta1', default=f'{S1}/fit_lin_s1/theta_last.npy'); ap.add_argument('--ns', type=int, default=6000); ap.add_argument('--kbonds', type=int, default=0)
 ap.add_argument('--seed', type=int, default=11); ap.add_argument('--pooldir', default='/scratch/a/A.Otaifi/ansatz_runs/pfaffian_8x8_r1/pool_x/prod'); ap.add_argument('--xs', type=int, default=32, help='samples per builder pass')
-ap.add_argument('--rchunk', type=int, default=256); ap.add_argument('--ckpt_every', type=int, default=20)
+ap.add_argument('--rchunk', type=int, default=256); ap.add_argument('--audit_tol', type=float, default=1e-11); ap.add_argument('--audit', type=int, default=2); ap.add_argument('--ckpt_every', type=int, default=20)
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); log = lambda m: print(f'{time.strftime("%Y-%m-%dT%H:%M:%S")} {m}', flush=True)
 import jax
 if 'cuda' not in str(jax.devices()[0]).lower() and not os.environ.get('G8_ALLOW_CPU'): sys.exit('no CUDA device; set G8_ALLOW_CPU=1 for a CPU test')
@@ -23,7 +23,7 @@ for t in range(1, 41):
     q = np.load(f'{a.pooldir}/out_{t}.npz'); m = q['beta'] == 1.0; W_.append(q['words'][m]); F_.append(np.full(int(m.sum()), t, np.int16))
 W_ = np.concatenate(W_); F_ = np.concatenate(F_); sel = np.sort(rng.choice(len(W_), a.ns, replace=False)); words = W_[sel]; fid = F_[sel]
 log(f'[s2_consts] {a.ns} of {len(W_)} beta=1 draws, files {len(np.unique(fid))}, kbonds {a.kbonds}, theta1 {S1L.sha256(a.theta1)[:12]}')
-B8 = L.Builder8(a.theta1, wchunk=256, tswc=32, audit=2, audit_tol=1e-11); HW = B8.HW; hwb = HW
+B8 = L.Builder8(a.theta1, wchunk=256, tswc=32, audit=2, audit_tol=a.audit_tol); HW = B8.HW; hwb = HW
 def build(Xr):
     """E_L[psi_1] of rows Xr (any count) in builder passes of rchunk rows (padded)."""
     out = []; n = len(Xr)

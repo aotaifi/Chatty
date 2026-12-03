@@ -5,7 +5,7 @@
 import os, sys, json, numpy as np, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import s1_8x8_lib as S1L, s2_lib as L
-S1 = '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1'; T = f'{S1}/targets'; th1 = f'{S1}/fit_lin_s1/theta_last.npy'
+S1 = os.environ.get('S2_STAGE1', '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1'); T = f'{S1}/targets'; th1 = f'{S1}/fit_lin_s1/theta_last.npy'
 rows = np.sort(np.random.default_rng(3).choice(len(np.load(f'{T}/words.npy', mmap_mode='r')), 192, replace=False))
 X = S1L.unpack_words(np.load(f'{T}/words.npy', mmap_mode='r')[rows]).astype(np.int8); ELs = np.load(f'{T}/EL.npy', mmap_mode='r')[rows]; rall = np.load(f'{S1}/fit_lin_s1/r_all.npy', mmap_mode='r')[rows].astype(np.float64)
 tz = tempfile.mktemp(suffix='.npy'); np.save(tz, np.zeros(14741, np.float32))

@@ -22,17 +22,18 @@ L = 8
 class NetModule(nn.Module):
     ch: int = 16
     hid: int = 32
+    dt: object = jnp.float32
 
     @nn.compact
     def __call__(self, X, ret=None):
         h = X.reshape(X.shape[0], L, L, 1)
         for i in range(2):
             h = jnp.pad(h, ((0, 0), (1, 1), (1, 1), (0, 0)), mode='wrap')
-            h = nn.gelu(nn.Conv(self.ch, (3, 3), padding='VALID', dtype=jnp.float32, param_dtype=jnp.float32)(h.astype(jnp.float32)))
+            h = nn.gelu(nn.Conv(self.ch, (3, 3), padding='VALID', dtype=self.dt, param_dtype=self.dt)(h.astype(self.dt)))
         h = h.mean(axis=(1, 2))
-        f = nn.gelu(nn.Dense(self.hid, dtype=jnp.float32, param_dtype=jnp.float32)(h))
+        f = nn.gelu(nn.Dense(self.hid, dtype=self.dt, param_dtype=self.dt)(h))
         if ret == 'features': return f
-        return nn.Dense(1, kernel_init=nn.initializers.zeros, bias_init=nn.initializers.zeros, dtype=jnp.float32, param_dtype=jnp.float32)(f)[:, 0]
+        return nn.Dense(1, kernel_init=nn.initializers.zeros, bias_init=nn.initializers.zeros, dtype=self.dt, param_dtype=self.dt)(f)[:, 0]
 
 
 class C0Net:

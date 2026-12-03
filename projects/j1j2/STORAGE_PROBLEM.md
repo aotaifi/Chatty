@@ -3841,3 +3841,20 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         Amended prediction, written before the PSI2 result [conj, 55%]: stored round-2 gain < 1e-5 (KILL). Term: copy loss up.
           The B_0-one-hop class cannot hold a step that is a function of E_L[psi_1], a two-hop quantity, as at 6x6 (L1 moments q_2 0.32 vs L2 0.59, 11-19).
           Secondary: the from-scratch refit re-learns r_1 (11-20: "refit from scratch drops the previous head").
+
+  ROUND-2 GATE FROM M1: RESULT (Paderborn express: PSI1 4591054 8 chains; PSI2 4597629 tasks 0-4 only, tasks 5-7 cancelled after pending on QOSGrpGRESMinutes; /project/theorie/a/A.Otaifi/runs/j1j2/r8x8_exp1_r2/ANALYSIS_R2_5pairs.md)
+      PSI1 -0.4988543(100) on 5 chains (-0.4988565(77) on 8); PSI2 -0.47417(510). Gain E1 - E2 = -2.47(51)e-2 per site. All 5 pairs negative (-1.7..-3.8e-2).
+      Registered KILL fires (resolved gain < 1e-5). It does not fire the way the KILL line meant: psi_2 is a PATHOLOGICAL guide, not a resting loop.
+        Per block, PSI2 el_max reaches 2.9e4-1.2e5 (PSI1 <= 0.46), wmax_share up to 0.96 (PSI1 0.006), block E_mix from -170 to +107 (total).
+        Walkers find configurations where e^{net_2} is wildly off. net_2 was refit from scratch and is unanchored off the pool.
+      Diagnosis, as equations:
+        stored gain = exact round gain - copy loss.
+        On the pool: exact round-2 gain ~4.7e-5 [conj; step second moment 0.49x round 1's]; copy loss ~4.0e-5 [held-out error 0.0325, 93% of the step's rms 0.0351]. Stored gain ~0.7e-5.
+          So even a well-behaved copy of this class rests after round 1 at 8x8 (amended prediction, c9e219d: hit).
+        Off the pool: extrapolation of the from-scratch net adds the blow-ups. The 11-20 lesson ("refit from scratch drops the previous head") applies.
+      Method or implementation: both.
+        Method: a B_0-one-hop class holds round 1's step (ratio 0.125) but not round 2's (0.59), since the round-2 step is a function of E_L[psi_1], a two-hop quantity (as 6x6 L1 vs L2, 11-19).
+        Implementation: the unanchored refit.
+      Cheapest untried variant [not run]: a residual fit net_2 = net_1 + Delta, Delta penalised toward 0, with an off-pool check of max |Delta| on walker configurations before any grade.
+        ~0.5 H100-h to the off-pool check. It addresses the blow-ups. It does not address the class limit, which makes the stored gain ~0.7e-5 even on the pool.
+      Spend: ~12.4 H100-h. Above the 12 ceiling by ~0.4 because of the targets rerun and recheck after my worker's code error.

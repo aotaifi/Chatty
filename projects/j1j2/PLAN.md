@@ -160,6 +160,7 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
   ~400^k at 14x14 (Queue).
 
 ## Queue (CLAUDE.md point 4: no run, no worker; the PI picks the next one when the open question closes)
+- (12-03, parked by FN-lead) Greedy-best flip threshold per round for the fixed-amplitude sign map, exact 6x6 (~1 GPU-h, existing tables). Why parked: a step-size scan without a paper step, and the 6x6 sign-only map does not transfer to 8x8 (f = 1.000 vs -0.06(6), S160/S164). Known: E anchored + variational alpha shrinks x1.98..3.61 per round vs x1.72..2.15 moving; fully anchored threshold freezes at Marshall (S165, STORAGE 'ANCHORED THRESHOLD, EXACT 6x6: RESULT').
 - 10x10 stage (PI agreed 2026-11-11): gated on the 8x8 retrained-base rounds accumulating. If they do: (1) pp2_lemma multi-word key
   (Pfaffian angle, queued), (2) 10x10 speed test < 1 H100-h, (3) budget decision with the PI (one round + headline ~83/248/500 H100-h;
   base rbL10_prod params_04150, 3.6e-4 above published; proposals/2026-11-11_10x10_prep.md). If not: 10x10 not worth the spend.

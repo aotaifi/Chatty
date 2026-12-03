@@ -61,3 +61,28 @@ Read off the curve instead (trailing 100-step mean of train.json; training gain 
   break-even kept share q* = 1.19 (step 200), 0.61 (300), 0.55 (500-750), 0.28 (1000), 0.26 (1500); 0.19 / 0.14 / 0.23 (2000 / 2500 / 3000, extrapolated past the curve's end at -2.0e-5 per H100-h).
   So a stored round keeping >= ~55% wins at equal cost from step ~300; one keeping ~25% wins only from step ~1000. 6x6 stored rounds kept 16-98% (round- and copy-dependent).
   Caveat: grade both arms the same way (Lanczos step + FN); on M1 the grading alone gains 2.7e-4. The round gain from a less-trained snapshot is unmeasured.
+
+## One round vs training at the same point: 8x8 and 10x10 (amp lead, 2026-12-04; records only, no run)
+Ratio R = (one round's gain) / (round cost x training gain per H100-h at that point). R > 1: the round beats training at equal compute.
+
+| size, start | the round (kind) | gain/site | algorithm cost, H100-h | training rate there, /H100-h | R |
+|---|---|---|---|---|---|
+| 8x8, M1 (step 4500) | round 1 stored, S1 (PSI1 vs P0) | 1.14(10)e-4 | ~2.2 [est] | ~2e-5 (rb8_prod 3000-4500) | ~2.6 |
+| 8x8, M1 | round 2, exact, pool estimate | ~4.7e-5 [conj] | >= 2.2 | ~2e-5 | ~1 |
+| 8x8, M1 | round 2, stored S1 class | ~0.7e-5 on pool; -2.5e-2 deployed (S168) | ~2.2 | ~2e-5 | < 0.2 |
+| 8x8, Marshall sign, \|M1\| fixed | sign rounds 1/2/3, stored CNN (A50) | 2.6e-3 / 5.0e-4 / 5.1e-5 | ~1 per round (3 A40-h) | SR of the same CNN at 7.7 A40-h ended 1.06e-3 above the loop | won at equal cost |
+| 8x8, snapshots 100/200/1000 | no round measured | — | ~2.2 | 7.3e-3 / ~1e-4 / ~2.4e-5 | — |
+| 10x10, Marshall sign, \|ViT\| fixed | sign round 1, stored CNN (T-BAD10) | 1.94(10)e-3 | ~5 (15 A40-h) | SR control not run | — |
+| 10x10, ViT | FN p=0 only, no Lanczos round | 5(6)e-6 | — | — | — |
+| 10x10, rbL10 RBM+PP (stopped, -0.497267) | no round measured | — | ~1.5 [derived] | 2.2e-5 (500-1000), 1.2e-5 (1000-2000), ~7e-6 (2000-4150); rbmppL/prod/rbL10_prod/train.json | break-even gain ~1e-5 |
+
+Cost of one 10x10 amplitude round with the rbL10 guide [derived, unvalidated]:
+- targets E_L[B] on a ~450k pool: ~0.2 H100-h (8x8 0.06 x 2.5-4 for the larger lemma);
+- fit: ~1 H100-h;
+- grading at ~1e-5 with a K-type guide: ~10-20 H100-h (8x8 6.8 s/block x 2.5-4, ~500 blocks x 8 chains). The grade, not the algorithm, dominates.
+- With the ViT amplitude, a K-type grade is ~137x a plain FN step (8x8 factor) x 7.5 s/block (T-BAD10 FN M16): ~47 H100-h per 1e-5 grade [derived].
+
+Reading:
+- Late training at 10x10 is ~3x slower per H100-h than at 8x8 (7e-6 vs 2e-5). The bar a round must clear there is ~1e-5 per round, against a measured 1.14e-4 for an 8x8 stored round 1.
+- If one 10x10 round is of the 8x8 order, R ~ 10 at 10x10. This is the size where the equal-cost claim is most likely to hold, but it is unmeasured: no 10x10 amplitude round exists.
+- The 8x8 and 10x10 bad-sign rounds (1e-3 scale) dwarf any training rate on record, but they have no matched control at 10x10.

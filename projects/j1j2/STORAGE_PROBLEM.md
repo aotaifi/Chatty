@@ -3645,3 +3645,22 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
       Record per round: N, wrong-sign weight, flipped weight, Lambda_k of each map.
       Gate: broken (no flip) flat; round 0 of every arm starts from the same Marshall N 4643.11.
       G1's rule follows the faster map.
+
+  8x8 SIGN TEST SN vs P0: RESULT (Paderborn 4557892, /scratch/a/A.Otaifi/j1j2_runs/r8x8_sign/ANALYSIS_SIGN.md; SN 4x950 and P0 4x1300 post-burn blocks, all to the ceiling)
+      E_SN = -0.4987318 (quotable +-7.2e-6); E_P0 = -0.4987428 (quotable +-5.6e-6).
+      D = E_SN - E_P0 = +1.1e-5, tail-aware error 1.1e-5.
+      Flip share f = D/(E_K - E_P0) = -0.055 +- 0.057, with E_K - E_P0 = -1.98e-4.
+      Gate: the tail line fires (SN_1 61.8 MAD, P0_1 30.4 > 23), and the error bar 7e-6 is not reached (1.1e-5).
+      Neither changes the verdict. D by estimator:
+        pooled mean +1.1e-5; block median +0.3e-6; 1%-trimmed +1.1e-5; without chain 1 of both arms +0.7e-5.
+        To reach f = 0.5, D would need to be -1.0e-4, which is >= 9 tail-aware sigma away by every estimator.
+      Raw curves: the halves agree within 6e-6 in both arms.
+      KILL FIRES (f < 0.5; prediction 0.8-1.1 at 65%: wrong). At 8x8 the sign flip of the Lanczos step, on the bare |B_0| amplitude, gains nothing (f = -0.06(6)).
+      At 6x6 the same split gave f = 1.000 (S160).
+      Reading [derived, 65%]: the flip pays only together with the |u| factor.
+        - The pieces: E1 (|u| alone, no flip) gains ~1.3e-4 (trimmed, S159), SN (flip alone) gains 0, K (both) gains 2.0e-4. The flip is worth ~0.7e-4 only on top of |u|.
+        - Mechanism: a flipped region must be bounded by a node. |u| puts the amplitude through zero exactly where u changes sign. Flipping on the bare |B_0| creates sign walls at full amplitude, which fixed node charges.
+        - At 6x6, |u| is within 0.3% of 1, so u < 0 rows are isolated and carry no walls. At 8x8, u crosses zero on ~9% of configurations.
+      Consequences:
+        - A sign-only loop (store signs, keep |M1|) cannot improve on sgn(M1)|M1| through sgn(u) flips at 8x8. The loop must store the amplitude factor with the sign (the copy).
+        - This also bears on G1 near the good sign: A50's slowdown close to sgn(M1) may be the same effect (flips without a node cost), not storage. Unproven.

@@ -5,7 +5,8 @@
    u = 1 + alpha_k (E_L - E);  s_{k+1} = s_k sgn(u) (sgn 0 = +1).   Broken map: sgn(u) := +1 (sign never changes).
  Per round: E_FN[s_k A] (bare, grader convention: Grader.efn_vec cold start tol 1e-6 = N_alpha0 of grade_gpu faithful mode), E_var, flips (rows, Born weight n A^2), A^2-weighted agreement with sgn(psi0), S_R1, s_{k-1}.
  Arms: A1 A = |chi| (eb_tables.CHI0 is ln chi_0), A2 A = |psi0| (psi0_6x6_table.npz 'amp'); start Marshall (-1)^{n_up on x+y even}; control: A1 from S_R1 (known values of c6_kinkflip, 1e-9).
-usage: marshall_loop6.py OUTDIR      (GPU, 160 GB host; cache of c6_kinkflip read-only, never written)"""
+usage: marshall_loop6.py OUTDIR [--anchor=E,EA]   (anchored thresholds, STORAGE_PROBLEM.md 'ANCHORED THRESHOLD, EXACT 6x6': E = E anchored at E*=E_var[S_R1|chi|], alpha_k exact; EA = E and alpha anchored at S_R1|chi|; A1 only, broken control)
+      (GPU, 160 GB host; cache of c6_kinkflip read-only, never written)"""
 import os, sys, json, time, hashlib, tempfile
 sys.dont_write_bytecode = True
 import numpy as np
@@ -13,7 +14,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import eb_tables as EB, bond_split as BS
 import grade_gpu as GG
 import jax, jax.numpy as jnp
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/scratch/a/A.Otaifi/j1j2_runs/consol_6x6/marshall_loop'
+ARGV = [a for a in sys.argv[1:] if not a.startswith('--anchor')]; ANCHOR = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--anchor=')), 'none')   # --anchor=none|E|EA|E,EA
+assert all(x in ('none', 'E', 'EA') for x in ANCHOR.split(','))
+OUT = ARGV[0] if ARGV else '/scratch/a/A.Otaifi/j1j2_runs/consol_6x6/marshall_loop'
 REPS = '/project/theorie/a/A.Otaifi/Chatty/runs/stall6/data/psi0_6x6_table.npz'
 KF = '/scratch/a/A.Otaifi/j1j2_runs/consol_6x6/c6_kinkflip'; CACHE = f'{KF}/cache'
 NROUND = 6; NS = BS.NS; E0 = BS.E0; E0S = E0 / NS
@@ -76,11 +79,11 @@ def step(G, la, s, check=False):
     t = time.time(); r, _ = G.efn_vec(lj, None, 1e-6, 60); rec['E_FN'] = r['E']; rec['N'] = r['dE_site']; rec['E_FN_site'] = r['E'] / NS; rec['fn_iters'] = r['iters']; rec['fn_res'] = r['res']; rec['sec_fn'] = time.time() - t
     return rec, np.asarray(d)
 
-def run_arm(name, key, s0, nround, flip=True, check_first=False, fixed_alpha=None, orient_agree=False):
+def run_arm(name, key, s0, nround, flip=True, check_first=False, fixed_alpha=None, orient_agree=False, Eanc=None):
     la = LN[key]; w = W[key]; s = s0.copy(); rows = []; sprev = None
     for k in range(nround + 1):
         G = None; G = get_G(s); rec, d = step(G, la, s, check=(check_first and k == 0)); G = None
-        al = rec['alpha'] if fixed_alpha is None else fixed_alpha; rec['alpha_used'] = al; u = 1 + al * d; neg = (u < 0) if flip else np.zeros(D, bool)
+        al = rec['alpha'] if fixed_alpha is None else fixed_alpha; rec['alpha_used'] = al; Eu = rec['E_var'] if Eanc is None else Eanc; rec['E_used'] = Eu; rec['Lambda'] = Eu + 1 / abs(al); rec['Lambda_moving'] = rec['E_var'] + 1 / abs(rec['alpha']); u = 1 + al * (d + (rec['E_var'] - Eu)); neg = (u < 0) if flip else np.zeros(D, bool)
         so_ = orient(s) if orient_agree else s
         rec.update(arm=name, amp=key, k=k, flips_rows=int(neg.sum()), flips_row_share=float(neg.mean()), flips_born=float(w[neg].sum()), flips_if_applied_rows=int((u < 0).sum()), flips_if_applied_born=float(w[u < 0].sum()),
                    agree_psi0=agree(so_, SPSI, w), agree_SR1=agree(so_, SR1o, w), agree_prev=None if sprev is None else agree(s, sprev, w), agree_psi0_Bornpsi0=agree(so_, SPSI, w_psi),
@@ -89,6 +92,34 @@ def run_arm(name, key, s0, nround, flip=True, check_first=False, fixed_alpha=Non
         sprev = s; s = (s * np.where(neg, -1, 1)).astype(s.dtype)
     return rows
 
+# ------------------------------------------------------------------ anchored arms
+def anchored_main():
+    os.makedirs(OUT, exist_ok=True); r0, _ = step(get_G(SR1), chi, SR1); Es, als, Nref = r0['E_var'], r0['alpha'], r0['N']; Lstar = Es + 1 / abs(als)
+    M = json.load(open('/scratch/a/A.Otaifi/j1j2_runs/consol_6x6/marshall_loop/table.json'))['arms']['A1']; N0 = M[0]['N']
+    res = dict(E_star=Es, alpha_star=als, Lambda_star=Lstar, N_ref=Nref, N_round0_stored=N0, arms={}, M_stored=M)
+    names = {'E': 'AE', 'EA': 'AA'}; kw = {'E': dict(Eanc=Es), 'EA': dict(Eanc=Es, fixed_alpha=als)}
+    res['arms']['broken'] = run_arm('broken', 'A1', MARSH, NROUND, flip=False)
+    for a in ANCHOR.split(','): res['arms'][names[a]] = run_arm(names[a], 'A1', MARSH, NROUND, flip=True, **kw[a])
+    bad = []; Nb = [q['N'] for q in res['arms']['broken']]
+    if (max(Nb) - min(Nb)) / Nb[0] > 1e-9: bad.append('broken map not flat')
+    for k_, v in res['arms'].items():
+        if k_ != 'broken' and abs(v[0]['N'] / N0 - 1) > 1e-8: bad.append(k_ + ' round 0 differs from the Marshall N')
+        if len(v) != NROUND + 1: bad.append(k_ + ' rounds missing')
+    L = ['# Anchored threshold, exact 6x6, A1 = |chi| from Marshall (marshall_loop6.py --anchor)', '',
+         f'E* = E_var[S_R1|chi|] = {Es:.9f} (total), alpha* = {als:.6f}, Lambda* = E* + 1/|alpha*| = {Lstar:.6f}; N_ref = E_FN[S_R1|chi|] = {Nref * 1e6:.5f}e-6. N in 1e-6/site above E0; w = 1 - agree(sgn psi0) (A^2-weighted); shrink = (N_(k-1)-N_ref)/(N_k-N_ref).', '']
+    rows_ = dict(M=M, **{k_: v for k_, v in res['arms'].items() if k_ != 'broken'})
+    for k_, v in rows_.items():
+        L += [f'## arm {k_}' + (' (stored, not rerun)' if k_ == 'M' else ''), '', '| k | N (1e-6) | w | flipped rows | flipped Born | Lambda_k | Lambda_k - Lambda* | N-N_ref (1e-6) | shrink |', '|---|---|---|---|---|---|---|---|---|']
+        for i, q in enumerate(v):
+            lam = q.get('Lambda', q['E_var'] + 1 / abs(q['alpha'])); gp = (v[i - 1]['N'] - Nref) / (q['N'] - Nref) if i else None
+            q['w_wrong'] = 1 - q['agree_psi0']; q['Lambda_k'] = lam; q['Lambda_minus_star'] = lam - Lstar; q['shrink'] = gp
+            L.append(f'| {i} | {q["N"] * 1e6:.5f} | {q["w_wrong"]:.6f} | {q["flips_rows"]} | {q["flips_born"]:.3e} | {lam:.5f} | {lam - Lstar:+.5f} | {(q["N"] - Nref) * 1e6:.5f} | ' + ('-' if gp is None else f'{gp:.3f}') + ' |')
+        L.append('')
+    L += ['broken (no flip) N (1e-6): ' + ', '.join(f'{x * 1e6:.5f}' for x in Nb), '']
+    res['gate'] = dict(problems=bad, passed=not bad); json.dump(res, open(f'{OUT}/table.json', 'w'), indent=1, default=float); open(f'{OUT}/table.md', 'w').write('\n'.join(L) + '\n')
+    print(('VERDICT_MLOOP GATE FAIL ' + '; '.join(bad)) if bad else 'VERDICT_MLOOP GATE PASS: anchored arms, broken flat, round 0 = Marshall N')
+    SHM.cleanup(); sys.stdout.flush(); os._exit(1 if bad else 0)
+if ANCHOR != 'none': anchored_main()
 # ------------------------------------------------------------------ main
 os.makedirs(OUT, exist_ok=True); res = dict(units='N = (E - E0)/36 per site above E0 (E0/36 = %.12f); E_var likewise; the md table prints 1e-6' % E0S, E0=E0, E0_site=E0S, alphas_note='alpha_k = exact 2x2 minimiser of psi_k', arms={}, refs={}, control={})
 kn = json.load(open(f'{KF}/grades/ctrl_P0.json')); kn_a = json.load(open(f'{KF}/alpha/grades/ctrl_a.json')); kn_b = json.load(open(f'{KF}/alpha/grades/ctrl_b_m1.json'))

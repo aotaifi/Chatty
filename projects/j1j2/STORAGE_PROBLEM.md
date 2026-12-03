@@ -3728,3 +3728,26 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         Registered PASS (within 30% of 0.614e-6). Against the measured FN loss 0.474: +38% / +15%.
         Condition ratio on violating bonds: by count 0.83-1.21 (1-99%); by weight 0.994-1.006. It holds on the weight, not on the tail.
       Caveat for a loss with lambda = 1: D_kept and D_viol cancel to about 95% (10.55 vs 9.90). A sampled estimate of the difference will be noise-dominated unless both are computed on the same pool with correlated weights.
+
+  EXPERIMENT 1 ROUND-1 GATE: REGISTERED (12-03; FN-lead GO under takeover; design docs/designs/2026-12-03_equal_cost_and_G3_design.md; ceiling 7 H100-h; rounds 2-3 not approved)
+      Start: rb8_prod params_01000 (snapshot S), its own sign frozen.
+      Kept share q = (E_P0[S] - E_copy[S]) / (E_P0[S] - E_E1[S]):
+        - E_P0[S]: bare FN of sgn(S)|S|;
+        - E_E1[S]: bare FN of sgn(S)|S||u_S|, the exact round with u_S = 1 + alpha_S (E_L[S] - E_S), alpha_S and E_S from S's own moments as consts.json was made for M1;
+        - E_copy[S]: bare FN of sgn(S)|S| e^{net(spins)}, with net a REACH-0 network fitted to ln|u_S| on a pool.
+      Prediction [conj, 45%]: q = 0.5 (0.3-0.7). Source terms:
+        - reach-1 S1 at M1 keeps 1.03(25) (STORAGE l.3497);
+        - reach-0 pair-product B1 keeps 0.29(13);
+        - at 6x6, a reach-0 stand-in reaches about half the quality of exact columns (L_0 0.176 vs 0.094, 'CARRIED COLUMNS' (c)).
+        The missing term would be E_L's neighbour sum, which a spins-only net must learn implicitly.
+      Gate (FN-lead): q >= 0.5 go to rounds 2-3; q < 0.3 stop and fix the copy; between: learning curve to FN-lead.
+      Error plan: q = 1 - (E_copy - E_E1)/G, with G = E_P0 - E_E1 (~1.5e-4).
+        - sigma(E_copy - E_E1) ~1e-5 (two arms at ~7e-6, ~500 blocks each).
+        - G to ~10% (P0 at ~1.5e-5, ~640 blocks).
+        - Expected sigma(q) ~0.1.
+      Control (3): K grade of S in the same code (two-swap f64, K mode with S's params and consts), ~680 blocks for ~6e-6.
+      Budget [estimate]: targets ~0.2 + fit ~1.7 + P0 1.2 + E1 0.9 + copy 1.0 + K 1.5 = ~6.5 H100-h.
+        A second fit seed fits only if the measured fit cost is <= 0.5 H100-h; otherwise one seed, and it is said so.
+      Known case before the fit (6x6 exact tables): a reach-0 net fitted to ln|u| reaches a held-out rms within 2x of the reach-1 ratnet (lin_s1-type) on the same rows.
+        Broken version: shuffled targets must be >= 3x worse.
+      Paper check: this block + the design doc. Data check: STORAGE l.3497 (S1/B1 q), S166 (bulk |u| +-5%), 'K BASELINE 8x8: RESULT'.

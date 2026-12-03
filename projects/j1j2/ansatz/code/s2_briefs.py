@@ -13,7 +13,7 @@ w('', f"""# ANALYSIS_BRIEF ROUND-2 GATE FROM M1 (8x8, base-input class psi_k = B
 Registered text, verbatim from STORAGE_PROBLEM.md:
 {reg}
 
-Question: does psi_2 (net_2 fitted to ln|psi_1/B_0| + ln|u_2|, u_2 = 1 + alpha_2 (E_L[psi_1] - E_2)) lie below psi_1 in the bare FN energy by > 3 sigma_diff?  Paired chains (chain k of both arms: same seed 3101+k, same X0_pair_k), 8 pairs, 236 post-burn blocks each (N = 1888 per arm), two-swap f64 mode S1, fixed length.
+Question: does psi_2 (net_2 fitted to ln|psi_1/B_0| + ln|u_2|, u_2 = 1 + alpha_2 (E_L[psi_1] - E_2)) lie below psi_1 in the bare FN energy by > 3 sigma_diff?  Paired chains (chain k of both arms: same seed 3101+k, same X0_pair_k), 8 pairs, 260 post-burn blocks each (N = 2080 per arm), two-swap f64 mode S1, fixed length.
 Job order: consts -> (targets) -> fit -> PSI2; PSI1 needs nothing.  Parallel: consts, targets and PSI1 (8 H100) together; fit after consts + targets; PSI2 after the fit.  All Paderborn H100, QoS express_hpcalot (FN-lead 12-03), through ansatz/code/s2_submit.sh JOB.
 Files: PSI1/out/PSI1_k/E_mix.npy and PSI2/out/PSI2_k/E_mix.npy (k = 0..7), fit/out/{{fit_result.json, c2_all.npz, theta_last.npy}}, consts/out/consts.json, targets/out/{{EL1,r1x,lnBre,nanti,chunk_audit_err}}.npy.
 GATE lines (run by job_finish.sh of the last job, PSI2; the pair readout s2_analyze.py prints them all):
@@ -71,7 +71,7 @@ Files: out/{arm}_k/E_mix.npy, out/{arm}_k/progress.txt (STOP_REASON ceiling), ou
 WALLTIME: 01:10:00
 {BIN}
 STORAGE: 0.1 GB, 100 files
-Sizing: 256 blocks x 6.6 s (stage-1 S1 on an H100: 6.3-6.6 s/block) = 1690 s + start-up 5 min = 0.55 h against 1.17 h; maxsec 2700 s (1.6x).
+Sizing: 280 blocks (20 burn + 260) x 6.6 s (stage-1 S1 on an H100: 6.3-6.6 s/block) = 1850 s + start-up 5 min = 0.6 h against 1.17 h; maxsec 2700 s (1.46x); 260 post-burn blocks satisfy quotable.py (>= 256 samples per chain).
 NEXT: see ../ANALYSIS_BRIEF.md.
 """)
 print('briefs written')

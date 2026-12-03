@@ -805,3 +805,21 @@ on a fixed pool; whether the fit, not the loss, limits the copy.
 Existing-data rung (no run): from S153's stored sums, does D_kept - D_viol reproduce 0.61e-6 where D_kept gives 10.27e-6?
 Pass: within 30% of 0.614e-6. Kill: still above 3e-6 (then the over-charge is not the violating-bond term). Prediction: pass, 70%.
 Status: NOT DONE (no reviewer yet; existing-data rung not read).
+REVIEW + EXISTING-DATA RUNG (12-03; STORAGE 'WHICH LOSS FOR A SIGNED COPY: REVIEW + EXISTING-DATA RUNG', 278e444, S167):
+- Rung PASS: D_kept 10.554, D_viol 9.899, difference 0.655e-6 (literal m) / 10.267, 9.723, 0.544e-6 (m = +-1), against
+  0.614e-6 (+6.7% / -11%); against the measured FN loss 0.474e-6: +38% / +15%.
+- Reviewer (cold): items 1, 2 true. Items 3, 4 true only under the stated condition; in general
+  E_var - E_FN = [D_kept - D_viol + R]/<c|c>, R = sum_x m_x^2 phi_x^2 (V_x - V^t_x). R is 46% of the FN error on a 4x4
+  sign-only copy; the condition is exact only for an eigenvector. At 6x6 the ratio is 0.994-1.006 by weight, so R is small there.
+- My corrections: item 3's tag stays [cond] and R is its missing term off the condition; item 4's flip rule is against E_var[phi], not E_FN.
+- Consequence: lambda = 1 is a 95% cancellation of two sums and carries R; not adoptable as a loss without R measured at 8x8.
+  With S166 (flipped rows carry 1.3e-4 of the weight near the trained network) the sign charge is not what limits a
+  good-start round; the question matters only for bad starts (G1, G3).
+Status: DONE (reviewed; rung read). Loss choice for bad-start rounds: open.
+
+## HOW LARGE IS A SECOND ROUND AT 8x8? (FN-lead, 2026-12-03, estimate from existing 6x6 records, [conj, 40%])
+6x6 stored loop O2b (C9): E_FN rel 2.37e-5 -> 1.41 -> 1.09 -> 0.926: stored gains 9.6, 3.2, 1.6e-6, copy loss 5.7-6.4e-6
+per round, so the exact rounds behind them are ~15.6, 9.2, 7.6e-6: each ~0.6-0.8 of the one before.
+Scaled to 8x8 (round 1 exact = P0 -> K = 1.88(15)e-4): round 2 exact ~1.1e-4, round 3 ~0.8e-4. Break-even against
+training from step >= 1000 is ~5e-5 per round, i.e. a copy keeping ~45% of round 2. Weak point: at 6x6 the step factor
+u is within 0.3% of 1, at 8x8 +-5%, so the 6x6 ratio need not transfer. Only an 8x8 stored round measures it.

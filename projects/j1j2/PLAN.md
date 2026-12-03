@@ -58,7 +58,8 @@ Step back 2026-12-01 (PI asked; FN-lead's view, opinion not result):
 Passed over: more 6x6 near-exact tests (round gains 0.35e-6 are below the loss of every FLAT-COST copy, 0.23-0.5e-6; the copy fed all exact earlier steps loses less, 0.094/0.007/0.021, TRIED_IDEAS S114, but its inputs are the expensive part; that regime overstates the difficulty and has absorbed the effort); new input schemes before the 8x8 gain is known.
 Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers that can end this are 8x8 ones, exact round gain and what each storage route keeps of it. (b) 55%: the pair-product sum is the better storage route because its neighbour values are cheap by construction; its 8x8 'failure' was judged on a fit measure the energy does not follow. (c) the records, not the physics, cost today.
 
-## Running (2026-12-02)
+## Running (2026-12-03; PI /takeover to FN-lead: "you are lead on this project")
+- TAKEOVER DECISION 12-03: GO on the round-1 gate of experiment 1 (equal-cost run; docs/designs/2026-12-03_equal_cost_and_G3_design.md, 2b5d12f), ceiling 7 H100-h, owner amp lead. It measures q = share of an exact 8x8 round kept by a self-contained (reach-0) network copy from snapshot rb8_prod step 1000. NEXT per verdict: q >= 0.5 -> rounds 2-3 (~17 H100-h more), FN-lead decides; q < 0.3 -> stop, fix the copy; between -> read the learning curve first. Rounds 2-3 and G3 not approved. Job ids: to be added when the amp lead reports submission.
 - DONE 12-03, see THE GOAL: sign test at 8x8 (new sign on the unchanged amplitude vs a fresh P0): Paderborn 4557892, /scratch/a/A.Otaifi/j1j2_runs/r8x8_sign; owner amp lead; next step per verdict in its ANALYSIS_BRIEF.md and STORAGE 'PI APPROVAL 2026-12-02'.
 - Records table "what existing data already answers G1-G3" (amp lead, docs/audits/2026-12-02_goal_parts_existing_data.md): asked 12-02, no run.
 - Results audit angle: PLAN_results.md, report docs/reports/2026-12-01_what_we_can_report.md (not yet written).
@@ -309,5 +310,5 @@ STALE in this file, corrected elsewhere: l.13 region 'one amplitude round gains 
 
 ## Cockpit
 - STATUS (in progress, high): The goal is now three demonstrations at 8x8, each against ordinary training at equal cost: repair a bad sign, improve a poor amplitude under a good sign, and repair both together toward the measured baseline.
-- NEXT (in progress, high): Collect from the records what already answers each of the three parts, so nothing is repeated.
-- NEXT (open, medium): Read the 8x8 sign test (starts about 4 December): how much of the baseline's gain comes from the sign alone.
+- NEXT (in progress, high): Measure at 8x8 how much of one round a self-contained network copy keeps; above about half, the loop should beat training at equal cost from a late snapshot.
+- NEXT (open, medium): If that passes, the full three-round comparison against training, then the run from a bad sign and bad amplitude.

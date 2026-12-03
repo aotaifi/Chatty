@@ -42,13 +42,13 @@ Sizing: probe3 (6000 draws x 8 bonds): see probe3/out/consts_real.log; about 0.1
 NEXT (S2_CONSTS_GATE PASS): the watcher copies consts.json to inputs/consts_psi1.json; submit the fit when targets also PASS.  FAIL: report alpha, errors; no resubmission.
 """)
 w('targets', f"""# ANALYSIS_BRIEF round-2 pool targets: E_L[psi_1] on the 450,049-row W-importance subsample (STAGED, NOT SUBMITTED)
-Subsample: inputs/sub450k.npz (s2_subsample.py, seed 20261204, p = min(1, lam W), 367,948 train + 82,101 held-out rows, stage-1 held-out membership kept; HT weight W/p carried into the fit).  Builder: s2_lib.Builder8 (grader's S1 guide, two-swap f64, audit 2, guard tolerance 1e-5); the job stops (exit 7, AUDIT_FAIL) if any chunk's worst audit error exceeds 2e-5.
+Subsample: inputs/sub450k.npz (s2_subsample.py, seed 20261204, p = min(1, lam W), 367,948 train + 82,101 held-out rows, stage-1 held-out membership kept; HT weight W/p carried into the fit).  Builder: s2_lib.Builder8 (grader's S1 guide, two-swap f64, audit 2, guard tolerance 5e-6); the job stops (exit 7, AUDIT_FAIL) if any chunk's worst audit error exceeds 2e-5.
 Files: out/{{EL1,r1x,lnBre,nanti,chunk_audit_err}}.npy, out/progress.json, out/targets.log (last line S2_TARGETS DONE).
 GATE: python3 {C}/s2_gates.py targets {L}/targets/out {L}/inputs/sub450k.npz
 WALLTIME: 01:45:00
 {BIN}
 STORAGE: 0.05 GB, 10 files
-Sizing: probe2 steady state 155 rows/s at tolerance 1e-5: 450,049 / 155 = 2900 s = 0.8 h on an H100, against 1.75 h.
+Sizing: probe2 steady state 155 rows/s at tolerance 1e-5: 450,049 / 155 = 2900 s = 0.8 h on an H100 (tolerance 5e-6 redoes more walkers; not probed, 1.2 h assumed), against 1.75 h.
 NEXT (S2_TARGETS_GATE PASS): submit the fit once consts PASS too.  FAIL: report; no resubmission.
 """)
 w('fit', f"""# ANALYSIS_BRIEF round-2 fit of net_2 (lin_s1 recipe: Adam lr 1e-3 warmup 200 cosine to 2% clip 1.0, 1024 rows/step drawn ~ HT weights, 55000 steps, net_seed 8000, float32 net, default (TF32) matmul precision as stage 1) (STAGED, NOT SUBMITTED)

@@ -3664,3 +3664,22 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
       Consequences:
         - A sign-only loop (store signs, keep |M1|) cannot improve on sgn(M1)|M1| through sgn(u) flips at 8x8. The loop must store the amplitude factor with the sign (the copy).
         - This also bears on G1 near the good sign: A50's slowdown close to sgn(M1) may be the same effect (flips without a node cost), not storage. Unproven.
+
+  ANCHORED THRESHOLD, EXACT 6x6: RESULT (cip 18409213; /scratch/a/A.Otaifi/j1j2_runs/consol_6x6/marshall_loop/anchored/table.md; marshall_loop6.py --anchor, in d53ff8e)
+      The sign map depends on one number only: flip iff E_L > Lambda, with Lambda = E + 1/|alpha|. The arms differ only in their Lambda schedule.
+      Gap shrink per round, k = 1..6:
+        M  (moving)                1.72 1.57 1.83 1.92 1.86 2.15   N_6 = 123.9
+        AE (E* anchored, alpha_k)  1.98 1.90 2.22 2.14 2.33 3.61   N_6 =  32.4 (x3.8 below M)
+        AA (Lambda fixed at Lambda*) 1.008 every round              N_6 = 4416 (stuck)
+      Lambda - Lambda* at round 0: M -4.25, AE -4.51, AA 0.
+        AA's threshold sits 4.3 above M's, so from Marshall it flips almost no Born weight (2.1e-4 vs 1.1e-2) and never escapes.
+        AE's threshold is 0.26 below M's: more flips at round 0 (1.26e-2) and a better round 1. The two then track within about 0.6 per round.
+      Predictions:
+        - FN-lead "x2.5-4 in rounds 1-3": wrong (AE 1.98, 1.90, 2.22).
+        - Amp lead "anchored round 0 flips less": right for AA, wrong for AE.
+        - Amp lead "rounds >= 2 faster, x2.2-3": AE 1.90, 2.22, 2.14, 2.33, 3.61, roughly met.
+      Reading:
+        - Anchoring both E and alpha at the target (A50's form) does NOT reproduce A50's x5-6 at 6x6; it stalls. So A50's speed is not the anchoring, unless A50's alpha was the FN-optimal one.
+          A50 used -0.1754, the K-grade alpha. The 6x6 analogue is ASTAR -0.1216 with E*: Lambda = Lambda* - 2.9. NOT RUN.
+        - A lower Lambda early is better within this family, and the gain compounds: AE ends x3.8 below M after 6 rounds.
+        - The yardstick for G1 is the best Lambda schedule, not one rule's rate.

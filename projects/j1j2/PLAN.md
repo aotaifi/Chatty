@@ -97,6 +97,7 @@ Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers tha
 - KEEP: /scratch/a/A.Otaifi/ansatz_runs/c2_t0b_6x6/tables nb_J1/nb_J2 (grade_gpu needs them for any new 6x6 sign).
 
 ## What we understand (CLAUDE.md point 7; one line each, board block, evidence)
+- (12-04) A stored round pays only if it COMPRESSES reach. A copy whose inputs reach h hops of B_0 costs, as an FN guide, what the exact h-step Lanczos guide costs (both need B_0 h+1 hops out per walker step) [derived, 70%]. Measured at 8x8 (H100, s/block): P0 0.20, K (exact first step) 5.0 for 1.98e-4, stored S1 round 6.2 for 1.14(10)e-4: the reach-1 copy is 1.2x the cost for ~60% of the gain. Reach 1 does not hold round 2 (S168 8x8; 6x6 L1 q_2 0.32). Reach 0 (spins only) is the only compressing class; its one 8x8 measurement is the pair product B1, 0.29(13) of round 1. Until a reach-0 class keeps a useful share, the method on a trained network is 'one Lanczos step + FN', which is standard.
 - E_FN[A] = lowest eigenvalue of H_FN[A]; the copy enters only through V_A(x) = sum_blocked |H_xy| |A(y)|/|A(x)| (board 4).
 - <chi|H_FN|chi> - <chi|H|chi> = sum over blocked bonds of a perfect square (the double sum counts each bond twice), >= 0 (board 5).
 - Copy cost <= sum_blocked 2|H_xy| phi(x)phi(y)(cosh(e_x - e_y) - 1): only error DIFFERENCES across blocked bonds cost (board 5);
@@ -327,5 +328,5 @@ STALE in this file, corrected elsewhere: l.13 region 'one amplitude round gains 
 
 ## Cockpit
 - STATUS (in progress, high): The goal is now three demonstrations at 8x8, each against ordinary training at equal cost: repair a bad sign, improve a poor amplitude under a good sign, and repair both together toward the measured baseline.
-- NEXT (in progress, high): One stored round at 10x10 from our own network, compared with the same network trained on for the same compute; approved, being designed.
-- NEXT (open, medium): If the 10x10 round wins, repeat it with a second seed and a larger-network control before any claim.
+- NEXT (open, high): The single open problem: a copy that reads only the configuration itself and still keeps a useful share of a round; without it the loop adds nothing beyond one exact step on a trained network. The 10x10 run is on hold, nothing spent.
+- NEXT (open, medium): Decide with the PI whether to lead with the bad-sign repair (shown at 8x8) as the reportable result.

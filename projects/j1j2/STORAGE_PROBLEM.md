@@ -3858,3 +3858,12 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
       Cheapest untried variant [not run]: a residual fit net_2 = net_1 + Delta, Delta penalised toward 0, with an off-pool check of max |Delta| on walker configurations before any grade.
         ~0.5 H100-h to the off-pool check. It addresses the blow-ups. It does not address the class limit, which makes the stored gain ~0.7e-5 even on the pool.
       Spend: ~12.4 H100-h. Above the 12 ceiling by ~0.4 because of the targets rerun and recheck after my worker's code error.
+
+  COST OF A STORED ROUND vs THE EXACT STEP AT 8x8 (amp lead 12-04; measured, blocks.jsonl 'sec' medians, H100, M 256, two-swap f64)
+      s/block: P0 0.20; SN 4.9; K 5.0 (4.9-7.0); E1 ~5.0 (K/E1 1.00-1.03); psi_1 (stored S1 round) 6.2.
+      Gains below P0: K 1.98e-4, E1 ~1.3e-4, psi_1 1.14e-4. The stored round 1 costs ~1.2x the exact first step for ~60% of its gain.
+      General statement [derived, 70%]: a copy whose inputs reach h hops of B_0 costs, as an FN guide, the same as the exact h-step Lanczos guide (both need B_0 h+1 hops per walker step).
+        So a stored round k pays only if its reach < k.
+        Reach 1 does not hold round 2 (S168 at 8x8; 6x6 L1 q_2 0.32).
+        Reach 0 is the only compressing class: one 8x8 measurement, B1 PP, q 0.29(13).
+      Consequence (FN-lead's point, confirmed): the 10x10 stored-round design informs nothing beyond round 1 and is HELD (FN-lead 12-04). One Lanczos step + FN on the trained network is the method at fixed cost.

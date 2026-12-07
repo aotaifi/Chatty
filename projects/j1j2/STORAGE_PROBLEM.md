@@ -3896,3 +3896,11 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         Reference eps for the same class at M1: round 1 0.125 (q_pred 0.98), round 2 0.93 (q_pred 0.14; S168, refit from scratch, cumulative target: not the same fit as a residual D_k).
         Third reading (R3, FN-lead [conj 55%]): eps_k from the poor snapshot is smaller than at M1, because far from convergence part of the step lies inside the class. Mine (R2) is that eps_2 stays near M1's (~0.9): the round-2 step is a two-hop function of B_0 whatever the start.
         R2 vs R3 is decided by eps_2 before any grade; record it the moment the D_2 fit ends.
+      AMENDMENT 2 (amp lead 12-07, FN-lead's asks A-C under the PI's takeover; done = working loop from a bad start, how it works and stalls, cost, sign; registered lines unchanged):
+        A. COST, one table per round: H100-h for pool (round 1, and any redraw), targets, fit, off-pool, grade, each separately; the graded gain; and rb8_prod's own VMC gain from step 100 at the same cumulative H100-h (train.json wall at 1 H100 per step).
+           The training column is VMC energy and ours is FN energy: the table states this, and the equal-cost claim is not made from it.
+        B. SIGN, per round, from the pool only: Born weight of rows with u_k < 0, and the step-weight share |psi_{k-1}|^2 u_k^2 on those rows (S166's two columns).
+           A pool estimate of the flip-only share of G_k needs u_k at the neighbours, i.e. B_0 three hops out: not computed; the step-weight share is the proxy, said so.
+           THE STORED CHAIN DROPS THE FLIPS: X1 uses max(|u_1|, 0.1) at sgn(B_0), and every D_k fits ln|u_k| at sgn(B_0). Deliverable 4 (how the sign gets corrected) therefore needs a sign round, which FN-lead specifies on paper first.
+           At M1 the flips were worth nothing at 8x8 (f = -0.06(6), S164) on 1.3e-4 of the Born weight (S166); at step 100 the weight may be larger: the row of B decides whether the sign round matters here.
+        C. STALL, one line per round: G_k (pool exact), eps_k, G_k (1 - eps_k^2), 3 sigma_diff. FN-lead's stall rule: last useful round = last k with G_k (1 - eps_k^2) > 3 sigma_diff.

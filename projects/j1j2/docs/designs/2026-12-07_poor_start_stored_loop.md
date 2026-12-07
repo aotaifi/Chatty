@@ -6,7 +6,7 @@ Spec from FN-lead's message (PLAN 'Running', PI TASK 2026-12-07 20:26). Owner: a
 - B_0 = rb8_prod params_00100 (/scratch/a/A.Otaifi/rbmpp8/rb8_prod). Training log (train.json, +-10 steps): VMC -0.498182/site, var 0.00264;
   M1 (end) -0.498671, var 0.001481. So B_0 is 4.9e-4 above M1 in VMC, variance ratio 1.78. Step 200 has the same variance (0.00261): no reason to prefer it.
   Step 0 is the random init; step 100 is the poorest non-random snapshot on disk.
-- Sign frozen at sgn(B_0) in every round. Round-k factor u_k = 1 + alpha_k (E_L[psi_{k-1}] - E_k).
+- SUPERSEDED by STORAGE amendment 4 (12-07): the chain carries the sign; X_1 = B_0 sgn(u_1) max(|u_1|,0.1), psi_k = psi_{k-1} s_k exp(D_k), s_k a reach-0 sign CNN (A50 class) or an exact flip list. (Old: sign frozen at sgn(B_0).) Round-k factor u_k = 1 + alpha_k (E_L[psi_{k-1}] - E_k).
 - Round 1, exact, no copy: X_1 = sgn(B_0)|B_0| max(|u_1|, 0.1). This is grade_hl mode F (code exists, K-vs-F pair 12-02, S162), with B_0's own alpha_1, E_1.
   Why the floor: the frozen-sign amplitude |u_1| has zeros in the bulk at 8x8 (u < 0 on ~9% of pool rows); the floor caps the 1/|u| ratio at 10.
   It does not remove the tail (S162), and the Hill index ~2 is common to every guide with nodes, P0 included (tail_exponent REPORT), so errors are quoted tail-aware (95% upper).

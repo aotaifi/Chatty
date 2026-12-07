@@ -881,3 +881,13 @@ Status: NOT DONE (no reviewer yet; existing-data rung not read). Confidence in 1
    Prediction [conj 60%]: f_1 < 0.1, because step 100 already has var only 1.78x M1's and the pair-product part fixes most signs early; w_flip ~ 1e-3.
 6. Not covered: sign and amplitude stored together from a start bad in both (never run at any size); whether the 6x6 no-floor behaviour holds at 8x8 with
    stored (not exact) flips beyond A50's four rounds.
+
+### CORRECTION to 'WHAT SETS THE COPY'S LOSS' after review (FN-lead 2026-12-07; review: docs/theory/checks/2026-12-07_copy_loss_REVIEW.md)
+The algebra (items 1-4) holds with two fixes: Q must be centred, and item 3 needs the copy to be a psi^2-weighted projection. My reading
+"generically L/G ~ eps^2" is WRONG. Clean form (reviewer, checked to 5 digits; I re-derived it): L = Q[e] - 2 alpha <s, e>, s = A r - lambda r.
+The loss is the curvature of the energy along the ERROR, not the size of the error: L/G ~ eta^2 = Q[e]/G. At fixed eps^2 = 0.05 the reviewer's toy gives
+L/G = -0.002, 0.013, 1.66 from the smoothest to the roughest error. So a copy with a small fit error can still lose the whole round if its error varies
+strongly between connected configurations, and 1 - eps^2 is an upper bound on the kept share only for errors no rougher than the step.
+Consequences: the registered q_pred = 1 - eps_k^2 is kept as a line but is no longer my prediction; the predictor is eta_k^2 (registered by the amp lead,
+STORAGE amendment 3, 4k-row Born subsample per round). The stall rule becomes: last useful round is the last k with G_k (1 - eta_k^2) > 3 sigma_diff.
+Not covered by the law at all (review caveats i, iv): rows where u changes sign, and the fixed-node energy as the graded functional. Status: NOT DONE.

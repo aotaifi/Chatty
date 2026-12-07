@@ -911,3 +911,7 @@ Not covered by the law at all (review caveats i, iv): rows where u changes sign,
 8. Next rung, existing 6x6 exact tables (CPU, no network): three exact amplitude rounds with lagged R1. PASS N_3 <= 0.45e-6, KILL >= 0.70e-6
    (references: R1 on G 0.368, Lanczos sign 0.373, no flip 0.958). Prediction 0.37-0.42 [65%]. Broken version: threshold E instead of H_xx must differ.
    At 8x8, free from the poor-start pool: Born weight of rows with E_L > H_xx beside the weight of u_1 < 0, and their overlap.
+   REVIEW (worker, 12-07; docs/theory/checks/2026-12-07_neighbour_sum_REVIEW.md): items 1-3 hold; item 4 holds on cost (60-125x cheaper than R1 on a|u|), with three
+   corrections I accept: (a) the lagged and current signs disagree on rows next to a Lanczos flip (4x4 toy: 0.3 / 2.6 / 10.7% Born weight at alpha -0.002 / -0.01 / -0.05);
+   (b) the rule must set the sign absolutely, S_k = sgn(-sum_{y != x} H_xy psi_{k-1}(y)), replacing the Lanczos sign, not toggling after it; (c) the single-flip energy
+   guarantee is for psi_{k-1}, and all R1 flips applied at once can RAISE the energy (toy: -1.068 -> -0.922). Item 5 (scaling) unchecked. The 6x6 rung decides (c).

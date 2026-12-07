@@ -3910,3 +3910,12 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         Per round, I add: eta_k^2 = Q[e_k]/G_k on a 4000-row Born subsample (e at the neighbours needs u_k three hops out: ~0.6 H100-h per round [est.], inside the budget), and q_pred,eta = 1 - eta_k^2 beside q_pred = 1 - eps_k^2.
         Fit weights: the D_k fit must be psi_{k-1}^2-weighted (W reweighted), or the first-order term is reported.
         Reviewer's caveats for 8x8 not covered by the law: the u < 0 rows (irreducible: e^f cannot flip), the linear-vs-exponential step (skew term alpha^2 <r^3>), the FN energy as the graded functional.
+      AMENDMENT 4 (amp lead 12-07, FN-lead's design change after the PI: "you are not testing our loop"; before any target; PASS/KILL unchanged). SUPERSEDES the frozen sign of the chain above and the 'THE STORED CHAIN DROPS THE FLIPS' line of amendment 2.
+        Round 1 exact: X_1 = B_0 * sgn(u_1) max(|u_1|, 0.1) (floor on the magnitude only; sign flips kept).
+        Rounds k >= 2: psi_k = psi_{k-1} * s_k * exp(D_k). D_k as registered (fitted to ln|u_k|). s_k = the stored relative flip sgn(u_k):
+          class = A50's sign CNN (64x6 periodic CNN on spins, reach 0; docs/reports/2026-11-12_stored_sign_loop_vs_sr.md), fitted on the same pool to the labels sgn(u_k), loss weighted by the step weight |psi_{k-1}|^2 u_k^2 with the two classes balanced.
+          Deviation from A50, stated: A50 stored the total sign; here the CNN stores the round's relative flip, so the sign of psi_k = sgn(B_0) sgn(u_1) s_2 ... s_k.
+          If fewer than ~100 distinct pool rows have u_k < 0, s_k = an exact list of those rows (flip on exact match, +1 elsewhere), said so in the round's line.
+        Logged per round: Born weight of u_k < 0; held-out sign accuracy of s_k on u_k < 0 rows and on the rest; step-weight share on flipped rows (proxy for the flip-only share of G_k, ask B).
+        Grader: must take the signed guide (sign-violating bonds change the FN Hamiltonian). Known case before the 8x8 grade: 6x6 from Marshall with the amplitude fixed reproduces S163's exact FN numbers (STORAGE 'MARSHALL LOOP, EXACT 6x6', marshall_loop6.py 77ddb9f); broken version: sign ignored (= P0 at sgn(B_0)) must differ.
+        Cost: s_k is reach 0, so the grade adds the CNN at x and one hop out; the per-block rate is measured in the pilot of X1 and S2, not assumed.

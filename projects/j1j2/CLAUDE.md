@@ -143,6 +143,19 @@ that do not say why is the failure. When the PI says "stop and explain", the exp
    afternoon (clip, squared loss, exp(r)) each came "ready to submit" and each was retracted in discussion; point 1
    (mechanism before run, 10-28) had not stopped it.
 
+10. **Plain words to the PI** (PI 2026-12-07, "enforce this simpler"; sharpens root §3). Every message to the PI is written for a
+    physicist who has not read our files. Firm, because the PI raised "jargon alert" five times in one evening and could not follow:
+    - No project names or labels (R1, K, P0, M1, S164, D3, "signed copy", "pool", "grade", "lagged"), no symbols (alpha, u, E_L, eps),
+      no file paths unless asked. Say what the thing is: "the cheap rule", "our trained network", "the network learns the new signs".
+    - A term the PI did not use first gets replaced by plain words, not defined.
+    - At most five short statements, one idea each, a bold lead-in per statement, the result first, bad news included.
+    - One or two numbers at most, each with what it means ("20% chance", "40 times more expensive").
+    - No figures of speech. No offers to run things.
+    - Before sending, reread as the PI: any word that needs our records to understand is removed.
+    Model (12-07, the version the PI accepted): "We have two ways to decide which signs to flip. One is cheap but gets weaker on bigger
+    lattices. The other stays strong but was 40 times more expensive. I think the expensive one can be made cheap ... Not proven yet."
+    Depth, labels and paths come only when the PI asks for them.
+
 ## What we kept
 
 Evidence (§4), statistics and jobs (§5), permissions (§6), limits (§7), communication (§3), workers and angles (§1)

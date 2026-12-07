@@ -891,3 +891,23 @@ strongly between connected configurations, and 1 - eps^2 is an upper bound on th
 Consequences: the registered q_pred = 1 - eps_k^2 is kept as a line but is no longer my prediction; the predictor is eta_k^2 (registered by the amp lead,
 STORAGE amendment 3, 4k-row Born subsample per round). The stall rule becomes: last useful round is the last k with G_k (1 - eta_k^2) > 3 sigma_diff.
 Not covered by the law at all (review caveats i, iv): rows where u changes sign, and the fixed-node energy as the graded functional. Status: NOT DONE.
+
+## THE NEIGHBOUR-SUM SIGN AT THE COST OF THE LANCZOS SIGN (FN-lead 2026-12-07, step back asked by the PI; status NOT DONE: 6x6 existing-table rung outstanding)
+1. [exact, STORAGE l.1990] psi = S a, B(x) = sum_{y != x} H_xy S_x S_y a_y / a_x, so E_L(x) = H_xx + B(x). R1 flips x iff B(x) > 0, i.e. iff E_L(x) > H_xx.
+2. [exact] The Lanczos sign flips x iff u(x) < 0, i.e. iff E_L(x) > E + 1/|alpha|. Both rules are a threshold on the SAME number E_L(x); R1's threshold is the
+   row's own diagonal energy, the Lanczos threshold is one global number. R1 is the step (Lambda - H) psi with the shift Lambda = H_xx chosen per row.
+3. [counting] On a STORED amplitude a, B(x) needs a at the neighbours of x only: the one-swap ratios already computed for E_L(x). Cost = the Lanczos sign's
+   (~0.5 H100-h per round at 8x8). The recorded 23 H100-h (STORAGE 'SIGN RULE IN THE DESIGN' l.3263) is for R1 on G = a|u|, the amplitude AFTER the current
+   round's Lanczos factor and before it is stored: u(y) at every neighbour y needs E_L(y), 1 + z ~ 145 calls per row.
+4. So the cheap rule is R1 one round late ("lagged R1"): in round k flip iff E_L[psi_{k-1}](x) > H_xx, with psi_{k-1} the stored state. The |u_k| factor
+   enters the sign in round k+1, when it has been stored. Extra cost over the Lanczos sign: none; the pool already holds E_L(x) and H_xx.
+5. Scaling [conj 65%]: R1 compares two order-one sums per row (violating against keeping neighbours); no global step size enters, while the Lanczos threshold
+   1/|alpha| grows with N. So lagged R1 should keep flipping at 10x10 where the Lanczos sign stops.
+6. Prior results. 6x6 exact amplitudes: R1 fixed after round 0 gives N_3 0.368, redone every round 0.359 (S100): the sign changes little from round to
+   round, which is what the lag needs. R1 on a stored amplitude: precision/recall 0.991/0.927 (l.1890). 8x8 from trained M1, R1 on gated rows: no gain,
+   +1.06(0.55)e-6 (S136), diagnosed cause the amplitude copy (R^2 0.251), start already trained (S138); it does not bind a poor start.
+7. Not covered: R1 lowers E_var for single flips; simultaneous flips add 8 sum_{bonds inside F} h_xy (R1a) and the FN penalty term moves too (l.1999).
+   Storing the R1 sign in one signed copy with the amplitude is as untested as storing the Lanczos sign.
+8. Next rung, existing 6x6 exact tables (CPU, no network): three exact amplitude rounds with lagged R1. PASS N_3 <= 0.45e-6, KILL >= 0.70e-6
+   (references: R1 on G 0.368, Lanczos sign 0.373, no flip 0.958). Prediction 0.37-0.42 [65%]. Broken version: threshold E instead of H_xx must differ.
+   At 8x8, free from the poor-start pool: Born weight of rows with E_L > H_xx beside the weight of u_1 < 0, and their overlap.

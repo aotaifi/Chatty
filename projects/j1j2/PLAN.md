@@ -75,6 +75,11 @@ Step back 2026-12-01 (PI asked; FN-lead's view, opinion not result):
 Passed over: more 6x6 near-exact tests (round gains 0.35e-6 are below the loss of every FLAT-COST copy, 0.23-0.5e-6; the copy fed all exact earlier steps loses less, 0.094/0.007/0.021, TRIED_IDEAS S114, but its inputs are the expensive part; that regime overstates the difficulty and has absorbed the effort); new input schemes before the 8x8 gain is known.
 Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers that can end this are 8x8 ones, exact round gain and what each storage route keeps of it. (b) 55%: the pair-product sum is the better storage route because its neighbour values are cheap by construction; its 8x8 'failure' was judged on a fit measure the energy does not follow. (c) the records, not the physics, cost today.
 
+### Step back 2026-12-07 late (PI: "stpeabck on how to get he neurghboru sum cheapr")
+1. Verdict: reformulate. The neighbour-sum rule is not expensive in itself; it was expensive because we applied it to the amplitude before storing it.
+2. Thought: R1 flips iff E_L(x) > H_xx, the Lanczos sign iff E_L(x) > E + 1/|alpha|: the same number, a per-row threshold against a global one. On the stored state the per-row rule costs what the Lanczos sign costs; the price is that the sign follows the amplitude one round late (6x6: fixed vs redone R1 0.368 vs 0.359, so little is lost).
+3. Cheapest next test: existing 6x6 exact tables, CPU, lagged R1 over three rounds, PASS N_3 <= 0.45e-6 (resting_energy.md 'THE NEIGHBOUR-SUM SIGN AT THE COST OF THE LANCZOS SIGN'). Passed over: two-swap ratios (still ~10 H100-h), gating rows (S136, tried), computing R1 at walker time (needs the sign at every neighbour, same N^2 cost).
+
 ## Running (2026-12-03; PI /takeover to FN-lead: "you are lead on this project")
 
 **TAKEOVER 2026-12-07 20:38, PI's done-definition, verbatim:** "Done means a workign loop demosntraied for bad satarts and undersaning iof how lth eloop works and when it will stall giivn gour tlorleance it sesm eveyrthign is working hoenslty also dont forget to hav ethe cost quesion as well whiel yo are at it as well as how the sign get swocorecte dneighboru sum lenacoz"

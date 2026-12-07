@@ -823,3 +823,37 @@ per round, so the exact rounds behind them are ~15.6, 9.2, 7.6e-6: each ~0.6-0.8
 Scaled to 8x8 (round 1 exact = P0 -> K = 1.88(15)e-4): round 2 exact ~1.1e-4, round 3 ~0.8e-4. Break-even against
 training from step >= 1000 is ~5e-5 per round, i.e. a copy keeping ~45% of round 2. Weak point: at 6x6 the step factor
 u is within 0.3% of 1, at 8x8 +-5%, so the 6x6 ratio need not transfer. Only an 8x8 stored round measures it.
+
+## WHAT SETS THE COPY'S LOSS AS A SHARE OF THE ROUND'S GAIN (FN-lead, 2026-12-07 20:31, paper step)
+Question (PI's rule: the loop works while the copy loses less than the round gains): what fixes loss/gain?
+Setting: state psi, step g (state psi e^g), Born-weighted mean <a,b> = sum psi^2 a b / sum psi^2, r = E_L - E.
+1. [exact to second order in g] E(g) = E + 2<g,r> + Q[g], Q the second-order form (Dirichlet form of g plus E_L-fluctuation terms), B its bilinear form.
+2. [exact, from 1] One-parameter step g* = alpha r with the best alpha: alpha = -<r,r>/Q[r], gain G = Q[g*] = -alpha <r,r>.
+3. [exact, from 1-2] Copy f = P g* = Born-weighted least-squares fit of g* in the copy's class, e = g* - f, eps^2 = <e,e>/<g*,g*>:
+     loss L = E(f) - E(g*) = 2 eps^2 G - 2 B(f,e) - Q[e].
+   With eta^2 = Q[e]/G and beta = B(f,e)/G:   L/G = 2 eps^2 - eta^2 - 2 beta.
+   Generic case (the error is as rough as the step, eta^2 ~ eps^2, and beta ~ 0):   L/G ~ eps^2.
+   In words: the copy loses the same share of the round's gain as the share of the step's mean square it fails to fit.
+4. [exact, from 1] Fit noise n on top (copy f + n, n not part of g*): extra loss 2<n,r> + 2B(f,n) + Q[n]; this part does
+   not scale with G. So  L_k = eps_k^2 G_k + (noise term)_k: a proportional part set by the class and an absolute part set by the fit.
+5. [reading of the records with 3-4] Across chains the loss scales with the chain's gain (the eps^2 part); within a chain
+   it looks constant while G shrinks (eps_k^2 grows as the step becomes a longer-range function of the base, plus the
+   noise floor); S168's blow-up is the noise term off the pool. The loop rests where G_k (1 - eps_k^2) = noise term.
+6. [conj, 55%] From a poor start eps^2 is smaller than from a trained one: at a trained network the step is first-order
+   orthogonal to what the class holds (SR stationarity, checked 12-03: share ~0 in the network's own directions); far
+   from convergence a large part of the step lies inside the class. If so the stored loop from a poor start gains
+   strongly at first and rests near the level the copy's class can represent.
+Known case (docs/theory/checks/2026-12-07_copy_loss_toy.py, 4x4 exact, trial = exact state x smooth noise 0.002-0.03):
+  law vs exact L/G: 0.433 vs 0.434, 0.870 vs 0.871, 0.381 vs 0.382, 0.824 vs 0.826 (step rms 0.002-0.008); at step rms 0.024:
+  0.415 vs 0.400, 0.893 vs 0.870 (third order enters). Broken version (cross term dropped): 0.569, 0.928, 0.517, 0.890.
+  Generic eps^2 alone: within 0.03-0.08 of exact. Noise law: 0.024 vs 0.024, 0.008 vs 0.008. A first toy with near-zero
+  amplitudes left the second-order regime (G_2nd != G_exact); discarded.
+Prior results: 8x8 round 1 held-out ratio 0.125 -> predicted L/G 0.016 + noise; measured (1.3e-4 trimmed minus 1.14(10)e-4)/1.3e-4 ~ 0.12 +- 0.1.
+  8x8 round 2 ratio 0.93 -> 0.86; the amp lead's 4.0e-5 of 4.7e-5 is the same formula, so it is not independent evidence.
+  The exact 6x6 chains (S51, S58, S109, S114, C9) have graded q_k per round and fit errors on file: the independent check.
+Not covered: fixed node on top (the law is for the variational energy); fits not Born-weighted (tempered pool); steps with a
+  heavy tail (max|g| >> rms: third order); the 1 + alpha r form against e^{alpha r}; sign changes.
+Next rung (existing data, no run): for every stored 6x6 round with an exact grade, q_pred = 1 - eps_k^2 from the stored
+  held-out fit error against the measured q_k. PASS: |q_pred - q_k| <= 0.15 on at least 3 of 4 rounds with q_k > 0.3.
+  KILL: no relation (rank correlation < 0.5). Between: the noise term or FN matters; read which rounds miss. Prediction: pass, 60%.
+Status: NOT DONE (no reviewer yet; existing-data rung not read). Confidence in 1-4: 85%.

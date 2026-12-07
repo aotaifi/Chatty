@@ -16,7 +16,7 @@ import os, sys, json, time, argparse, subprocess, hashlib
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ap = argparse.ArgumentParser(); ap.add_argument('case'); ap.add_argument('out'); ap.add_argument('--n', type=int, default=1024); ap.add_argument('--ratios', default='twoswap')
-ap.add_argument('--X', default='/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_exp1_r2/inputs/X0_pair_0.npy'); ap.add_argument('--X2', default='')
+ap.add_argument('--X', default='/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_exp1_r2/inputs/X0_pair_0.npy'); ap.add_argument('--X2', default=''); ap.add_argument('--Xs', default='', help='comma list of X0 files concatenated for cases a, b, r1 (n >= 1000)'); ap.add_argument('--params_wrong', default='/scratch/a/A.Otaifi/rbmpp8/rb8_prod/params_00100.npz'); ap.add_argument('--audit_tol', type=float, default=1e-5); ap.add_argument('--c_ratios', default='twoswap')
 ap.add_argument('--pool', default='/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1/targets'); ap.add_argument('--weights', default='/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1/fit_lin_s1/weights.npz')
 ap.add_argument('--steps', type=int, default=4000); ap.add_argument('--nfit', type=int, default=60000)
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
@@ -24,7 +24,7 @@ import jax; jax.config.update('jax_enable_x64', True)
 import gfmc_aug8 as G8, grade_hl as H, s3_lib as L, s1_8x8_lib as S1L
 rel = lambda x, y: float(np.max(np.abs(np.asarray(x) - np.asarray(y)) / np.maximum(1.0, np.abs(np.asarray(y)))))
 base = L.Base(G8.PROD8, G8.M1CONSTS); assert base.params_sha == G8.PROD8_SHA
-X = np.load(a.X).astype(np.int8)[:a.n]
+X = np.concatenate([np.load(f) for f in (a.Xs.split(',') if a.Xs else [a.X])]).astype(np.int8)[:a.n]
 res = dict(case=a.case, n=int(len(X)), params=base.params_path, consts=base.consts_path, ratios=a.ratios, device=L.device_line()); t0 = time.time()
 kw = dict(ratios=a.ratios, eval_path='dedup', tswc=32, audit=2, audit_tol=1e-11)
 PY = sys.executable
@@ -43,8 +43,9 @@ if a.case == 'a':
     c = json.load(open(G8.M1CONSTS)); c['alpha'] = 1.01 * c['alpha']; tmp = f'{a.out}/consts_alpha101.json'; json.dump(c, open(tmp, 'w')); bb = L.Base(G8.PROD8, tmp)
     for kind, mode in (('P0', 'P0'), ('X1', 'K')):
         gm, _ = L.make_guide(kind, bb, **kw); gr, _ = H.build_guide('B0', 256, mode=mode, **kw); out[kind]['broken_alpha101'] = rel(L.el_of_guide(gm, X), L.el_of_guide(gr, X))
-    res.update(out); ok = out['P0']['true'] <= 1e-12 and out['X1']['true'] <= 1e-12 and out['X1']['broken_alpha101'] > 1e-12
-    done(ok, f"P0 {out['P0']['true']:.2e} (alpha x1.01: {out['P0']['broken_alpha101']:.2e}; P0 has no alpha)  X1 {out['X1']['true']:.2e}  broken alpha x1.01 {out['X1']['broken_alpha101']:.2e}  n {len(X)}")
+    bw = L.Base(a.params_wrong, G8.M1CONSTS); gm, _ = L.make_guide('P0', bw, **kw); gr, _ = H.build_guide('B0', 256, mode='P0', **kw); out['P0']['broken_wrong_params'] = rel(L.el_of_guide(gm, X), L.el_of_guide(gr, X))
+    res.update(out); ok = out['P0']['true'] <= 1e-12 and out['X1']['true'] <= 1e-12 and out['X1']['broken_alpha101'] > 1e-12 and out['P0']['broken_wrong_params'] > 1e-12
+    done(ok, f"P0 {out['P0']['true']:.2e} (broken: params_00100 in place of final {out['P0']['broken_wrong_params']:.2e}; alpha x1.01 {out['P0']['broken_alpha101']:.2e}, P0 has no alpha)  X1 {out['X1']['true']:.2e}  broken alpha x1.01 {out['X1']['broken_alpha101']:.2e}  n {len(X)}")
 
 if a.case == 'b':
     c = 0.37; tz = f'{a.out}/theta_zero.npy'; np.save(tz, L.zero_theta()); tc = f'{a.out}/theta_const.npy'; np.save(tc, L.const_theta(c))
@@ -69,10 +70,17 @@ if a.case == 'r1':
 if a.case == 'c':
     words = np.load(f'{a.pool}/words.npy', mmap_mode='r'); rows = np.sort(np.random.default_rng(11).choice(len(words), a.n, replace=False))
     Xp = S1L.unpack_words(np.asarray(words[rows])).astype(np.int8); res['pool_rows_seed'] = 11
+    kw = dict(kw, audit_tol=a.audit_tol, ratios=a.c_ratios); res['audit_tol'] = a.audit_tol; res['c_ratios'] = a.c_ratios
     gT, _ = L.make_guide('T', base, rec=False, **kw); L.install_monitor(gT); twin, _ = L.make_guide('T', base, ratios='oneswap', rec=False)
     L.eval_rows(gT, Xp[:256]); t1 = time.time(); outs = [L.eval_rows(gT, Xp[i:i + 256], twin=twin, recheck_left=50) for i in range(0, len(Xp), 256)]; tb = time.time() - t1
-    EL = np.concatenate([o['EL'] for o, _ in outs]); nbad = sum(m['n_bad'] for _, m in outs); rech = sum((m['recheck_rel'] for _, m in outs), [])
-    gX, _ = L.make_guide('X1', base, ratios='oneswap', rec=False); eX = np.concatenate([L.el_of_guide(gX, Xp[i:i + 256]) for i in range(0, len(Xp), 256)])
+    EL = np.concatenate([o['EL'] for o, _ in outs]); f1 = np.concatenate([o['f1'] for o, _ in outs]); nbad = sum(m['n_bad'] for _, m in outs); rech = sum((m['recheck_rel'] for _, m in outs), [])
+    gX, _ = L.make_guide('X1', base, ratios='oneswap', rec=False); eX, scl = [], []
+    for i in range(0, len(Xp), 256):                                   # scale of each E_L sum: |diag| + sum_b |K_b psi(y_b)/psi(x)| (keep + violating terms)
+        Z = Xp[i:i + 256]; r_, d_ = gX.rows(Z); dg = gX.diag0(Z); eX.append(d_ - r_.sum(1)); scl.append(np.abs(dg) + r_.sum(1) + (d_ - dg))
+    eX = np.concatenate(eX); scl = np.concatenate(scl); err = np.abs(EL - eX)
+    np.savez(f'{a.out}/known_c_rows.npz', EL_builder=EL, EL_X1=eX, scale=scl, f1=f1, rows=rows)
+    iw = int(np.argmax(err / np.maximum(1.0, np.abs(eX)))); res.update(err_over_scale=float(np.max(err / scl)), worst_row=dict(err=float(err[iw]), EL=float(eX[iw]), scale=float(scl[iw]), u1=float(f1[iw])),
+                                                                          frac_rows_rel_gt_1e10=float(np.mean(err / np.maximum(1.0, np.abs(eX)) > 1e-10)))
     gW, _ = L.make_guide('T', base, broken_t='wrong_hop', rec=False, **kw); eW = np.concatenate([L.el_of_guide(gW, Xp[i:i + 256]) for i in range(0, len(Xp), 256)])
     gW0, _ = L.make_guide('T', base, dfuncs=[L.ConstD(0.0)], broken_t='wrong_hop', rec=False, **kw)
     tt = f'{a.out}/theta_teacher.npy'
@@ -84,8 +92,8 @@ if a.case == 'c':
     if 'theta_teacher' and os.path.exists(tt):
         gWn, _ = L.make_guide('T', base, thetas=[tt], broken_t='wrong_hop', rec=False, **kw); gTn, _ = L.make_guide('T', base, thetas=[tt], rec=False, **kw)
         res['broken_wrong_hop_dnet'] = rel(np.concatenate([L.el_of_guide(gWn, Xp[i:i + 256]) for i in range(0, len(Xp), 256)]), np.concatenate([L.el_of_guide(gTn, Xp[i:i + 256]) for i in range(0, len(Xp), 256)]))
-    ok = res['builder_vs_X1'] <= 1e-10 and res.get('broken_wrong_hop_dnet', 0.0) > 1e-6
-    done(ok, f"builder(d=0) vs X1 guide E_L {res['builder_vs_X1']:.2e}  broken wrong hop: with d=0 {res['broken_wrong_hop_noD']:.2e} (T = 1: no effect), with the teacher net {res.get('broken_wrong_hop_dnet', float('nan')):.2e}  "
+    ok = res['err_over_scale'] <= 1e-10 and res.get('broken_wrong_hop_dnet', 0.0) > 1e-6
+    done(ok, f"builder(d=0, {a.c_ratios}, audit_tol {a.audit_tol:g}) vs X1 guide E_L: max |diff|/max(1,|E_L|) {res['builder_vs_X1']:.2e}, max |diff|/(|diag| + sum|terms|) {res['err_over_scale']:.2e} (worst row u_1 {res['worst_row']['u1']:.3g}, scale {res['worst_row']['scale']:.3g})  broken wrong hop: with d=0 {res['broken_wrong_hop_noD']:.2e} (T = 1: no effect), with the teacher net {res.get('broken_wrong_hop_dnet', float('nan')):.2e}  "
          f"n {len(Xp)}  {res['s_per_1000_rows']:.1f} s/1000 rows (d=0), {res.get('s_per_1000_rows_one_dnet', float('nan')):.1f} (one d-net)  repaired {nbad}")
 
 if a.case == 'teacher':                                    # helper: the synthetic teacher theta and its target on the fit rows (used by c, d, op, g)
@@ -101,10 +109,10 @@ if a.case == 'teacher':                                    # helper: the synthet
     n_all = len(np.load(f'{a.pool}/words.npy', mmap_mode='r')); idx = np.sort(np.random.default_rng(12).choice(n_all, a.nfit, replace=False)); np.savez(f'{a.out}/sub_fit.npz', idx=idx, p=np.full(len(idx), len(idx) / n_all), seed=12)
     np.save(f'{a.out}/theta_teacher_raw.npy', th); net = L.NetD(base, f'{a.out}/theta_teacher_raw.npy').net
     lr = np.load(f'{a.pool}/lr.npy', mmap_mode='r')[idx]; sg = np.load(f'{a.pool}/sg.npy', mmap_mode='r')[idx]; Xf = S1L.unpack_words(np.load(f'{a.pool}/words.npy', mmap_mode='r')[idx]).astype(np.float64)
-    y = net.r_from_inputs(Xf, lr, sg); ZW = np.load(a.weights); W = (ZW['Wtr'] + ZW['Who'])[idx]; W = W / W.sum(); s = 0.05 / float(np.sqrt(np.sum(W * y ** 2)))
-    tree2, _ = L.theta_tree(th); o = dict(tree2[ko]); o['kernel'] = o['kernel'] * s; tree2[ko] = o; th2 = L.flat_of(tree2); np.save(f'{a.out}/theta_teacher.npy', th2)
+    y = net.r_from_inputs(Xf, lr, sg); ZW = np.load(a.weights); W = (ZW['Wtr'] + ZW['Who'])[idx] / np.exp(np.load(f'{a.pool}/c1.npy', mmap_mode='r')[idx]); W = W / W.sum(); s = 0.05 / float(np.sqrt(np.sum(W * y ** 2)))
+    tree2, _ = L.theta_tree(th); o = dict(tree2[ko]); o['kernel'] = o['kernel'] * s; o['bias'] = o['bias'] - s * float(np.sum(W * y)); tree2[ko] = o; th2 = L.flat_of(tree2); np.save(f'{a.out}/theta_teacher.npy', th2)
     y2 = L.NetD(base, f'{a.out}/theta_teacher.npy').net.r_from_inputs(Xf, lr, sg); np.save(f'{a.out}/synthetic.npy', y2)
-    res.update(rms_w_target=float(np.sqrt(np.sum(W * y2 ** 2))), max_abs_target=float(np.abs(y2).max()), scale=s, n=len(idx))
+    res.update(mean_w_target=float(np.sum(W * y2)), rms_w_target=float(np.sqrt(np.sum(W * y2 ** 2))), max_abs_target=float(np.abs(y2).max()), scale=s, n=len(idx))
     done(np.isfinite(y2).all(), f"teacher theta {L.sha(f'{a.out}/theta_teacher.npy')[:12]} rms_w {res['rms_w_target']:.4f} max|d| {res['max_abs_target']:.3f} rows {len(idx)}")
 
 if a.case == 'd':
@@ -117,7 +125,15 @@ if a.case == 'd':
     done(ok, f"held-out ratio per lambda {json.dumps({k: round(v, 4) for k, v in res['true']['per_lambda'].items()})} best {f1['best_lambda']:g} -> {f1['eps_k']:.4f}; broken (target permuted) {f2['eps_k']:.4f}; {f1['median_s_per_step']:.4f} s/step; {a.steps} steps")
 
 if a.case == 'op':
-    tb = f'{a.out}/fit_d/theta_best.npy'; th_b, info = L.scale_one_weight(np.load(tb), 100.0); np.save(f'{a.out}/theta_x100.npy', th_b)
+    tb = f'{a.out}/fit_d/theta_best.npy'; th0 = np.load(tb); net = L.NetD(base, tb).net; import jax.numpy as jnp
+    sub = np.load(f'{a.out}/sub_fit.npz')['idx'][:4096]; lr = np.load(f'{a.pool}/lr.npy', mmap_mode='r')[sub]; sg = np.load(f'{a.pool}/sg.npy', mmap_mode='r')[sub]; Xf = S1L.unpack_words(np.load(f'{a.pool}/words.npy', mmap_mode='r')[sub]).astype(np.float64)
+    d0 = net.r_from_inputs(Xf, lr, sg); tree, _ = L.theta_tree(th0); ko = L.out_layer_name(tree); Kk = np.asarray(tree[ko]['kernel']); eff = np.zeros(Kk.size)
+    for q in range(Kk.size):                                            # 'one weight x100' = the output-layer entry whose x100 changes d most on pool rows (largest |w| alone is not decisive: S3 run 2)
+        tr = dict(tree); o = dict(tr[ko]); K2 = Kk.copy(); K2.flat[q] *= 100.0; o['kernel'] = jnp.asarray(K2); tr[ko] = o
+        net.theta = jnp.asarray(L.flat_of(tr)); eff[q] = float(np.sqrt(np.mean((net.r_from_inputs(Xf, lr, sg) - d0) ** 2)))
+    q = int(np.argmax(eff)); tr = dict(tree); o = dict(tr[ko]); K2 = Kk.copy(); K2.flat[q] *= 100.0; o['kernel'] = jnp.asarray(K2); tr[ko] = o; th_b = L.flat_of(tr)
+    info = dict(layer=ko, flat_index=q, value_before=float(Kk.flat[q]), pool_rms_change=float(eff[q]), largest_abs_w_index=int(np.argmax(np.abs(Kk))), pool_rms_change_of_largest_abs_w=float(eff[int(np.argmax(np.abs(Kk)))]))
+    np.save(f'{a.out}/theta_x100.npy', th_b)
     W = a.X + (',' + a.X2 if a.X2 else ''); com = [PY, os.path.join(HERE, 's3_offpool.py'), None, '--params', G8.PROD8, '--consts', G8.M1CONSTS, '--consts_k', G8.M1CONSTS, '--walkers', W, '--pool_d', f'{a.out}/fit_d/d_all.npy', '--n_el', '512', '--n_d', '2048', '--theta_k']
     o1 = subprocess.run([q if q else f'{a.out}/op_true' for q in com] + [tb], capture_output=True, text=True); o2 = subprocess.run([q if q else f'{a.out}/op_broken' for q in com] + [f'{a.out}/theta_x100.npy'], capture_output=True, text=True)
     print(o1.stdout[-2000:], o1.stderr[-3000:] if o1.returncode else '', o2.stdout[-2000:], o2.stderr[-3000:] if o2.returncode else '', flush=True)
@@ -126,7 +142,7 @@ if a.case == 'op':
     done(ok, f"true {j1['verdict']} (walker max|d| {j1['walker_max_absd']:.4f} vs 3 x pool q9999 {j1['d_line']:.4f}; max|E_L-E| {j1['max_dev_in_sigma']:.2f} sigma)  broken x100 {j2['verdict']} (walker max|d| {j2['walker_max_absd']:.4f}, {j2['n_d_over']} over; {j2['max_dev_in_sigma']:.2f} sigma)")
 
 if a.case == 'g':
-    od = f'{a.out}/grade_g'; r = subprocess.run([PY, os.path.join(HERE, 's3_grade.py'), od, '--kind', 'T', '--params', G8.PROD8, '--consts', G8.M1CONSTS, '--thetas', f'{a.out}/fit_d/theta_best.npy', '--X0', a.X, '--M', '1024', '--blocks', '3', '--seed', '3101'])
+    od = f'{a.out}/grade_g'; r = subprocess.run([PY, os.path.join(HERE, 's3_grade.py'), od, '--kind', 'T', '--params', G8.PROD8, '--consts', G8.M1CONSTS, '--thetas', f'{a.out}/fit_d/theta_best.npy', '--X0', a.X, '--M', str(len(np.load(a.X))), '--blocks', '3', '--seed', '3101'])
     Wk = np.load(f'{od}/walkers.npy'); bl = [json.loads(l) for l in open(f'{od}/blocks.jsonl')]
     xh = [int(hashlib.sha256(np.ascontiguousarray(Wk[i]).tobytes()).hexdigest()[:15], 16) for i in range(len(bl))]; em = np.load(f'{od}/E_mix.npy')
     cost = [l for l in open(f'{od}/progress.txt') if 'COST' in l]

@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--params', default='/scratch/a/A.Otaifi/rbmpp8/rb8_prod/params_00100.npz'); ap.add_argument('--consts', required=True)
 ap.add_argument('--thetas', default=''); ap.add_argument('--abs_last', action='store_true'); ap.add_argument('--pool', required=True); ap.add_argument('--subsample', default=''); ap.add_argument('--limit', type=int, default=0)
 ap.add_argument('--weights', default=''); ap.add_argument('--consts_k', default=''); ap.add_argument('--save_inputs', action='store_true')
-ap.add_argument('--chunk', type=int, default=256); ap.add_argument('--audit_tol', type=float, default=1e-11); ap.add_argument('--audit_fail', type=float, default=2e-5); ap.add_argument('--share_chunk', type=float, default=0.01)
+ap.add_argument('--chunk', type=int, default=256); ap.add_argument('--audit_tol', type=float, default=1e-5, help='two-swap guard tolerance; 1e-5 = the s2 production targets (1e-11 repaired 35%% of pool walkers in known case c)'); ap.add_argument('--audit_fail', type=float, default=2e-5); ap.add_argument('--share_chunk', type=float, default=0.01)
 ap.add_argument('--share_total', type=float, default=0.002); ap.add_argument('--recheck', type=int, default=200); ap.add_argument('--log_every', type=int, default=20)
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); log = lambda m: print(f'{time.strftime("%Y-%m-%dT%H:%M:%S")} {m}', flush=True)
 import jax

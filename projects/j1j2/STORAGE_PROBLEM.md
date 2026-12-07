@@ -3890,3 +3890,9 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         (ii) the linear tangent share of ln|u_k| in the class's features at D = 0; (iii) pool ESS of psi_{k-1}; (iv) off-pool max|D_k|; (v) G_1 against the variance scaling.
       10x10: the same chain from rbL10_prod params_04150 after the L-generic grader passes its known cases; lines registered after the P0 pilot fixes sigma, before its targets.
       Budget: 8x8 ~24 H100-h (FN-lead's ceiling 30); 10x10 <= 45 (PI 12-04).
+      AMENDMENT (amp lead 12-07, FN-lead's ask 3, before any target): every round is also a test of the copy-loss law (resting_energy.md 'WHAT SETS THE COPY'S LOSS', L/G = 2 eps^2 - eta^2 - 2 beta ~ eps^2 + noise).
+        Before each S_k grade, written into this block: eps_k = held-out rms_w(D_k - ln|u_k|) / rms_w(ln|u_k|) with W reweighted to psi_{k-1}'s Born weight (state the weights used), and q_pred,k = 1 - eps_k^2.
+        After the grade: q_k = graded stored gain / pool-exact G_k, beside q_pred,k.
+        Reference eps for the same class at M1: round 1 0.125 (q_pred 0.98), round 2 0.93 (q_pred 0.14; S168, refit from scratch, cumulative target: not the same fit as a residual D_k).
+        Third reading (R3, FN-lead [conj 55%]): eps_k from the poor snapshot is smaller than at M1, because far from convergence part of the step lies inside the class. Mine (R2) is that eps_2 stays near M1's (~0.9): the round-2 step is a two-hop function of B_0 whatever the start.
+        R2 vs R3 is decided by eps_2 before any grade; record it the moment the D_2 fit ends.

@@ -3904,3 +3904,9 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
            THE STORED CHAIN DROPS THE FLIPS: X1 uses max(|u_1|, 0.1) at sgn(B_0), and every D_k fits ln|u_k| at sgn(B_0). Deliverable 4 (how the sign gets corrected) therefore needs a sign round, which FN-lead specifies on paper first.
            At M1 the flips were worth nothing at 8x8 (f = -0.06(6), S164) on 1.3e-4 of the Born weight (S166); at step 100 the weight may be larger: the row of B decides whether the sign round matters here.
         C. STALL, one line per round: G_k (pool exact), eps_k, G_k (1 - eps_k^2), 3 sigma_diff. FN-lead's stall rule: last useful round = last k with G_k (1 - eps_k^2) > 3 sigma_diff.
+      AMENDMENT 3 (amp lead 12-07, after the reviewer of the copy-loss law, docs/theory/checks/2026-12-07_copy_loss_REVIEW.md): claims 1-4 hold as algebra with corrections
+        (Q needs the centred term 2<(g-<g>)^2 r>; claim 3 needs <e,f> = 0 in the psi^2 metric, else a FIRST-order term 2G<e,f>/<g*,g*>), but L/G ~ eps^2 does not follow: L = Q[e] - 2 alpha <s,e>, so L/G ~ eta^2 = Q[e]/G.
+        A rough error gives L/G >> eps^2 (toy at eps^2 0.05: L/G -0.002 / 0.013 / 1.66 from smooth to rough). So q_pred = 1 - eps^2 is an UPPER bound only for errors no rougher than the step.
+        Per round, I add: eta_k^2 = Q[e_k]/G_k on a 4000-row Born subsample (e at the neighbours needs u_k three hops out: ~0.6 H100-h per round [est.], inside the budget), and q_pred,eta = 1 - eta_k^2 beside q_pred = 1 - eps_k^2.
+        Fit weights: the D_k fit must be psi_{k-1}^2-weighted (W reweighted), or the first-order term is reported.
+        Reviewer's caveats for 8x8 not covered by the law: the u < 0 rows (irreducible: e^f cannot flip), the linear-vs-exponential step (skew term alpha^2 <r^3>), the FN energy as the graded functional.

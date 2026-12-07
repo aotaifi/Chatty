@@ -3867,3 +3867,26 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         Reach 1 does not hold round 2 (S168 at 8x8; 6x6 L1 q_2 0.32).
         Reach 0 is the only compressing class: one 8x8 measurement, B1 PP, q 0.29(13).
       Consequence (FN-lead's point, confirmed): the 10x10 stored-round design informs nothing beyond round 1 and is HELD (FN-lead 12-04). One Lanczos step + FN on the trained network is the method at fixed cost.
+
+  POOR-START STORED LOOP, 8x8 AND 10x10: REGISTERED (amp lead 2026-12-07, before any target is built; design docs/designs/2026-12-07_poor_start_stored_loop.md)
+      PI task, verbatim: "then send amp-lead to do the 8x8 and 10x10 test then what are you waiting for". Spec: FN-lead 12-07 (PLAN 'Running').
+      Chain: B_0 = rb8_prod params_00100 (VMC -0.498182, var 0.00264 = 1.78x M1's); X_1 = sgn(B_0)|B_0| max(|u_1|, 0.1) exact;
+        psi_k = X_1 exp(D_2 + ... + D_k), D_k = residual base-input net (spins, B_0 one-hop ratios) fitted to ln|u_k|, penalised toward 0; off-pool check before each grade.
+      Mechanism: stored gain_k = G_k (exact round from psi_{k-1}) - L_k (copy loss). G_1 scales to first order with the guide's energy variance; G_k contracts by x1.5-2.5 per round (6x6 chains; 2.4 at M1, S168).
+        L_k: two readings, registered against each other.
+          (R1, the PI's rule / FN-lead): L about constant at the M1-chain level, 2-4e-5 (S1 round 1 < 3e-5; S168 round 2 4.0e-5 with an unanchored refit).
+          (R2, mine): a reach-1 class keeps a fixed SHARE of each round, because round k's step is a function of E_L[psi_{k-1}] (two hops) and the class sees one hop:
+            at M1 round 2 kept ~15% on the pool (held-out 0.0325 vs step rms 0.0351). The residual fit removes the off-pool blow-ups, not this limit. So L_k ~ 0.85 G_k from round 2 on.
+      Predictions (per site):
+        Round 1: G_1 = E(P0) - E(X1) = 3.0e-4, band 2.0-4.5e-4 (M1's 1.3-1.98e-4 x 1.78) [conj 50%].
+        Round 2: pool-exact G_2 = 1.25e-4, band 0.6-2.0e-4. Stored gain: R1 0.85-1.05e-4; R2 ~0.2e-4 (L_2 ~1.05e-4).
+        Round 3: G_3 ~0.5e-4. Stored: R1 ~0.1-0.3e-4; R2 <= 0.1e-4.
+        sigma_diff provisional 1.2-1.7e-5 (fixed by the P0 pilot), so 3 sigma_diff ~4-5e-5.
+        Verdict, mine: PASS 15%, KILL 25%, BETWEEN 60% (R2 holds; round 2 small or unresolved, round 3 unresolved).
+      PASS: at least two consecutive stored rounds each lower the graded energy by > 3 sigma_diff.
+      KILL: the first stored round's loss exceeds its gain (graded stored gain resolved < 0) although its pool-exact gain is > 1.2e-4 (3x the M1-chain loss 4e-5).
+      Control for the record, not for the lines: rb8_prod's own training curve from step 100 at equal H100-h (train.json).
+      Terms to read on a miss: (i) held-out ratio of D_k (rms_w_ho / rms of ln|u_k|) against round 1 at M1 (0.125) and S168 (0.93);
+        (ii) the linear tangent share of ln|u_k| in the class's features at D = 0; (iii) pool ESS of psi_{k-1}; (iv) off-pool max|D_k|; (v) G_1 against the variance scaling.
+      10x10: the same chain from rbL10_prod params_04150 after the L-generic grader passes its known cases; lines registered after the P0 pilot fixes sigma, before its targets.
+      Budget: 8x8 ~24 H100-h (FN-lead's ceiling 30); 10x10 <= 45 (PI 12-04).

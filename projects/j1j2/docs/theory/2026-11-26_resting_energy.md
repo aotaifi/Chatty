@@ -857,3 +857,27 @@ Next rung (existing data, no run): for every stored 6x6 round with an exact grad
   held-out fit error against the measured q_k. PASS: |q_pred - q_k| <= 0.15 on at least 3 of 4 rounds with q_k > 0.3.
   KILL: no relation (rank correlation < 0.5). Between: the noise term or FN matters; read which rounds miss. Prediction: pass, 60%.
 Status: NOT DONE (no reviewer yet; existing-data rung not read). Confidence in 1-4: 85%.
+
+## HOW THE SIGN GETS CORRECTED (FN-lead 2026-12-07, takeover deliverable 4; paper account, status NOT DONE: flip weight at the poor start not yet measured)
+
+1. [exact] One step: psi'(x) = psi(x) - alpha [(H - E) psi](x) = (1 + alpha E - alpha H_xx) psi(x) - alpha sum_{y != x} H_xy psi(y).
+   The new sign at x is the sign of a weighted sum: the configuration's own value with weight (1 + alpha E - alpha H_xx) > 0, and each connected
+   configuration y with weight -alpha H_xy. For H_xy > 0 (the frustrating bonds in the Marshall frame) a neighbour pulls x toward the sign opposite to its own;
+   for H_xy < 0 toward its own sign.
+2. [exact] In ratio form psi'(x) = psi(x) u(x), u(x) = 1 - alpha (E_L(x) - E). The sign flips exactly where alpha (E_L(x) - E) > 1: the local energy lies
+   more than 1/alpha above the mean. Since E_L(x) - H_xx = sum_y H_xy psi(y)/psi(x), this needs |psi(x)| small against its neighbour sum AND the neighbour sum
+   opposing psi(x). So a step can only flip configurations whose amplitude is small relative to their neighbours' (next to a node), and only where the neighbours
+   outvote them.
+3. [cond: alpha from the two-state minimisation] The energy change of the flips alone is the SN - P0 split (S164): gain_flip = sum over flipped rows of the
+   wrong-sign cost removed, 4 phi^2 (K_x - V_x) per row (item (a), signed-copy loss). It is bounded by the Born weight of the flipped rows times their mean
+   (E_L - E); small flip weight means small flip gain whatever the map does to the count.
+4. Records. 6x6 from Marshall, exact map at fixed amplitude: wrong-sign count 4643 -> 124 in 6 rounds, x1.72-2.13 per round, no floor (S163); flip share of
+   the gain f = 1.000 there. 8x8 at trained M1: flipped rows carry 1.3e-4 of Born weight, f = -0.06(6) (S164, S166): nothing left to correct. 8x8 stored
+   sign-only rounds from a bad sign (A50): 2.6e-3, 5.0e-4, 5.1e-5, ~0 per round. So the correction works exactly at 6x6 and stored at 8x8 from a bad sign; it
+   is spent near a trained network.
+5. Open, existing-data rung (registered, amp lead ask B): at rb8_prod step 100 the pool gives w_flip (Born weight of u_1 < 0) and the flip-only share f_1 of G_1.
+   Decision line written before the number: f_1 < 0.1 -> the stored chain may drop flips at this start, and deliverable 4 rests on A50 + S163 with this account;
+   f_1 >= 0.1 -> the stored chain is losing a resolved part of each round, and a sign round (A50 class on psi_k) is specified on paper before any run.
+   Prediction [conj 60%]: f_1 < 0.1, because step 100 already has var only 1.78x M1's and the pair-product part fixes most signs early; w_flip ~ 1e-3.
+6. Not covered: sign and amplitude stored together from a start bad in both (never run at any size); whether the 6x6 no-floor behaviour holds at 8x8 with
+   stored (not exact) flips beyond A50's four rounds.

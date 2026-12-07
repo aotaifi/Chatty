@@ -67,6 +67,11 @@ def shares(mask, wgt=None):
     uu = u[mask]; ww = np.ones(len(uu)) if wgt is None else wgt[mask]; ww = ww / ww.sum(); return dict(n=int(mask.sum()), u_neg=float((ww * (uu < 0)).sum()), abs_u_lt_0p1=float((ww * (np.abs(uu) < 0.1)).sum()), u_neg_or_small=float((ww * ((uu < 0) | (np.abs(uu) < 0.1))).sum()))
 ht = np.zeros(n); ht[idx] = W[idx] / p[idx]; km = np.zeros(n, bool); km[idx] = True
 st['u1_shares'] = dict(born_unweighted=shares(b1), all_pool_rows_unweighted=shares(np.ones(n, bool)), bulk_decades_ge_m1=shares(src == 1), W_weighted_subsample_HT=shares(km, ht), W_weighted_all_rows=shares(np.ones(n, bool), W))
+D0 = np.concatenate([S1L.D0_of(S1L.unpack_words(Z['words'][i:i + 50000]).astype(np.float64)) for i in range(0, n, 50000)]); neg = u < 0; gt = Z['EL'] > D0
+def bw(mask, wgt=None):
+    ww = np.ones(mask.sum()) if wgt is None else wgt[mask]; ww = ww / ww.sum(); a_, b_ = neg[mask], gt[mask]
+    return dict(n=int(mask.sum()), u1_neg=float((ww * a_).sum()), EL_gt_Hxx=float((ww * b_).sum()), both=float((ww * (a_ & b_)).sum()), u1_neg_only=float((ww * (a_ & ~b_)).sum()), EL_gt_Hxx_only=float((ww * (b_ & ~a_)).sum()))
+st['born_weight_EL_vs_Hxx'] = dict(born_beta1_rows=bw(b1), all_pool_rows=bw(np.ones(n, bool)), W_weighted_all_rows=bw(np.ones(n, bool), W), note='beta=1 draws are |B_0|^2-distributed, so their plain fraction is the Born weight; H_xx = diag(x) = s1_8x8_lib.D0_of; E_L = real-guide EL')
 st['u1_summary'] = dict(alpha_1=alpha, E_1=E1, w=C['w'], u_min_born=float(u[b1].min()), u_max_born=float(u[b1].max()), median_u_born=float(np.median(u[b1])))
 st['W_decade_share'] = {str(d): dict(train=itr[d]['share'], ho=iho.get(d, {}).get('share')) for d in sorted(itr)}; st['subsample'] = ss; st['all_rows_finite'] = True; st['n_rows'] = n
-json.dump(st, open(f'{R}/pool/pool_stats.json', 'w'), indent=1, default=float); print(json.dumps({k: st[k] for k in ('born', 'u1_shares', 'u1_summary')}, indent=1, default=float)); print('S3P_BUILD DONE')
+json.dump(st, open(f'{R}/pool/pool_stats.json', 'w'), indent=1, default=float); print(json.dumps({k: st[k] for k in ('born', 'u1_shares', 'u1_summary', 'born_weight_EL_vs_Hxx')}, indent=1, default=float)); print('S3P_BUILD DONE')

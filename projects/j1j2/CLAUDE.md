@@ -145,6 +145,11 @@ that do not say why is the failure. When the PI says "stop and explain", the exp
 
 10. **Plain words to the PI** (PI 2026-12-07, "enforce this simpler"; sharpens root §3). Every message to the PI is written for a
     physicist who has not read our files. Firm, because the PI raised "jargon alert" five times in one evening and could not follow:
+    - **The spirit: two researchers talking** (PI 2026-12-08: "I want understanding, not work"). When two researchers meet they exchange
+      what they now understand, not every derivation, check or line of code; one gives more only when the other asks. So a message
+      holds the understanding in two to four plain sentences the PI could repeat to a colleague. Cut everything that shows effort:
+      derivation steps, what was checked, predictions with their kill lines, job and timing news. The short version comes first and
+      is the only one. (12-08: the long version came first each time and the short one only after "simple, I beg you".)
     - No project names or labels (R1, K, P0, M1, S164, D3, "signed copy", "pool", "grade", "lagged"), no symbols (alpha, u, E_L, eps),
       no file paths unless asked. Say what the thing is: "the cheap rule", "our trained network", "the network learns the new signs".
     - A term the PI did not use first gets replaced by plain words, not defined.

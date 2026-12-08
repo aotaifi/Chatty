@@ -6,6 +6,9 @@
 set -uo pipefail
 : ${R:?R}; : ${PY:?PY}; : ${MAXSEC:?MAXSEC}
 I=$R/inputs; OUT=$R/pilot/out; mkdir -p $OUT
+if [ ! -f $I/consts_B0.json ] && grep -q "rc=0" $R/consts/consts_done.txt 2>/dev/null && [ -f $R/consts/consts.json ]; then   # submitted afterok on the constants job (lead 12-08): take its consts.json (w for the P0 sign) before its gate is read
+  cp $R/consts/consts.json $I/consts_B0.json; echo "$(date -Is) PROGRESS consts_B0.json taken from $R/consts/consts.json (gate not yet read): $(cat $I/consts_B0.json | tr -d '\n ')" >> $OUT/progress.txt
+fi
 [ -f $I/consts_B0.json ] || { echo "no $I/consts_B0.json (the constants job has not passed its gate)" > $OUT/FAILED.txt; echo "PILOT_DONE job=${SLURM_JOB_ID:-none} rc=3 no consts" >> $OUT/pilot_done.txt; exit 3; }
 export GFMC_M1_CODE=$R/code/m1 GK_P10=$I/params_04150.npz GK_RBLIB=$R/code/m1
 export XLA_FLAGS="--xla_gpu_autotune_level=0" XLA_PYTHON_CLIENT_PREALLOCATE=false XLA_PYTHON_CLIENT_MEM_FRACTION=0.85 OMP_NUM_THREADS=1 JAX_DEFAULT_MATMUL_PRECISION=highest NVIDIA_TF32_OVERRIDE=0

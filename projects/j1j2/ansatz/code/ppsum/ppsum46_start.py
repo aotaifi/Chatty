@@ -104,7 +104,13 @@ def labelled_chars(ch):
                 Ry=float(ch[L.index((0, 0, 2, 0))]), I=float(ch[L.index((0, 0, 3, 0))]), flip=float(ch[L.index((0, 0, 0, 1))]))
 
 
-rng = np.random.default_rng(2026); rows = []; cand = []
+rows = []; cand = []
+ARM_ID = dict(free=0, A1=1, A2=2, B1=3, B2=4)
+APATH = os.path.join(OUT, 'start_arms.npz'); DONE = {}      # per-arm optimum (resume after a kill), rng seeded per arm
+if os.path.exists(APATH):
+    zz = np.load(APATH)
+    for kq in zz.files:
+        k_, q_ = kq.split('__'); DONE.setdefault(k_, {})[q_] = zz[kq]
 log(f"E0/N {E0/N:.10f} (sector {e_s/N:.10f}); ground-state characters {labelled_chars(CHI)}; sector dimension {SEC.M}")
 for bc in ((1, 1), (-1, -1), (1, -1), (-1, 1)):
     A, disp = build(bc)
@@ -113,7 +119,13 @@ for bc in ((1, 1), (-1, -1), (1, -1), (-1, 1)):
     while k < len(arms):
         name, B, nre = arms[k]; k += 1
         M = A @ B
-        (E, th), hist = optimise(M, rng, nre, f"bc{bc}/{name}")
+        key = f"bc{bc[0]:+d}{bc[1]:+d}_{name}"
+        if key in DONE:                                      # resume: this arm finished in an earlier job
+            E, th, hist = float(DONE[key]['E']), DONE[key]['th'], json.loads(str(DONE[key]['hist'])); log(f"{key}: done before, reused")
+        else:
+            (E, th), hist = optimise(M, np.random.default_rng([2026, bc[0] + 1, bc[1] + 1, ARM_ID[name]]), nre, f"bc{bc}/{name}")
+            DONE[key] = dict(E=np.array(E), th=th, hist=np.array(json.dumps(hist)))
+            np.savez(APATH + '.tmp.npz', **{f'{k}__{q}': v for k, d in DONE.items() for q, v in d.items()}); os.replace(APATH + '.tmp.npz', APATH)
         f = (M @ th).reshape(N, N); psi = P.psi_f_full(f)
         if np.linalg.norm(psi) < 1e-10 * np.abs(f).max() ** P.NUP:
             log(f"bc {bc} {name}: psi_f vanishes identically, skipped"); rows.append(dict(bc=bc, arm=name, zero_state=True)); continue

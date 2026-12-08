@@ -142,8 +142,10 @@ def TGuide(*a, **k):
     return _TG[0](*a, **k)
 
 
-def make_guide(kind, base, thetas=(), wchunk=256, ratios='twoswap', eval_path='dedup', tswc=32, audit=2, audit_tol=1e-11, rec=True, dfuncs=None, **tkw):
-    """kind 'P0' | 'X1' (mode K on B_0, plain P1Guide(Rec)) | 'E1' (mode E1: sgn(B_0)|B_0||u_1|, flip off) | 'T' (TGuide: X1 x prod (1 + d_j), d_j from theta files and/or dfuncs).  Returns (guide, info)."""
+def make_guide(kind, base, thetas=(), wchunk=256, ratios='twoswap', eval_path='dedup', tswc=32, audit=2, audit_tol=1e-11, rec=True, dfuncs=None, msign='marshall', mk_alpha=None, mk_E=None, **tkw):
+    """kind 'P0' | 'X1' (mode K on B_0, plain P1Guide(Rec)) | 'E1' (mode E1: sgn(B_0)|B_0||u_1|, flip off) | 'T' (TGuide: X1 x prod (1 + d_j), d_j from theta files and/or dfuncs)
+    | 'M0' (bad-sign start m |B_0|, m = Marshall; docs/designs/2026-12-08_bad_sign_start_8x8.md) | 'MK' (M0 x u, u = 1 + alpha (E_L[M0] - E) signed; alpha, E from base's consts json
+    (the consts of M0, w unused) unless mk_alpha / mk_E are given; mk_alpha = 0 is M0 with E_L[M0] at every endpoint).  msign: gfmc_b2.P1Guide M0/MK sign ('B' known case, 'wrong' broken).  Returns (guide, info)."""
     import gfmc_b2 as G2, grade_hl as H
     cls = H.P1GuideRec if rec else G2.P1Guide
     kw = dict(chunk=wchunk, ratios=ratios, eval_path=eval_path, tswc=tswc, audit=audit, audit_tol=audit_tol)
@@ -151,6 +153,9 @@ def make_guide(kind, base, thetas=(), wchunk=256, ratios='twoswap', eval_path='d
     if kind == 'P0': g = cls(base.p, base.alpha, base.E, base.w, dtype='f64', mode='P0', precision='f64', **kw)
     elif kind == 'X1': g = cls(base.p, base.alpha, base.E, base.w, dtype='f64', mode='K', precision='f64', **kw)
     elif kind == 'E1': g = cls(base.p, base.alpha, base.E, base.w, dtype='f64', mode='E1', precision='f64', **kw)      # flip off: sgn(B_0)|B_0||u_1| (STORAGE amendment 5: round 1 graded with and without the flip)
+    elif kind in ('M0', 'MK'):
+        al = base.alpha if mk_alpha is None else float(mk_alpha); EE = base.E if mk_E is None else float(mk_E)
+        g = cls(base.p, al, EE, base.w, dtype='f64', mode=kind, precision='f64', msign=msign, **kw); inf.update(msign=msign, alpha_used=al, E_used=EE)
     elif kind == 'T':
         fs = [NetD(base, t) for t in thetas] + list(dfuncs or []); g = TGuide(base, fs, **tkw, **kw)
         inf.update(thetas=[os.path.abspath(t) for t in thetas], thetas_sha256=[sha(t) for t in thetas], n_dfuncs_extra=len(dfuncs or []), **{k: v for k, v in tkw.items() if k in ('abs_last', 'alpha', 'E', 'broken_t', 'need_inputs')})
@@ -178,6 +183,21 @@ def eval_rows(g, X, twin=None, recheck_left=0):
     rate, d = g.rows(X); EL = d - rate.sum(1); sg, lnrel, sB, f1, T = g.x_values(B)
     anti = X[:, g.BI] != X[:, g.BJ]
     out = dict(EL=EL, sgn_rel=sg * sB, lnpsi_rel=lnrel, f1=f1, T=T, lnBre=np.real(g._L[:B]).astype(np.float64), nanti=anti.sum(1).astype(np.int16), sgn_psi=sg)
+    mon = g._mon or dict(raw=0.0, n_bad=0, post=0.0, bad_idx=np.zeros(0, int), B=B); mon = dict(mon); mon['recheck_rel'] = []
+    if twin is not None and mon['n_bad'] and recheck_left > 0:
+        bi_ = np.asarray(mon['bad_idx'])[:recheck_left]; ref = el_of_guide(twin, X[bi_]); mon['recheck_rel'] = (np.abs(EL[bi_] - ref) / np.maximum(1.0, np.abs(ref))).tolist()
+    return out, mon
+
+
+def eval_rows_m0(g, X, twin=None, recheck_left=0):
+    """eval_rows for M0 = m |B_0| (bad-sign start): g = make_guide('MK', base, mk_alpha=0, ratios='twoswap') with install_monitor.  E_L[M0](x) = walker E_L (diag + sum_b K_b psi(y_b)/psi(x)),
+    nbEL = sum_b HW_b q_b E_L[M0](y_b) with q_b = m(x) m(y_b) |B_0(y_b)/B_0(x)| and E_L[M0](y_b) from the same two-swap pass (g._mk), diag = H_xx, sgn_psi = m(x), sgn_rel = m(x) sgn Re[w e^{i Im lnB_0(x)}],
+    elchk = |walker E_L - stashed E_L[M0](x)|.  twin: one-swap MK alpha = 0 guide for the repaired-walker recheck (as eval_rows)."""
+    X = np.where(np.asarray(X) > 0, 1, -1).astype(np.int8); B = len(X); g.max_audit_err = 0.0; g._mon = None
+    rate, d = g.rows(X); EL = d - rate.sum(1); Ex, Ey, wi, bi, q = g._mk; lx = g._lx_mk; m = g._s[:B]
+    nb = np.bincount(wi, weights=g.lat.HW[bi] * q * Ey, minlength=B); sB = np.where(np.real(g.w * np.exp(1j * np.imag(lx))) >= 0, 1.0, -1.0)
+    anti = X[:, g.BI] != X[:, g.BJ]
+    out = dict(EL=EL, nbEL=nb, diag=diag_of(X, g.BI, g.BJ, g.JB), sgn_psi=m.astype(np.int8), sgn_rel=(m * sB).astype(np.int8), lnBre=np.real(lx).astype(np.float64), nanti=anti.sum(1).astype(np.int16), elchk=np.abs(EL - Ex[:B]))
     mon = g._mon or dict(raw=0.0, n_bad=0, post=0.0, bad_idx=np.zeros(0, int), B=B); mon = dict(mon); mon['recheck_rel'] = []
     if twin is not None and mon['n_bad'] and recheck_left > 0:
         bi_ = np.asarray(mon['bad_idx'])[:recheck_left]; ref = el_of_guide(twin, X[bi_]); mon['recheck_rel'] = (np.abs(EL[bi_] - ref) / np.maximum(1.0, np.abs(ref))).tolist()

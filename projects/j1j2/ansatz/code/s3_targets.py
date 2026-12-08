@@ -16,6 +16,10 @@ Diagnostics at the end (needs --weights: npz with W = Born weights of B_0 on the
   With --weights: pool estimate of the energy change of flipping the whole flip set of psi_{k-1} (s3_lib.flipset_dE: single-flip sum dE_1 + in-set bond term over the
   neighbour pairs both held by the evaluated rows, Born weight W_k, jackknife over --dE_blocks blocks), Born weight of the set, share of flipped rows with a flipped held
   neighbour, bond coverage, and the closure check on rows whose neighbours are all held; in summary.json 'nsum'. Line 'NSUM ...'; if dE > 2 sigma (and > 0): 'NSUM_DE_POSITIVE ...'.
+--guide M0 (bad-sign start, docs/designs/2026-12-08_bad_sign_start_8x8.md step 1): psi = M0 = m |B_0|, m = Marshall sign (gfmc_b2.P1Guide mode MK at alpha = 0, two-swap path, same guard
+  and recheck as above; --consts gives only w for sgn(B_0), --thetas/--weights/--consts_k/--sign nsum/--save_inputs not allowed).  Writes EL.npy (E_L[M0](x), real), nbEL.npy (sum_b HW_b q_b E_L[M0](y_b),
+  q_b = m(x) m(y_b) |B_0(y_b)/B_0(x)|: the neighbour term of (H^2 M0)(x)/M0(x)), diag.npy (H_xx), sgn_psi.npy (int8 m(x)), sgn_rel.npy (int8 m(x) sgn(B_0)(x)), lnBre.npy, nanti.npy, elchk.npy
+  (|walker E_L - stashed E_L[M0](x)|, must be ~1e-12).  Moments of M0 on Born rows (vt = m, |M0| = |B_0|):  h1/m = E_L - E_ref,  h2/m = (H_xx - E_ref)(E_L - E_ref) + nbEL - E_ref (E_L - H_xx).
 Last line: 'S3_TARGETS DONE ...'; then 'COST stage targets wall_s ... rows ... s_per_1000_rows ... <device line>'."""
 import os, sys, json, time, argparse
 import numpy as np
@@ -26,34 +30,40 @@ ap.add_argument('--row_start', type=int, default=0); ap.add_argument('--row_end'
 ap.add_argument('--weights', default=''); ap.add_argument('--consts_k', default=''); ap.add_argument('--save_inputs', action='store_true')
 ap.add_argument('--chunk', type=int, default=256); ap.add_argument('--audit_tol', type=float, default=1e-5, help='two-swap guard tolerance; 1e-5 = the s2 production targets (1e-11 repaired 35%% of pool walkers in known case c)'); ap.add_argument('--audit_fail', type=float, default=2e-5); ap.add_argument('--share_chunk', type=float, default=0.01)
 ap.add_argument('--sign', choices=('lanczos', 'nsum'), default='lanczos'); ap.add_argument('--dE_blocks', type=int, default=50)
-ap.add_argument('--share_total', type=float, default=0.002); ap.add_argument('--recheck', type=int, default=200); ap.add_argument('--log_every', type=int, default=20)
+ap.add_argument('--guide', choices=('T', 'M0'), default='T'); ap.add_argument('--share_total', type=float, default=0.002); ap.add_argument('--recheck', type=int, default=200); ap.add_argument('--log_every', type=int, default=20)
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); log = lambda m: print(f'{time.strftime("%Y-%m-%dT%H:%M:%S")} {m}', flush=True)
+if a.guide == 'M0' and (a.thetas or a.weights or a.consts_k or a.sign != 'lanczos' or a.save_inputs or a.abs_last): sys.exit('--guide M0 takes no --thetas/--weights/--consts_k/--sign nsum/--save_inputs/--abs_last')
 if a.sign == 'nsum' and not a.consts_k: sys.exit('--sign nsum needs --consts_k (alpha_k, E_k of the round)')
 import jax
 if 'cuda' not in str(jax.devices()[0]).lower() and not os.environ.get('G8_ALLOW_CPU'): sys.exit('no CUDA device; set G8_ALLOW_CPU=1 for a CPU test')
 import s3_lib as L, s1_8x8_lib as S1L
 T_WALL = time.time(); base = L.Base(a.params, a.consts); th = [t for t in a.thetas.split(',') if t]
-g, inf = L.make_guide('T', base, thetas=th, abs_last=a.abs_last, need_inputs=a.save_inputs, ratios='twoswap', audit=2, audit_tol=a.audit_tol, rec=False); L.install_monitor(g)
-twin, _ = L.make_guide('T', base, thetas=th, abs_last=a.abs_last, ratios='oneswap', rec=False) if a.recheck else (None, None)
+if a.guide == 'M0':
+    g, inf = L.make_guide('MK', base, mk_alpha=0.0, ratios='twoswap', audit=2, audit_tol=a.audit_tol, rec=False); L.install_monitor(g)
+    twin, _ = L.make_guide('MK', base, mk_alpha=0.0, ratios='oneswap', rec=False) if a.recheck else (None, None)
+else:
+    g, inf = L.make_guide('T', base, thetas=th, abs_last=a.abs_last, need_inputs=a.save_inputs, ratios='twoswap', audit=2, audit_tol=a.audit_tol, rec=False); L.install_monitor(g)
+    twin, _ = L.make_guide('T', base, thetas=th, abs_last=a.abs_last, ratios='oneswap', rec=False) if a.recheck else (None, None)
 words = np.load(f'{a.pool}/words.npy', mmap_mode='r'); SUB = np.load(a.subsample) if a.subsample else None
 rows = SUB['idx'] if SUB is not None else np.arange(len(words))
 if a.limit: rows = rows[:a.limit]
 n_all = len(rows); RE = a.row_end or n_all; assert 0 <= a.row_start < RE <= n_all, f'bad row range {a.row_start}:{RE} of {n_all}'; rows = rows[a.row_start:RE]
 n = len(rows); log(f'[s3_targets] start {L.device_line()} rows {n} psi = X1 x {len(th)} factors (abs_last {a.abs_last}) params {base.params_sha[:12]} consts {base.consts_sha[:12]}')
 mm = lambda name, dt, shp=(): np.lib.format.open_memmap(f'{a.out}/{name}.npy', mode=('r+' if os.path.exists(f'{a.out}/{name}.npy') else 'w+'), dtype=dt, shape=(n,) + shp)
-cols = dict(EL=mm('EL', np.float64), lnpsi_rel=mm('lnpsi_rel', np.float64), sgn_rel=mm('sgn_rel', np.int8), f1=mm('f1', np.float64), T=mm('T', np.float64), lnBre=mm('lnBre', np.float64), nanti=mm('nanti', np.int16))
+if a.guide == 'M0': cols = dict(EL=mm('EL', np.float64), nbEL=mm('nbEL', np.float64), diag=mm('diag', np.float64), sgn_psi=mm('sgn_psi', np.int8), sgn_rel=mm('sgn_rel', np.int8), lnBre=mm('lnBre', np.float64), nanti=mm('nanti', np.int16), elchk=mm('elchk', np.float64))
+else: cols = dict(EL=mm('EL', np.float64), lnpsi_rel=mm('lnpsi_rel', np.float64), sgn_rel=mm('sgn_rel', np.int8), f1=mm('f1', np.float64), T=mm('T', np.float64), lnBre=mm('lnBre', np.float64), nanti=mm('nanti', np.int16))
 if a.sign == 'nsum': cols.update(diag=mm('diag', np.float64), sgn_psi=mm('sgn_psi', np.int8))
 if a.save_inputs: LR = mm('lr', np.float32, (base.NB,)); SG = mm('sg', np.int8, (base.NB,)); WD = mm('words', np.uint64)
 pr = f'{a.out}/progress.json'; done = json.load(open(pr))['done'] if os.path.exists(pr) else 0
 if done and a.sign != json.load(open(f'{a.out}/meta.json')).get('sign', 'lanczos'): sys.exit(f'resume with --sign {a.sign} but meta.json has another sign mode')
-if done == 0: json.dump(dict(sign=a.sign, guide=inf, pool=a.pool, subsample=a.subsample, n=n, row_start=a.row_start, row_end=RE, n_total=n_all, code_sha256={f: L.sha(os.path.join(HERE, f)) for f in ('s3_lib.py', 's3_targets.py', 'gfmc_b2.py', 's2_lib.py', 'pp2_lemma.py', 's1_8x8_lib.py', 'grade_hl.py')}), open(f'{a.out}/meta.json', 'w'), indent=1, default=float)
+if done == 0: json.dump(dict(guide_kind=a.guide, sign=a.sign, guide=inf, pool=a.pool, subsample=a.subsample, n=n, row_start=a.row_start, row_end=RE, n_total=n_all, code_sha256={f: L.sha(os.path.join(HERE, f)) for f in ('s3_lib.py', 's3_targets.py', 'gfmc_b2.py', 's2_lib.py', 'pp2_lemma.py', 's1_8x8_lib.py', 'grade_hl.py')}), open(f'{a.out}/meta.json', 'w'), indent=1, default=float)
 else: log(f'resume from {done}')
 t0 = time.time(); d0 = done; chunk_err = []; rows_new = 0; bad_new = 0; rech = []; k = 0
 def abort(msg): log('AUDIT_FAIL ' + msg + '; stopping (exit 7)'); np.save(f'{a.out}/chunk_audit.npy', np.asarray(chunk_err)); sys.exit(7)
 for i in range(done, n, a.chunk):
     j = min(n, i + a.chunk); m = j - i; wd = np.asarray(words[rows[i:j]]); X = S1L.unpack_words(wd).astype(np.int8)
     if m < a.chunk and n > a.chunk: X = np.concatenate([X, np.repeat(X[:1], a.chunk - m, 0)])
-    o, mon = L.eval_rows(g, X, twin=twin, recheck_left=a.recheck - len(rech)); chunk_err.append((mon['raw'], mon['n_bad'], mon['post'])); rows_new += m; bad_new += mon['n_bad']
+    o, mon = (L.eval_rows_m0 if a.guide == 'M0' else L.eval_rows)(g, X, twin=twin, recheck_left=a.recheck - len(rech)); chunk_err.append((mon['raw'], mon['n_bad'], mon['post'])); rows_new += m; bad_new += mon['n_bad']
     if mon['post'] > a.audit_fail: abort(f'chunk {i}:{j} post-repair audit {mon["post"]:.2e} > {a.audit_fail:.0e}')
     if mon['n_bad'] / len(X) > a.share_chunk: abort(f'chunk {i}:{j} repaired share {mon["n_bad"] / len(X):.4f} > {a.share_chunk}')
     if rows_new >= 5120 and bad_new / rows_new > a.share_total: abort(f'overall repaired share {bad_new / rows_new:.5f} > {a.share_total}')
@@ -67,7 +77,7 @@ for i in range(done, n, a.chunk):
     if k % a.log_every == 0 or j == n:
         for v in cols.values(): v.flush()
         json.dump(dict(done=j, sec=time.time() - t0), open(pr, 'w'))
-        log(f'[s3_targets] PROGRESS {j}/{n} rows elapsed {time.time() - t0:.0f}s rows_per_s {(j - d0) / (time.time() - t0):.2f} fallback {g.n_fallback_walkers} max_audit_err {g.max_audit_err:.1e} max|d| {g.max_abs_d.tolist()}')
+        log(f'[s3_targets] PROGRESS {j}/{n} rows elapsed {time.time() - t0:.0f}s rows_per_s {(j - d0) / (time.time() - t0):.2f} fallback {g.n_fallback_walkers} max_audit_err {g.max_audit_err:.1e} ' + (f'max elchk {float(np.max(cols["elchk"][:j])):.1e}' if a.guide == 'M0' else f'max|d| {g.max_abs_d.tolist()}'))
 for v in cols.values(): v.flush()
 ce = np.asarray(chunk_err); np.save(f'{a.out}/chunk_audit.npy', ce); sec = time.time() - t0
 EL = np.asarray(cols['EL']); nonfin = int((~np.isfinite(EL)).sum())

@@ -25,6 +25,24 @@ import pp2_lemma as PL
 def _sgn(v): return np.where(v >= 0, 1.0, -1.0)
 
 
+def marshall_sublattice(lat, wrong=False):
+    """Marshall sublattice A = {(x + y) even} from the coordinates of pp2_lemma.Lat's site map (site(x, y) = x % L + L (y % L)), and sigma_b = m(z_b)/m(z) = -1 if bond b joins A and B else +1.
+    wrong=True (BROKEN, TEST ONLY): A = {x even} (column stripes).  The correct A is checked: every J1 bond (JB == 1) joins A and B, every J2 bond stays inside one sublattice."""
+    L = int(lat.L); N = L * L; xs = np.arange(N) % L; ys = np.arange(N) // L
+    assert np.array_equal(xs + L * ys, np.arange(N))
+    A = ((xs % 2) == 0) if wrong else (((xs + ys) % 2) == 0)
+    sig = np.where(A[np.asarray(lat.BI)] != A[np.asarray(lat.BJ)], -1.0, 1.0)
+    if not wrong:
+        isJ1 = np.asarray(lat.JB) == 1.0
+        assert np.all(sig[isJ1] == -1.0) and np.all(sig[~isJ1] == 1.0), 'Marshall sublattice: J1 bonds must join A and B, J2 bonds must not'
+    return A, sig
+
+
+def marshall_sign(X, A):
+    """m(z) = (-1)^{N_up on A}, X (K, N) with up > 0 (numpy)."""
+    return np.where((np.sum((np.asarray(X) > 0) & A[None, :], 1) % 2) == 0, 1.0, -1.0)
+
+
 class BareM1Sign(GuideBase):
     def __init__(self, params, w, sign_params=None, convention='abs', walker_chunk=256, dtype='f64', broken=None):
         self.p = params; self.sp = params if sign_params is None else sign_params; self.same = self.sp is self.p
@@ -103,6 +121,17 @@ class P1Guide(GuideBase):
              at delta = 0 this is mode K when B_0 is real up to the M1 phase (K = Re[w B u] with complex E_L[B_0]).  stats(): n_x_rows, n_x_u_lt_delta = rows x with |u(x)| < delta.
       'SN' : (2026-12-02, 8x8 sign test) the pure flip: psi(z) = s(z) sgn(u(z)) |B(z)|,  u = 1 + alpha (E_L[g](z) - E) (same u, alpha, E as K/E1/F), s = sgn(M1), sgn(0) = +1.  No |u| in the magnitude: the ratio is P0's |B(y)/B(x)| times s(x) s(y) sgn(u_y) sgn(u_x), so no 1/|u| tail.
              Needs E_L[g] at x and at every one-swap endpoint (as E1/F; use ratios='twoswap').  u > 0 everywhere along a move => SN == P0.  broken (TEST ONLY) 'no_sgn_u': the sgn(u) factor dropped (== P0 exactly).  stats(): n_x_rows, n_x_u_neg = rows x with u(x) < 0.
+      'M0' : (2026-12-08, bad-sign start, docs/designs/2026-12-08_bad_sign_start_8x8.md) psi(z) = m(z) |B(z)|,  m = Marshall sign (-1)^{N_up on sublattice A}, A = {(x + y) even} with (x, y) = (i % L, i // L)
+             the coordinates of pp2_lemma.Lat's site map (checked at construction: every J1 bond joins A and B, every J2 bond stays inside one sublattice).
+             ratio psi(y)/psi(x) = m(x) m(y) |r_b| = sigma_b |r_b|, sigma_b = m(y_b)/m(x) = -1 on J1, +1 on J2 bonds.  One lemma call per row at x, as P0.
+             msign (ctor arg): 'marshall' (default) | 'B' (KNOWN CASE: m -> s = sgn Re[w e^{i Im ln B}], the sign of P0, through the same M0 code path: must reproduce P0 exactly)
+             | 'wrong' (BROKEN, TEST ONLY: sublattice A = {x even}, column stripes: sigma_b = -1 only on the x-direction J1 bonds and the J2 bonds).
+             (The complementary checkerboard is NOT a broken version: it multiplies m by (-1)^{N_up} = +1 at S^z = 0 on 8x8.)
+      'MK' : (2026-12-08) mode K's analogue for the real state M0:  psi(z) = M0(z) u(z),  u = 1 + alpha (E_L[M0](z) - E) SIGNED (no |.|, no floor),
+             E_L[M0](z) = diag(z) + sum_b HW_b sigma_b |r_b(z)|  (real; sigma_b as M0, sign of the neighbour m(z_b) = m(z) sigma_b).
+             ratio psi(y)/psi(x) = m(x) m(y) exp(Re lnB(y) - Re lnB(x)) u(y)/u(x), m(y) from y's own spins (rows path), E_L[M0] at x and at every endpoint (use ratios='twoswap').
+             alpha = 0 is M0 exactly (the E_L pass of M0 runs MK at alpha = 0 to get E_L[M0] at every endpoint: rows() stashes self._mk = (Ex, Ey, wi, bi, q),
+             q = m(x) m(y) |B(y)/B(x)| per endpoint, so sum_b HW_b q_b E_L[M0](y_b) is available to the caller).  msign as M0.
       'E1n': E1 with the step input noisy: inside E_L only, |g(z_b)/g(z)| -> |r_b| exp(noise (eta(z_b) - eta(z))), i.e. sigma(z) = ln|B(z)| + noise eta(z); outer |B(x)| unchanged.
              eta(z) = eta_of_word(word(z)) deterministic N(0,1) (splitmix64 + Box-Muller, see eta_of_word), z_b = z with bond b swapped (word ^ (2^i + 2^j)).
       'S1' : the stored copy of E1 (s1_8x8_lib.S1Copy, ratnet class 'lse_lin'):  psi(z) = s(z) |B(z)| exp(r(z)),  s = sgn(M1) as P0/E1 (the same jitted parts(), sx),
@@ -125,10 +154,10 @@ class P1Guide(GuideBase):
       the k endpoints are chosen by guard_sel='target' (ceil(k/2) smallest |r1_b|, then floor(k/2) largest cancellation score of the lemma's image sums; 'maxr1' = the f64 guard's largest |r1|; 'random' = test only) and x itself is
       re-evaluated too (guard_x, default True); all are evaluated on the f64 one-swap lemma and compared: relative row error of R, relative error of r1_b, ln B (Re relative to max(|Re|, 1), Im absolute mod 2 pi).  A walker with any miss > audit_tol is redone
       entirely (x and every endpoint) on the f64 one-swap lemma.  audit = 0: no guard (test only).  stats(): n_fallback_walkers / n_guarded, n_fb_x / n_fb_end, ... """
-    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None, ej_c=None, ej_f0=EJ_F0, ej_EP=EJ_EP, ratios='oneswap', eval_path=None, tswc=32, audit=2, audit_tol=None, precision='f64', guard_sel='target', guard_x=True, guard_seed=0, delta=0.1, c0=None):
+    def __init__(self, params, alpha, E, w, chunk=256, dtype='f64', broken=None, mode='K', noise=0.0, s1_theta=None, s1=None, s1_consts=None, ej_c=None, ej_f0=EJ_F0, ej_EP=EJ_EP, ratios='oneswap', eval_path=None, tswc=32, audit=2, audit_tol=None, precision='f64', guard_sel='target', guard_x=True, guard_seed=0, delta=0.1, c0=None, msign='marshall'):
         if mode in EJ_MODES: ej_c = EJ_MODES[mode]; mode = 'EJ'
         if mode in EB_MODES: ej_c = EB_MODES[mode]; mode = 'EB'
-        assert mode in ('K', 'P0', 'C0', 'E1', 'E1n', 'S1', 'EJ', 'EB', 'F', 'SN'), mode; assert delta >= 0, delta; assert (mode == 'C0') == (c0 is not None), "mode C0 needs c0 (object with .net(X)); no other mode takes it"; self.c0 = c0; self.c0_time = 0.0; self.max_abs_net = 0.0
+        assert mode in ('K', 'P0', 'C0', 'E1', 'E1n', 'S1', 'EJ', 'EB', 'F', 'SN', 'M0', 'MK'), mode; assert msign in ('marshall', 'B', 'wrong'), msign; self.msign = msign; self._mk = None; assert delta >= 0, delta; assert (mode == 'C0') == (c0 is not None), "mode C0 needs c0 (object with .net(X)); no other mode takes it"; self.c0 = c0; self.c0_time = 0.0; self.max_abs_net = 0.0
         assert (mode in ('EJ', 'EB')) == (ej_c is not None), 'mode EJ/EB needs ej_c'
         assert ratios in ('oneswap', 'twoswap'), ratios
         assert precision in ('f64', 'f32'), precision; assert guard_sel in ('target', 'maxr1', 'random'), guard_sel
@@ -153,6 +182,16 @@ class P1Guide(GuideBase):
         JBj = jnp.asarray(lat.JB); HWj = jnp.asarray(lat.HW); BI = lat.BI; BJ = lat.BJ
         wc = self.w; nz = self.noise; noisy = (mode == 'E1n')
         MASK = jnp.asarray((np.uint64(1) << np.asarray(BI, np.uint64)) | (np.uint64(1) << np.asarray(BJ, np.uint64)))
+        # Marshall sublattice from the lattice coordinates of pp2_lemma.Lat (site(x, y) = x % L + L (y % L))
+        self.subA, sig = marshall_sublattice(lat, wrong=(msign == 'wrong')); self.sigma = sig
+        SIGj = jnp.asarray(sig); Aj = jnp.asarray(self.subA); msB = (msign == 'B')
+
+        def mparts_t(z, lB, r):
+            """(m(z) (K,), m(z_b)/m(z) (K, NB)) of the M0/MK sign: Marshall from the spins, or (msign 'B') s = sgn Re[w e^{i Im lnB}] and the neighbour signs from the ratios."""
+            if msB:
+                _, _, sx, sy = parts_t(lB, r); return sx, sx[:, None] * sy
+            nA = jnp.sum(jnp.where(Aj[None, :], z > 0, False), 1)
+            return jnp.where(nA % 2 == 0, 1.0, -1.0), jnp.broadcast_to(SIGj[None, :], r.shape)
 
         def el_c(z, lB, r):
             return lB, 0.25 * jnp.sum(JBj * z[:, BI] * z[:, BJ], 1) + jnp.sum(HWj * r, 1)
@@ -193,6 +232,22 @@ class P1Guide(GuideBase):
             lB, r, sx, sy = parts(p, z)
             return lB, sx, sy * jnp.abs(r)
         self._sgr = sgr
+
+        @jax.jit
+        def mgr(p, z):                                                                      # M0: (lnB, m(x), m(y_b) |r_b|) as sgr
+            lB, r = PL._one_j(p, z); mx, sig_ = mparts_t(z, lB, r)
+            return lB, mx, mx[:, None] * sig_ * jnp.abs(r)
+        self._mgr = mgr
+
+        def elm_c(z, lB, r):                                                                # MK: real E_L[M0] = diag + sum_b HW_b sigma_b |r_b|, and m(z)
+            mx, sig_ = mparts_t(z, lB, r)
+            return lB, 0.25 * jnp.sum(JBj * z[:, BI] * z[:, BJ], 1) + jnp.sum(HWj * sig_ * jnp.abs(r), 1), mx
+
+        @jax.jit
+        def elm(p, z):
+            lB, r = PL._one_j(p, z)
+            return elm_c(z, lB, r)
+        self._elm = elm; self._elm_t = jax.jit(elm_c)
 
         def lem_c(z, lB, r):
             lB, r, sx, sy = parts_t(lB, r)
@@ -267,8 +322,10 @@ class P1Guide(GuideBase):
         """Z (K, N) -> (ln B complex (K,), E_L (K,)), padded chunks of self.chunk (one compile).  K: complex E_L of B.  E1/E1n: real E_L[g] (sign of z in self._s).  P0: E_L[g] not formed (zeros)."""
         if self.mode == 'K':
             L, E = self._run(Z, 'el', 2, pre); return L, E
-        if self.mode in ('P0', 'C0'):
-            L, sx, sr = self._chunks(Z, self._sgr, 3); self._s = sx; self._sr = sr; return L, np.zeros(len(Z))
+        if self.mode in ('P0', 'C0', 'M0'):
+            L, sx, sr = self._chunks(Z, self._mgr if self.mode == 'M0' else self._sgr, 3); self._s = sx; self._sr = sr; return L, np.zeros(len(Z))
+        if self.mode == 'MK':
+            L, E, mx = self._run(Z, 'elm', 3, pre); self._s = mx; return L, E
         if self.mode == 'S1':
             L, R, sx = self._run(Z, 'lem', 3, pre); self._s = sx; t0 = time.time()
             self._r = self.s1.r_from_lemma(np.asarray(Z, np.float64), L, R); self.s1_time += time.time() - t0; self.max_abs_r = max(self.max_abs_r, float(np.max(np.abs(self._r))))
@@ -297,13 +354,16 @@ class P1Guide(GuideBase):
             if self.broken != 'no_sgn_u': sg = sg * np.where(u >= 0, 1.0, -1.0)
             return dict(lnB=l, EL=E, sign=sg, logabs=l.real.copy())
         if self.mode == 'C0': return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=l.real + self._net(Z))
+        if self.mode == 'M0': return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=l.real.copy())
+        if self.mode == 'MK':
+            u = 1.0 + self.alpha * (E - self.E); return dict(lnB=l, EL=E, sign=self._s * np.where(u >= 0, 1.0, -1.0), logabs=l.real + np.log(np.abs(u)), u=u)
         la = l.real + (np.log(np.abs(1.0 + self.alpha * (E - self.E))) if self.mode != 'P0' else 0.0)
         return dict(lnB=l, EL=E, sign=self._s.copy(), logabs=la)
 
     def rows(self, X):
         self.n_calls += 1; B = X.shape[0]; self.n_rows += B
         s = X.astype(np.float64); anti = X[:, self.BI] != X[:, self.BJ]; wi, bi = np.nonzero(anti)
-        if self.mode in ('P0', 'C0'):
+        if self.mode in ('P0', 'C0', 'M0'):
             l, _ = self.amp(s); sx, sr = self._s, self._sr
             rr = sx[wi] * sr[wi, bi]                                                       # g(y)/g(x) = s(x) s(y) |r_b|  (sr = s(y)|r|)
             if self.mode == 'C0':                                                          # reach-0 factor exp(net(y) - net(x)) from the spins alone
@@ -339,6 +399,10 @@ class P1Guide(GuideBase):
             if self.broken != 'no_sgn_u': rr = rr * np.where(uy >= 0, 1.0, -1.0) * np.where(ux >= 0, 1.0, -1.0)[wi]
         elif self.mode == 'EJ':
             sg = self._s; rr = sg[B:] * sg[:B][wi] * np.exp(ly.real - lx.real[wi] + Ey - Ex[wi])
+        elif self.mode == 'MK':
+            sg = self._s; ux = 1.0 + self.alpha * (Ex - self.E); uy = 1.0 + self.alpha * (Ey - self.E); q = sg[B:] * sg[:B][wi] * np.exp(ly.real - lx.real[wi])
+            self.min_abs_u = min(self.min_abs_u, float(np.abs(ux).min()), float(np.abs(uy).min()) if len(uy) else np.inf); self.n_x_rows += B; self.n_x_u_neg += int(np.sum(ux < 0))
+            self._mk = (Ex, Ey, wi, bi, q); self._lx_mk = lx; rr = q * uy / ux[wi]
         else:
             sg = self._s; fx = np.abs(1.0 + self.alpha * (Ex - self.E)); fy = np.abs(1.0 + self.alpha * (Ey - self.E))
             self.min_abs_u = min(self.min_abs_u, float(fx.min()), float(fy.min()) if len(fy) else np.inf)   # min |u| = min |1 + alpha (E_L - E)| over visited x and one-swap rows

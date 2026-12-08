@@ -117,6 +117,25 @@ Four deliverables, each with its test:
  D3. It beats plain training at equal cost at 8x8. Same starting network (rb8_prod step 1000, fixed 12-07 before any run), same total H100-h counting pool, targets, fits and grades, the same final exact Lanczos + FN refinement on both sides. PASS: loop lower by > 3 sigma_diff AND two rounds lower than one.
  D4. D3 at 10x10, starting point fixed before the run.
  Done = D1-D4. If D3 or D4 fails: not done; owed is the measured reason, and the claim shrinks to "works, not cheaper". The criterion may not be weakened.
+STATE 12-08 16:00 (FN-lead, at migrate; the PI is back, takeover ended with this clear; supersedes the 03:30 state below where they differ):
+ - ROLES (project CLAUDE.md points 10-11, PI 12-08): FN-lead = physics and theory on paper, asks the amp lead and receives verified
+   statements; amp lead = all preparation, submission, placement, timing, analysis, raw-file checks. Nothing about jobs or timing to the PI.
+   To the PI: understanding only, 2-4 plain sentences, energies as RELATIVE error to K (start 9.6e-4, bar 1e-5, sigma ~2.4e-5).
+ - 8x8 amplitude-bad start (rb8_prod step 1000): FN energy -0.498418(11) = 9.6e-4 relative above K (job 18512290). Its SIGNS are good:
+   disagreement with K 8.51(40)e-4 by Born weight, 98% near the node (runs/j1j2/r8x8_poor/sign_BK/RESULT.md); Marshall vs K 1.5e-2.
+   Neighbour-sum rule flips 0 of 449,920 Born rows, Lanczos 3.36e-4 (r8x8_poor/pool/pool_stats.json). So this run tests amplitude only.
+   Round-1 graded energies NOT in yet (amp lead owns; interim at 2 and 5 chains asked, 8 chains = record). Registered predictions
+   (delta_today 12-08 04:32): gain ~3.0e-4 abs (6e-4 relative); flip-on and flip-off agree within 2 sigma_diff, 75%.
+ - Second 8x8 start with BAD SIGNS: decided (PI agreed 12-08). Amp lead scans rb8_prod snapshots for sign disagreement with K >= 5e-3,
+   sends design note + spend before submitting; per-round observables asked: disagreement with K (total, near-node share), weight flipped
+   by each rule, copy error on the smallest-amplitude decile. Predictions registered in resting_energy.md 'HOW THE SIGNS GET CORRECTED
+   IN THE LOOP, AND WHERE THAT STOPS' item 7 (review by the amp lead's reviewer asked, not back).
+ - 10x10 preparation: not started as of 15:39 (queue); amp lead owns. D4 unchanged.
+ - D3 (equal cost at 8x8): still waits on the PI's decision on the common final step (my recommendation: fixed-node run alone on both sides).
+ - Step back 12-08 (above, with its REVISION): bad-start runs are the critical path; the from-K copy test is a side question, not run.
+ - Commits of this session are local only (last at migrate; not pushed: the amp lead shares the tree, PI's earlier "push" covered three commits).
+ - Workstations reboot Wed 12-09 07:00: local waits end; Slurm jobs survive.
+
 STATE 12-08 03:30 (FN-lead, takeover):
  - D1 8x8 SUBMITTED by the amp lead 02:33: P0 18512290, X1 flip-on 18512291, X1 flip-off 18512292 (theorie A40; X1 arms moving to Paderborn express, A40 is 13-16x slower on these guides); round-1 grades expected 12-08 afternoon. NEXT per verdict: STORAGE 'POOR-START STORED LOOP' block. From round 2 the stored target takes the neighbour-sum sign (decision below).
  - D4 prep 10x10: grader L-generic and checked (f80457b, 112e331); Paderborn 4706907 (constants), 4706908 (P0 pilot), end ~14:45; two-hop arm ~20 of 45 H100-h.
@@ -386,6 +405,7 @@ STALE in this file, corrected elsewhere: l.13 region 'one amplitude round gains 
 - Write-up angle (PI 2026-11-13): `PLAN_writeup.md`, session local_71c014c5; progress deck on both lines first, then the paper; numbers signed off by direct session message (board archived 11-17).
 
 ## Cockpit
-- STATUS (in progress, high): The goal is now three demonstrations at 8x8, each against ordinary training at equal cost: repair a bad sign, improve a poor amplitude under a good sign, and repair both together toward the measured baseline.
-- NEXT (in progress, high): Run the stored loop from a poor network at 8x8 and at 10x10, recording each round's gain and the copy's loss; at 6x6 this worked for 2 to 5 rounds from every start.
-- NEXT (in progress, medium): Work out on paper what fixes the copy's loss as a share of a round's gain, to predict how many rounds the 8x8 run gets.
+- STATUS (in progress, high): The loop is being tested from a cheaply trained 8x8 network that is 1e-3 above our best one; that start turned out to have good signs, so a second start with bad signs is being added.
+- NEXT (in progress, high): First-round energies of the 8x8 bad-start run, then the second round, where sign correction is decided; 10x10 follows.
+- NEXT (open, high): The PI decides the common final step of the equal-cost test (recommended: a plain fixed-node run on both sides).
+- NOW: 8x8 bad-start rounds

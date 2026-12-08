@@ -76,6 +76,12 @@ Passed over: more 6x6 near-exact tests (round gains 0.35e-6 are below the loss o
 Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers that can end this are 8x8 ones, exact round gain and what each storage route keeps of it. (b) 55%: the pair-product sum is the better storage route because its neighbour values are cheap by construction; its 8x8 'failure' was judged on a fit measure the energy does not follow. (c) the records, not the physics, cost today.
 
 ### Step back 2026-12-08 (PI: "step back here then decide again")
+REVISED same day after the PI (verbatim: "dont you think our loop has the merit when we scale up at very large sizes plain training is very
+expensive ... this is the idea essentially now you want [it to beat training near the best network] ... greedy a bit"): the PI is right and the
+definition of done already says so (D3/D4 start from the cheap network, step 1000, not from K). The claim is: at large sizes, from a cheaply
+trained network, the loop reaches a given tolerance for less compute than training on. The bad-start runs ARE the critical path; the test
+from K below is demoted to a side question (how low the loop can go), not run now. Open risk kept: the gain of one exact step shrinks with
+size (step size ~ 1/N), so the per-round gain at 10x10 against the copy loss is the number that decides the scaling claim.
 1. Verdict: REFORMULATE. The bad-start runs stay (paid for; they measure the stall rule) but are no longer the critical path.
 2. Thought: the loop is "apply one exact step, then compress into the network". From a bad start (1e-3 relative) it will gain, but plain
    training gains there cheaply too, and matching K is all the 1e-5 bar asks. The claim that matters (beat training at equal cost) lives

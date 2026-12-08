@@ -8,6 +8,7 @@ LOSS (per minibatch): mean (d - a)^2 / v + lambda ||theta - theta_0||^2,  v = su
   smallest held-out rms_w wins.  (theta_0, not theta = 0: theta = 0 also gives d = 0 but kills the hidden layers; spec 'anchor': 'init' (default) | 'origin'.)
 eps_k = rms_w_ho(d_k - a_k) / rms_w_ho(a_k) under W_k (held-out split).  Also: Born weight (W_k) of t_k < 0 and of u_k = 1 + a_k < 0, each split.
 spec keys: inputs (dir: lr.npy, sg.npy, words.npy), weights, born_from_c1 (opt), subsample (opt: npz idx, p into inputs/weights rows), targets (s3_targets out dir, rows = subsample order) + consts_k (json alpha, E),
+  optional 'target': lanczos | nsum_on | nsum_off (reads targets/target_<name>.npy written by s3_targets --sign nsum; absent = a_k from EL as before; the u_k columns below then mean 1 + target),
   or synthetic (npy target a, rows = subsample order; lnpsi_rel = 0); lams, steps (55000), mb, lr, warmup, end_frac, clip, ho_every, net_seed (8000), seed, anchor, name, shuffle_target (BROKEN: target permuted over rows).
 Writes OUTDIR/lam_<l>/{theta_last.npy, progress.txt}, theta_best.npy, d_all.npy (float32 d_k on every row, best lambda), fit_result.json; last lines 'GATE_S3FIT ...' and 'COST stage fit ...'."""
 import os, sys, json, time
@@ -32,6 +33,8 @@ if sp.get('synthetic'):
     a_t = np.load(sp['synthetic']).astype(np.float64); lnrel = np.zeros(n); K = dict(alpha=None, E=None)
 else:
     K = json.load(open(sp['consts_k'])); EL = np.load(f"{sp['targets']}/EL.npy"); lnrel = np.load(f"{sp['targets']}/lnpsi_rel.npy"); a_t, _ = L3.step_k(EL, K['alpha'], K['E'])
+    if sp.get('target'):   # s3_targets --sign nsum files: 'lanczos' (= a_t above), 'nsum_on' (s_flip |u_k| - 1), 'nsum_off' (|u_k| - 1); STORAGE amendment 6
+        a_t = np.load(f"{sp['targets']}/target_{sp['target']}.npy").astype(np.float64); log(f"PROGRESS target file target_{sp['target']}.npy (t_k = 1 + target; t_k < 0 = stored flip)")
 assert a_t.shape == (n,) and np.all(np.isfinite(a_t)), (a_t.shape, n)
 if sp.get('shuffle_target'): a_t = a_t[np.random.default_rng(1234).permutation(n)]; log('PROGRESS BROKEN: target permuted over rows')
 rw = np.exp(2.0 * (lnrel - lnrel.max())); W0tr, W0ho = Wtr / Wtr.sum(), Who / Who.sum(); Wtr = W0tr * rw; Wtr /= Wtr.sum(); Who = W0ho * rw; Who /= Who.sum()

@@ -177,7 +177,7 @@ def eval_rows(g, X, twin=None, recheck_left=0):
     X = np.where(np.asarray(X) > 0, 1, -1).astype(np.int8); B = len(X); g.max_audit_err = 0.0; g._mon = None
     rate, d = g.rows(X); EL = d - rate.sum(1); sg, lnrel, sB, f1, T = g.x_values(B)
     anti = X[:, g.BI] != X[:, g.BJ]
-    out = dict(EL=EL, sgn_rel=sg * sB, lnpsi_rel=lnrel, f1=f1, T=T, lnBre=np.real(g._L[:B]).astype(np.float64), nanti=anti.sum(1).astype(np.int16))
+    out = dict(EL=EL, sgn_rel=sg * sB, lnpsi_rel=lnrel, f1=f1, T=T, lnBre=np.real(g._L[:B]).astype(np.float64), nanti=anti.sum(1).astype(np.int16), sgn_psi=sg)
     mon = g._mon or dict(raw=0.0, n_bad=0, post=0.0, bad_idx=np.zeros(0, int), B=B); mon = dict(mon); mon['recheck_rel'] = []
     if twin is not None and mon['n_bad'] and recheck_left > 0:
         bi_ = np.asarray(mon['bad_idx'])[:recheck_left]; ref = el_of_guide(twin, X[bi_]); mon['recheck_rel'] = (np.abs(EL[bi_] - ref) / np.maximum(1.0, np.abs(ref))).tolist()
@@ -193,6 +193,82 @@ def inputs_at_x(g, B):
 def step_k(EL, alpha_k, E_k):
     """target a_k = alpha_k (E_L[psi_{k-1}] - E_k) (the linear signed residual of d_k) and u_k = 1 + a_k."""
     a = float(alpha_k) * (np.asarray(EL, np.float64) - float(E_k)); return a, 1.0 + a
+
+
+# ------------------------------------------------------------------------------------------ neighbour-sum sign, rounds k >= 2 (STORAGE 'POOR-START STORED LOOP' AMENDMENT 6)
+# Absolute form (docs/theory/checks/2026-12-07_neighbour_sum_REVIEW.md item 2 / 4b): S_k(x) = sgn(-sum_{y != x} H_xy psi_{k-1}(y)) = -sgn(psi_{k-1}(x)) sgn(E_L[psi_{k-1}](x) - H_xx),
+# so the flip relative to psi_{k-1} is s_flip = S_k / sgn(psi_{k-1}) = -1 iff B(x) = E_L(x) - H_xx > 0 (the row's own sign drops out). Exact tie B = 0: s_flip = +1 (no flip), counted.
+# All functions here are pure numpy (no jax): the 6x6 known case (s3_nsum_known6.py) calls the same code on the exact tables.
+def diag_of(X, BI, BJ, JB):
+    """H_xx = 1/4 sum_b J_b s_i s_j for rows X (B, N) +-1 (the same expression as TGuide.amp / gfmc_b2 el_c)."""
+    Z = np.asarray(X, np.float64); return 0.25 * np.sum(np.asarray(JB, np.float64)[None, :] * Z[:, BI] * Z[:, BJ], 1)
+
+
+def nsum_flip(EL, Hxx):
+    """(s_flip int8 in {+1,-1}, B = E_L - H_xx, n_ties).  s_flip = -1 iff B > 0 (flip relative to psi_{k-1}); B == 0 exactly -> +1, counted; non-finite B -> +1, counted separately by the caller."""
+    B = np.asarray(EL, np.float64) - np.asarray(Hxx, np.float64)
+    return np.where(B > 0, -1, 1).astype(np.int8), B, int(np.sum(B == 0))
+
+
+def nsum_targets(EL, Hxx, alpha_k, E_k):
+    """All three stored-factor targets of round k from one E_L pass (t_k = 1 + d_k; d_k is fitted to these):
+      lanczos  = u_k - 1 = alpha_k (E_L - E_k)          (current behaviour, identical to step_k's a)
+      nsum_on  = s_flip |u_k| - 1                         (flip-on arm: sign of the factor = neighbour-sum flip relative to psi_{k-1})
+      nsum_off = |u_k| - 1                                (flip-off arm: sign of psi_{k-1} kept)
+    plus s_flip, B, n_ties and n_u_neg."""
+    a, u = step_k(EL, alpha_k, E_k); s, B, ties = nsum_flip(EL, Hxx); au = np.abs(u)
+    return dict(lanczos=a, nsum_on=s.astype(np.float64) * au - 1.0, nsum_off=au - 1.0, s_flip=s, B=B, n_ties=ties, n_u_neg=int(np.sum(u < 0)), u=u)
+
+
+def pair_terms_words(words, lnpsi, sgn, rows_mask, F, BI, BJ, HW, chunk=4096):
+    """Neighbour terms of the pool rows where rows_mask is set (8x8 / 10x10 words: bit s set iff sigma_s = +1; uint64, so N <= 64).
+    For row x and each anti-aligned bond b, y_b = x with sites BI_b, BJ_b swapped; y_b is 'held' if its word is among `words` (the rows evaluated).
+    psi(y)/psi(x) = sgn_y sgn_x exp(lnpsi_y - lnpsi_x) from the pool's own values.  Returns per row (zeros where rows_mask is off):
+      C_in   = sum_{b: y_b held, F[y_b]} HW_b psi(y_b)/psi(x)   (the in-set bond term of the flip-set energy change)
+      C_held = sum_{b: y_b held} HW_b psi(y_b)/psi(x)          (equals B = E_L - H_xx on rows whose neighbours are all held: closure diagnostic)
+      n_bond (anti-aligned bonds), n_held, n_held_F."""
+    words = np.asarray(words, np.uint64); n = len(words); order = np.argsort(words, kind='stable'); ws = words[order]
+    BI = np.asarray(BI, np.uint64); BJ = np.asarray(BJ, np.uint64); HW = np.asarray(HW, np.float64); one = np.uint64(1)
+    mask_b = (one << BI) | (one << BJ); F = np.asarray(F, bool); lnpsi = np.asarray(lnpsi, np.float64); sgn = np.asarray(sgn, np.float64)
+    out = dict(C_in=np.zeros(n), C_held=np.zeros(n), n_bond=np.zeros(n, np.int32), n_held=np.zeros(n, np.int32), n_held_F=np.zeros(n, np.int32))
+    idx_all = np.nonzero(np.asarray(rows_mask, bool))[0]
+    for i0 in range(0, len(idx_all), chunk):
+        ix = idx_all[i0:i0 + chunk]; w = words[ix]
+        anti = ((w[:, None] >> BI[None, :]) & one) != ((w[:, None] >> BJ[None, :]) & one)
+        yw = w[:, None] ^ mask_b[None, :]; pos = np.minimum(np.searchsorted(ws, yw), n - 1); j = order[pos]
+        held = anti & (ws[pos] == yw)
+        with np.errstate(over='ignore', invalid='ignore'):
+            ratio = np.where(held, sgn[j] * sgn[ix][:, None] * np.exp(np.where(held, lnpsi[j] - lnpsi[ix][:, None], 0.0)), 0.0)
+        term = HW[None, :] * ratio; inF = held & F[j]
+        out['C_in'][ix] = np.sum(np.where(inF, term, 0.0), 1); out['C_held'][ix] = np.sum(term, 1)
+        out['n_bond'][ix] = anti.sum(1); out['n_held'][ix] = held.sum(1); out['n_held_F'][ix] = inF.sum(1)
+    return out
+
+
+def flipset_dE(W, B, F, C_in, N, n_held_F=None, n_held=None, n_bond=None, nblk=50, drop_pair=False):
+    """Pool estimate of the energy change of flipping the whole set F of psi (= psi_{k-1}) at once, exact algebra (review, 'Simultaneous flips'):
+      dE <psi|psi> = -4 sum_{x in F} psi_x sum_{y not in F} H_xy psi_y = -4 sum_{x in F} |psi_x|^2 (B(x) - C_in(x)),
+      B(x) = E_L(x) - H_xx (sign-aware neighbour sum / psi_x), C_in(x) = the part of it from neighbours y in F (held by the pool).
+    Born-weighted: dE = sum_x W_x g_x / sum_x W_x, g = -4 1_F (B - C_in); single-flip sum (R1a) dE_1 uses g_1 = -4 1_F B; pair = dE - dE_1 = +4 sum_F W C_in.
+    W: Born weights of psi on the rows (any normalisation, self-normalised here).  Errors: delete-one-block jackknife over nblk contiguous row blocks of the ratio estimator.
+    drop_pair (BROKEN version, known case b): returns dE = dE_1.  Energies are per lattice (H as given) and per site (/N).  Rows with non-finite B are left out of F (counted)."""
+    W = np.asarray(W, np.float64); B = np.asarray(B, np.float64); fin = np.isfinite(B); F = np.asarray(F, bool) & fin; C_in = np.asarray(C_in, np.float64)
+    g1 = np.where(F, -4.0 * np.where(fin, B, 0.0), 0.0); gp = np.where(F, 4.0 * C_in, 0.0); gF = F.astype(np.float64)
+    if drop_pair: gp = np.zeros_like(gp)
+    n = len(W); nb = max(2, min(nblk, n)); edges = np.linspace(0, n, nb + 1).astype(int)
+    def jk(g):
+        sw = np.add.reduceat(W, edges[:-1]); sg = np.add.reduceat(W * g, edges[:-1]); est = sg.sum() / sw.sum()
+        loo = (sg.sum() - sg) / (sw.sum() - sw); return float(est), float(np.sqrt((nb - 1) / nb * np.sum((loo - loo.mean()) ** 2)))
+    e1, s1 = jk(g1); ep, sp_ = jk(gp); et, st = jk(g1 + gp); bw, sbw = jk(gF)
+    nF = int(F.sum()); r = dict(dE=et, dE_err=st, dE_site=et / N, dE_site_err=st / N, dE_1=e1, dE_1_err=s1, dE_1_site=e1 / N, dE_1_site_err=s1 / N, dE_pair=ep, dE_pair_err=sp_,
+                                 dE_pair_site=ep / N, dE_pair_site_err=sp_ / N, born_w_F=bw, born_w_F_err=sbw, n_F=nF, n_rows=n, n_nonfinite_B=int((~fin).sum()), nblk=nb, drop_pair=bool(drop_pair),
+                                 positive_2sigma=bool(et > 2.0 * st and et > 0))
+    if n_held_F is not None:
+        hf = np.asarray(n_held_F) > 0; WF = W[F].sum()
+        r.update(n_F_with_flipped_nbr=int((F & hf).sum()), share_F_rows_with_flipped_nbr=float((F & hf).sum() / max(1, nF)), born_share_F_with_flipped_nbr=float(W[F & hf].sum() / WF) if WF > 0 else None)
+    if n_held is not None and n_bond is not None:
+        r.update(bond_coverage_F=float(np.asarray(n_held)[F].sum() / max(1, np.asarray(n_bond)[F].sum())), n_flipped_bonds_held=int(np.asarray(n_held_F)[F].sum()) if n_held_F is not None else None)
+    return r
 
 
 # ------------------------------------------------------------------------------------------ theta helpers (known cases, off-pool broken version)

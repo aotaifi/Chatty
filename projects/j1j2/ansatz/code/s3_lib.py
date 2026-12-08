@@ -204,6 +204,15 @@ def eval_rows_m0(g, X, twin=None, recheck_left=0):
     return out, mon
 
 
+def m0_moment_terms(EL, nbEL, Hxx, E_ref, broken=None):
+    """vmc_moments.py sums per Born row of a REAL guide v (here M0, sign m, |v| = |B_0| = sqrt of the Born weight), divided by m(x) where it appears linearly:
+    (vt^2, vt h1', h1'^2, h1' h2', h2'^2, vt h2') with vt = 1, h1' = E_L - E_ref, h2' = (H^2 v)'(x)/v(x) = (H_xx - E_ref)(E_L - E_ref) + nbEL - E_ref (E_L - H_xx),
+    nbEL = sum_{y != x} H_xy v(y)/v(x) E_L(y).  broken (TEST ONLY): 'no_eref_nb' drops the - E_ref (E_L - H_xx) term."""
+    EL = np.asarray(EL, np.float64); e1 = EL - E_ref
+    h2 = (Hxx - E_ref) * e1 + nbEL - (0.0 if broken == 'no_eref_nb' else E_ref * (EL - Hxx))
+    return np.stack([np.ones_like(e1), e1, e1 ** 2, e1 * h2, h2 ** 2, h2], 1)
+
+
 def inputs_at_x(g, B):
     """(lr, sg) stored d-net inputs of the first B rows of the last amp() call (B_0's own sign rule), for the fit."""
     if g.last_inputs is not None: return g.last_inputs[0][:B], g.last_inputs[1][:B]

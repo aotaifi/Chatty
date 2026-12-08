@@ -30,7 +30,7 @@ ap.add_argument('--row_start', type=int, default=0); ap.add_argument('--row_end'
 ap.add_argument('--weights', default=''); ap.add_argument('--consts_k', default=''); ap.add_argument('--save_inputs', action='store_true')
 ap.add_argument('--chunk', type=int, default=256); ap.add_argument('--audit_tol', type=float, default=1e-5, help='two-swap guard tolerance; 1e-5 = the s2 production targets (1e-11 repaired 35%% of pool walkers in known case c)'); ap.add_argument('--audit_fail', type=float, default=2e-5); ap.add_argument('--share_chunk', type=float, default=0.01)
 ap.add_argument('--sign', choices=('lanczos', 'nsum'), default='lanczos'); ap.add_argument('--dE_blocks', type=int, default=50)
-ap.add_argument('--guide', choices=('T', 'M0'), default='T'); ap.add_argument('--share_total', type=float, default=0.002); ap.add_argument('--recheck', type=int, default=200); ap.add_argument('--log_every', type=int, default=20)
+ap.add_argument('--guide', choices=('T', 'M0'), default='T'); ap.add_argument('--msign', choices=('marshall', 'B'), default='marshall', help="--guide M0 sign: 'B' = KNOWN CASE m -> sgn Re[w B_0] (psi = P0's state; its moments reproduce B_0's consts)"); ap.add_argument('--share_total', type=float, default=0.002); ap.add_argument('--recheck', type=int, default=200); ap.add_argument('--log_every', type=int, default=20)
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); log = lambda m: print(f'{time.strftime("%Y-%m-%dT%H:%M:%S")} {m}', flush=True)
 if a.guide == 'M0' and (a.thetas or a.weights or a.consts_k or a.sign != 'lanczos' or a.save_inputs or a.abs_last): sys.exit('--guide M0 takes no --thetas/--weights/--consts_k/--sign nsum/--save_inputs/--abs_last')
 if a.sign == 'nsum' and not a.consts_k: sys.exit('--sign nsum needs --consts_k (alpha_k, E_k of the round)')
@@ -39,8 +39,8 @@ if 'cuda' not in str(jax.devices()[0]).lower() and not os.environ.get('G8_ALLOW_
 import s3_lib as L, s1_8x8_lib as S1L
 T_WALL = time.time(); base = L.Base(a.params, a.consts); th = [t for t in a.thetas.split(',') if t]
 if a.guide == 'M0':
-    g, inf = L.make_guide('MK', base, mk_alpha=0.0, ratios='twoswap', audit=2, audit_tol=a.audit_tol, rec=False); L.install_monitor(g)
-    twin, _ = L.make_guide('MK', base, mk_alpha=0.0, ratios='oneswap', rec=False) if a.recheck else (None, None)
+    g, inf = L.make_guide('MK', base, mk_alpha=0.0, ratios='twoswap', audit=2, audit_tol=a.audit_tol, rec=False, msign=a.msign); L.install_monitor(g)
+    twin, _ = L.make_guide('MK', base, mk_alpha=0.0, ratios='oneswap', rec=False, msign=a.msign) if a.recheck else (None, None)
 else:
     g, inf = L.make_guide('T', base, thetas=th, abs_last=a.abs_last, need_inputs=a.save_inputs, ratios='twoswap', audit=2, audit_tol=a.audit_tol, rec=False); L.install_monitor(g)
     twin, _ = L.make_guide('T', base, thetas=th, abs_last=a.abs_last, ratios='oneswap', rec=False) if a.recheck else (None, None)

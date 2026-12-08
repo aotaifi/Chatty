@@ -49,9 +49,16 @@ for c in COLS:
     if not np.all(np.isfinite(C[c])): die(f'non-finite values in {c}')
 mx_elchk = float(C['elchk'].max())
 if mx_elchk > 1e-9: die(f'max elchk {mx_elchk:.2e} > 1e-9 (walker E_L != stashed E_L[M0])')
+RC = []
+for p in P:
+    f = f'{p["d"]}/recheck.json'
+    if not os.path.exists(f): die(f'{p["d"]}: no recheck.json')
+    RC.append(json.load(open(f)))
+rc_max = max(r['max_rel'] for r in RC); nb_max = max(r.get('nb_max_rel', 0.0) for r in RC); n_nb = sum(r.get('nb_rows', 0) for r in RC)
+if rc_max > 1e-9 or nb_max > 1e-9: die(f'recheck E_L max_rel {rc_max:.2e} / nbEL max_rel {nb_max:.2e} > 1e-9')
 rech = [p['sm'].get('recheck_max_rel', 0.0) for p in P]; rep = sum(p['sm']['repaired_share'] * p['sm']['rows_since_resume'] for p in P) / max(1, sum(p['sm']['rows_since_resume'] for p in P))
 for c in COLS: np.save(f'{a.out}/{c}.npy', C[c])
-merge = dict(n=nt, n_parts=len(P), max_elchk=mx_elchk, repaired_share=rep, recheck_max_rel=max(rech), worst_post=max(p['sm']['worst_post'] for p in P), recheck_rows=sum(p['sm']['recheck_rows'] for p in P))
+merge = dict(recheck_EL_rows=sum(r['n'] for r in RC), recheck_EL_max_rel=rc_max, recheck_nbEL_rows=n_nb, recheck_nbEL_max_rel=nb_max, msign=P[0]['m'].get('guide', {}).get('msign', 'marshall'), n=nt, n_parts=len(P), max_elchk=mx_elchk, repaired_share=rep, recheck_max_rel=max(rech), worst_post=max(p['sm']['worst_post'] for p in P), recheck_rows=sum(p['sm']['recheck_rows'] for p in P))
 json.dump(merge, open(f'{a.out}/merge.json', 'w'), indent=1)
 # ---------------------------------------------------------------- Born rows: moments (vmc_moments.analyse), two halves of the chains
 R = np.load(a.rows); beta = R['beta'][IDX]; born = beta == 1.0; ib_all = np.nonzero(R['beta'] == 1.0)[0]
@@ -64,8 +71,8 @@ chain = R['chain'][pr]; tb = R['tblock'][pr]; uc = np.unique(chain); nsw = int(t
 VMD = '/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/experiments/gfmc_fn_lattice'; sys.path.insert(0, VMD); from vmc_moments import analyse, series   # vmc_moments.py sha256 937f0ed8... (M1's consts)
 import hashlib; VM_SHA = hashlib.sha256(open(f'{VMD}/vmc_moments.py', 'rb').read()).hexdigest()
 E_ref = float(EL.mean())
-e1 = EL - E_ref; h2 = (Hd - E_ref) * e1 + nb - E_ref * (EL - Hd)                  # h1'/m and h2'/m; vt^2 = 1
-terms = np.stack([np.ones_like(e1), e1, e1 ** 2, e1 * h2, h2 ** 2, h2], 1)
+import s3_lib as L3
+terms = L3.m0_moment_terms(EL, nb, Hd, E_ref)                                      # (vt^2, vt h1', h1'^2, h1' h2', h2'^2, vt h2') / m where linear
 def sums_of(chs):
     k = np.isin(chain, chs); G = a.groups; gid = np.searchsorted(chs, chain[k]) % G; S = np.zeros((nsw, G, 6)); np.add.at(S, (tb[k], gid), terms[k]); return S, len(chs)
 half = len(uc) // 2; res = {}

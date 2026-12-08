@@ -3935,3 +3935,7 @@ AMENDMENT 6 (12-08, FN-lead decision after the 6x6 lagged check: lagged 0.3574 v
 - Rounds k >= 2: the stored target's sign is the neighbour-sum sign in absolute form, S_k(x) = sgn(-sum_{y != x} H_xy psi_{k-1}(y)), i.e. flip iff E_L[psi_{k-1}](x) > H_xx; amplitude |psi_{k-1}| |u_k|. Each round keeps a flip-on / flip-off pair.
 - Before the round-2 target is built: pool estimate of dE for the whole flip set (R1a, including the bonds inside the set where the pool holds both ends); positive dE goes to FN-lead at once.
 - Caveat: the 6x6 check started near the right sign with exact amplitudes; "all flips at once can raise E" is untested from the poor start.
+
+GATE AMENDMENT (12-08, FN-lead decision, poor-start block; amp-lead worker): s3p_targets_gate.py 'min sign margin > 1e-6' replaced by count(margin < 1e-6) <= 3 x (count(margin < 1e-3) x 1e-3).
+- Reason: the sign margin has a flat nonzero density at 0 (6510 of 881287 rows below 1e-3, so ~6.5 expected below 1e-6, 1 found); the old condition tested the sample size, not the data. All other gate conditions kept (known case, finite, lnB recompute 2.1e-12, done line).
+- Broken cases: B_0 params on M1's words differ by 1.0e3 (known.json, unchanged); 100 rows with margin set to 1e-8 give count 101 against allowed 19.8: FAILS (s3p_targets_gate.py --selftest). Run 18503618 now: PASS.

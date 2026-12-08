@@ -40,6 +40,7 @@ Master grid: start sign (good/bad) x start amplitude (good/bad), 8x8, relative e
 
 Talk order: idea (identity + design) | 6x6 exact proof of principle | storage needs two PPs | 8x8 grid | limits | claim.
 
+Deck (2026-12-08, artifact GzUnLPRb3tEiAR7vd8E2JW v17): slides 7-17 rebuilt in relative error; figures from docs/deck_slides/plots_talk.py; old r8x8, r8x8s, networks, optimisers moved to backup (r8x8 aside carries the S123 correction); bottlenecks replaced by limits.
 PI's audience questions -> where answered:
 1. How does it work: idea + design slides.
 2. How much better than a classic NQS: bad sign: beats SR at equal compute. From a trained network: fair equal-cost SR test approved, not started (GAP).
@@ -48,7 +49,7 @@ PI's audience questions -> where answered:
 5. Scaling: 6x6 and 8x8 only; 10x10 nothing finished (GAP).
 6. Out of a wrong state: (a) exact loop, 4x4 and 20 sites, nothing stored (A18, results/bad_start/README.md, fig_excited_start.png): from an excited state or random signs it reaches the ground state whenever the start holds any ground-state weight in the same symmetry sector (down to 1e-8); a pure eigenstate is a fixed point; another symmetry sector stays trapped. (b) 8x8 stored: bad sign yes; bad amplitude running; both bad not started.
 7. Problems: storage fails beyond round 1 near a good network; a stored round costs about what the exact step costs; heavy local-energy tails.
-8. Worth it for a trained NQS (no further training): FN alone on a good network ~0 (10x10 5(6)e-6/site); one Lanczos step + FN ~4e-4 rel at 8x8; FN alone on the cheap start ~5e-4 rel. One table with paths owed (PLAN.md l.21).
+8. Worth it for a trained NQS (no further training): FN alone: 10x10 ViT 1.0(1.2)e-5 rel, 8x8 trained M1 1.65(25)e-4 rel (not ~0); one Lanczos step + FN ~4e-4 rel at 8x8; FN alone on the cheap start ~5e-4 rel. One table with paths owed (PLAN.md l.21).
 
 ## Cockpit
 - STATUS (done, medium): Audit of what the j1j2 project can report is written; see the report dated 2026-12-01.

@@ -80,7 +80,9 @@ def case2(a):
     lat = RL.Lattice(10, 0.5, str(z['proj'])); f64 = RL.make_fns(lat, jnp.float64, bool(z['rbm']))
     ev = jax.jit(jax.vmap(f64['eloc'], in_axes=(None, 0)))
     n = a.n10; XW = os.environ.get('GK_X10')                                     # walker configurations of a P0 chain (Xblocks.npz, last block), if given
-    if XW:
+    if XW and os.environ.get('GK_X10_ALL'):                                   # all n configurations from the walkers (last saved block of every file in GK_X10, comma list)
+        Xw = np.concatenate([np.load(f)['X'][-1] for f in XW.split(',')])[:n]; X = Xw; n = len(X); bounds = [('walkers', 0, n)]
+    elif XW:
         Xw = np.load(XW)['X'][-1][:n // 2]; X = np.concatenate([Xw, rand_cfg(n // 4, 100, 7), neel_cfg(n - n // 4 - len(Xw), 10, 30, 8)]); bounds = [('walkers', 0, len(Xw)), ('random', len(Xw), len(Xw) + n // 4), ('neel30', len(Xw) + n // 4, n)]
     else:
         X = np.concatenate([rand_cfg(n // 2, 100, 7), neel_cfg(n - n // 2, 10, 30, 8)]); bounds = [('random', 0, n // 2), ('neel30', n // 2, n)]

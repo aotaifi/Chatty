@@ -22,7 +22,7 @@ th0 = f'{OUT}/theta_zero.npy'; th1 = f'{OUT}/theta_const1e-3.npy'
 if not os.path.exists(th0): np.save(th0, L.zero_theta(8000)); np.save(th1, L.const_theta(1e-3, 8000))
 def targets(code, name, theta, extra=(), pool=POOL, limit=1024, weights=WTS):
     od = f'{OUT}/{name}'; cmd = [PY, f'{code}/s3_targets.py', od, '--params', PAR, '--consts', CON, '--thetas', theta, '--pool', pool, '--consts_k', CON, '--save_inputs'] + \
-        (['--limit', str(limit)] if limit else []) + (['--weights', weights] if weights else []) + list(extra)
+        (['--limit', str(limit)] if limit else []) + (['--weights', weights] if weights else []) + list(extra) + os.environ.get('S3K8_EXTRA', '').split()   # e.g. '--chunk 32' on a 4 GB card (same for old and new)
     t = time.time(); p = subprocess.run(cmd, capture_output=True, text=True); open(f'{od}.log', 'w').write(p.stdout + '\n---stderr---\n' + p.stderr)
     cost = [l for l in p.stdout.splitlines() if 'COST stage targets' in l]; log(f'{name}: rc {p.returncode} wall {time.time() - t:.0f}s {cost[-1] if cost else "no COST line"}')
     assert p.returncode == 0, f'{name} failed, see {od}.log'; return od, p.stdout

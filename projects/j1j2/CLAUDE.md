@@ -156,6 +156,15 @@ that do not say why is the failure. When the PI says "stop and explain", the exp
     lattices. The other stays strong but was 40 times more expensive. I think the expensive one can be made cheap ... Not proven yet."
     Depth, labels and paths come only when the PI asks for them.
 
+11. **The FN-lead asks; the amp lead does** (PI 2026-12-08; overrides root §1 "verify every number a worker returns" and §5 for the
+    FN-lead only, because the amp lead is a lead, not a worker). The FN-lead works on physics and theory on paper. Preparation,
+    submission, placement, queues, timing, waiting on jobs and analysis of results are the amp lead's, end to end. The FN-lead states
+    what it wants (the question, the prediction, the pass and kill lines) and receives statements: a result with its error and the
+    check it passed. If more analysis or a second check is wanted, the FN-lead asks the amp lead for it; it does not open run folders,
+    read gates or job states, recompute from raw files, or decide placement. Nothing about jobs, queues or timing goes to the PI.
+    Check-ins to the PI are tied to physics results and finished theory steps, never to job end times. Record: on 12-08 the FN-lead
+    diagnosed a gate from raw files, directed placement three times and sent the PI four timing messages in one afternoon.
+
 ## What we kept
 
 Evidence (§4), statistics and jobs (§5), permissions (§6), limits (§7), communication (§3), workers and angles (§1)

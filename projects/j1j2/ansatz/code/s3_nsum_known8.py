@@ -18,11 +18,13 @@ PY = sys.executable; T0 = time.time(); res = dict(run=RUN, host=os.uname().noden
 def log(m): print(f'[{time.time() - T0:6.0f}s] {m}', flush=True)
 def dump(): json.dump(res, open(f'{OUT}/known8.json', 'w'), indent=1, default=float)
 md5 = lambda p: hashlib.md5(open(p, 'rb').read()).hexdigest()
-th0 = f'{OUT}/theta_zero.npy'; th1 = f'{OUT}/theta_const1e-3.npy'
-if not os.path.exists(th0): np.save(th0, L.zero_theta(8000)); np.save(th1, L.const_theta(1e-3, 8000))
+th0 = f'{OUT}/theta_zero.npy'; th1 = '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_s3_known4/out5/theta_teacher.npy'   # broken: a non-constant d (s3_known teacher; a constant d cancels in E_L)
+if not os.path.exists(th0): np.save(th0, L.zero_theta(8000))
 def targets(code, name, theta, extra=(), pool=POOL, limit=1024, weights=WTS):
     od = f'{OUT}/{name}'; cmd = [PY, f'{code}/s3_targets.py', od, '--params', PAR, '--consts', CON, '--thetas', theta, '--pool', pool, '--consts_k', CON, '--save_inputs'] + \
         (['--limit', str(limit)] if limit else []) + (['--weights', weights] if weights else []) + list(extra) + os.environ.get('S3K8_EXTRA', '').split()   # e.g. '--chunk 32' on a 4 GB card (same for old and new)
+    if os.path.exists(f'{od}/summary.json') and os.path.exists(f'{od}.log'):   # finished earlier in this run dir: reuse (rerun after a driver fix)
+        out = open(f'{od}.log').read().split('\n---stderr---\n')[0]; log(f'{name}: reused finished output'); return od, out
     t = time.time(); p = subprocess.run(cmd, capture_output=True, text=True); open(f'{od}.log', 'w').write(p.stdout + '\n---stderr---\n' + p.stderr)
     cost = [l for l in p.stdout.splitlines() if 'COST stage targets' in l]; log(f'{name}: rc {p.returncode} wall {time.time() - t:.0f}s {cost[-1] if cost else "no COST line"}')
     assert p.returncode == 0, f'{name} failed, see {od}.log'; return od, p.stdout
@@ -30,7 +32,7 @@ def npys(d): return sorted(f for f in os.listdir(d) if f.endswith('.npy'))
 def s1000(out): l = [x for x in out.splitlines() if 'COST stage targets' in x][-1].split(); return float(l[l.index('s_per_1000_rows') + 1])
 ok = True
 # ---------------- (c)
-o_old, so = targets(OLD, 'c_old', th0); o_new, sn = targets(NEW, 'c_new_lanczos', th0); o_brk, sb = targets(NEW, 'c_broken_d1e-3', th1); o_ns, sns = targets(NEW, 'c_new_nsum', th0, ['--sign', 'nsum'])
+o_old, so = targets(OLD, 'c_old', th0); o_new, sn = targets(NEW, 'c_new_lanczos', th0); o_brk, sb = targets(NEW, 'c_broken_teacher_d', th1); o_ns, sns = targets(NEW, 'c_new_nsum', th0, ['--sign', 'nsum'])
 fo, fn = npys(o_old), npys(o_new); same = {f: md5(f'{o_old}/{f}') == md5(f'{o_new}/{f}') for f in fo}
 TIMING = ('sec_d', 'sec', 'sec_lem', 'sec_rows', 'sec_amp', 'wall', 'secs')
 def strip(d):
@@ -53,8 +55,8 @@ c['nsum'] = dict(common_cols_equal=bool(all(common.values())), target_lanczos_bi
 c['s_per_1000_rows'] = dict(old=s1000(so), new_lanczos=s1000(sn), new_nsum=s1000(sns), nsum_post_sec=ns.get('sec_post'))
 c['pass'] = bool(c['all_equal'] and c['summary_equal_wo_timing'] and all(v for k, v in c['nsum'].items() if isinstance(v, bool)))
 c['broken_fails'] = bool(c['broken_EL_differs']); res['c'] = c; dump(); ok &= c['pass'] and c['broken_fails']
-log(f"KNOWN8 c: all npy bit-equal {c['all_equal']} ({len(fo)} files) summary equal w/o timing {c['summary_equal_wo_timing']}; broken d=1e-3 EL differs {c['broken_EL_differs']} (max |dEL| {c['broken_max_abs_dEL']:.3e}); "
-    f"nsum checks {{k: v for k, v in c['nsum'].items() if isinstance(v, bool)}}; s/1000 rows {c['s_per_1000_rows']} -> {'PASS' if c['pass'] and c['broken_fails'] else 'FAIL'}")
+log(f"KNOWN8 c: all npy bit-equal {c['all_equal']} ({len(fo)} files) summary equal w/o timing {c['summary_equal_wo_timing']}; broken teacher d EL differs {c['broken_EL_differs']} (max |dEL| {c['broken_max_abs_dEL']:.3e}); "
+    f"nsum checks { {k: v for k, v in c['nsum'].items() if isinstance(v, bool)} }; s/1000 rows {c['s_per_1000_rows']} -> {'PASS' if c['pass'] and c['broken_fails'] else 'FAIL'}")
 log('KNOWN8 c nsum lines: ' + ' | '.join(c['nsum']['NSUM_line']))
 # ---------------- (d) closure
 import pp2_lemma as PL
@@ -73,6 +75,7 @@ def clos(lnpsi):
 full, rel_t, PT = clos(lnp); _, rel_b, _ = clos(np.load(f'{o_d}/lnpsi_rel.npy'))
 d = dict(n_pool=len(allw), n_centre=int(cm.sum()), all_nbrs_held=full, n_bond_centre=PT['n_bond'][cm].tolist(), B_centre=Bd[cm].tolist(), closure_max_rel=rel_t, broken_no_lnB_rel=rel_b,
          note='E_L from the two-swap targets path (guard audit tol 1e-5 as production); the pool values psi(y) are the same path at y')
-d['pass'] = bool(full and rel_t <= 1e-5)   # two-swap guard tolerance 1e-5 (production setting); d['broken_fails'] = bool(rel_b > 1e-3); res['d'] = d; dump(); ok &= d['pass'] and d['broken_fails']
+d['pass'] = bool(full and rel_t <= 1e-5)   # two-swap guard tolerance 1e-5 (production setting)
+d['broken_fails'] = bool(rel_b > 1e-3); res['d'] = d; dump(); ok &= d['pass'] and d['broken_fails']
 log(f"KNOWN8 d: pool {len(allw)} rows, centre all nbrs held {full}, closure max rel {rel_t:.2e}; broken (no ln|B_0|) {rel_b:.2e} -> {'PASS' if d['pass'] and d['broken_fails'] else 'FAIL'}")
 res['status'] = 'PASS' if ok else 'FAIL'; dump(); print(f'S3_NSUM_KNOWN8 {res["status"]} wall_s {time.time() - T0:.0f}', flush=True)

@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ap = argparse.ArgumentParser(); ap.add_argument('case'); ap.add_argument('out'); ap.add_argument('--n', type=int, default=1024); ap.add_argument('--ratios', default='twoswap')
 ap.add_argument('--X', default='/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_exp1_r2/inputs/X0_pair_0.npy'); ap.add_argument('--X2', default=''); ap.add_argument('--Xs', default='', help='comma list of X0 files concatenated for cases a, b, r1 (n >= 1000)'); ap.add_argument('--params_wrong', default='/scratch/a/A.Otaifi/rbmpp8/rb8_prod/params_00100.npz'); ap.add_argument('--audit_tol', type=float, default=1e-5); ap.add_argument('--c_ratios', default='twoswap')
 ap.add_argument('--pool', default='/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1/targets'); ap.add_argument('--weights', default='/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1/fit_lin_s1/weights.npz')
-ap.add_argument('--steps', type=int, default=4000); ap.add_argument('--nfit', type=int, default=60000)
+ap.add_argument('--op_nd', type=int, default=8192); ap.add_argument('--op_swaps', type=int, default=8); ap.add_argument('--steps', type=int, default=4000); ap.add_argument('--nfit', type=int, default=60000)
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
 import jax; jax.config.update('jax_enable_x64', True)
 import gfmc_aug8 as G8, grade_hl as H, s3_lib as L, s1_8x8_lib as S1L
@@ -138,8 +138,24 @@ if a.case == 'op':
     o1 = subprocess.run([q if q else f'{a.out}/op_true' for q in com] + [tb], capture_output=True, text=True); o2 = subprocess.run([q if q else f'{a.out}/op_broken' for q in com] + [f'{a.out}/theta_x100.npy'], capture_output=True, text=True)
     print(o1.stdout[-2000:], o1.stderr[-3000:] if o1.returncode else '', o2.stdout[-2000:], o2.stderr[-3000:] if o2.returncode else '', flush=True)
     j1 = json.load(open(f'{a.out}/op_true/offpool.json')); j2 = json.load(open(f'{a.out}/op_broken/offpool.json'))
-    res.update(true=j1, broken=j2, broken_weight=info); ok = j1['verdict'] == 'PASS' and j2['verdict'] == 'STOP'
-    done(ok, f"true {j1['verdict']} (walker max|d| {j1['walker_max_absd']:.4f} vs 3 x pool q9999 {j1['d_line']:.4f}; max|E_L-E| {j1['max_dev_in_sigma']:.2f} sigma)  broken x100 {j2['verdict']} (walker max|d| {j2['walker_max_absd']:.4f}, {j2['n_d_over']} over; {j2['max_dev_in_sigma']:.2f} sigma)")
+    # broken versions 2 and 3 (design doc 12-08): d_b = d + c 1[x not in pool keys] at c = 2x / 0.5x the line; d_b = d + c max(0, |lr|_max - pool max |lr|_max) (zero on pool rows). d check only (--skip_el); x100 above stays informational.
+    pcom = com[:-1] + ['--n_d', str(a.op_nd), '--pool_dir', a.pool, '--skip_el', '--walkers_swaps', str(a.op_swaps), '--theta_k', tb]; var = {}
+    ot = subprocess.run([q if q else f'{a.out}/op_true_swapped' for q in pcom], capture_output=True, text=True); print(ot.stdout[-1500:], ot.stderr[-2000:] if ot.returncode else '', flush=True); jt = json.load(open(f'{a.out}/op_true_swapped/offpool.json'))
+    for nm, kind, mult in (('notin_2x', 'notin', 2.0), ('notin_0.5x', 'notin', 0.5), ('range_2x', 'range', 2.0), ('range_0.5x', 'range', 0.5)):
+        od = f'{a.out}/op_{nm}'; o = subprocess.run([q if q else od for q in pcom] + ['--broken', kind, '--broken_c_x_line', str(mult)], capture_output=True, text=True); print(o.stdout[-1500:], o.stderr[-2000:] if o.returncode else '', flush=True)
+        j = json.load(open(f'{od}/offpool.json')); var[nm] = dict(verdict=j['verdict'], walker_max_absd=j['walker_max_absd'], d_line=j['d_line'], n_d_over=j['n_d_over'], n_d=j['n_d'], **{('b_' + k): v for k, v in j['broken'].items()})
+    res.update(true=j1, true_swapped=jt, broken=j2, broken_weight=info, variants=var)
+    ok = j1['verdict'] == 'PASS' and jt['verdict'] == 'PASS' and var['notin_2x']['verdict'] == 'STOP' and var['notin_0.5x']['verdict'] == 'PASS'
+    vl = '; '.join(f"{k} {v['verdict']} (max|d_b| {v['walker_max_absd']:.3f} vs line {v['d_line']:.3f}, {v['n_d_over']} of {v['n_d']} over, {v['b_n_walkers_nonzero_extra']} walkers with nonzero extra term)" for k, v in var.items())
+    done(ok, f"true {j1['verdict']} (walker max|d| {j1['walker_max_absd']:.4f} vs 3 x pool q9999 {j1['d_line']:.4f}; max|E_L-E| {j1['max_dev_in_sigma']:.2f} sigma)  broken x100 {j2['verdict']} (walker max|d| {j2['walker_max_absd']:.4f}, {j2['n_d_over']} over; {j2['max_dev_in_sigma']:.2f} sigma) [informational]; true with {a.op_swaps} random exchanges per walker (off-pool walkers, d line only) {jt['verdict']} (walker max|d| {jt['walker_max_absd']:.3f}); {vl}")
+
+if a.case == 'e1':                                          # flip-off guide: s3_lib kind E1 vs grade_hl.build_guide mode E1 (E_L on the same configs, <= 1e-10); broken: sign of u kept (kind X1 = mode K) must differ
+    n = min(256, len(X)); Xe = X[:n]; kw2 = dict(ratios=a.ratios, eval_path='dedup', tswc=32, audit=2, audit_tol=1e-11)
+    gE, _ = L.make_guide('E1', base, rec=False, **kw2); gH, _ = H.build_guide('B0', 256, mode='E1', **kw2); gK, _ = L.make_guide('X1', base, rec=False, **kw2)
+    ev = lambda g: np.concatenate([L.el_of_guide(g, Xe[i:i + 64]) for i in range(0, n, 64)])
+    eE, eH, eK = ev(gE), ev(gH), ev(gK); d_true = rel(eE, eH); d_brk = rel(eK, eH)
+    res.update(n=n, e1_vs_gradehl=d_true, broken_signkept_vs_gradehl=d_brk, frac_rows_differ=float(np.mean(np.abs(eK - eH) / np.maximum(1.0, np.abs(eH)) > 1e-8)))
+    done(d_true <= 1e-10 and d_brk > 1e-6, f"kind E1 E_L vs grade_hl mode E1 on {n} configs: max rel diff {d_true:.2e} (<= 1e-10); broken (sign of u kept = mode K) {d_brk:.2e}, {res['frac_rows_differ']:.2f} of rows differ > 1e-8")
 
 if a.case == 'g':
     od = f'{a.out}/grade_g'; r = subprocess.run([PY, os.path.join(HERE, 's3_grade.py'), od, '--kind', 'T', '--params', G8.PROD8, '--consts', G8.M1CONSTS, '--thetas', f'{a.out}/fit_d/theta_best.npy', '--X0', a.X, '--M', str(len(np.load(a.X))), '--blocks', '3', '--seed', '3101'])

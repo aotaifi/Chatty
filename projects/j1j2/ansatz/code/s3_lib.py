@@ -143,13 +143,14 @@ def TGuide(*a, **k):
 
 
 def make_guide(kind, base, thetas=(), wchunk=256, ratios='twoswap', eval_path='dedup', tswc=32, audit=2, audit_tol=1e-11, rec=True, dfuncs=None, **tkw):
-    """kind 'P0' | 'X1' (mode K on B_0, plain P1Guide(Rec)) | 'T' (TGuide: X1 x prod (1 + d_j), d_j from theta files and/or dfuncs).  Returns (guide, info)."""
+    """kind 'P0' | 'X1' (mode K on B_0, plain P1Guide(Rec)) | 'E1' (mode E1: sgn(B_0)|B_0||u_1|, flip off) | 'T' (TGuide: X1 x prod (1 + d_j), d_j from theta files and/or dfuncs).  Returns (guide, info)."""
     import gfmc_b2 as G2, grade_hl as H
     cls = H.P1GuideRec if rec else G2.P1Guide
     kw = dict(chunk=wchunk, ratios=ratios, eval_path=eval_path, tswc=tswc, audit=audit, audit_tol=audit_tol)
     inf = dict(kind=kind, ratios=ratios, eval_path=eval_path, tswc=tswc, audit=audit, audit_tol=audit_tol, **base.info())
     if kind == 'P0': g = cls(base.p, base.alpha, base.E, base.w, dtype='f64', mode='P0', precision='f64', **kw)
     elif kind == 'X1': g = cls(base.p, base.alpha, base.E, base.w, dtype='f64', mode='K', precision='f64', **kw)
+    elif kind == 'E1': g = cls(base.p, base.alpha, base.E, base.w, dtype='f64', mode='E1', precision='f64', **kw)      # flip off: sgn(B_0)|B_0||u_1| (STORAGE amendment 5: round 1 graded with and without the flip)
     elif kind == 'T':
         fs = [NetD(base, t) for t in thetas] + list(dfuncs or []); g = TGuide(base, fs, **tkw, **kw)
         inf.update(thetas=[os.path.abspath(t) for t in thetas], thetas_sha256=[sha(t) for t in thetas], n_dfuncs_extra=len(dfuncs or []), **{k: v for k, v in tkw.items() if k in ('abs_last', 'alpha', 'E', 'broken_t', 'need_inputs')})

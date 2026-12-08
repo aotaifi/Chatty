@@ -1,4 +1,4 @@
-"""s3_grade.py OUT --kind P0|X1|T --consts B0_CONSTS [--params B0_NPZ] [--thetas t2,..,tk] --X0 X0.npy [--M 1024 --blocks N --burn b --seed s --maxsec T --wchunk 256 --ratios twoswap]
+"""s3_grade.py OUT --kind P0|X1|E1|T --consts B0_CONSTS [--params B0_NPZ] [--thetas t2,..,tk] --X0 X0.npy [--M 1024 --blocks N --burn b --seed s --maxsec T --wchunk 256 --ratios twoswap]
 FN grade of the poor-start loop's guides (s3_lib.make_guide: P0 = sgn(B_0)|B_0|, X1 = mode K on B_0 with B_0's consts, T = X1 prod (1 + d_j)), through the SAME walker code as grade_hl.py
 (gfmc_aug8.run_chain with grade_hl.GFMCRec: block(), records, E_mix.npy, blocks.npz, result.json unchanged).  Fixed length (no in-run stop rule).
 ADDED: walker configurations at every block end (after the resampling) -> OUT/walkers.npy, int8 (burn + blocks, M, 64), flushed every block (for s3_offpool.py of the next round),
@@ -20,7 +20,7 @@ class GFMCSave(H.GFMCRec):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--kind', required=True, choices=['P0', 'X1', 'T']); ap.add_argument('--consts', required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--kind', required=True, choices=['P0', 'X1', 'E1', 'T']); ap.add_argument('--consts', required=True)
     ap.add_argument('--params', default=L.PARAMS_DEFAULT); ap.add_argument('--thetas', default=''); ap.add_argument('--M', type=int, default=1024); ap.add_argument('--dtau', type=float, default=0.1)
     ap.add_argument('--blocks', type=int, default=100); ap.add_argument('--burn', type=int, default=0); ap.add_argument('--seed', type=int, default=1); ap.add_argument('--X0', required=True)
     ap.add_argument('--maxsec', type=float, default=1e18); ap.add_argument('--wchunk', type=int, default=256); ap.add_argument('--ratios', default='twoswap', choices=['oneswap', 'twoswap'])

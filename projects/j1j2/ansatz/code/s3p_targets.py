@@ -5,7 +5,7 @@ ROW TABLE (as s1_targets/s1_weights for M1): decade d = floor((2 lnB - med2)/ln 
   src 1 BULK : beta = 1 draws with d >= -1 (Born draws; 'chain' = 0);  src 0 TAIL : draws of the rungs beta = 1 (chain 0) and 0.5 (chain 1) with d <= -2 (pool rows of the tempered ladder, the analogue of pool_s2b).
   ho = held-out flag by orbit hash (orb*golden >> 40 mod 8 == 0, ~1/8 of the rows; the orbit key keeps symmetry-equivalent configs on one side).
 PER ROW (one pp2_lemma.one_swap_ratios call, f64): lBre = Re ln B_0(x); ELc = D0 + sum_b H_b r_b (complex local energy of B_0, r_b = B_0(y_b)/B_0(x)); EL = D0 + sum_b H_b s(x)s(y_b)|r_b| (the real guide g = sgn(M1-convention)|B_0| E_L, s = sgn Re[w e^{i Im ln B_0}], s1_8x8_lib.M1SignLocal);
-  minmargin = min over rows' sign margins |Re[w e^{i(Im lB + arg r_b)}|; nclip.  The sign convention w only enters through s(x)s(y_b), so w = +-1 gives the same EL; margin must stay >> 1e-8 (the guard of M1SignLocal).
+  minmargin = min over rows' sign margins |Re[w e^{i(Im lB + arg r_b)}|; nclip.  w from consts.json (B_0's stage-A phase, not +-1 at step 100: the guide is v = Re[w psi]); margin must stay >> 1e-8 (the guard of M1SignLocal).
 KNOWN CASE (--known N, runs first, same code path): the first N rows of r8x8_stage1/S1/targets (M1 = params_final.npz, its words, its stored EL.npy from s1_targets.py) must be reproduced to 1e-9 relative by this code with M1's params and w;
   BROKEN: the same rows with B_0's params must differ (max |dEL| > 1e-3).  Result known.json; a FAIL stops the job before the production rows.
 Output: OUTDIR/rows.npz (arrays of the row table + EL, ELc re/im, lBre, nclip, margins), progress.json, targets.log; last line 'S3P_TARGETS DONE n=...'."""
@@ -13,14 +13,14 @@ import os, sys, json, time, argparse, hashlib
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--params', default='/scratch/a/A.Otaifi/rbmpp8/rb8_prod/params_00100.npz'); ap.add_argument('--poolraw', default='/scratch/a/A.Otaifi/j1j2_runs/r8x8_poor/pool_raw')
-ap.add_argument('--ntask', type=int, default=160); ap.add_argument('--chunk', type=int, default=500); ap.add_argument('--known', type=int, default=0); ap.add_argument('--limit', type=int, default=0); ap.add_argument('--w', type=float, default=1.0)
+ap.add_argument('--ntask', type=int, default=160); ap.add_argument('--chunk', type=int, default=500); ap.add_argument('--known', type=int, default=0); ap.add_argument('--limit', type=int, default=0); ap.add_argument('--consts', default='/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_poor/inputs/consts.json', help='B_0 consts.json: the phase w of the real guide v = Re[w psi] is read from it')
 ap.add_argument('--log_every', type=int, default=20); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
 import s1_8x8_lib as S
 import pp2_lemma as PL
 import jax
 log = lambda m: (print(m, flush=True), open(f'{a.out}/targets.log', 'a').write(m + '\n'))
 M1P = '/scratch/a/A.Otaifi/rbmpp8/rb8_prod/params_final.npz'; M1S1 = '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/S1/targets'
-w_c = complex(a.w, 0.0)
+w_c = complex(*json.load(open(a.consts))['w']); assert abs(abs(w_c) - 1) < 1e-9
 
 def el_rows(p, w, words, chunk):
     """words (n,) uint64 -> dict(EL, ELc (complex), lBre, nclip, margin) with the B_0 given by PP2 object p."""
@@ -65,6 +65,6 @@ for i in range(done, n, a.chunk):
     if k % a.log_every == 0 or j == n:
         np.savez(ck + '.tmp.npz', EL=EL, ELc=ELc, lBre=lBre, nclip=nclip, mar=mar); os.replace(ck + '.tmp.npz', ck); json.dump(dict(done=j, sec=time.time() - t0), open(pr, 'w'))
         log(f'[s3p_targets] PROGRESS {j}/{n} rows elapsed {time.time() - t0:.0f}s calls_per_s {(j - nd0) / (time.time() - tl):.1f} guard {fb}/{chk}')
-np.savez(f'{a.out}/rows.npz', EL=EL, ELre=ELc.real, ELim=ELc.imag, lBre_recomp=lBre, nclip=nclip, margin=mar, med2=med2, params_sha=psha, w=a.w, **R_)
+np.savez(f'{a.out}/rows.npz', EL=EL, ELre=ELc.real, ELim=ELc.imag, lBre_recomp=lBre, nclip=nclip, margin=mar, med2=med2, params_sha=psha, w_re=w_c.real, w_im=w_c.imag, **R_)
 bad = int((~np.isfinite(EL)).sum() + (~np.isfinite(ELc)).sum()); dl = float(np.abs(lBre - R_['lnB']).max())
 log(f'S3P_TARGETS DONE n={n} sec={time.time() - t0:.0f} nonfinite={bad} max|lBre-pool lnB|={dl:.2e} min_margin={mar.min():.4f} clipped_rows={int((nclip > 0).sum())} guard={fb}/{chk}')

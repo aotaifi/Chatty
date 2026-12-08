@@ -14,7 +14,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('run'); ap.add_argument('--rows'
 R = a.run; rows_p = a.rows or f'{R}/targets/out/rows.npz'; cons_p = a.consts or f'{R}/consts/B0/out/consts.json'; N = 64
 Z = dict(np.load(rows_p)); C = json.load(open(cons_p)); alpha, E1, w = float(C['alpha']), float(C['E']), complex(*C['w']); n = len(Z['words']); print('rows', n, 'alpha', alpha, 'E', E1, 'w', w)
 assert np.isfinite(Z['EL']).all() and np.isfinite(Z['ELre']).all() and np.isfinite(Z['ELim']).all() and np.isfinite(Z['lnB']).all(), 'non-finite rows'
-assert abs(w.imag) < 0.02 and abs(abs(w) - 1) < 1e-9, f'w not +-1 within 0.02 rad ({w}): the E_L (computed with w = +1) must be recomputed'
+assert abs(complex(float(Z['w_re']), float(Z['w_im'])) - w) < 1e-12, 'rows.npz E_L was computed with another w than consts.json'
 dmar = Z['margin']; print('min sign margin (w = +1)', float(dmar.min()))
 u = 1.0 + alpha * (Z['EL'] - E1); c1 = np.log(np.abs(u)); ho = Z['ho'].astype(bool); rung = Z['rung'].astype(int); src = Z['src']; dec = Z['dec']; lnB = Z['lnB']
 b1 = Z['beta'] == 1.0; m_d = {int(d): int(c) for d, c in zip(*np.unique(dec[b1], return_counts=True))}

@@ -30,5 +30,25 @@ One day (2026-12-01). No compute.
 - docs/reports/2026-12-01_what_we_can_report.md
 - handoffs/2026-12-01-what-we-can-report.md
 
+## Talk structure (agreed with the PI 2026-12-08)
+
+Master grid: start sign (good/bad) x start amplitude (good/bad), 8x8, relative error to K = -0.4989409(41).
+- bad sign, good amp: DONE, Marshall on |M1|, 3 stored sign rounds, 15-fold, beats SR at equal compute (docs/reports/2026-11-12_stored_sign_loop_vs_sr.md).
+- good sign, good amp: DONE, one stored round 1.14(10)e-4/site below P0, round 2 breaks (S168, runs/j1j2/r8x8_exp1_r2).
+- good sign, bad amp: RUNNING, cheap network (signs right after ~100 training steps, FN-lead 12-08). Start 1.05(2)e-3; exact round 1 amp only 6.7(3)e-4; with sign changes 3.5(3)e-4 (2/8 chains, interim). Stored rounds: none graded.
+- bad sign, bad amp: approved 12-08 (cheap amplitude + Marshall), not started.
+
+Talk order: idea (identity + design) | 6x6 exact proof of principle | storage needs two PPs | 8x8 grid | limits | claim.
+
+PI's audience questions -> where answered:
+1. How does it work: idea + design slides.
+2. How much better than a classic NQS: bad sign: beats SR at equal compute. From a trained network: fair equal-cost SR test approved, not started (GAP).
+3. Our network vs a classic NQS: same classes, but fitted to the corrected state each round, not trained on the energy.
+4. How hard are sign/nodes: SR stays trapped near Marshall (moved 1.6% of configs); supervised sign storage works; amplitude near nodes is what is hard to store.
+5. Scaling: 6x6 and 8x8 only; 10x10 nothing finished (GAP).
+6. Out of a wrong state: bad sign yes; bad amplitude running; both bad not started.
+7. Problems: storage fails beyond round 1 near a good network; a stored round costs about what the exact step costs; heavy local-energy tails.
+8. Worth it for a trained NQS (no further training): FN alone on a good network ~0 (10x10 5(6)e-6/site); one Lanczos step + FN ~4e-4 rel at 8x8; FN alone on the cheap start ~5e-4 rel. One table with paths owed (PLAN.md l.21).
+
 ## Cockpit
 - STATUS (done, medium): Audit of what the j1j2 project can report is written; see the report dated 2026-12-01.

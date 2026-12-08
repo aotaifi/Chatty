@@ -108,11 +108,13 @@ def build_guide(mode='K', params=None, params_sha=None, consts=None, wchunk=256,
     assert mode != 'C0' or c0 is not None or theta is not None, 'mode C0 needs --theta or c0'
     if mode == 'C0' and c0 is None:
         import exp1_c0_net as C0M; c0 = C0M.C0Net.load(theta)
-    if params is None: params, params_sha = G8.PROD8, G8.PROD8_SHA
+    if params is None:                                  # grade_hl's defaults (8x8 rb8_prod with M1's constants, every mode)
+        params, params_sha = G8.PROD8, G8.PROD8_SHA
+        if consts is None: consts = G8.M1CONSTS
     psha = sha(params)
     if params_sha: assert psha.startswith(params_sha), f'params sha256 {psha[:16]} != {params_sha}'
     p0 = PL.PP2.from_rbmpp_npz(params)
-    if consts is None and mode != 'P0': consts = G8.M1CONSTS
+    if consts is None and mode != 'P0': raise ValueError('gradeL: --consts (alpha, E, w of this network) is required for mode ' + mode)
     if consts is not None: al, E, w = load_consts(consts)
     else: al, E, w = 0.0, 0.0, 1.0 + 0j                  # P0 without constants: alpha/E/w unused by the P0 ratio (s(x) s(y)|r|, s = sgn Re[w e^{i Im lnB}]: w = 1 -> sign of Re B)
     inf = dict(net='B0', mode=mode, noise=noise, delta=(delta if mode == 'F' else None), ratios=ratios, eval_path=eval_path, tswc=tswc, audit=audit, audit_tol=audit_tol, precision=precision, guard_sel=guard_sel,

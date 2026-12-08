@@ -1,7 +1,7 @@
 """gradeL_known.py (2026-12-07): known cases of the L-generic grader (gradeL.py / gfmc_bL.py / pp2_lemmaL.py), each with a broken version that must fail.
   case 1  L = 8 regression: gradeL vs grade_hl in one process, same params (rb8_prod), consts (M1), X0, seed: E_mix per block and E_L per walker
           after every block BIT-IDENTICAL (modes K, F, P0; --ratios twoswap --eval_path dedup --audit 2, the production flags).
-          broken: gradeL with alpha one ulp off (consts file copy) must differ.
+          broken: gradeL on a params copy with ONE f entry moved by 1e-12 relative must differ (alpha one ulp off did not change 3 blocks of K: too weak).
   case 2  L = 10: E_L[B_0] (complex local energy of B_0 = rbL10_prod params_04150) from the grader (P1Guide mode K amp(): pp2_lemmaL._one_j; and the
           two-swap path _two_pre's x rows) vs the training code's eloc (experiments/rbmpp_6x6/rbmpp_lib.make_fns(...)['eloc'], sha 0ce17b7b = run_metadata
           of rbL10_prod) on 1000 configurations; pass max |dE_L| <= 1e-10 (absolute, E_L ~ -50).  broken: the J2 bonds dropped from the grader's lattice.
@@ -41,24 +41,29 @@ def neel_cfg(n, L, nswap, seed):
     return X
 
 
+def placeholder(a):
+    """PLACEHOLDER constants for the 10x10 known cases (B_0's own come from vmc_moments): the identities tested hold for any alpha, E, w."""
+    cj = os.path.join(a.out, 'consts_placeholder_L10.json'); json.dump(dict(alpha=-0.17, E=-0.497267 * 100, w=[1.0, 0.0], note='placeholder for known cases only'), open(cj, 'w')); return cj
+
+
 # ---------------------------------------------------------------------------------------------------- case 1
 def case1(a, tmp):
     import grade_hl as H, gradeL as GL
     X0 = np.load(X0_8).astype(np.int8)[:a.M8]
     al, E, w = GL.load_consts(H.G8.M1CONSTS)
-    cb = os.path.join(tmp, 'consts_broken.json'); c = json.load(open(H.G8.M1CONSTS)); c['alpha'] = float(np.nextafter(al, np.inf)); json.dump(c, open(cb, 'w'))
+    pb = os.path.join(tmp, 'params_broken.npz'); z = dict(np.load(H.G8.PROD8)); f = z['f'].copy(); f[0, 1] *= 1.0 + 1e-12; z['f'] = f; np.savez(pb, **z)   # broken: ONE f entry moved by 1e-12 relative
     kw = dict(ratios='twoswap', eval_path='dedup', tswc=32, audit=2, audit_tol=1e-11, precision='f64')
     for mode in a.modes8.split(','):
         res = {}
-        for tag, consts in (('L', None), ('broken', cb)):
+        for tag, prm in (('L', None), ('broken', pb)):
             gH, _ = H.build_guide('B0', a.wchunk8, mode=mode, delta=0.1, **kw)
-            gL, _ = GL.build_guide(mode, None, None, consts, a.wchunk8, delta=0.1, **kw)
-            fH = H.GFMCRec(gH, X0, 0.1, 3101); fL = GL.GFMCRec(gL, X0, 0.1, 3101)
+            gL, _ = GL.build_guide(mode, prm, None, H.G8.M1CONSTS, a.wchunk8, delta=0.1, **kw)
+            fH = H.GFMCRec(gH, X0.copy(), 0.1, 3101); fL = GL.GFMCRec(gL, X0.copy(), 0.1, 3101)   # own copies: GFMC keeps an int8 contiguous X0 WITHOUT copying and swaps in place
             same_el = [bool(np.array_equal(fH.EL, fL.EL))]; em = []
             for b in range(a.blocks8):
                 rH = fH.block(); rL = fL.block(); em.append((rH['emix'], rL['emix']))
                 same_el.append(bool(np.array_equal(fH.EL, fL.EL)) and bool(np.array_equal(fH.X, fL.X)))
-            ident = all(x == y for x, y in em) and all(same_el)
+            ident = all(x == y for x, y in em) and all(same_el); OUT.setdefault('case1_detail', {})[f'{mode}_{tag}'] = dict(el_identical_init_then_blocks=same_el, emix=em)
             dmax = max(abs(x - y) for x, y in em) / 64
             res[tag] = dict(identical=ident, max_dEmix_site=dmax, emix_site=[x / 64 for x, _ in em], el_walkers_identical_per_block=same_el)
         say(f'case1_L8_regression_{mode}', res['L']['identical'] and not res['broken']['identical'], M=a.M8, blocks=a.blocks8,
@@ -74,11 +79,15 @@ def case2(a):
     z = np.load(P10); p = {k: jnp.asarray(z[k]) for k in ('f', 'bre', 'bim', 'Wre', 'Wim')}
     lat = RL.Lattice(10, 0.5, str(z['proj'])); f64 = RL.make_fns(lat, jnp.float64, bool(z['rbm']))
     ev = jax.jit(jax.vmap(f64['eloc'], in_axes=(None, 0)))
-    n = a.n10; X = np.concatenate([rand_cfg(n // 2, 100, 7), neel_cfg(n - n // 2, 10, 30, 8)])
+    n = a.n10; XW = os.environ.get('GK_X10')                                     # walker configurations of a P0 chain (Xblocks.npz, last block), if given
+    if XW:
+        Xw = np.load(XW)['X'][-1][:n // 2]; X = np.concatenate([Xw, rand_cfg(n // 4, 100, 7), neel_cfg(n - n // 4 - len(Xw), 10, 30, 8)]); bounds = [('walkers', 0, len(Xw)), ('random', len(Xw), len(Xw) + n // 4), ('neel30', len(Xw) + n // 4, n)]
+    else:
+        X = np.concatenate([rand_cfg(n // 2, 100, 7), neel_cfg(n - n // 2, 10, 30, 8)]); bounds = [('random', 0, n // 2), ('neel30', n // 2, n)]
     ref = np.concatenate([np.asarray(ev(p, jnp.asarray(X[i:i + 50], jnp.float64))[0]) for i in range(0, n, 50)])
-    g, _ = GL.build_guide('K', P10, None, None, 50)                              # consts unused by amp(); K = complex E_L of B
+    g, _ = GL.build_guide('K', P10, None, placeholder(a), 50)                              # consts unused by amp(); K = complex E_L of B
     L1, E1 = g.amp(X.astype(np.float64))                                          # one-swap lemma path (_one_j)
-    gt, _ = GL.build_guide('K', P10, None, None, 50, ratios='twoswap', eval_path='dedup', tswc=16, audit=0)
+    gt, _ = GL.build_guide('K', P10, None, placeholder(a), 50, ratios='twoswap', eval_path='dedup', tswc=16, audit=0)
     s = X.astype(np.float64); anti = X[:, gt.BI] != X[:, gt.BJ]
     Lt, Rt = [], []
     for i in range(0, n, 50):                                                    # x rows of the two-swap path: ln B and r1 from ONE two-swap pass
@@ -88,18 +97,20 @@ def case2(a):
     E2 = 0.25 * np.sum(gt.JB * s[:, gt.BI] * s[:, gt.BJ], 1) + np.sum(PL.lattice(10, g.p.proj).HW * Rt, 1)
     d1 = float(np.max(np.abs(E1 - ref))); d2 = float(np.max(np.abs(E2 - ref)))
     rel = lambda E_: np.abs(E_ - ref) / np.maximum(np.abs(ref), 1.0)                  # relative to |E_L| (E_L of random configurations reaches |E_L| ~ 1e3)
-    r1, r2 = float(np.max(rel(E1))), float(np.max(rel(E2))); h = n // 2
-    sub = dict(rand_max_abs=float(np.max(np.abs(E1 - ref)[:h])), rand_max_absEL=float(np.max(np.abs(ref[:h]))), neel_max_abs=float(np.max(np.abs(E1 - ref)[h:])), neel_max_absEL=float(np.max(np.abs(ref[h:]))))
+    r1, r2 = float(np.max(rel(E1))), float(np.max(rel(E2))); sub = {}
+    for nm, i0, i1 in bounds:
+        sub[nm] = dict(n=i1 - i0, max_absEL=float(np.max(np.abs(ref[i0:i1]))), oneswap_max_abs=float(np.max(np.abs(E1 - ref)[i0:i1])), oneswap_max_rel=float(np.max(rel(E1)[i0:i1])),
+                       twoswap_max_abs=float(np.max(np.abs(E2 - ref)[i0:i1])), twoswap_max_rel=float(np.max(rel(E2)[i0:i1])))
     # broken: J2 bonds dropped from the grader's lattice (JB, HW of the J2 bonds -> 0 while the broken guide is built)
     lt = PL.lattice(10, g.p.proj); JB0, HW0 = lt.JB.copy(), lt.HW.copy(); nn = lt.NB // 2
     try:
         lt.JB = JB0.copy(); lt.JB[nn:] = 0; lt.HW = HW0.copy(); lt.HW[nn:] = 0
-        gb, _ = GL.build_guide('K', P10, None, None, 50); _, Eb = gb.amp(X.astype(np.float64))
+        gb, _ = GL.build_guide('K', P10, None, placeholder(a), 50); _, Eb = gb.amp(X.astype(np.float64))
     finally:
         lt.JB, lt.HW = JB0, HW0
     db = float(np.max(np.abs(Eb - ref)))
     say('case2_L10_EL', r1 <= 1e-10 and r2 <= 1e-10 and float(np.max(rel(Eb))) > 1e-10, n=n, criterion='max |dE_L|/max(|E_L|,1) <= 1e-10', max_rel_oneswap=r1, max_rel_twoswap=r2,
-        max_abs_dEL_oneswap=d1, max_abs_dEL_twoswap=d2, **sub, broken_noJ2_max_rel=float(np.max(rel(Eb))), broken_noJ2_max_abs_dEL=db)
+        max_abs_dEL_oneswap=d1, max_abs_dEL_twoswap=d2, subsets=sub, broken_noJ2_max_rel=float(np.max(rel(Eb))), broken_noJ2_max_abs_dEL=db)
 
 
 # ---------------------------------------------------------------------------------------------------- case 3
@@ -145,8 +156,7 @@ def case3(a):
 # ---------------------------------------------------------------------------------------------------- case 4
 def case4(a):
     import gradeL as GL
-    al, E = -0.17, -0.497267 * 100                                                 # PLACEHOLDER constants (B_0's own come from vmc_moments): the identity holds for any alpha, E, w
-    cj = os.path.join(a.out, 'consts_placeholder_L10.json'); json.dump(dict(alpha=al, E=E, w=[1.0, 0.0], note='placeholder for known cases only'), open(cj, 'w'))
+    cj = placeholder(a)
     X = np.concatenate([rand_cfg(a.M10 // 2, 100, 21), neel_cfg(a.M10 - a.M10 // 2, 10, 30, 22)])
     for mode in ('K', 'F'):
         g1, _ = GL.build_guide(mode, P10, None, cj, 64)

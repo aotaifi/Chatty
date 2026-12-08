@@ -7,6 +7,8 @@ Plateau rule (spec 'plateau': {W, every, min_steps, tol, nsig, nconsec, anneal})
 After nconsec passes in a row (at step t_p) the schedule leaves the cosine and anneals log-linearly from (lr(t_p), shift(t_p)) to
 (lr_end, shift_end) in `anneal` steps, then stops: STOP_REASON plateau.  Without a trigger the cosine runs to 'steps': STOP_REASON max_steps.
 Every check prints a PLATEAU_CHECK line; the last log line before DONE is 'STOP_REASON ...'.
+Translation-invariant pairing (spec 'pairing': 'tinv', 'bc': [bx, by]; pp8_tinv.py): f = A theta, SR over theta (31 parameters at L 8 with one
+antiperiodic direction); the npz keeps the full f so pp2_lemma / the grader / the targets are unchanged.
 Original docstring follows.
 SR (stochastic reconfiguration = natural gradient / imaginary-time projection) optimisation of RBM+PP by VMC.
 
@@ -60,6 +62,18 @@ if use_rbm:
     P = flat.size
     # active-parameter mask built on the pytree (ravel_pytree orders keys alphabetically: Wim, Wre, bim, bre, f)
     mask = ravel_pytree({k: jnp.full(v.shape, (k == 'f') or use_rbm) for k, v in p.items()})[0] > 0.5
+elif g('pairing', 'full') == 'tinv':
+    # pp8 main arm (FN-lead 12-08): translation-invariant singlet pairing f = A theta (pp8_tinv.build, BC spec 'bc' = [bx, by]); SR vector = theta,
+    # the gradient goes through the linear map by autodiff (jacrev of logpsi(unravel(theta))).  The npz stores the full f = A theta (+ theta, disp, bc).
+    import pp8_tinv
+    BC = tuple(int(b) for b in g('bc', [1, -1])); A_np, DISP = pp8_tinv.build(lat.L, BC); A_t = jnp.asarray(A_np)
+    _Z = {k: jnp.zeros_like(p[k]) for k in ('bre', 'bim', 'Wre', 'Wim')}
+    rng_t = np.random.default_rng(g('seed', 0)); Rd = np.sqrt(np.minimum(DISP, lat.L - DISP).astype(float) ** 2 @ np.ones(2))
+    flat = jnp.asarray(rng_t.uniform(-1, 1, A_np.shape[1]) * 0.5 * Rd ** -2.0)          # published init law fmax ~ R^-2, on the representatives
+    if g('init'):
+        zi = np.load(g('init')); flat = jnp.asarray(zi['g_theta']) if 'g_theta' in zi.files else jnp.asarray(np.linalg.lstsq(A_np, zi['f'].ravel(), rcond=None)[0])
+    unravel = lambda fl: dict(f=(A_t @ fl).reshape(N, N), **_Z)
+    P = flat.size; mask = jnp.ones(P, bool)
 else:
     # pp8 change (cost only, same SR step): with rbm off the SR vector is f alone (N*N), not f + the zeroed RBM block
     # (the original masks the RBM rows of S to zero, which decouples them; the f block of the solve is the same).
@@ -67,7 +81,7 @@ else:
     flat = jnp.asarray(p['f']).ravel()
     unravel = lambda fl: dict(f=fl.reshape(N, N), **_Z)
     P = flat.size; mask = jnp.ones(P, bool)
-assert int(mask.sum()) == (P if use_rbm else N * N)
+assert int(mask.sum()) == (P if (use_rbm or g('pairing', 'full') == 'tinv') else N * N)
 log(f'lattice {lat.L}x{lat.L} proj {lat.proj} ({lat.nI} images) rbm {use_rbm} params {P} (active {int(mask.sum())})')
 
 fns = make_fns(lat, jnp.float64, use_rbm)
@@ -107,8 +121,9 @@ def sr_solve(O, El, lr, shift, maxn):
 
 def save(tag, fl):
     q = unravel(fl)
+    extra = dict(g_theta=np.asarray(fl), g_disp=DISP, bc=np.array(BC), pairing='tinv') if g('pairing', 'full') == 'tinv' else {}
     np.savez(os.path.join(OUT, f'params_{tag}.npz'), **{k: np.asarray(v) for k, v in q.items()},
-             proj=lat.proj, rbm=use_rbm)
+             proj=lat.proj, rbm=use_rbm, **extra)
 
 
 key = jax.random.PRNGKey(1000 + g('seed', 0))

@@ -5,7 +5,7 @@
 # (2) a part whose pass ended 'TARGETS_PASS_END part=N rc=124' (MAXSEC, resumable from progress.json) is resubmitted once per occurrence (max 4 per part) with the launcher of its batch.
 # (3) any other nonzero rc in TARGETS_PASS_END / RECHECK_END -> FAILED.  (4) tasks RUNNING but no targets.log/slurm out touched for STALL s -> STALLED.
 # (5) queue empty, parts missing, 3 polls in a row -> DISAPPEARED (the lead resubmits the missing parts).  Verdict file RUN/watcher_verdict.txt, then job_finish.sh --wake none.
-RUN=$1; JOBS=($2); DELTA=$3; POLL=${POLL:-120}; STALL=${STALL:-2400}; NPARTS=${NPARTS:?NPARTS}
+RUN=$1; JOBS=($2); DELTA=$3; POLL=${POLL:-120}; STALL=${STALL:-2400}; NPARTS=${NPARTS:?NPARTS}; PART=${PART:?PART (rows per part, as at submission)}
 C=/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code; R=/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_poor
 FIN=${FIN:-/project/theorie/a/A.Otaifi/tools/job_finish.sh}; SBATCH=${SBATCH:-sbatch}; SQUEUE=${SQUEUE:-squeue}
 source /scratch/a/A.Otaifi/ansatz_runs/pfaffian_v/cpu/env.sh; export PYTHONPATH=
@@ -29,7 +29,7 @@ while true; do
     [ "$have" -ge "$ends" ] && continue
     [ "$ends" -gt 4 ] && fin FAILED "part $p hit MAXSEC $ends times"
     L=$RUN/code/s3m_m0_cpu.sbatch; T=$p
-    out=$($SBATCH --parsable --chdir $RUN --array=$T $L 2>&1); echo "part $p resumed $(date -Is) -> $out" >> $RESUMED; echo "$(date -Is) resubmitted part $p ($L task $T): $out" >> $LOG
+    out=$($SBATCH --parsable --chdir $RUN --export=ALL,PART=$PART --array=$T $L 2>&1); echo "part $p resumed $(date -Is) -> $out" >> $RESUMED; echo "$(date -Is) resubmitted part $p ($L task $T): $out" >> $LOG
     echo "$(date '+%Y-%m-%d %H:%M') $out $L --array=$T (resume of part $p after MAXSEC)" >> $RUN/JOB_IDS.txt
   done
   nrun=0; nq=0; for j in ${JOBS[*]} $(grep -oE '> [0-9]+' $RESUMED | grep -oE '[0-9]+'); do

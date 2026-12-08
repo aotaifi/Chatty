@@ -27,8 +27,10 @@ meta = json.load(open(f'{T}/meta.json')); prog = json.load(open(f'{T}/progress.j
 if meta.get('sign', 'lanczos') != 'lanczos': fail(f'targets run has sign {meta.get("sign")}, expected lanczos')
 if prog['done'] != n: fail(f'targets run incomplete: done {prog["done"]} of {n}')
 base = L.Base(a.params, a.consts); gi = meta['guide']
-for k, mine in (('params_sha256', base.params_sha), ('consts_sha256', base.consts_sha)):
-    if gi.get(k) != mine: fail(f'{k} of the targets run {str(gi.get(k))[:12]} != given {mine[:12]}')
+if gi.get('params_sha256') != base.params_sha: fail(f'params_sha256 of the targets run {str(gi.get("params_sha256"))[:12]} != given {base.params_sha[:12]}')
+if gi.get('consts_sha256') != base.consts_sha:   # a rewritten consts file with the same numbers (metadata only) is accepted; the numbers must be identical
+    if not (float(gi['alpha']) == base.alpha and float(gi['E']) == base.E and complex(*gi['w']) == base.w): fail(f'consts of the targets run (alpha, E, w) differ from {a.consts}')
+    log(f'NSUM_POST_NOTE consts file sha {base.consts_sha[:12]} != targets run {str(gi.get("consts_sha256"))[:12]}, numbers (alpha, E, w) identical')
 if os.path.abspath(meta['pool']) != os.path.abspath(a.pool) or (meta.get('subsample') or '') != a.subsample:   # e.g. the run's Paderborn paths: the rows are checked below by Re ln B_0 = lnBre
     log(f'NSUM_POST_NOTE pool/subsample paths differ from the targets run ({meta["pool"]} {meta.get("subsample")}); row identity checked by ln|B_0| (<= 1e-9) and the Born-weight keys')
 words = np.load(f'{a.pool}/words.npy', mmap_mode='r'); SUB = np.load(a.subsample) if a.subsample else None

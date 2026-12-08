@@ -49,3 +49,9 @@ Stop after round k if its graded stored gain is resolved <= 0 (gain <= loss). Ot
 - Exact rounds k >= 2 graded in FN (three-hop guides, out of budget).
 - A second fit seed per round.
 - The equal-cost comparison (FN-lead: the snapshot's own training curve is the record control, not a line).
+
+## Off-pool check: broken version replaced (12-08, lead)
+Run 18509318 (runs/j1j2/r8x8_s3_known3/out3): true case PASS (walker max|d| 0.016 vs line 0.54); 'one output weight x100' did NOT trip (0.27, 0 over).
+Why: the line is 3x the pool's 99.99% quantile of the SAME net's |d|, so a uniform change of the net moves pool and walkers together; a relative test cannot see it.
+The check targets the S168 failure: d ordinary on the pool, large off it. New broken version: d_b(x) = d(x) + c 1[x not in pool keys]; c = 2x line must trip, c = 0.5x line must not.
+Second, physical broken version: d_b = d + c max(0, |lr|_max(x) - pool max of |lr|_max), zero on every pool row; report how many walkers have nonzero extra term (0 = walkers stay inside the pool's input range).

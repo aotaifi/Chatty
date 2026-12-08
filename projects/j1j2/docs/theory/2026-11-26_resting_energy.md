@@ -915,3 +915,39 @@ Not covered by the law at all (review caveats i, iv): rows where u changes sign,
    corrections I accept: (a) the lagged and current signs disagree on rows next to a Lanczos flip (4x4 toy: 0.3 / 2.6 / 10.7% Born weight at alpha -0.002 / -0.01 / -0.05);
    (b) the rule must set the sign absolutely, S_k = sgn(-sum_{y != x} H_xy psi_{k-1}(y)), replacing the Lanczos sign, not toggling after it; (c) the single-flip energy
    guarantee is for psi_{k-1}, and all R1 flips applied at once can RAISE the energy (toy: -1.068 -> -0.922). Item 5 (scaling) unchecked. The 6x6 rung decides (c).
+
+## HOW THE SIGNS GET CORRECTED IN THE LOOP, AND WHERE THAT STOPS (FN-lead, 2026-12-08; paper only, not yet reviewed)
+
+Write the state as psi(x) = s(x) a(x), s = +-1, a > 0, H real symmetric, N = sum a^2.
+1. [exact] E[s, a] = (1/N) [ sum_x H_xx a_x^2 + sum_{x != y} H_xy a_x a_y s_x s_y ]. At fixed a, choosing s is an Ising problem with
+   couplings J_xy = H_xy a_x a_y on the configuration graph; it is frustrated exactly where H is not sign-free. Local field
+   h_x = - sum_{y != x} H_xy a_y s_y; flipping row x changes N E by 4 a_x s_x h_x.
+2. [exact] The neighbour-sum rule is s_x <- sgn(h_x): zero-temperature single-spin relaxation of that Ising energy. Applied one row at
+   a time it never raises E and stops at any state where no single flip lowers E (a single-flip minimum). Applied to all rows at once
+   it is the parallel update, which can raise E and can cycle with period 2 (the 4x4 toy rise -1.068 -> -0.922 is this).
+3. [exact] Therefore the rule cannot repair a sign error that needs several rows flipped together (a cluster whose joint flip lowers E
+   while each single flip raises it). It is a clean-up of isolated wrong rows, not a driver.
+4. [cond: start comes from energy-minimising training] Such a start is already close to a single-flip minimum of its own amplitudes,
+   because a row with s_x h_x < 0 is a row where shrinking a_x through zero lowers E continuously, which training does. Measured: 0 of
+   449,920 Born rows on the 8x8 bad start (pool_stats.json). So on any trained start the rule has almost nothing to do in round 1.
+5. [exact] The Lanczos step psi' = psi - alpha (H - E) psi gives psi'_x = c_x psi_x + alpha h_x-type term with c_x = 1 - alpha (H_xx - E):
+   the same field, plus an inertia term proportional to the row's own amplitude. It is linear, so it has no sign minima: iterated
+   exactly it converges to the ground state from any start with overlap. Signs change only where the amplitude passes through zero,
+   and clusters flip together because their amplitudes shrink together. In the exact loop sign correction never stalls; its rate is
+   the rate at which the excited components decay.
+6. [conj, 70%] So in the stored loop the signs stall for the same reason the amplitudes do, but decided on the near-node rows:
+   a round moves a row's sign only if the step's change of psi at that row exceeds the copy's error at that row. Near the node
+   |psi| is small, the copy's relative error is largest (the log-of-a-vanishing-amplitude term), so sign correction stops EARLIER than
+   the energy gain does. Stall rule for signs: round k still corrects signs while the step's change exceeds the fit error on the rows
+   with |psi| below the fit's absolute error floor; the Born weight of those rows is the sign disagreement that can never be removed.
+7. [conj, 65%] Predictions for the bad-sign start, written before it runs: (a) the neighbour-sum rule flips less than a tenth of the
+   measured sign disagreement with the best network in round 1; (b) the disagreement falls round by round through the Lanczos step,
+   by about the same fraction as the energy gap closes; (c) it levels off at the Born weight of rows below the copy's error floor,
+   which for the present class is of order the 8.5e-4 found on the amplitude-bad start (98% of it near the node); (d) each stored
+   copy re-introduces isolated wrong rows of about its own near-node error, and these are what the neighbour-sum rule removes
+   from round 2 on. Kill: (a) fails if the rule flips more than half of the disagreement; (b)-(c) fail if disagreement stays flat
+   while the energy still gains, or falls well below the floor weight.
+8. Cost of a wrong sign: N dE = 4 a_x |h_x| per isolated wrong row, linear in the row's amplitude, so a disagreement concentrated
+   near the node costs far less energy than its Born weight suggests. Open on paper: the energy held by the floor in item 6 against
+   the 1e-5 bar. Not covered: clusters that the linear step is too slow to flip within the rounds we can afford (rate = alpha times
+   the excitation energy of that cluster's mode).

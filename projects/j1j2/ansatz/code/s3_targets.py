@@ -22,6 +22,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--params', default='/scratch/a/A.Otaifi/rbmpp8/rb8_prod/params_00100.npz'); ap.add_argument('--consts', required=True)
 ap.add_argument('--thetas', default=''); ap.add_argument('--abs_last', action='store_true'); ap.add_argument('--pool', required=True); ap.add_argument('--subsample', default=''); ap.add_argument('--limit', type=int, default=0)
+ap.add_argument('--row_start', type=int, default=0); ap.add_argument('--row_end', type=int, default=0, help='row range [row_start, row_end) of the (--limit-ed) rows, 0 = to the end; default = all rows. Split run: one OUT dir per part, boundaries multiples of --chunk give bitwise the unsplit chunks; summary diagnostics of a part are part-local (s3p_targets2_merge.py recomputes them)')
 ap.add_argument('--weights', default=''); ap.add_argument('--consts_k', default=''); ap.add_argument('--save_inputs', action='store_true')
 ap.add_argument('--chunk', type=int, default=256); ap.add_argument('--audit_tol', type=float, default=1e-5, help='two-swap guard tolerance; 1e-5 = the s2 production targets (1e-11 repaired 35%% of pool walkers in known case c)'); ap.add_argument('--audit_fail', type=float, default=2e-5); ap.add_argument('--share_chunk', type=float, default=0.01)
 ap.add_argument('--sign', choices=('lanczos', 'nsum'), default='lanczos'); ap.add_argument('--dE_blocks', type=int, default=50)
@@ -37,6 +38,7 @@ twin, _ = L.make_guide('T', base, thetas=th, abs_last=a.abs_last, ratios='oneswa
 words = np.load(f'{a.pool}/words.npy', mmap_mode='r'); SUB = np.load(a.subsample) if a.subsample else None
 rows = SUB['idx'] if SUB is not None else np.arange(len(words))
 if a.limit: rows = rows[:a.limit]
+n_all = len(rows); RE = a.row_end or n_all; assert 0 <= a.row_start < RE <= n_all, f'bad row range {a.row_start}:{RE} of {n_all}'; rows = rows[a.row_start:RE]
 n = len(rows); log(f'[s3_targets] start {L.device_line()} rows {n} psi = X1 x {len(th)} factors (abs_last {a.abs_last}) params {base.params_sha[:12]} consts {base.consts_sha[:12]}')
 mm = lambda name, dt, shp=(): np.lib.format.open_memmap(f'{a.out}/{name}.npy', mode=('r+' if os.path.exists(f'{a.out}/{name}.npy') else 'w+'), dtype=dt, shape=(n,) + shp)
 cols = dict(EL=mm('EL', np.float64), lnpsi_rel=mm('lnpsi_rel', np.float64), sgn_rel=mm('sgn_rel', np.int8), f1=mm('f1', np.float64), T=mm('T', np.float64), lnBre=mm('lnBre', np.float64), nanti=mm('nanti', np.int16))
@@ -44,7 +46,7 @@ if a.sign == 'nsum': cols.update(diag=mm('diag', np.float64), sgn_psi=mm('sgn_ps
 if a.save_inputs: LR = mm('lr', np.float32, (base.NB,)); SG = mm('sg', np.int8, (base.NB,)); WD = mm('words', np.uint64)
 pr = f'{a.out}/progress.json'; done = json.load(open(pr))['done'] if os.path.exists(pr) else 0
 if done and a.sign != json.load(open(f'{a.out}/meta.json')).get('sign', 'lanczos'): sys.exit(f'resume with --sign {a.sign} but meta.json has another sign mode')
-if done == 0: json.dump(dict(sign=a.sign, guide=inf, pool=a.pool, subsample=a.subsample, n=n, code_sha256={f: L.sha(os.path.join(HERE, f)) for f in ('s3_lib.py', 's3_targets.py', 'gfmc_b2.py', 's2_lib.py', 'pp2_lemma.py', 's1_8x8_lib.py', 'grade_hl.py')}), open(f'{a.out}/meta.json', 'w'), indent=1, default=float)
+if done == 0: json.dump(dict(sign=a.sign, guide=inf, pool=a.pool, subsample=a.subsample, n=n, row_start=a.row_start, row_end=RE, n_total=n_all, code_sha256={f: L.sha(os.path.join(HERE, f)) for f in ('s3_lib.py', 's3_targets.py', 'gfmc_b2.py', 's2_lib.py', 'pp2_lemma.py', 's1_8x8_lib.py', 'grade_hl.py')}), open(f'{a.out}/meta.json', 'w'), indent=1, default=float)
 else: log(f'resume from {done}')
 t0 = time.time(); d0 = done; chunk_err = []; rows_new = 0; bad_new = 0; rech = []; k = 0
 def abort(msg): log('AUDIT_FAIL ' + msg + '; stopping (exit 7)'); np.save(f'{a.out}/chunk_audit.npy', np.asarray(chunk_err)); sys.exit(7)
@@ -74,8 +76,8 @@ summ = dict(n=n, rows_since_resume=rows_new, repaired_share=bad_new / max(1, row
 if a.weights:
     Z = np.load(a.weights); W = Z['W'] if 'W' in Z.files else (Z['Wtr'] + Z['Who'])
     W = np.asarray(W, np.float64)
-    if SUB is not None and len(W) != n: W = W[SUB['idx']] / SUB['p']
-    W = W[:n] / W[:n].sum(); lr_ = 2.0 * np.asarray(cols['lnpsi_rel']); Wk = W * np.exp(lr_ - lr_[W > 0].max()); Wk /= Wk.sum()
+    if SUB is not None and len(W) != n_all: W = W[SUB['idx']] / SUB['p']
+    W = W[:n_all][a.row_start:RE]; W = W / W.sum(); lr_ = 2.0 * np.asarray(cols['lnpsi_rel']); Wk = W * np.exp(lr_ - lr_[W > 0].max()); Wk /= Wk.sum()
     ess = lambda q: float(1.0 / np.sum(q ** 2)); sgn = np.asarray(cols['sgn_rel']); Tx = np.asarray(cols['T'])
     summ.update(kish_ess_W=ess(W), kish_ess_Wk=ess(Wk), ess_share=ess(Wk) / ess(W), E_var_site=float(np.sum(Wk * EL) / 64), born_w_psi_flipped_vs_B0=float(Wk[sgn < 0].sum()), born_w_T_neg=float(Wk[Tx < 0].sum()),
                 weights_note='W = Born weights of B_0 on the rows (sum of the split arrays Wtr + Who when given per split), W_k = W |psi/B_0|^2 renormalised')

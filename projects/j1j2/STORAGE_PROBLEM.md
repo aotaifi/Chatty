@@ -3929,3 +3929,9 @@ LAP-2 SIGNED COPY LOSS (B), DESIGN (amplitude lead 2026-11-30; FN-lead's spec on
         Per round, as 11-30: walker weight on t_k < 0 (and on u_k < 0); energy with and without the flip: round 1 GRADED both (X_1 vs B_0|u_1| at sgn(B_0), +2.9 H100-h), rounds >= 2 by pool variational estimate of psi_{k-1} t_k vs psi_{k-1}|t_k|.
         Off-pool check on |d_k| replaces |D_k|. eps_k, eta_k as registered, for e = d_k - alpha_k(E_L - E_k).
         Budget now ~27 H100-h (8x8).
+
+AMENDMENT 6 (12-08, FN-lead decision after the 6x6 lagged check: lagged 0.3574 vs unlagged 0.3585, broken ~1e5, cycle6_lagged_r1 result_arm.json):
+- Round 1 unchanged (Lanczos sign, flip-on X1 4706952 / flip-off X1F 18513586).
+- Rounds k >= 2: the stored target's sign is the neighbour-sum sign in absolute form, S_k(x) = sgn(-sum_{y != x} H_xy psi_{k-1}(y)), i.e. flip iff E_L[psi_{k-1}](x) > H_xx; amplitude |psi_{k-1}| |u_k|. Each round keeps a flip-on / flip-off pair.
+- Before the round-2 target is built: pool estimate of dE for the whole flip set (R1a, including the bonds inside the set where the pool holds both ends); positive dE goes to FN-lead at once.
+- Caveat: the 6x6 check started near the right sign with exact amplitudes; "all flips at once can raise E" is untested from the poor start.

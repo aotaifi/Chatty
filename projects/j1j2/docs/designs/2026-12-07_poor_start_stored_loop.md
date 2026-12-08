@@ -1,5 +1,5 @@
 # Stored amplitude loop from a poor network, 8x8 and 10x10 (amp lead, 2026-12-07)
-**CURRENT FORM: STORAGE poor-start block AMENDMENT 5 (12-07): X_1 = B_0 u_1 signed (mode K); psi_k = psi_{k-1}(1 + d_k(spins, B_0 one-hop ratios)), d_k fitted to alpha_k(E_L - E_k). The chain text below (floor, exp(D_k), sign frozen) is superseded.**
+**CURRENT FORM: STORAGE poor-start block AMENDMENT 5 (12-07): X_1 = B_0 u_1 signed (mode K); psi_k = psi_{k-1}(1 + d_k(spins, B_0 one-hop ratios)), d_k fitted to alpha_k(E_L - E_k). The chain text below (floor, exp(D_k), sign frozen) is superseded. Rounds k >= 2 take the neighbour-sum sign, STORAGE AMENDMENT 6.**
 PI task, verbatim (via FN-lead 12-07): "then send amp-lead to do the 8x8 and 10x10 test then what are you waiting for".
 Spec from FN-lead's message (PLAN 'Running', PI TASK 2026-12-07 20:26). Owner: amp lead. Registered lines: STORAGE 'POOR-START STORED LOOP: REGISTERED'.
 

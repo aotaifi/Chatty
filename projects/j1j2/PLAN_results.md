@@ -46,7 +46,7 @@ PI's audience questions -> where answered:
 3. Our network vs a classic NQS: same classes, but fitted to the corrected state each round, not trained on the energy.
 4. How hard are sign/nodes: SR stays trapped near Marshall (moved 1.6% of configs); supervised sign storage works; amplitude near nodes is what is hard to store.
 5. Scaling: 6x6 and 8x8 only; 10x10 nothing finished (GAP).
-6. Out of a wrong state: bad sign yes; bad amplitude running; both bad not started.
+6. Out of a wrong state: (a) exact loop, 4x4 and 20 sites, nothing stored (A18, results/bad_start/README.md, fig_excited_start.png): from an excited state or random signs it reaches the ground state whenever the start holds any ground-state weight in the same symmetry sector (down to 1e-8); a pure eigenstate is a fixed point; another symmetry sector stays trapped. (b) 8x8 stored: bad sign yes; bad amplitude running; both bad not started.
 7. Problems: storage fails beyond round 1 near a good network; a stored round costs about what the exact step costs; heavy local-energy tails.
 8. Worth it for a trained NQS (no further training): FN alone on a good network ~0 (10x10 5(6)e-6/site); one Lanczos step + FN ~4e-4 rel at 8x8; FN alone on the cheap start ~5e-4 rel. One table with paths owed (PLAN.md l.21).
 

@@ -21,7 +21,7 @@ ap.add_argument('--skip', default='', help='comma list of a,b,c to skip')
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); T0 = time.time(); skip = set(x for x in a.skip.split(',') if x)
 R = '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_poor'; PB = '/scratch/a/A.Otaifi/rbmpp8/rb8_prod/params_00100.npz'; CB = f'{R}/inputs/consts.json'; CK = f'{R}/consts/M1known/out/consts.json'
 log = lambda m: print(f'{time.strftime("%H:%M:%S")} {m}', flush=True)
-TOL = 1e-12; res = dict(tol=TOL); ok_all = True
+TOL = 1e-12; TOL2 = 1e-11; res = dict(tol=TOL, tol_twoswap=TOL2); ok_all = True   # TOL2: two-swap vs one-swap lines (r2/r1 rebuild rounding; s3_targets guard 1e-11). Amp lead 12-08: run 18546550_0 gave 1.67e-12, identical to 16 digits for m = sgn(B_0) and Marshall
 import jax; jax.config.update('jax_enable_x64', True)
 import s3_lib as L3, gfmc_b2 as G2, s1_8x8_lib as S1L, pp2_lemma as PL
 rows = np.load(f'{R}/pool/rows.npz'); ib = np.nonzero(rows['beta'] == 1.0)[0]; words_all = rows['words'][ib]; chain = rows['chain'][ib]
@@ -48,14 +48,14 @@ if 'a' not in skip:
     gM = mk('M0'); gMK = mk('MK', mk_alpha=0.0, ratios='twoswap', audit=2, audit_tol=1e-11); gMW = mk('M0', msign='wrong')
     vP = gP.values(Xf); gP.rows(X); rP = gP._cap
     out = {}
-    def a1(g, name):
+    def a1(g, name, tol=TOL):
         v = g.values(Xf); g.rows(X); r = g._cap
         same_pairs = np.array_equal(r[0], rP[0]) and np.array_equal(r[1], rP[1])
         d = dict(sign_mismatch=int(np.sum(v['sign'] != vP['sign'])), logabs_maxdiff=float(np.max(np.abs(v['logabs'] - vP['logabs']))), pairs_same=bool(same_pairs),
                  ratio_maxrel=rel(r[2], rP[2]) if same_pairs else float('inf'), n_pairs=int(len(r[2])))
-        d['pass'] = bool(d['sign_mismatch'] == 0 and d['logabs_maxdiff'] <= TOL and same_pairs and d['ratio_maxrel'] <= TOL); out[name] = d; log(f'(a1) {name}: {d}'); return d
+        d['pass'] = bool(d['sign_mismatch'] == 0 and d['logabs_maxdiff'] <= TOL and same_pairs and d['ratio_maxrel'] <= tol); d['tol'] = tol; out[name] = d; log(f'(a1) {name}: {d}'); return d
     a1(gMB, 'a1 M0[m=sgnB] vs P0')
-    d = a1(gMKB, 'a1 MK[m=sgnB, alpha=0, twoswap] vs P0')
+    d = a1(gMKB, 'a1 MK[m=sgnB, alpha=0, twoswap] vs P0', tol=TOL2)
     gMKB.rows(X); ExB = gMKB._mk[0][:len(X)]; _, ELg = gE1.amp(Xf)
     out['a1 E_L[M0 m=sgnB] vs E1 E_L[g]'] = dict(maxrel=rel(ExB, ELg)); out['a1 E_L[M0 m=sgnB] vs E1 E_L[g]']['pass'] = out['a1 E_L[M0 m=sgnB] vs E1 E_L[g]']['maxrel'] <= TOL
     log(f"(a1) E_L[M0 m=sgnB] vs E1 E_L[g]: {out['a1 E_L[M0 m=sgnB] vs E1 E_L[g]']}")
@@ -78,7 +78,7 @@ if 'a' not in skip:
     v_mk = gMK.values(Xf)
     dk = dict(ratio_MK_alpha0_vs_M0=rel(rrK, rrM), walkerEL_vs_stash=rel(ELw, Ex), EL_values_vs_stash=rel(v_mk['EL'], Ex), sign_vs_M0=int(np.sum(v_mk['sign'] != mnp)))
     gMK.rows(X); Ex2, Ey2, wi2, bi2, q2 = gMK._mk; ELdir = L3.diag_of(X, base.BI, base.BJ, base.JB) + np.bincount(wi2, weights=base.HW[bi2] * q2, minlength=len(X))
-    dk['EL_from_q_vs_stash'] = rel(ELdir, Ex); dk['pass'] = bool(max(dk['ratio_MK_alpha0_vs_M0'], dk['walkerEL_vs_stash'], dk['EL_values_vs_stash'], dk['EL_from_q_vs_stash']) <= 1e-11 and dk['sign_vs_M0'] == 0)
+    dk['EL_from_q_vs_stash'] = rel(ELdir, Ex); dk['pass'] = bool(max(dk['ratio_MK_alpha0_vs_M0'], dk['walkerEL_vs_stash'], dk['EL_values_vs_stash'], dk['EL_from_q_vs_stash']) <= TOL2 and dk['sign_vs_M0'] == 0)
     dk['audit'] = dict(max_audit_err=float(gMK.max_audit_err), n_fallback_walkers=int(gMK.n_fallback_walkers)); out['a2 MK alpha=0 (twoswap) vs M0 (oneswap)'] = dk; log(f'(a2) MK alpha=0 vs M0: {dk}')
     dw, _ = a2(gMW, 'a2 BROKEN: wrong sublattice (must fail)'); out['a2 BROKEN: wrong sublattice (must fail)']['fails_as_required'] = not dw['pass']
     pa = all(out[k]['pass'] for k in out if 'BROKEN' not in k) and all(out[k]['fails_as_required'] for k in out if 'BROKEN' in k)

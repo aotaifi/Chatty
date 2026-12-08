@@ -6,7 +6,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --no-requeue
-#SBATCH --time=03:00:00
+#SBATCH --time=06:00:00
 # POOR-START STORED LOOP, 8x8 grades of B_0 = rb8_prod params_00100 (consts of r8x8_poor/consts/B0, seed 1): one chain per array task, ARM in P0 | X1 | X1F.
 #   P0  = sgn(B_0)|B_0| (s3_grade kind P0);  X1 = signed round 1, mode K with B_0's consts, no floor (flip on);  X1F = sgn(B_0)|B_0||u_1| (kind E1, flip off).
 # Chain j = array task j: seed 3101+j, X0_pair_j (same pairing in every arm), M 256, burn 30 + 260 blocks (P0 pilot: same length), two-swap f64, block-end walkers saved (OUT/<name>/walkers.npy).

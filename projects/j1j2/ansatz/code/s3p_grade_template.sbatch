@@ -22,7 +22,7 @@ export JAX_COMPILATION_CACHE_DIR=$R/jaxcache JAX_PERSISTENT_CACHE_MIN_COMPILE_TI
 PY=${PY:-/project/theorie/a/A.Otaifi/Chatty/runs/a40slice/venv_jax_0.8.2/bin/python}
 $PY -c "import jax; d=jax.devices(); print(d); assert d[0].platform in ('gpu','cuda'), d" > $OUT/$NAME/run_metadata.txt 2>&1 || { echo "no CUDA device" >> $OUT/$NAME/run_metadata.txt; exit 3; }
 { echo job=$SLURM_JOB_ID task=$T arm=$ARM kind=$KIND seed=$((3101+T)) blocks=$BLOCKS burn=$BURN; hostname; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; date -Is; (cd $R/code; sha256sum s3_*.py grade_hl.py gfmc_b2.py gfmc_aug8.py s1_8x8_lib.py pp2_lemma.py); sha256sum $B0 $I/consts.json $I/X0_pair_$T.npy; } >> $OUT/$NAME/run_metadata.txt
-cd $R/code; $PY s3_grade.py $OUT/$NAME --kind $KIND --params $B0 --consts $I/consts.json --X0 $I/X0_pair_$T.npy --M 256 --blocks $BLOCKS --burn $BURN --seed $((3101+T)) > $OUT/$NAME/s3_grade.log 2>&1; rc=$?
+cd $R/code; $PY s3_grade.py $OUT/$NAME --kind $KIND --params $B0 --consts $I/consts.json --X0 $I/X0_pair_$T.npy --M 256 --blocks $BLOCKS --burn $BURN --seed $((3101+T)) --maxsec ${MAXSEC:-1e18} > $OUT/$NAME/s3_grade.log 2>&1; rc=$?
 echo "$(date -Is) GRADE_DONE name=$NAME rc=$rc gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader) $(grep -h 'COST stage grade' $OUT/$NAME/progress.txt | tail -1 | cut -c1-200)" >> $OUT/grade_done.txt
 sacct -j ${SLURM_JOB_ID} --format=JobID,Elapsed,MaxRSS,State -P >> $OUT/$NAME/run_metadata.txt 2>/dev/null
 exit $rc

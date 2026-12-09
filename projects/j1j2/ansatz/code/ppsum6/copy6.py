@@ -211,7 +211,7 @@ def known(OUT, DAT):
         log(f'{name}: terms {k["terms"]} keep norm {k["keep_norm"]:.12f} keep E {k["keep_E"]:.12f} resid^2/step^2 {r2 / dd:.2e}')
         return k, c
     res['T5'], c5 = keep([0, 1, 2, 3, 4], 'KNOWN T0=5')
-    pred = [(1 - a * (27 + E)) / s] + [-18 * a * J for J in JC]
+    pred = [(1 - a * (27 + E)) / s] + [-18 * a * J / s for J in JC]       # t = u + a(H-E)u with u = psi_0 / s
     res['T5']['c_predicted'] = pred; res['T5']['c_vs_pred'] = float(np.abs(np.array(pred) - c5).max() / np.abs(c5).max())
     log(f'coefficients vs (1 - a(27+E), -18 a J_c): max rel dev {res["T5"]["c_vs_pred"]:.1e}')
     res['broken'] = {}

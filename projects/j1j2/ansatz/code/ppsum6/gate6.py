@@ -24,9 +24,18 @@ if sys.argv[1] == 'timing':
     else:
         table(j); r = j['rounds'][0]
         if not (r['keep_E'] > 0.99 and r['keep_norm'] > 0.99): bad.append(f"SAMPLED KNOWN CASE FAIL keep E {r['keep_E']:.4f} norm {r['keep_norm']:.4f}")
+elif sys.argv[1] == 'inv':
+    k = json.load(open(f'{R}/inv_known4.json')) if os.path.exists(f'{R}/inv_known4.json') else {}
+    if not k.get('PASS'): bad.append('inv known4 not PASS')
+    j = json.load(open(f'{R}/invariant.json')) if os.path.exists(f'{R}/invariant.json') else {'graded': {}}
+    for T in (1, 2, 4, 8):
+        g = j['graded'].get(f'T{T}')
+        if not g: bad.append(f'T{T} not graded'); continue
+        print(f"invariant T={T} {'/'.join(g['assign'])}: keep norm {g['keep_norm_full']:.4f}, A1 proj keep E {g['keep_E_P']:.4f}, E rel {g['E_P_rel']:.4e}, FN rel {g['EFN_P_rel']:.4e}, A1 weight {g['A1_weight']:.4f}, dis {g['dis_gs_weight']:.3e}")
+        if (g.get('fn_res') or 1) > 1e-6: bad.append(f"FN res T{T}")
 else:
     A = sys.argv[3]; j = json.load(open(f'{R}/{A}.json')) if os.path.exists(f'{R}/{A}.json') else {'rounds': []}
-    table(j); need = 4 if A == 'control' else 3
+    table(j); need = 4 if A.startswith('control') else 3
     if len(j['rounds']) < need and not j.get('stopped'): bad.append(f"{len(j['rounds'])}/{need} rounds")
     if j.get('stopped'): print('stopped:', j['stopped'])
 print('COPY6 GATE ' + ('PASS' if not bad else 'FAIL: ' + '; '.join(bad)))

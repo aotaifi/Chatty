@@ -261,32 +261,34 @@ def arm(OUT, DAT, ARM):
         V = S.values(fit_['fs'], ctx.codes, log=log)
         return V @ fit_['c'], V
 
-    if ARM == 'control':
-        Ts = [3, 5, 6, 7]
+    if ARM in ('control', 'control2'):
+        # control2 = second independent start (FN-lead 20:59): other classes / 20% noise / J2-swap new terms, other seeds and samples
+        alt = ARM == 'control2'; Ts = [3, 5, 6, 7]
         for T in Ts:
             if any(r['T'] == T for r in res['rounds']): continue
-            tr = time.time(); rng = np.random.default_rng([4, T])
-            if T == 3: init = noisy([f0, swaps[0], swaps[2]], 0.05, rng)
-            elif T == 5: init = noisy([f0] + swaps, 0.05, rng)
+            tr = time.time(); rng = np.random.default_rng([14 if alt else 4, T])
+            if T == 3: init = noisy([f0, swaps[1], swaps[3]] if alt else [f0, swaps[0], swaps[2]], 0.2 if alt else 0.05, rng)
+            elif T == 5: init = noisy([f0] + swaps, 0.2 if alt else 0.05, rng)
             else:
                 prev = store[f'T{T - 1}_fs']; c = store[f'T{T - 1}_c']; lead = prev[np.argmax(np.abs(c))]
-                new = sym(S.swap_f(S.swap_f(lead, *CB[0]), *CB[1])) + 0.02 * np.abs(lead).max() * rng.standard_normal(lead.shape) * (1 - np.eye(S.N))
+                ca, cb = (CB[2], CB[3]) if alt else (CB[0], CB[1])
+                new = sym(S.swap_f(S.swap_f(lead, *ca), *cb)) + 0.02 * np.abs(lead).max() * rng.standard_normal(lead.shape) * (1 - np.eye(S.N))
                 init = np.concatenate([prev, sym(new)[None]], 0)
             init = np.array([sym(f) for f in init])
-            ft = fit(ctx, init, ctx.amp, None, T, 40000 * T, 400 + T, f'control_T{T}', ck=f'{DAT}/ck_control_T{T}.npz')
+            ft = fit(ctx, init, ctx.amp, None, T, 40000 * T, (900 if alt else 400) + T, f'{ARM}_T{T}', ck=f'{DAT}/ck_{ARM}_T{T}.npz')
             psi, V = grade(ft, T); psi_n = psi / ctx.nrm(psi); E = ctx.E(psi)
             c_ex = np.linalg.solve((ctx.nrb[:, None] * V).T @ V, (ctx.nrb[:, None] * V).T @ ctx.amp)
             ov_ex = ctx.ip(V @ c_ex, ctx.amp) / ctx.nrm(V @ c_ex)
-            m = ctx.sign_metrics(psi_n); fnr = ctx.fn(f'control_T{T}', psi_n)
+            m = ctx.sign_metrics(psi_n); fnr = ctx.fn(f'{ARM}_T{T}', psi_n)
             row = dict(T=T, E=E, E_rel=(E - S.E0) / abs(S.E0), EFN=fnr['E'], EFN_rel=fnr['rel'], fn_res=fnr.get('res'), overlap_exactc=float(abs(ov_ex)),
                        fit={k: v for k, v in ft.items() if k not in ('fs', 'c')}, wall=time.time() - tr, **m)
             store[f'T{T}_fs'] = ft['fs']; store[f'T{T}_c'] = ft['c']; res['rounds'].append(row); save()
-            log(f'PROGRESS control T {T} E rel {row["E_rel"]:.4e} FN rel {row["EFN_rel"]:.4e} overlap {m["overlap"]:.6f} dis {m["dis_gs_weight"]:.3e}')
-            delta_line(f'control T {T}: T pair products fitted on {ft["n_unique"]} samples to the exact ground state, graded exactly: E_var rel {row["E_rel"]:.3e}, '
+            log(f'PROGRESS {ARM} T {T} E rel {row["E_rel"]:.4e} FN rel {row["EFN_rel"]:.4e} overlap {m["overlap"]:.6f} dis {m["dis_gs_weight"]:.3e}')
+            delta_line(f'{ARM} T {T}: {"second independent start; " if alt else ""}T pair products fitted on {ft["n_unique"]} samples to the exact ground state, graded exactly: E_var rel {row["E_rel"]:.3e}, '
                        f'FN rel {row["EFN_rel"]:.3e}, overlap {m["overlap"]:.6f}, sign disagreement (GS Born weight) {m["dis_gs_weight"]:.3e}; fit loss train {ft["train_loss"]:.3e} '
                        f'val {ft["val_loss"]:.3e}. Benchmarks FN: exact loop {bl[1]:.2e}/{bl[2]:.2e}/{bl[3]:.2e}, Lanczos {bz[1]:.2e}/{bz[2]:.2e}/{bz[3]:.2e} (rounds 1-3). '
-                       f'Files: runs/j1j2/ppsum_6x6/control.json, fn_control_T{T}.json')
-        log('ARM DONE control'); return
+                       f'Files: runs/j1j2/ppsum_6x6/{ARM}.json, fn_{ARM}_T{T}.json')
+        log(f'ARM DONE {ARM}'); return
 
     nr = int(os.environ.get('MAXROUNDS', '3'))
     while len(res['rounds']) < nr:

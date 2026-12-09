@@ -25,6 +25,8 @@ rc=0
 if [ "$MODE" = timing ]; then
   [ -f $R/known.json ] || python3 copy6.py known $R $DAT >> $O 2>&1 || rc=$?
   [ $rc -eq 0 ] && { MAXROUNDS=1 python3 copy6.py arm $R $DAT fixed5 >> $O 2>&1 || rc=$?; }
+elif [ "$MODE" = inv ]; then
+  python3 inv6.py fit6 $R $DAT >> $O 2>&1 || rc=$?
 else
   python3 copy6.py arm $R $DAT $ARM >> $O 2>&1 || rc=$?
 fi

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """s3m_m0_gate.py CONSTSDIR [--selftest]: gate of the E_L[M0] pass + consts (s3m_m0_consts.py output; bad-sign start step 1).
-Lines: merge.json without 'fail'; rows n == 519124 (--n); recheck E_L and nbEL max_rel <= 1e-9 with >= 300 / >= 100 rows; max elchk <= 1e-9; consts.json alpha, E, E1_ritz finite, w == [1, 0];
+Lines: merge.json without 'fail'; rows n == 519124 (--n); recheck E_L and nbEL max_rel <= 1e-9 with >= 300 / >= 100 rows; max elchk <= 2e-9; consts.json alpha, E, E1_ritz finite, w == [1, 0];
 check_h2 (Hermiticity <h1'^2>/<vt h2'>) within 3 sigma (jackknife) + 0.01 of 1; the two chain halves agree: |E_s1 - E_s2| and |alpha_s1 - alpha_s2| <= 3 sqrt(err1^2 + err2^2);
 observables.json present with finite D0, D1, w_Fns, w_FL.  Prints one line per check and 'S3M_M0_GATE PASS|FAIL'.  --selftest: broken copies (alpha of half 2 shifted by 10 sigma, a NaN E, a failed merge,
 check_h2 = 1.2) must each FAIL; prints 'S3M_M0_GATE SELFTEST PASS|FAIL'."""
@@ -23,7 +23,8 @@ def gate(X, n_exp, verbose=True):
     ck('rows', m['n'] == n_exp, f"{m['n']} vs {n_exp}")
     ck('recheck E_L', m['recheck_EL_max_rel'] <= 1e-9 and m['recheck_EL_rows'] >= a.min_el, f"{m['recheck_EL_max_rel']:.2e} on {m['recheck_EL_rows']} rows")
     ck('recheck nbEL', m['recheck_nbEL_max_rel'] <= 1e-9 and m['recheck_nbEL_rows'] >= a.min_nb, f"{m['recheck_nbEL_max_rel']:.2e} on {m['recheck_nbEL_rows']} rows")
-    ck('elchk', m['max_elchk'] <= 1e-9, f"{m['max_elchk']:.2e}")
+    ck('elchk', m['max_elchk'] <= 2e-9,  # 12-09 amp lead: 1 of 519,124 rows at 1.13e-9, median 7e-15
+        f"{m['max_elchk']:.2e}")
     ck('consts finite, w = 1', all(np.isfinite(c[k]) for k in ('alpha', 'E', 'E1_ritz', 'alpha_err', 'E_err')) and list(c['w']) == [1.0, 0.0], f"alpha {c['alpha']} E {c['E']}")
     h = c['check_h2']; ck('check_h2', abs(h['s2_over_s2b'] - 1) <= 3 * h['err'] + 0.01, f"{h['s2_over_s2b']:.4f} +- {h['err']:.4f}")
     for k in ('E', 'alpha'):

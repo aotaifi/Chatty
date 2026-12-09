@@ -314,7 +314,7 @@ def case4(a):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(); ap.add_argument('case', choices=['case1', 'case2part', 'case2', 'case3', 'case4']); ap.add_argument('--parts', default=None); ap.add_argument('--out', default=None); ap.add_argument('--seed', type=int, default=3)
+    ap = argparse.ArgumentParser(); ap.add_argument('case', choices=['case1', 'case2part', 'case2', 'case3', 'case4']); ap.add_argument('--parts', default=None); ap.add_argument('--pert', type=float, default=0.0); ap.add_argument('--out', default=None); ap.add_argument('--seed', type=int, default=3)
     ap.add_argument('--n', type=int, default=1000); ap.add_argument('--ndirect', type=int, default=1000); ap.add_argument('--nbroken', type=int, default=50)
     ap.add_argument('--rows6', default=None); ap.add_argument('--start', type=int, default=0); ap.add_argument('--f6', default=None); ap.add_argument('--rows8', default=None); ap.add_argument('--nworst', type=int, default=10)
     a = ap.parse_args(argv); t0 = time.time(); res = globals()[a.case](a); res['sec'] = time.time() - t0; res['host'] = os.uname().nodename; res['jax'] = jax.__version__

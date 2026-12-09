@@ -19,7 +19,7 @@ export GFMC_M1_CODE=$C/m1 G8_PROD8=$I/pp_params_final.npz G8_PROD8_SHA=$(sha256s
 export XLA_FLAGS="--xla_gpu_autotune_level=0" XLA_PYTHON_CLIENT_PREALLOCATE=false XLA_PYTHON_CLIENT_MEM_FRACTION=0.85 OMP_NUM_THREADS=4 JAX_DEFAULT_MATMUL_PRECISION=highest NVIDIA_TF32_OVERRIDE=0
 export JAX_COMPILATION_CACHE_DIR=$RUN/jaxcache JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=1
 { echo "job=${SLURM_JOB_ID:-} host=$(hostname) $(date -Is)"; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; (cd $C && sha256sum *.py m1/*.py); sha256sum $I/pp_params_final.npz $I/pp_consts.json $I/X0_pair_0.npy; } > $RUN/run_metadata.txt 2>&1
-(cd $C && $PY pp_hop3_grade.py $RUN/Q2_0 --pp $I/pp_params_final.npz --consts $I/pp_consts.json --X0 $I/X0_pair_0.npy --round2 -0.2719568920508996,-31.782981881241973,-0.2,-31.9012 \
+(cd $C && $PY pp_hop3_grade.py $RUN/Q2_0 --pp $I/pp_params_final.npz --consts $I/pp_consts.json --X0 $I/X0_pair_0.npy --round2=-0.2719568920508996,-31.782981881241973,-0.2,-31.9012 \
    --M 256 --blocks 10 --burn 0 --seed 3101 --maxsec 5400) > $RUN/probe.log 2>&1; rc=$?
 echo "$(date -Is) PROBE_DONE rc=$rc $(grep -h 'COST stage grade' $RUN/Q2_0/progress.txt 2>/dev/null | tail -1 | cut -c1-250)" >> $RUN/probe.log
 sacct -j ${SLURM_JOB_ID} --format=JobID,Elapsed,MaxRSS,State -P >> $RUN/run_metadata.txt 2>/dev/null

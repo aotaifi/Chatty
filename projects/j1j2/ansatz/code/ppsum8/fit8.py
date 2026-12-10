@@ -122,8 +122,15 @@ def fit(D, fs, T, Ns, seed, tag, maxit=40, wall=1e9, ck=None, chunk=16384, budge
             except Exception:
                 step = -np.linalg.lstsq(Aq, g, rcond=None)[0]
             xn = xs + step[:T * S.NX].reshape(T, S.NX)
-            Pn = phis(xn); cn = ls_c(Pn, tt, w)
-            ln = float(np.sum(w * (Pn @ cn - tt) ** 2) / tw)
+            ln = np.inf
+            if np.all(np.isfinite(step)):
+                Pn = phis(xn)
+                if np.all(np.isfinite(Pn)):
+                    try:
+                        cn = ls_c(Pn, tt, w); ln = float(np.sum(w * (Pn @ cn - tt) ** 2) / tw)
+                    except np.linalg.LinAlgError:
+                        ln = np.inf
+            if not np.isfinite(ln): log(f'fit {tag}: trial {rej} non-finite (step or values), lambda {lam:.1e} -> x5')
             if ln < loss:
                 ok = True; break
             lam *= 5.0

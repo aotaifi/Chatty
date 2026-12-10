@@ -40,5 +40,10 @@ for T in (1, 3, 5):
     if h['E_rel'] < 1e-4: print(f"  T={T}: E_rel < 1e-4 -> ALIVE line reached (registered 54c)")
     if T == 5:
         print(f"  T=5 vs prediction (infidelity >= 1e-3 and E_rel >= 3e-4): infidelity {'>=' if h['infidelity'] >= 1e-3 else '<'} 1e-3, E_rel {'>=' if h['E_rel'] >= 3e-4 else '<'} 3e-4")
+for st in ('pp_id', 'pp_sym', 'fit_T1'):
+    x = J(f'vmc_{st}.json')
+    if x: print(f"own-sample VMC {st}: E {x['E']:.5f} +- {x['E_err']:.5f}, rel to E_K {x['E_rel']:.3e} +- {x['E_rel_err']:.1e} (with E_K error {x['E_rel_err_with_EK']:.1e}); stop {x['stop']}; {x['verdict']}")
+hl = J('hill_fit_T1.json')
+if hl: print('Hill index of |S/K|^2 (fit_T1, K held-out rows): ' + ', '.join(f'{k} {v:.3g}' for k, v in hl.items()))
 v = 'GATE8 FAIL: ' + '; '.join(bad) if bad else ('GATE8 PARTIAL: missing ' + ', '.join(miss) if miss else 'GATE8 PASS')
 print(v); sys.exit(1 if bad else 0)

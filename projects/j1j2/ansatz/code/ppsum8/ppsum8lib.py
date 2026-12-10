@@ -343,3 +343,145 @@ def swapped_codes(code):
         if bp != bq:
             out.append((b, np.uint64(int(code) ^ (1 << int(p)) ^ (1 << int(q)))))
     return out
+
+
+# ------------------------------------------------------------------ Metropolis walkers on |psi|^2 (fast updates)
+@nb.njit(cache=True)
+def _xorshift(s):
+    x = s[0]
+    x ^= (x << np.uint64(13)) & np.uint64(0xFFFFFFFFFFFFFFFF)
+    x ^= x >> np.uint64(7)
+    x ^= (x << np.uint64(17)) & np.uint64(0xFFFFFFFFFFFFFFFF)
+    s[0] = x
+    return x
+
+
+@nb.njit(cache=True)
+def _unif(s):
+    return (_xorshift(s) >> np.uint64(11)) * (1.0 / 9007199254740992.0)
+
+
+@nb.njit(parallel=True, cache=True)
+def pp_walk(fs, cs, codes, img, fl, inv, bi, bj, npick, seeds):
+    """Metropolis on |psi|^2, psi = sum_t cs[t] P psi_{f_t}; each walker makes npick bond picks (uniform over all bonds; a parallel bond is a
+    rejected move, so the proposal is symmetric); move = exchange of the bond's two spins, accepted with min(1, |psi'/psi|^2).
+    Per walker the inverse G of every (term, image) matrix is built once (Gauss-Jordan) and kept by rank-2 updates:
+    F' = F + W V^T, W = [e_k, c], V = [r, e_l], M = I + V^T G W, ratio psi'/psi = -det M per (term, image), G' = G - G W M^-1 V^T G.
+    Returns new codes, accepted moves, attempted (antiparallel) moves, and a drift check: max |psi_tracked / psi_recomputed - 1| at the end."""
+    K = codes.size; T = fs.shape[0]; G = img.shape[0]; NB = bi.size
+    out = codes.copy(); acc = np.zeros(K, np.int64); att = np.zeros(K, np.int64); drift = np.zeros(K)
+    for k in nb.prange(K):
+        st = np.empty(1, np.uint64); st[0] = seeds[k]
+        Gi = np.empty((T, G, n, n)); amp = np.empty((T, G)); amp2 = np.empty((T, G))
+        Uc = np.empty((G, n), np.int64); Dc = np.empty((G, n), np.int64); pos = np.empty((G, N), np.int64); zc = np.empty((G, N), np.int64)
+        F = np.empty((n, n)); Fi = np.empty((n, n)); mp = np.empty(1)
+        U = np.empty(n, np.int64); D = np.empty(n, np.int64)
+        cv = np.empty(n); Gc = np.empty(n); rG = np.empty(n); colk = np.empty(n); rowl = np.empty(n)
+        code = codes[k]
+        sig = np.empty(N, np.int64)
+        for p in range(N):
+            sig[p] = 1 if ((code >> np.uint64(p)) & np.uint64(1)) else -1
+        for g in range(G):
+            e = _decode(code, img[g], fl[g], U, D)
+            for a in range(n):
+                Uc[g, a] = U[a]; Dc[g, a] = D[a]; pos[g, U[a]] = a; pos[g, D[a]] = a; zc[g, U[a]] = 1; zc[g, D[a]] = -1
+            for t in range(T):
+                for a in range(n):
+                    for b in range(n):
+                        F[a, b] = fs[t, U[a], D[b]]
+                det = _gj_inv(F, Fi, mp)
+                for a in range(n):
+                    for b in range(n):
+                        Gi[t, g, a, b] = Fi[a, b]
+                amp[t, g] = cs[t] * e * det
+        psi = 0.0
+        for t in range(T):
+            for g in range(G):
+                psi += amp[t, g]
+        for it in range(npick):
+            bnd = int(_unif(st) * NB)
+            if bnd >= NB: bnd = NB - 1
+            p = bi[bnd]; q = bj[bnd]
+            if sig[p] == sig[q]: continue
+            att[k] += 1
+            psn = 0.0
+            for g in range(G):
+                ap = inv[g, p]; aq = inv[g, q]
+                if zc[g, ap] > 0:
+                    ua = ap; db = aq
+                else:
+                    ua = aq; db = ap
+                kk = pos[g, ua]; ll = pos[g, db]
+                for t in range(T):
+                    for i in range(n):
+                        cv[i] = 0.0 if i == kk else fs[t, Uc[g, i], ua] - fs[t, Uc[g, i], db]
+                    m11 = 1.0; m12 = 0.0; m22 = 1.0
+                    for j in range(n):
+                        dj = ua if j == ll else Dc[g, j]
+                        rj = fs[t, db, dj] - fs[t, ua, Dc[g, j]]
+                        if rj != 0.0:
+                            m11 += rj * Gi[t, g, j, kk]
+                            s2 = 0.0
+                            for i in range(n):
+                                s2 += Gi[t, g, j, i] * cv[i]
+                            m12 += rj * s2
+                    for i in range(n):
+                        m22 += Gi[t, g, ll, i] * cv[i]
+                    m21 = Gi[t, g, ll, kk]
+                    a2 = -amp[t, g] * (m11 * m22 - m12 * m21)
+                    amp2[t, g] = a2; psn += a2
+            if psi == 0.0 or _unif(st) < (psn / psi) ** 2:
+                acc[k] += 1
+                for g in range(G):
+                    ap = inv[g, p]; aq = inv[g, q]
+                    if zc[g, ap] > 0:
+                        ua = ap; db = aq
+                    else:
+                        ua = aq; db = ap
+                    kk = pos[g, ua]; ll = pos[g, db]
+                    for t in range(T):
+                        for i in range(n):
+                            cv[i] = 0.0 if i == kk else fs[t, Uc[g, i], ua] - fs[t, Uc[g, i], db]
+                        for i in range(n):
+                            s2 = 0.0
+                            for j in range(n):
+                                s2 += Gi[t, g, i, j] * cv[j]
+                            Gc[i] = s2; colk[i] = Gi[t, g, i, kk]; rowl[i] = Gi[t, g, ll, i]
+                        for i in range(n):
+                            s2 = 0.0
+                            for j in range(n):
+                                dj = ua if j == ll else Dc[g, j]
+                                s2 += (fs[t, db, dj] - fs[t, ua, Dc[g, j]]) * Gi[t, g, j, i]
+                            rG[i] = s2
+                        m11 = 1.0 + rG[kk]; m12 = 0.0; m22 = 1.0 + Gc[ll]; m21 = colk[ll]
+                        for i in range(n):
+                            m12 += rG[i] * cv[i]
+                        dm = m11 * m22 - m12 * m21
+                        i11 = m22 / dm; i12 = -m12 / dm; i21 = -m21 / dm; i22 = m11 / dm
+                        for i in range(n):
+                            x1 = colk[i] * i11 + Gc[i] * i21; x2 = colk[i] * i12 + Gc[i] * i22
+                            for j in range(n):
+                                Gi[t, g, i, j] -= x1 * rG[j] + x2 * rowl[j]
+                        amp[t, g] = amp2[t, g]
+                    Uc[g, kk] = db; Dc[g, ll] = ua; pos[g, db] = kk; pos[g, ua] = ll; zc[g, ua] = -1; zc[g, db] = 1
+                sig[p] = -sig[p]; sig[q] = -sig[q]
+                code = code ^ (np.uint64(1) << np.uint64(p)) ^ (np.uint64(1) << np.uint64(q))
+                psi = psn
+        out[k] = code
+        # drift check: recompute psi directly
+        chk = 0.0
+        for g in range(G):
+            e = _decode(code, img[g], fl[g], U, D)
+            for t in range(T):
+                for a in range(n):
+                    for b in range(n):
+                        F[a, b] = fs[t, U[a], D[b]]
+                chk += cs[t] * e * _lu_det(F)
+        drift[k] = abs(psi / chk - 1.0) if chk != 0.0 else 1.0
+    return out, acc, att, drift
+
+
+def walk(fs, cs, codes, npick, seeds, img=None, fl=None, inv=None):
+    fs = np.ascontiguousarray(np.asarray(fs, np.float64).reshape(-1, N, N)); cs = np.ascontiguousarray(cs, np.float64)
+    img = IMG if img is None else img; fl = FL if fl is None else fl; inv = INV if inv is None else inv
+    return pp_walk(fs, cs, np.ascontiguousarray(codes, dtype=np.uint64), img, fl, inv, BI, BJ, int(npick), np.ascontiguousarray(seeds, dtype=np.uint64))

@@ -80,7 +80,7 @@ def ls_c(Phi, t, w):
     return c
 
 
-def fit(D, fs, T, Ns, seed, tag, maxit=40, wall=1e9, ck=None, chunk=16384, budget=None):
+def fit(D, fs, T, Ns, seed, tag, maxit=40, wall=1e9, ck=None, chunk=16384, budget=None, dg_floor=1e-6, max_rej=20):
     rng = np.random.default_rng(seed)
     idx = np.sort(rng.choice(D.train, min(Ns, len(D.train)), replace=False))
     cs = D.words[idx]; tt, w = D.target(idx); tw = float(np.sum(w * tt ** 2))
@@ -113,9 +113,9 @@ def fit(D, fs, T, Ns, seed, tag, maxit=40, wall=1e9, ck=None, chunk=16384, budge
             Jm = np.concatenate([sw[:, None] * (c[k] * Js[k]) for k in range(T)] + [sw[:, None] * Phi2[sl]], 1); del Js
             JTJ += Jm.T @ Jm; g += Jm.T @ (sw * r); del Jm
         tim['jac'] = tj; tim['jac_and_normal'] = time.time() - ti
-        dg = np.diag(JTJ).copy(); dg[dg <= 0] = dg.max() * 1e-12
+        dg = np.maximum(np.diag(JTJ), dg_floor * np.diag(JTJ).max())   # Marquardt scale with a floor: at the symmetric start some f_ij have ~0 sensitivity (diag 1e-30)
         ok = False; tl = time.time(); ntr = 0
-        for rej in range(8):
+        for rej in range(max_rej):
             Aq = JTJ + lam * np.diag(dg); ntr += 1
             try:
                 step = -sla.solve(Aq, g, assume_a='pos')
@@ -136,10 +136,10 @@ def fit(D, fs, T, Ns, seed, tag, maxit=40, wall=1e9, ck=None, chunk=16384, budge
             lam *= 5.0
         tim['line'] = time.time() - tl; tim['trials'] = ntr; tim['iter'] = time.time() - ti
         if it == it0 + 1:
-            per_it = tim['iter'] * NCORE / 3600.0
-            proj = per_it * (maxit - it0)
+            per_it = (tim['jac_and_normal'] + 2.0 * tim['line'] / ntr) * NCORE / 3600.0      # later iterations: ~2 trials (lambda adapts)
+            proj = tim['iter'] * NCORE / 3600.0 + per_it * (maxit - it0 - 1)
             log(f'PROJECTION {tag} T {T} rows {len(idx)} cores {NCORE}: first iteration {tim["iter"]:.0f}s wall (jac {tim["jac"]:.0f}s, line search {tim["line"]:.0f}s '
-                f'in {ntr} trials) = {per_it:.2f} core-h; {maxit - it0} iterations -> {proj:.1f} core-h = {proj / 100:.2f} H100-h-eq (1 H100-h = 100 core-h)')
+                f'in {ntr} trials); later iterations at 2 trials {per_it:.2f} core-h; {maxit - it0} iterations -> {proj:.1f} core-h = {proj / 100:.2f} H100-h-eq (1 H100-h = 100 core-h)')
             if budget is not None and proj > budget:
                 log(f'BUDGET STOP {tag}: projected {proj:.1f} core-h > guard {budget:.1f}'); return None
         if not ok:

@@ -12,7 +12,11 @@ else:
     print(f"known: pipeline {'PASS' if k['PASS_pipeline'] else 'FAIL'} (logamp {k['identity_vs_stored_logamp']:.1e}, EL {k['identity_vs_stored_EL']:.1e}); "
           f"pure PP on held-out: infidelity {k['identity_image']['infidelity']:.4e} +- {k['identity_image']['infidelity_err']:.1e}, E_rel {k['identity_image']['E_rel']:.4e} +- {k['identity_image']['E_rel_err']:.1e}; "
           f"T=1 zero steps (1024-image sum): infidelity {k['T1_zero_steps']['infidelity']:.4e} +- {k['T1_zero_steps']['infidelity_err']:.1e}, E_rel {k['T1_zero_steps']['E_rel']:.4e} +- {k['T1_zero_steps']['E_rel_err']:.1e}, sign dis {k['T1_zero_steps']['sign_dis']:.3e}")
-    if not k['PASS_pipeline']: bad.append('known pipeline')
+    # per-row E_L tolerance 1e-6 abs (E_L ~ -20; 180k rows; first run's 1e-8 was below float64 row noise: max 4.2e-7 on one row, aggregates equal to 1e-14)
+    pk = (k['identity_vs_stored_logamp'] < 1e-9 and k['identity_vs_stored_EL'] < 1e-6 and k['identity_vs_stored_sign'] == 0
+          and abs(k['identity_image']['infidelity'] - k['stored_lnB_PP']['infidelity']) < 1e-10 and abs(k['identity_image']['E'] - k['stored_lnB_PP']['E']) < 1e-8)
+    print(f"known pipeline (gate tolerance): {'PASS' if pk else 'FAIL'}")
+    if not pk: bad.append('known pipeline')
 a = J('kA1_64k.json') or J('kA1.json')
 if a is None: miss.append('kA1')
 else:

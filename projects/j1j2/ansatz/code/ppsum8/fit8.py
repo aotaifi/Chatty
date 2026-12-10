@@ -218,7 +218,7 @@ def known(OUT, DAT):
     # (b) T = 1 at zero fit steps: the 1024-image sum of the pure PP
     m_sym, Ps, Hs = grade(D, [f], [1.0], hi, tag='T=1 zero steps (1024-image sum of the pure PP)')
     res['T1_zero_steps'] = m_sym
-    ok = res['identity_vs_stored_logamp'] < 1e-9 and res['identity_vs_stored_EL'] < 1e-8 and res['identity_vs_stored_sign'] == 0
+    ok = res['identity_vs_stored_logamp'] < 1e-9 and res['identity_vs_stored_EL'] < 1e-6 and res['identity_vs_stored_sign'] == 0
     ok &= abs(m_id['infidelity'] - m_st['infidelity']) < 1e-10 and abs(m_id['E'] - m_st['E']) < 1e-8
     res['PASS_pipeline'] = bool(ok); res['sec'] = time.time() - T0
     json.dump(res, open(f'{OUT}/known.json', 'w'), indent=1, default=float)

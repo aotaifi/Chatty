@@ -106,13 +106,13 @@ class Amp:
 
     def D_sur(self, psi, EL=None):
         sec = self.sec; s = self.signs(psi); a = np.abs(psi); a = a / np.sqrt(np.sum(sec.n * a * a)); a = np.maximum(a, 1e-15)
-        if EL is None: EL = sec.Hv(psi) / psi
+        if EL is None: EL = self.evar_EL(psi)[1]
         out = np.empty(sec.D); _grad_D(self.indptr, self.idx, sec.J1h, sec.J2h, s, a, EL, out)
         return out
 
     def evar_EL(self, psi):
         Hp = self.sec.Hv(psi); E = float(np.sum(self.sec.n * psi * Hp) / np.sum(self.sec.n * psi * psi))
-        return E, Hp / psi
+        return E, np.divide(Hp, psi, out=np.zeros_like(Hp), where=(psi != 0))     # E_L := 0 where psi == 0 (pair-product zeros; their a is floored 1e-15, weight ~0)
 
     # ------------------------------------------------------------------ step direction
     def direction(self, psi, x, c):
@@ -181,3 +181,69 @@ class Amp:
         if best is not None and best[1] < E0:
             res.update(eta=best[0], E=best[1], psi=best[2], phi=best[3])
         return res
+
+
+# ====================================================================== item 61: sign-constrained optimum E*(s) = min_{b>=0} <sb|H|sb>/<b|b>
+def _lowest(self, Aop, Dg, x0, tol, maxit=200):
+    """lowest eigenpair of a symmetric operator (y-form) by the LOBPCG of solve(); returns (theta, x, res, matvecs)."""
+    x = x0 / np.linalg.norm(x0); Ax = Aop(x); th = float(x @ Ax); P = None; AP = None; nm = 1; rn = np.inf
+    for it in range(1, maxit + 1):
+        r = Ax - th * x; rn = float(np.linalg.norm(r))
+        if rn <= tol * abs(th): break
+        z = r / np.maximum(Dg - th, 1.0); del r
+        z -= (x @ z) * x
+        if P is not None: z -= (P @ z) * P / (P @ P)
+        z /= np.linalg.norm(z); Az = Aop(z); nm += 1
+        Sb = [x, z] + ([P] if P is not None else []); ASb = [Ax, Az] + ([AP] if P is not None else []); m = len(Sb)
+        GA = np.array([[float(Sb[i] @ ASb[j]) for j in range(m)] for i in range(m)]); GA = 0.5 * (GA + GA.T)
+        GB = np.array([[float(Sb[i] @ Sb[j]) for j in range(m)] for i in range(m)])
+        try: ev, ec = scipy_eigh(GA, GB)
+        except Exception: P = None; AP = None; continue
+        c = ec[:, 0]
+        xn = sum(c[i] * Sb[i] for i in range(m)); Axn = sum(c[i] * ASb[i] for i in range(m))
+        Pn = sum(c[i] * Sb[i] for i in range(1, m)); APn = sum(c[i] * ASb[i] for i in range(1, m))
+        del Sb, ASb, z, Az, x, Ax, P, AP
+        nr = float(np.linalg.norm(xn)); x = xn / nr; Ax = Axn / nr
+        pn = float(np.linalg.norm(Pn)); P = Pn / pn; AP = APn / pn; th = float(x @ Ax)
+    return th, x, rn / abs(th), nm
+Amp.lowest = _lowest
+
+
+def _star(self, s, gs, maxouter=12, tol=1e-6, gtol=1e-9, thr=1e-8, verbose=None):
+    """active-set solution of min_{b>=0} <sb|H|sb>/<b|b> (b in function space; works in y = sqrt(n) b).
+    s: guide sign (+-1 int8); gs: exact GS function (any global sign).  Starts on the support off W (item 61d trial), returns dict."""
+    sec = self.sec; sq = sec.sq; sf = s.astype(np.float64); log = verbose or (lambda *a: None)
+    gs = gs * (1.0 if float(np.sum(sec.n * gs * gs * sf * np.sign(gs))) >= 0 else -1.0)   # global sign: minimise disagreement
+    W = (np.where(gs >= 0, 1, -1).astype(np.int8) != s)
+    p0 = sec.n * gs * gs; p0 = p0 / p0.sum(); eps = float(p0[W].sum())
+    pw = np.where(W, gs, 0.0); Hpw = sec.Hv(pw); hW_tot = float(np.sum(sec.n * pw * Hpw) / np.sum(sec.n * pw * pw)) if eps > 0 else float('nan')
+    E0 = sec.E0; bound = eps * (hW_tot - E0) / (1 - eps)
+    out = dict(eps=eps, nW=int(W.sum()), nW_full=int(sec.n[W].sum()), hW_total=hW_tot, bound_total=bound, bound_site=bound / sec.N)
+    d0 = sec.d0
+    def K(mask, y):
+        x = (mask * y) / sq * sf; o = sec.Hv(x); return mask * (o * sf * sq)
+    mask = (~W).astype(np.float64); y = np.abs(gs) * sq * mask
+    hist = []; best = None; E = None
+    for it in range(1, maxouter + 1):
+        Aop = lambda yy, mask=mask: K(mask, yy)
+        Dg = d0.copy(); th, v, res, nm = self.lowest(Aop, Dg, y, tol)
+        v = v * (1.0 if float(v.sum()) >= 0 else -1.0)
+        vmax = float(v.max()); negm = (v < -thr * vmax) & (mask > 0)
+        rec = dict(outer=it, support=int(mask.sum()), lam=th, res=res, matvecs=nm, n_neg=int(negm.sum()))
+        if negm.any():
+            mask = mask * (~negm); y = np.maximum(v, 0.0) * mask; rec['action'] = 'drop'; hist.append(rec); log('star', rec); continue
+        b = np.maximum(v, 0.0) * mask; Kv = K(np.ones_like(mask), b)
+        gr = np.where(mask > 0, 0.0, Kv); viol = (gr < 0)
+        G = float(np.sum(np.where(viol, gr * gr / np.maximum(d0 - th, 1.0), 0.0)))
+        rec.update(E_site=(th - E0) / sec.N, kkt_first_order_gain_total=G, n_violating=int(viol.sum()), feasible=True)
+        if best is None or th < best[0]: best = (th, b.copy())
+        if G < gtol * sec.N or it == maxouter: rec['action'] = 'stop'; hist.append(rec); log('star', rec); break
+        add = viol & (gr < -1e-3 * float(np.abs(gr).max()))
+        t = np.where(add, -gr / np.maximum(d0 - th, 1.0), 0.0); mask = np.maximum(mask, add.astype(np.float64)); y = b + t
+        rec['action'] = 'add'; rec['n_added'] = int(add.sum()); hist.append(rec); log('star', rec)
+    th, b = best; bf = b / sq; small = bf < thr * bf.max()
+    out.update(E_star_total=th, E_star_site=(th - E0) / sec.N, history=hist, n_b_zero=int(small.sum()), n_b_zero_full=int(sec.n[small].sum()),
+               frac_b_zero=float(small.sum()) / sec.D, weight_b_zero_exact=float(p0[small].sum()), n_W_and_b_zero=int((small & W).sum()))
+    out['bound_holds'] = bool(th - E0 <= bound * (1 + 1e-9) + 1e-9)
+    return out, bf
+Amp.star = _star

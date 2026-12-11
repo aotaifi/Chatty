@@ -3,7 +3,7 @@
 #SBATCH --time=26:00:00
 #SBATCH -c 18
 #SBATCH --hint=nomultithread
-#SBATCH --mem=230G
+#SBATCH --mem=200G
 #SBATCH -p cip
 #SBATCH --job-name=ampstep6
 #SBATCH --output=/project/theorie/a/A.Otaifi/runs/j1j2/ampstep_6x6/slurm/%x-%j.out

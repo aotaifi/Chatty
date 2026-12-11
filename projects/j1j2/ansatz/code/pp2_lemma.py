@@ -95,6 +95,9 @@ class Lat:
         elif proj == 'translations': P = np.stack([G[8 * t] for t in range(N)])
         elif proj == 'none': P = G[:1]
         elif proj == 'full_noflip': P = G                                   # BROKEN-variant hook (PhaseSign broken='flip'): the spin-flip images dropped
+        elif proj == 'full_permbroken':                                     # BROKEN, TEST ONLY (symK_8x8, 2026-12-10): 'full' with the images of point op 2 (C4) composed with the
+            P = G.copy(); sw = np.arange(N); sw[[0, 1]] = [1, 0]             # site transposition (0 1): those 64 x 2 images are no lattice symmetry, the sum is no A1 projector
+            for t in range(N): P[8 * t + 2] = P[8 * t + 2][sw]
         else: raise ValueError(proj)
         fl = [1.0, -1.0] if proj not in ('none', 'full_noflip') else [1.0]
         self.IMG = np.concatenate([P for _ in fl]).astype(np.int32)

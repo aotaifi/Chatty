@@ -31,20 +31,23 @@ def device_line():
 
 
 class Base:
-    """B_0 = PP2 from an rbmpp npz (any snapshot) + its consts json.  sha256 of both recorded (info())."""
-    def __init__(self, params=PARAMS_DEFAULT, consts=None, expect_sha=None):
+    """B_0 = PP2 from an rbmpp npz (any snapshot) + its consts json.  sha256 of both recorded (info()).
+    proj (2026-12-10, symK_8x8): None = the projection stored in the npz (unchanged default); 'translations' | 'full' (8 L^2 x flip = 1024 images at 8x8,
+    the same parameters fully point-group projected: PK) | 'full_permbroken' (BROKEN, test only) override it; nothing else changes."""
+    def __init__(self, params=PARAMS_DEFAULT, consts=None, expect_sha=None, proj=None):
         import jax; jax.config.update('jax_enable_x64', True)
         import pp2_lemma as PL
         assert consts is not None, 'Base needs the consts json of THIS B_0 (alpha, E, w)'
         self.params_path = os.path.abspath(params); self.consts_path = os.path.abspath(consts)
         self.params_sha = sha(params); self.consts_sha = sha(consts)
         if expect_sha: assert self.params_sha.startswith(expect_sha), f'params sha {self.params_sha[:12]} != {expect_sha}'
-        self.p = PL.PP2.from_rbmpp_npz(params); self.alpha, self.E, self.w = load_consts(consts)
+        self.p = PL.PP2.from_rbmpp_npz(params, proj=proj); self.proj_override = proj; self.alpha, self.E, self.w = load_consts(consts)
         self.lat = self.p.lat; self.N = self.lat.N; self.NB = self.lat.NB
         self.BI = np.asarray(self.lat.BI); self.BJ = np.asarray(self.lat.BJ); self.JB = np.asarray(self.lat.JB, np.float64); self.HW = self.JB / 2.0
 
     def info(self):
-        return dict(params=self.params_path, params_sha256=self.params_sha, consts=self.consts_path, consts_sha256=self.consts_sha, alpha=self.alpha, E=self.E, w=[self.w.real, self.w.imag])
+        return dict(params=self.params_path, params_sha256=self.params_sha, consts=self.consts_path, consts_sha256=self.consts_sha, alpha=self.alpha, E=self.E, w=[self.w.real, self.w.imag],
+                    proj=self.p.proj, proj_override=self.proj_override, n_images=int(self.lat.nI))
 
 
 class NetD:

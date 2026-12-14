@@ -1,5 +1,6 @@
 # PLAN (J1-J2 FN/Krylov loop) - current state only; history in delta_today.md, experiments/compress_6x6/README.md, RESEARCH_MAP.md
 Trimmed 2026-12-02 (PI: "it is a clutter of a lot of things"). Every block removed here is verbatim in docs/plan_history/PLAN_full_2026-12-02.md (older task blocks, THE DESIGN 11-17, roadmap 10-27, closed open questions, step backs up to 11-30, the 11-16 running list, speed/A40 audit notes). Numbers and paths: TRIED_IDEAS.md, STORAGE_PROBLEM.md.
+Trimmed again 2026-12-14 (four-file scheme, PI 12-14: "yes agree go ahead with the four file scheme"): read docs/roadmap/ROADMAP.md first. Every block removed here is verbatim in docs/plan_history/PLAN_full_2026-12-14.md.
 
 ## WHAT WE MUST ANSWER AT THE END (PI 2026-12-08: "here is the set of questions again"; the PI's eight questions verbatim, with FN-lead's status lines; every run and paper step must serve one of them)
 Yardstick: relative energy distance to our best network K at 8x8; tolerance 1e-5. "Bad" made by hand is allowed.
@@ -24,16 +25,6 @@ Yardstick: relative energy distance to our best network K at 8x8; tolerance 1e-5
 
 ## THE GOAL (PI 2026-12-02; this block is the current goal, every task block below it is history unless it serves one of the three parts)
 PI, verbatim: "dont you think we also need a part of the goal to show start with a good sign ( if possible) then show that the loop gets us better ampltidue -> better energy then the final thing bad sign and bad ampltiude then show loop gets us clpose to K relative enrgy stiock yeard we agreed on ... the big picutre: algorithm that convergees to ground state as possible as it gets ( limited bycopyiung error a caveat to be aware of acutally very important point here not to undermine) that beats VMC trainign for same cost especially survues with sacling"
-Big picture claim: a loop that converges toward the ground state down to a floor set by the copy error, beats VMC training at equal cost, and keeps doing so as the size grows.
-Three parts at 8x8, each from a start that is bad in the one thing it tests, each with a VMC/SR control of the same network at matched compute and two seeds per arm, each reporting per round the share of the exact step's gain that the copy keeps (the floor is where round gain = copy loss):
- G1 SIGN: Marshall sign, amplitude fixed at |M1| (rb8_prod), sign stored. REVISED 12-02 after the exact 6x6 table (STORAGE 'MARSHALL LOOP, EXACT 6x6', l.3602, 25fced7): the exact sign map at fixed amplitude has no floor and shrinks the gap by x1.72, 1.57, 1.83, 1.92, 1.86, 2.13 per round (2.6% left after 6); same rate with the exact amplitude, so the rate is the map's. A50 (8x8, stored) shrank x5.4, 6.2, 2.1; its round 4, -0.7(1.9)e-5 against a predicted 2.2e-5, is unresolved, not a stall [derived, 60%; compares 6x6 exact with 8x8 stored]. The old line 'below P0 in 3 rounds' is withdrawn (cannot pass at x2 per round). LINE NOW: each resolved stored round shrinks the gap by >= x1.3 (exact map ~x1.9); KILL: a resolved round below x1.3 = sign storage is class-limited. Needs grades at sigma <= 5e-6. Prior: A50 loop beats SR by 1.058(18)e-3. Step size: the per-round variational alpha is required (alpha fixed at the FN-optimal value floors at ~66% of the gap at 6x6).
- G2 AMPLITUDE: sign fixed at sgn(M1), amplitude from a deliberately poor start (FN-lead's reading of "good sign": a poor amplitude so the gain is far above 1e-5; NOT the good-sign-good-amplitude corner, which is the 1e-5 grind). PASS/KILL lines: not yet written; need the paper prediction first.
- G3 BOTH: bad sign and bad amplitude, full loop. Yardstick: relative distance to K = -0.4989409(41) (STORAGE 'K BASELINE 8x8: RESULT'); the PI's agreed bar is 1e-5 relative, E <= -0.4989359. Lines not yet written.
-RESULT 12-03 that binds all three parts (STORAGE '8x8 SIGN TEST SN vs P0: RESULT', l.3649, Paderborn 4557892, S164): at 8x8, on the unchanged amplitude |B_0|, the Lanczos sign flips gain nothing: E_SN - E_P0 = +1.1(1.1)e-5, flip share f = -0.06(6) of K - P0 = -1.98e-4 (6x6: f = 1.000, S160). |u| alone ~1.3e-4 (trimmed, S159), both together 1.98e-4. So near a good sign the flip pays only together with the amplitude factor: a sign-only loop cannot pass sgn(M1)|M1| at 8x8, and G1 can show repair of a BAD sign (A50) but not improvement beyond the trained sign. The amplitude copy is required; G3 (both together) is the test that matters. Reading of the mechanism (flips need a node at their boundary, which |u| supplies) WEAKENED 12-03 (S166, STORAGE '8x8 |u| ON FLIPPED ROWS: RESULT', 0c5fbf5): the rows with u < 0 carry only 1.3e-4 of the Born weight (the '9% of configurations' was a row fraction of tail rows, withdrawn); in the bulk u = 1 +- 5%. Simpler reading [55%]: near the trained network the round at 8x8 is an AMPLITUDE step (K - P0 = 1.98e-4 mostly from the +-5% reshaping; |u| alone ~1.3e-4, not quotable), and the flips have too little weight to matter either way. 'The flip is worth 0.7e-4 on top of |u|' is not supported (E1 is a trimmed, tail-affected number).
-Not covered by G1-G3 (FN-lead 12-02): scaling. One size cannot show it; the claim needs G3 repeated at 10x10 against published VMC cost (Rende 2310.05715: -0.497634(1), 1920 A100-h). Parked until G1-G3 have verdicts.
-Equal cost (derived from records, unvalidated; docs/audits/2026-12-02_goal_parts_existing_data.md 'Equal cost', bc5a256): rb8_prod training gains ~1e-4 per H100-h between steps 200 and 1000 and ~2.4e-5 per H100-h after step 1000; one 8x8 loop round costs ~2.2 H100-h (targets 0.5 + fit 1.7; STORAGE l.3249) and its exact reference gain is P0 -> K = 1.88(15)e-4. Read off the curve (amp lead's CORRECTION in the audit, 12-02): the share of the exact round a stored round must keep to beat 2.2 H100-h of training is 119% from step 200, 61% from 300, 55% from 500-750, 28% from 1000, 26% from 1500. (Uses the exact round measured on the final network, 1.88e-4; the round's size on an earlier snapshot is not measured.) Consequence: G1-G3 from bad starts show CONVERGENCE; the EQUAL-COST claim is a separate demonstration from a snapshot where training has flattened (step >= 1000), both arms graded the same way (Lanczos step + FN on each). Existing data on what the answer may be: docs/audits/2026-12-02_goal_parts_existing_data.md.
-Cost-scaling claim (PI 2026-12-02: an argument to keep in mind, not carrying the project; docs/theory/2026-12-02_cost_scaling_argument.md, status NOT DONE): per configuration both sides pay one local energy, so any advantage is in the counts (rounds x pool vs steps x samples). Three legs: rounds flat in N (exact to 36 sites, C1); pool grows at most ~N [conj]; copy keeps a fixed share as N grows [open, weak leg]. Published law (V-score ~ f^-0.86 N^0.93) says training cost at fixed accuracy grows ~linearly in N but saturates in compute: the surviving claim is 'a round still gains where training has flattened' [conj 45%], testable at one size from a late snapshot.
-FN-lead's confidence that each passes: G1 70%, G2 55%, G3 35%.
 
 ## THE LOOP AS IT STANDS (FN-lead 2026-11-30, from the records; PI: "this needs to be firmly asserted somewhere otherwise we are running in circles". Supersedes points 3-4 of 'THE DESIGN' (11-17) below; a change to this block needs a measured number and its path)
 One round, state = sign S times amplitude A (A stored: a frozen base times a stored correction):
@@ -41,103 +32,9 @@ One round, state = sign S times amplitude A (A stored: a frozen base times a sto
  2. COPY the new amplitude into the stored form. THIS IS THE OPEN PART (loss ~0.23-0.5e-6/site per round at 6x6; nothing measured at 8x8). Two candidates under test: network with ratio inputs; one more pair-product term.
  3. SIGN, every round, rule R1: flip a configuration when its sign-violating neighbours outweigh its sign-keeping ones (VA > SK), computed on the STORED amplitude after its Lanczos factor. No sign network. R1 = every single flip that lowers the variational energy (STORAGE l.1995).
  End: one exact Lanczos step + fixed node for the reported energy.
- AT 8x8, FOR THE COMPLETE-LOOP EXPERIMENT (2026-11-30, FN-lead's decision, PI informed and may veto): the sign comes from the Lanczos step (flip where u < 0), NOT from R1. Reason with numbers: R1 on G needs E_L at every neighbour of every target row, ~23 H100-h per round (~10 with two-swap ratios) against ~0.5 for sgn u (amp lead, STORAGE 'SIGN RULE IN THE DESIGN'); at 6x6 both rules end at the same error (0.373 vs 0.368 / 0.359). The copy is a SIGNED pair-product sum fitted to the signed target, so sign and amplitude are stored together. This is not the closed route (a separate spin-input sign network, 0.901); whether a signed pair-product sum stores the flips is untested and is recorded every round (walker weight on u < 0; energy with and without the flip after the next round). R1 stays the fallback if the flip shows nothing.
-How the three sign rules that were tested compare (6x6, error after three exact amplitude rounds, 1e-6/site; docs/theory/2026-11-26_resting_energy.md, runs/j1j2/consol_6x6/):
- | rule | from exact amplitudes | from the stored amplitude |
- | sign of the exact Lanczos step | 0.373 (cycle1 arm A) | needs a sign network: copy route CLOSED (0.901, cycle2_ssign; sign lead STEP 22, 24) |
- | flip where fixed node suppresses the amplitude (collapse gate, f_J < -c) | 0.534 (cycle3_gate G6) | 1.736 KILL (Gchi): the cut is 0.9%, below the copy's own error 1.6% |
- | R1 (neighbour sums) | 0.368 fixed, 0.359 redone every round (cycle5_r1) | precision 0.991 on the stored amplitude; this is the adopted rule |
- | no flip (control) | 0.958 | |
- So: fixed node tells us WHICH configurations are wrong (it suppresses them), but that signal is too small to read off a stored copy; R1 reads the same information from the neighbour sums, where it is an order-one comparison.
-Not established: any gain from the sign step at 8x8 (R1 on gated rows vs sgn(M1): +1.05(0.55)e-6/site, no gain; runs/j1j2/sign_bad/branched/step23/B_R1); the loop with stored amplitudes AND R1 every round at 6x6 beyond arm Cr; everything at 8x8 beyond one round.
+ Superseded in part by the lead's decision of 2026-12-14 below; full block in plan history (docs/plan_history/PLAN_full_2026-12-14.md).
 
-## Stopping rule (agreed with the PI 2026-11-30: "agree and we dont give up we look at why it failed"; applies to G3)
-- Spec (agreed wording): the complete loop at 8x8 for three rounds (amplitude round, copy, sign flip by the neighbour rule R1 on the stored copy, round again), graded with one final exact Lanczos step + fixed node, against the baseline -0.498946(5)/site at equal cost, errors near 3e-6 from chain scatter.
-- PASS: below the baseline by more than 3 sigma -> scale up. FAIL: stop running pieces and this version; FN-lead brings the PI the ONE number that limited it; the PI decides whether to fix that term or close the route. A fail does not refute the principle (exact loop converges; Kairon-Clark arXiv:2609.16308, our exact 6x6 arms 0.37 vs 0.96).
-- Recorded every round, so a fail can be read: (1) the round's gain and how fast it shrinks; (2) the copy loss; (3) the walker weight on configurations the rule flips, and the energy with and without the flip after the NEXT amplitude round (the flip alone cannot show a gain: flipped rows carry almost no amplitude until they regrow).
-- No new piece tests meanwhile. Kept: K, P0, E1, S1, S1_PP, EJ4, EJ13, B1 (they validate the code and give the exact round gain this experiment needs).
-- Design, cost and dated timeline: amp lead, to FN-lead before any spend. FN-lead's odds of a pass: ~30%.
-
-## Step back, latest (2026-12-02)
-Step back 2026-12-07 20:26 (PI asked, after sending the poor-start test):
-1. Verdict: continue with the PI's test as stated; nothing else runs. I stop issuing verdicts on the loop from single good-start rounds.
-2. Insight: the data have said one thing all along and my verdicts flipped three times around it (12-02 'lead with the sign', 12-04 'no loop', 12-07 'works'). Every stored chain on record cuts the error of its start by roughly x2-3 in 2-4 rounds and then rests where gain = loss; the copy's loss is a fixed FRACTION of the chain's first gain, set by the copy class (0.1 to 0.65), not a fixed amount. So the two numbers that decide everything are the contraction per round and that fraction; rounds ~ log(G_1/L)/log(contraction). What I do not know is what sets the fraction.
-3. Next, on paper, mine, no run: derive the fraction L/G_1 for the base-input class from the fit's own equations (which part of the round's step lies outside the class), so the 8x8 poor-start run has a prediction of how many rounds it gets before it reports. Cost zero.
-Passed over: proposing variants of the copy before the poor-start run reports; a 6x6 rerun (records already cover it).
-
-Step back 2026-12-04 (countable: the round-2 gate failed):
-1. Verdict: stop the equal-cost experiment at 8x8 from the trained network; do not patch the round-2 copy.
-2. Insight: rounds shrink fast there (1.14e-4 stored, then ~4.7e-5 exact [conj]) because that start is already close to where the loop ends; round 1 pays (1.14e-4 for ~2.2 H100-h against ~5e-5 from training), later rounds cannot, copy or no copy. The loop's place is where one round is large: a poor start, or a size where trained networks are still far from converged.
-3. Next test: none run by me. On paper: from the 10x10 records (T-BAD10, published ViT), the size of one round there against the training rate; cost zero. Direction (8x8 bad-start run vs 10x10) is the PI's call.
-
-Step back 2026-12-03 (PI asked, "if necessary"; necessary: a spend was just approved and the self-contained copy is the mechanism that failed repeatedly at 6x6):
-1. Verdict: continue the round-1 gate, with the control reformulated. The control must be the SAME enlarged class (snapshot x e^{net}) trained by SR for the same H100-h, not only the old network trained on; otherwise a win is a class enlargement, not the loop.
-2. Insight [derived, 70%]: at a snapshot where training has flattened, the round's correction alpha (H - E) psi is, by the stationarity condition of SR, orthogonal to first order to everything the trained class can represent. So a copy of the same class keeps ~nothing by construction, and the loop's gain can only come from (a) directions the copy net adds, (b) tangent directions SR is slow on, which a regression fits fast. q is therefore predictable before the fit: the share of the target log|u| inside the copy net's feature span on the pool (the Test Theta v2 measurement, 0-4% then; second PP r 0.49 vs 0.05). Second point [from memory, 70%, not searched]: a Lanczos step is not size-consistent (its gain per site falls with N at fixed p); the fixed-node factor is. Any large-size argument must rest on the FN part of the round.
-3. Next test (existing data, CPU/GPU minutes, before the 8x8 fit): the linear share of the snapshot-1000 round target inside the reach-0 copy net's features. Predicted outcome: share 0.2-0.5 [conj 50%]; below 0.1 = do not run the fit, change the copy class first.
-Passed over: replacing the gate by paper only (the nonlinear fit can exceed the linear share; the gate is cheap); a literature search (the verdict does not rest on it).
-
-Step back 2026-12-02 evening (PI asked, on the three-part goal + cost claim):
-1. Verdict: continue, reordered. G1-G3 from bad starts end at an energy (K) that 4 H100-h of training plus one exact step already reaches, so passing them shows the loop works, not that it is needed.
-2. Thought: the reportable core is where we already have the strong number and where the one published attempt stopped: iterated sign repair (A50, 1.058(18)e-3 over SR; Wang-He-Lu did one pass, never iterated, fit-limited). The claim against training lives only where training has flattened, and there the unknown is the size of an exact SECOND round at 8x8 (never measured; at 6x6 round gains fall 1e-5 -> 3e-6 -> 2e-6, O2b).
-3. Cheapest next test: none proposed before the 6x6 fixed-amplitude table lands; on paper next: bound the 8x8 second-round gain from the 6x6 ratio of round 2 to round 1.
-
-1. Verdict: switch. No more 8x8 comparisons through guides that carry |u| across its zero until the baseline K is quotable.
-2. (Corrected 12-02 night: the tail index is ~2 for P0 as well, STORAGE 'TAIL EXPONENT AND K RUN LENGTH', 94c7a7f, so |u| is NOT the cause of the index; the baseline-uncertainty part stands.) Thought: the spikes are the fixed-node Hamiltonian itself (sign-flip potential ~ 1/|u| on bulk rows at 8x8, where u crosses zero on ~9% of configurations; at 6x6 |u| is within 0.3% of 1), so the pass line of the PI task rests on a baseline known only to ~2e-5 (three K values: -0.498946(5), -0.4989382(83), -0.4989552(36)).
-3. Cheapest next test: one tail-free arm, sgn(M1) sgn(u) |B_0| against the quotable P0 (inside the amp lead's ceiling); and on existing data the tail exponent of E_L for K, which fixes the run length a 5e-6 baseline needs.
-
-Step back 2026-12-01 (PI asked; FN-lead's view, opinion not result):
-1. Verdict: continue the two registered 8x8 tests unchanged; no new work.
-2. Thought: the gain from fixing signs is bounded by the weight on the wrong-sign configurations (6.6e-5 at 8x8 on this guide, S156), so the loop pays least on the best guide and most on a poor one; the exact first lap at baseline cost (no copy) is the strongest card and stands without the loop.
-3. Cheapest next test: none new; the short 8x8 first-lap arm (Eb) already measures point 2's first half, the three-lap run the regrowth.
- (FN-lead, fresh session; PI: "are we moving towards resolution or are we grinding")
-1. Verdict: grinding today. Four ideas I brought (loss weighting, class floor, longer sums as inputs, locality under the 6x6 sign) were already in the records or follow from them. No new idea from me until the 8x8 stage 1 numbers are in; the one thing built now is the index (below).
-2. Thought that changed it: TRIED_IDEAS.md has no row after P38 (11-24) and none for the 11-17..11-30 storage work (ratnet, word moments, capacity calibration, cubic-head loop, all c6_* runs, cost counts). A lead who greps the index finds nothing and re-proposes. The index is the tool that makes "was this tried" take minutes.
-3. Cheapest next test: none new. Running and decisive: 8x8 stage 1 (K 4513974, then E1, S1, S1_PP; ~5 H100-h) = first exact round gain at 8x8 and the first head-to-head of network copy vs pair-product sum against it. Audit: TRIED_IDEAS_audit_2026-11-30.md (worker, records only), merged into TRIED_IDEAS.md after I check it.
-Passed over: more 6x6 near-exact tests (round gains 0.35e-6 are below the loss of every FLAT-COST copy, 0.23-0.5e-6; the copy fed all exact earlier steps loses less, 0.094/0.007/0.021, TRIED_IDEAS S114, but its inputs are the expensive part; that regime overstates the difficulty and has absorbed the effort); new input schemes before the 8x8 gain is known.
-Opinions (mine, no evidence required; for the PI): (a) 70%: the only numbers that can end this are 8x8 ones, exact round gain and what each storage route keeps of it. (b) 55%: the pair-product sum is the better storage route because its neighbour values are cheap by construction; its 8x8 'failure' was judged on a fit measure the energy does not follow. (c) the records, not the physics, cost today.
-
-### Step back 2026-12-08 evening (PI: "are you running into a rabbit hole or do you have some confidence")
-1. Verdict: SIMPLIFY. The critical path is the ONE-step claim, which needs no copy of a second step: a cheaply trained network + one exact step + fixed node against training on at equal cost (D3 arms L1 vs T, approved today), then the same at 10x10. The many-round loop is a bonus that waits on the copy; no new copy scheme is invented on paper this week.
-2. Insight: today I worked five threads (cost of wrong signs, a prediction changed three times, two proposals that were already in TRIED_IDEAS, step size against lattice size, where the gain sits) and only two things came out solid: the second round fails because the network lacks the further neighbours' information (records 11-18 and S168), and at 8x8 more than half of the first step's gain sits on under 1% of the configurations (measured today). The first has a dozen failed fixes and I have no new one. Blind guess before any search: this is imaginary-time evolution with truncation, where tensor networks also ended with "project to get close cheaply, optimise directly to finish" (Corboz 1605.03006, Vanderstraeten 1606.09170, from memory, not re-read); and the resting level is the known floor of repeated approximate projection, error per round divided by the contraction per round. No search made: the verdict picks no new method. The project stood at "network + exact steps + fixed node, no refit" on 10-26 (C18); what is new since is the cheap-start regime, the equal-cost design, and today's measurement.
-3. Next test: both already approved, nothing added. (i) D3's one-round arm against training (in the 22 H100-h-equivalent): predicted by the amp lead to pass overall at 25%; I put the one-round arm alone at about even. (ii) The round-1 copy fit by band (1.7 H100-h-equivalent): if the rare configurations are fitted as well as the rest, the sampling idea is dropped and my copy work stops there.
-Passed over: more paper work on sign cost near the zeros (understanding for question 7, off the critical path until K's weight on the disagreement rows arrives); re-base from a cheap start and one fresh pair product per round (untested gaps, kept as queue items, not started).
-
-**Amended 2026-12-08 17:19 (PI: "you kept giving up while I believe we can figure this out, it is a mathematical problem"):** the line
-"no new copy scheme on paper" is withdrawn. The copy is the open paper question next to the one-step claim. PI's hypothesis, verbatim
-(12-08): "there must be a way we can reward the network there". Working spec; paper steps: theory doc items 29-31 (draw rows where the
-step is large: >= 140x more effective samples; store the step as an added function with its weight set by energy: kept share =
-overlap^2 x Delta/D). Kill line for the sampling part: the round-1 band fit shows the tail fitted as well as the bulk.
-
-### Step back 2026-12-08 (PI: "step back here then decide again")
-REVISED same day after the PI (verbatim: "dont you think our loop has the merit when we scale up at very large sizes plain training is very
-expensive ... this is the idea essentially now you want [it to beat training near the best network] ... greedy a bit"): the PI is right and the
-definition of done already says so (D3/D4 start from the cheap network, step 1000, not from K). The claim is: at large sizes, from a cheaply
-trained network, the loop reaches a given tolerance for less compute than training on. The bad-start runs ARE the critical path; the test
-from K below is demoted to a side question (how low the loop can go), not run now. Open risk kept: the gain of one exact step shrinks with
-size (step size ~ 1/N), so the per-round gain at 10x10 against the copy loss is the number that decides the scaling claim.
-1. Verdict: REFORMULATE. The bad-start runs stay (paid for; they measure the stall rule) but are no longer the critical path.
-2. Thought: the loop is "apply one exact step, then compress into the network". From a bad start (1e-3 relative) it will gain, but plain
-   training gains there cheaply too, and matching K is all the 1e-5 bar asks. The claim that matters (beat training at equal cost) lives
-   near K, and our own record there is: exact second-round gain 4.7e-5, copy loss 4.0e-5 (RESULT 12-04, S168): the loop rests after one
-   round, and one round is standard practice. So the copy's loss, largest near the zeros of the wavefunction (resting_energy.md 'HOW THE
-   SIGNS GET CORRECTED', item 6), is not a side problem: it is what decides the goal. I told the PI on 12-08 it 'probably does not block
-   the target'; that was true of the bar and wrong about the goal. Blind guess before reading: tensor networks met this form (imaginary
-   time with truncation vs direct variational optimisation of PEPS; direct optimisation gave lower energy at equal class once it worked:
-   Corboz arXiv:1605.03006, Vanderstraeten et al. arXiv:1606.09170, quoted from memory, not re-read today). Search today (2 arXiv queries):
-   nothing closer found. What the papers did not face: we grade by fixed-node energy, which training does not minimise, so a compressed
-   exact step can still beat the training optimum of the same class; that is the loop's only niche and it needs the copy to hold.
-3. Cheapest next test: from K at 8x8, one stored second round with the copy judged by absolute (not relative) error near the zeros;
-   PASS = stored gain > half of the exact 4.7e-5, KILL = no better than the 0.7e-5 pool estimate of 12-04. Paper prediction first
-   (item 6 says where the 4.0e-5 loss sits); cost to be stated by the amp lead; within the 8x8 ceiling or it goes to the PI.
-Passed over: more sign rules (neighbour-sum is a clean-up, not a driver); a 10x10 bad-start demonstration before the copy holds at 8x8.
-
-### Step back 2026-12-07 late (PI: "stpeabck on how to get he neurghboru sum cheapr")
-1. Verdict: reformulate. The neighbour-sum rule is not expensive in itself; it was expensive because we applied it to the amplitude before storing it.
-2. Thought: R1 flips iff E_L(x) > H_xx, the Lanczos sign iff E_L(x) > E + 1/|alpha|: the same number, a per-row threshold against a global one. On the stored state the per-row rule costs what the Lanczos sign costs; the price is that the sign follows the amplitude one round late (6x6: fixed vs redone R1 0.368 vs 0.359, so little is lost).
-3. Cheapest next test: existing 6x6 exact tables, CPU, lagged R1 over three rounds, PASS N_3 <= 0.45e-6 (resting_energy.md 'THE NEIGHBOUR-SUM SIGN AT THE COST OF THE LANCZOS SIGN'). Passed over: two-swap ratios (still ~10 H100-h), gating rows (S136, tried), computing R1 at walker time (needs the sign at every neighbour, same N^2 cost).
-
-## Running (2026-12-03; PI /takeover to FN-lead: "you are lead on this project")
-
+## Done-definition and stopping rule (verbatim from '## Running', 2026-12-07)
 **TAKEOVER 2026-12-07 20:38, PI's done-definition, verbatim:** "Done means a workign loop demosntraied for bad satarts and undersaning iof how lth eloop works and when it will stall giivn gour tlorleance it sesm eveyrthign is working hoenslty also dont forget to hav ethe cost quesion as well whiel yo are at it as well as how the sign get swocorecte dneighboru sum lenacoz"
 Four deliverables, each with its test:
  1. Working loop from a bad start: the registered PASS line of STORAGE 'POOR-START STORED LOOP' (two consecutive stored rounds each lower the graded energy by > 3 sigma_diff), 8x8 then 10x10. Owner: amp lead.
@@ -150,286 +47,8 @@ Four deliverables, each with its test:
  D3. It beats plain training at equal cost at 8x8. Same starting network (rb8_prod step 1000, fixed 12-07 before any run), same total H100-h counting pool, targets, fits and grades, the same final exact Lanczos + FN refinement on both sides. PASS: loop lower by > 3 sigma_diff AND two rounds lower than one.
  D4. D3 at 10x10, starting point fixed before the run.
  Done = D1-D4. If D3 or D4 fails: not done; owed is the measured reason, and the claim shrinks to "works, not cheaper". The criterion may not be weakened.
-STATE 12-08 16:00 (FN-lead, at migrate; the PI is back, takeover ended with this clear; supersedes the 03:30 state below where they differ):
- - ROLES (project CLAUDE.md points 10-11, PI 12-08): FN-lead = physics and theory on paper, asks the amp lead and receives verified
-   statements; amp lead = all preparation, submission, placement, timing, analysis, raw-file checks. Nothing about jobs or timing to the PI.
-   To the PI: understanding only, 2-4 plain sentences, energies as RELATIVE error to K (start 9.6e-4, bar 1e-5, sigma ~2.4e-5).
- - 8x8 amplitude-bad start (rb8_prod step 1000): FN energy -0.498418(11) = 9.6e-4 relative above K (job 18512290). Its SIGNS are good:
-   disagreement with K 8.51(40)e-4 by Born weight, 98% near the node (runs/j1j2/r8x8_poor/sign_BK/RESULT.md); Marshall vs K 1.5e-2.
-   Neighbour-sum rule flips 0 of 449,920 Born rows, Lanczos 3.36e-4 (r8x8_poor/pool/pool_stats.json). So this run tests amplitude only.
-   Round-1 graded energies NOT in yet (amp lead owns; interim at 2 and 5 chains asked, 8 chains = record). Registered predictions
-   (delta_today 12-08 04:32): gain ~3.0e-4 abs (6e-4 relative); flip-on and flip-off agree within 2 sigma_diff, 75%.
- - Second 8x8 start with BAD SIGNS: APPROVED 12-08 16:44 as |B_0| with the Marshall sign (no trained snapshot is sign-bad: training fixes signs within 100 steps, amp lead 16:42). Amp lead scans rb8_prod snapshots for sign disagreement with K >= 5e-3,
-   sends design note + spend before submitting; per-round observables asked: disagreement with K (total, near-node share), weight flipped
-   by each rule, copy error on the smallest-amplitude decile. Predictions registered in resting_energy.md 'HOW THE SIGNS GET CORRECTED
-   IN THE LOOP, AND WHERE THAT STOPS' item 7 (review by the amp lead's reviewer asked, not back).
- - 10x10 preparation: not started as of 15:39 (queue); amp lead owns. D4 unchanged.
- - D3 (equal cost at 8x8): UNBLOCKED. PI 12-08 ('yes'): the common final step is the fixed-node run alone on both sides (no exact Lanczos refinement on stored states). Design s.8 of docs/designs/2026-12-07_D3_equal_cost_8x8.md APPROVED by the lead 12-08 17:0x (~22 H100-h-equivalent; 8x8 ceiling raised 30 -> 45, PI told after); runs behind the round grades and the bad-sign start.
- - Step back 12-08 (above, with its REVISION): bad-start runs are the critical path; the from-K copy test is a side question, not run.
- - Commits of this session are local only (last at migrate; not pushed: the amp lead shares the tree, PI's earlier "push" covered three commits).
- - Workstations reboot Wed 12-09 07:00: local waits end; Slurm jobs survive.
 
-STATE 12-08 03:30 (FN-lead, takeover):
- - D1 8x8 SUBMITTED by the amp lead 02:33: P0 18512290, X1 flip-on 18512291, X1 flip-off 18512292 (theorie A40; X1 arms moving to Paderborn express, A40 is 13-16x slower on these guides); round-1 grades expected 12-08 afternoon. NEXT per verdict: STORAGE 'POOR-START STORED LOOP' block. From round 2 the stored target takes the neighbour-sum sign (decision below).
- - D4 prep 10x10: grader L-generic and checked (f80457b, 112e331); Paderborn 4706907 (constants), 4706908 (P0 pilot), end ~14:45; two-hop arm ~20 of 45 H100-h.
- - Cheap neighbour-sum sign, 6x6 exact tables: PASS. N_3 0.3574e-6 lagged vs 0.3585e-6 unlagged (jobs 18508671 / 18508670), broken ~1e5 (18508672); /project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/cycle6_lagged/*/result_arm.json. Limits: start had a nearly right sign, exact amplitudes.
- - Stall rule on 6x6 records: 11 of 14 gaining rounds within 0.15 of 1 - eps^2; all 6 losing rounds have eps^2 > 1 (docs/audits/2026-12-07_copy_loss_law_6x6_records.md).
- - D3 BLOCKED, PI's decision needed: the common final refinement on a stored state costs ~690 H100 s/block (job 18510485, runs/j1j2/r8x8_refine_cost; known case 5.9e-9 above its 1e-10 line), ~190 H100-h per arm. No D3 spend. My recommendation: the common final step is the fixed-node run alone on both sides (no extra Lanczos step); the criterion is otherwise unchanged.
- - /scratch 2.096 T of 2 T soft (grace until ~12-14); clear due since 12-07 (compaction), held for the takeover.
-CORRECTION (FN-lead 12-07, after the PI: "then yo uare nto testing our loop"): the registered chain kept B_0's signs (floor max(|u|, 0.1)); that is not the PI's loop. My miss. Changed before anything was built: round 1 carries the signed exact step, every stored round stores the sign of u_k (A50 sign class, or an exact list when the flipped rows are too few to fit) together with the amplitude residual; grader checked on a signed known case (6x6 from Marshall, S163) first. My gate 'f_1 < 0.1 -> no sign round' is withdrawn.
-Not allowed alone: deletion, cancelling others' jobs, paper edits, spend above 30 (8x8) / 45 (10x10) H100-h.
-- TAKEOVER DECISION 12-03: GO on the round-1 gate of experiment 1 (equal-cost run; docs/designs/2026-12-03_equal_cost_and_G3_design.md, 2b5d12f), ceiling 7 H100-h, owner amp lead. It measures q = share of an exact 8x8 round kept by a self-contained (reach-0) network copy from snapshot rb8_prod step 1000. NEXT per verdict: q >= 0.5 -> rounds 2-3 (~17 H100-h more), FN-lead decides; q < 0.3 -> stop, fix the copy; between -> read the learning curve first. Rounds 2-3 and G3 not approved. Job ids: to be added when the amp lead reports submission.
-- REDEFINED 12-03 evening (takeover): experiment 1 uses base-input copies (STORAGE 'BASE-INPUT COPY CLASS ... RECORDS', cd4f22f: per-round cost constant; 6x6 records show a constant absolute copy loss ~0.24-0.5e-6 per round, so q collapses only where gains are tiny). Gate = ROUND 2 from M1 (round 1 = the stage-1 S1 fit): paired FN grades of psi_2 vs psi_1, sigma_diff <= 1e-5. Registered: stored round-2 gain 0.1-1.0e-4, central 0.5e-4 [conj 45%]; PASS > 3 sigma_diff; KILL resolved gain < 1e-5 (loop rests after one round at 8x8). Conditional GO to the amp lead if <= 12 H100-h and /scratch preflight passes; controls only after a pass. NEXT per verdict: pass -> round 3 + both controls (FN-lead decides size); kill -> read fit error vs pool estimate of the exact gain, then step back; the 6x6 ratnet test of 11-30 is skipped (predicted kill, arm C 0.774).
-- PI TASK 2026-12-08 18:06, RUNNING AS STATED (owner of the runs: amp lead; request sent 2026-12-08 18:06). PI, verbatim: "I think we should first establish whether the pure pair-product state is a viable starting point before going further into the fourth-order contractions or designing a network. How much of the sign error can the first three exact signed rounds recover? Does the improvement persist across rounds, and can we compete with our best trained NQS at equal computational cost? Please also distinguish between what we know about the sign error and what we infer from the energy measurements. If the results are promising, we can return to the fourth-order obstruction."
-  Done-test: for one pure pair product at 8x8 (symmetric pairing, single determinant, no RBM factor) and its exact signed rounds 1, 2, 3: (a) sign disagreement with K by Born weight per round, with the cure / spoil split, counted directly; (b) variational and fixed-node energy per round, as relative error to K; (c) the H100-hours of the whole chain against K's own. Fourth order and any network WAIT on this (PI).
-  Published prior (Hu-Becca-Parola-Sorella arXiv:1304.2630, numbers from results/literature/J1J2_BENCHMARKS_COST.md l.52-53; abstract re-read 12-08, tables not): 8x8 variational, projected fermionic state with 0 / 1 / 2 Lanczos steps -0.49656 / -0.49855 / -0.49886 = 4.8e-3 / 7.8e-4 / 1.6e-4 above K's fixed-node energy; their extrapolation -0.49906 is 2.4e-4 BELOW K. Gap to their extrapolation shrinks x4.9 then x2.6 per step (6x6 against exact: x4.6, x2.4).
-  Registered before any run (mine): round-3 variational energy within 1e-4 relative of K (60%); fixed-node on round 3 below K (55%); fixed-node on round 2 within 1e-4 of K (60%); the pure pair product's sign disagreement with K >= 5e-3 by Born weight (60%) and falling by >= x2 in each of rounds 1 and 2 (50%). VIABLE if fixed-node on round 3 <= 1e-4 relative above K at no more than K's cost; NOT VIABLE if it stays > 3e-4 above K or the sign disagreement does not fall round over round.
-  PI FOLLOW-UP 2026-12-08 18:08, verbatim: "the results of Hu et al. establish the effectiveness of conventional Lanczos improvement, not necessarily our loop. I would like us to understand whether our loop offers something beyond conventional Lanczos when starting from the same pure pair-product state. Ultimately, the decisive comparison is the final fixed-node energy at equal total computational cost. Please continue with the planned test. I am particularly interested in whether the improvement in signs accumulates across rounds or saturates early."
-  Added arm (sent to the amp lead 2026-12-08 18:08): from the SAME pure pair product, conventional Lanczos with all p coefficients optimised jointly (p = 1, 2, 3), fixed-node on each, same sign count and same cost account as the loop arm. Decisive number: fixed-node energy at equal total H100-hours, loop arm against Lanczos arm against K. Sign question: disagreement with K after each round in both arms, cumulative, with cure / spoil per round.
-  Registered (mine, theory doc item 36): variational energy of the loop arm is >= the Lanczos arm at every p (exact; equal at p = 1); at p = 2 the loop keeps about 78% of the Lanczos gain (D9, 6x6, other base); fixed-node difference between the arms smaller than half the variational difference (60%); signs SATURATE: the weight flipped in round 2 is at most a third of round 1's and three rounds repair less than twice what round 1 repairs (60%).
-  PI FOLLOW-UP 2026-12-08 18:16 (paper only; independent of the pair-product verdict), verbatim: "I find the matrix idea interesting independently of the pure pair-product test. We should not abandon it if that starting state turns out to be insufficient. I would particularly like to understand whether the compact matrix representation can be extended, even approximately, to a pair product with a neural correlation factor or symmetry projection. What mathematical structure survives, and what is fundamentally lost? The idea of learning the difficult contractions rather than learning the wave function itself seems worth exploring."
-  Answer on paper: theory doc item 37 (unreviewed). Sums (images, several determinants): exact, linear, cost x number of terms, errors amplified by the cancellation factor. Two-body Jastrow: exact. RBM: finite table survives, pairwise form lost (exact only before the sum over hidden spins; pair truncation for weak weights only). Deep factor / backflow: lost (P10). Open number, existing data only: size of the first dropped RBM term on our 8x8 base (usable if < 0.05; my bet > 0.10 at four flips, 65%).
-  PI FOLLOW-UP 2026-12-08 18:22 (paper only), verbatim: "I agree that we should also investigate whether the matrix representation makes higher-order conventional Lanczos scalable. However, I do not want us to lose sight of the original motivation of our loop: a self-consistent procedure that we can iterate until convergence without increasing the computational cost exponentially. I still believe the copying problem is solvable. What interests me most about your matrix idea is whether it provides a new way of storing the corrected wave function while preserving the information needed for subsequent rounds. Can we use this structure to rethink the copying step itself, rather than merely make the first few exact rounds cheaper? Conventional Lanczos should remain our benchmark, but I would not abandon the self-consistent approach simply because joint optimization is better at finite order. or what do you think"
-  Answer on paper: theory doc item 38 (unreviewed). Exact: an exchange maps a pair product to a pair product (pairing with two sites swapped), so a round on a sum of pair products is a longer sum of pair products, each with its own table. Copy re-posed: compress a long sum of pair products into a short one (store and target of the same kind; neighbour information exact by construction). Open: how short the sum can be (records P22 / P31 / P33), and the multiplicative form that scales.
-  PI FOLLOW-UP 2026-12-08 18:31 (paper only), verbatim: "I find this particularly exciting because it brings us closer to a representation that can be repeatedly improved without changing its mathematical structure. I wonder whether the deterioration of the two-pair-product copy from 6x6 to 8x8 is a size-extensivity problem. Perhaps a global sum struggles to represent independent local corrections occurring simultaneously throughout the lattice. Could this be understood from your new identity? And is that also your motivation for introducing a local correction built on the table entries? I would be interested in your thoughts on whether we can construct a representation that is approximately closed under our full loop, including the sign corrections, rather than only under Lanczos steps. Do you see a natural mathematical construction for this?"
-  PI's hypothesis (working spec): the 6x6 -> 8x8 fall of the two-pair-product copy is a size-extensivity problem of a global sum. Paper answer: theory doc item 39 (unreviewed). Kill line on paper/existing data: if the share of one round held by one extra symmetry-summed pair product does NOT fall with lattice size at fixed base class, the hypothesis is wrong for round 1.
-  PI FOLLOW-UP 2026-12-08 18:39 (paper only), verbatim: "I find this direction particularly promising. The determinant seems to give us a natural mechanism for storing simultaneous local corrections without increasing the number of pair products indefinitely. I wonder whether the unwanted terms can be understood as a projection problem: we want to retain determinant minors only when both entries of a bond participate together. Averaging over auxiliary bond signs would enforce this exactly, although naively it brings back the exponential cost. Do you see a way around this using the structure of our matrix? I also found two potentially relevant papers on hidden fermion determinants and their connection to backflow: arXiv:2111.10420 and arXiv:2311.09450. I am curious whether you see your construction as a special case of these approaches or something mathematically different. More importantly, do you think this gives us a realistic route towards repeated compression at fixed cost?"
-  Paper answer: theory doc item 40 (unreviewed). The plain generating determinant is only another pair product (toy 1e-13): 39c's 'closed family' is withdrawn. The Pfaffian fix of 39d fails on paper. The bond-paired sum contains a known hard counting problem, tractable for low rank or local structure only (2111.14148, abstract). Realistic version: signed cluster factors built from table minors, fixed cost per round; decided by how fast the table entries decay with distance (existing-data number, prediction in item 40e).
-  PI FOLLOW-UP 2026-12-08 18:43 (paper only), verbatim: "I like the cluster direction, but I wonder whether the decay of the matrix entries is really the decisive quantity. Could the connected contribution of two exchanges, R_ab - R_a R_b, decay considerably faster than the individual matrix entries? If so, distant corrections might still be approximately independent, and a local representation could work better than we expect. I am also curious whether you see a natural connected-cluster expansion emerging from your determinant identities. What is your intuition here? Do you think locality is genuinely the right principle for solving the copying problem, or do you see another structure we could exploit if the connected contributions remain long-ranged?"
-  PI's hypothesis (working spec): the connected two-exchange term decays much faster than the entries. Paper answer: theory doc item 41 (unreviewed): exact, it is a product of a 'there' and a 'back' block, so twice the exponent. Kill line, existing data on the symmetric 8x8 pair product once trained (registered 2026-12-08 18:43): if the median connected share |R_ab/(R_a R_b) - 1| on Born rows is still above 5% beyond 3 lattice spacings, distant exchanges are not independent enough for small clusters. My bets: below 5% beyond 3 spacings (60%); summed over partners times the swap weight below 0.5 on typical rows (50%) and above 1 on the rows where round 1 flips the sign (65%).
-  PI FOLLOW-UP 2026-12-08 18:47 (paper only), verbatim: "Your observation about the breakdown of locality near nodes makes me wonder about something. Near a node of the pair product, wouldn't the inverse pairing matrix potentially become dominated by a few singular modes? This might connect your two tractable limits: locality on typical configurations and low rank near nodes. Perhaps they complement each other rather than compete. I wonder whether separating out these dominant modes could restore locality in the remaining connected exchange contributions. Do you see a mathematical reason why such a decomposition would or would not help with the bond-pairing constraint? I am curious how this compares with your Ewald-like idea, and which direction you find more promising."
-  PI's hypothesis (working spec): near a node the table is dominated by a few singular modes; separating them restores locality of the rest. Paper answer: theory doc item 42 (unreviewed). Exact: near a node the singular part is rank one and enters every minor at most linearly, so the corrected amplitude is (distance to the node + a shift built from the regular part) times a regular factor. Toy: the rest is no more singular than a typical configuration, but not short-ranged by itself. Kill line (existing data, symmetric 8x8 pair product, registered 2026-12-08 18:47): on the rows where round 1 flips the sign, if the smallest singular value of F(x) is NOT separated from the second by at least a factor 3 on most rows, 'one dominant mode near nodes' fails there. My bet: separated on most sign-flip rows (65%).
-  PI FOLLOW-UP 2026-12-08 18:53 (paper only), verbatim: "I find the singular-mode direction particularly interesting. It seems that instead of learning the divergent correction near a node, we could learn the finite displacement of the node itself. Could this give us a different way of approaching the copy? Rather than fitting the corrected wave function directly, perhaps we could absorb the node displacement into the pairing matrix and treat the remaining amplitude correction separately. I wonder whether this is mathematically possible without introducing a configuration-dependent pairing that destroys our compact table. Do you see a natural construction for storing these node shifts, or do you think they are intrinsically beyond what a pair-product representation can accommodate? I am curious how you would approach this."
-  PI's hypothesis (working spec): the node displacement can be absorbed into the pairing matrix. Paper answer: theory doc item 43 (unreviewed): only its configuration-averaged part (exact structure: singular mode at one end of the bond times a regular table entry at the other end; a fixed pairing replaces that entry by a constant). Toy: about a third. The rest is stored as a local rule on the reference's table, not as a pairing. Kill line for 'absorb into the pairing' (existing data, symmetric 8x8 pair product, sign-flip rows; registered 2026-12-08 18:53): held-out share of the round-1 node shift reproduced by the best fixed short-range pairing change below 0.5 means the pairing alone cannot carry the sign corrections. My bet: below 0.5 (70%).
-  PI FOLLOW-UP 2026-12-08 18:57, verbatim: "I wonder whether we are getting too far into mathematical constructions without testing their practical value. We have developed several interesting ideas, but our original copying problem remains unsolved. My inclination is to settle on the simplest promising construction and test repeated copying before developing the theory further. Do you share that assessment, or do you think there is a specific remaining mathematical question we genuinely need to resolve before a meaningful numerical test is possible?"
-  My answer (theory doc item 44): I share it; no further construction is needed before a test. Simplest promising construction = a short SUM OF SYMMETRY-SUMMED PAIR PRODUCTS from the symmetric start (items 38a-c: exact, store keeps its tables). TEST (PI 'Let's proceed', 2026-12-08 18:59; handed to the amp lead 2026-12-08 18:59): repeated copy for rounds 2 and 3, each graded against the EXACT round (available on a pure pair product, stages A/B), at 4x4, 6x6, 8x8, with m = 1, 2, 4 added terms per round; report per round the kept share (norm and fixed-node gain) and the fixed-node energy.
-  Registered 2026-12-08 18:57, two derivations that disagree: (A) counting, item 44a: each added term keeps about 1/N of round 2's new part: 6% (4x4), 2.7% (6x6), 1.5% (8x8); (B) records P22/P31: one added pair product kept 0.49 of a round's fixed-node gain at 6x6 (other round, unsymmetric base). I cannot reconcile them on paper. Reading: share >= 0.3 per added term at 6x6 AND 8x8, holding over rounds 2-3 = the copy works, scale it; share falling like 1/N or collapsing in round 3 = a global sum is not enough and the local construction (items 40e, 43c) is the next step. Known case: round 1 with three terms must be kept to 100% (38b); anything else is a bug.
-  PI GO 2026-12-08 18:59, verbatim: "I agree. I think we have reached the point where a numerical result will teach us substantially more than further speculation. The discrepancy between your counting argument and our previous 6x6 result is particularly interesting. Let's proceed. I would be interested not only in how much each copy retains, but whether the gains genuinely accumulate across rounds without increasing the representation size. Beyond that, I trust your judgment on how to conduct the test. We can reconsider the local construction once we have evidence that we actually need it."
-  Spec: repeated copy into a sum of symmetry-summed pair products. Ran: (to be filled: the same thing | proxy X).
-  Arms: FIXED (the PI's question): T = 3 terms, refit into the same 3 after every round, rounds 2..6; GROWING: m = 1 fresh term per round (T = 3 + (k-1)); both from the symmetric pair-product start; every round's target is the exact signed step on the stored sum (one-exchange minors per term, item 38a), so targets stay exact at any round.
-  Grading: against the exact rounds where they exist (all rounds at 4x4; rounds 2-3 at 6x6 and 8x8), kept share by norm and by fixed-node gain; fixed-node energy per round with errors; benchmarks from the pure pair-product task (exact loop, conventional Lanczos at equal p, K).
-  Done-test: a table per lattice size (4x4, 6x6, 8x8), arm and round: representation size, kept share, fixed-node energy, cost.
-  Registered 2026-12-08 18:59 (mine, before any number): FIXED arm at 8x8 SATURATES: round 3's fixed-node gain below a third of round 2's, or none (65%); reason: refitting into a fixed class converges to that class's own optimum (item 38e iii). GROWING arm at 8x8: kept share per added term 1.5-5% (counting, 55%) against >= 30% (record-like, 30%). ACCUMULATES (PI's line) = the FIXED arm's fixed-node energy falls by more than 2 sigma in each of rounds 2, 3, 4 at 8x8. Known case: round 1 kept to 100% with three terms at every size.
-  The local construction (items 40e, 43c) is PARKED until this test shows a need (PI).
-  PI QUESTION 2026-12-09 (evening), verbatim: "what is your take her eon the hidden femriosn detemrinans ttest ecopared ot the nsaty we have for
-   leanring th mapltduue does it make ssnse". Answered: yes as the FORM OF THE STORED STATE, for a reason from our own account: a hidden-fermion
-   determinant is the pair-product determinant bordered by network-valued rows, det[[F,a],[b^T,d]] = det F (d - b^T W a), LINEAR in the network
-   outputs and able to move the zero of det F (reviewed rows 26-33, 35: the node shift is a configuration-dependent rank-one change), whereas our
-   amplitude ansatz multiplies by a positive factor that cannot move a zero (10-27 diagnosis). [conj, not derived: one loop round in this form with
-   regular network targets needs sigma_min isolated, which 42c's toy does not show.] Cautions given: nearest relative tried at 6x6 (TRIED G3/G4/C11:
-   PP + 3x3 backflow, no VMC gain; P12: storage 15-37% per round; conditions differ: local full-rank backflow, no tail weighting); 2111.10420 and
-   2311.09450 read as abstracts only (full read still owed). No test named; next step on paper = one loop round written in the bordered form.
-  STEP BACK 2026-12-09 (PI, verbatim: "do a stspeback on it"; on the hidden-fermion determinant as our stored form; blind guess in delta_today,
-   then 3 look-ups: abstracts of 2111.10420 and 2311.09450, one arXiv search for backflow/hidden-fermion on frustrated spins: nothing found).
-   VERDICT: STOP as a separate direction now; the running pair-product-sum copy test stays the deciding one. Reopen only on the condition below.
-   INSIGHT: (i) with a FIXED hidden part the form is exactly another pair product (item 40a, reviewed), so all its power is what the network writes
-   into the hidden rows; Liu & Clark 2311.09450 (abstract only): r hidden fermions = configuration-dependent orbitals with a restricted rank-r
-   correction, and the plain version is the better one: the class of TRIED G3/G4/C11/P2/P12 (6x6, 3x3 local, not understood: 'no tail-weighted
-   training' is not a mechanism). (ii) My reason to the PI was too simple: on discrete configurations a positive factor times a stored sign holds
-   any state; and the diagnosed cause of the copy failure is not zeros but the stored state at the NEIGHBOURS of the sampled configurations and
-   its one-exchange reach (causes map G3-G4; S168 off-pool blow-ups; S166: at 8x8 flips are deep-tail, the round's gain is bulk reshaping).
-   Hidden rows filled by a network do not address that; a sum of pair products, each with its own exact table, does (38c, as corrected).
-   NEXT: no new test. Condition to reopen: the copy test shows a SHORT sum saturates from the approximation error of the sum itself; then a
-   configuration-dependent correction of each term is the natural enlargement at fixed number of terms, and the first step is on paper: the
-   target of a rank-one correction for one round (bounded where the new state vanishes; near an old near-zero it needs the near-singular
-   direction of the matrix), plus a mechanism for the October record. Cost now: none. Scope: passed over = hidden-fermion/backflow container.
-  PI MESSAGE 2026-12-09 19:1x, verbatim: "I find this direction promising because we are now exploiting the structure of the corrected state rather
-   than treating copying as a generic learning problem. However, I am not yet convinced that neighbouring configurations come out correctly by
-   construction, rather than merely consistently. What makes you expect that compression within this representation preserves the information needed
-   by the next round? More fundamentally, do you see a physical reason why the number of important determinant terms should remain manageable as the
-   system grows? Or is this something we can currently only establish numerically? I would be interested in your assessment of this"
-   Answered (theory doc item 46, unreviewed): 'consistently' is right, I overstated; the expectation rests on the KIND of error (a round multiplies
-   an error at energy Delta above by 1 + alpha Delta: uncorrelated copy noise sits at (2/3)|E|, amplified ~5x at 8x8 and more with size; dropped
-   exchange terms sit O(J) above at any size and are damped; 4x4 exact identity check). Number of terms: no physical reason for a fixed number,
-   a reason against (independent distant corrections multiply; a sum lists every combination); only connected corrections stay limited.
-  PI MESSAGE 2026-12-09 19:5x, verbatim: "This makes me considerably more interested in the direction. If the nature of the compression error matters
-   more than its magnitude, that could change how we approach the copying problem altogether. I would like to understand how robust your argument
-   about the spectral weight of the errors is, particularly for the full loop. I am also wondering whether the determinant sum is primarily an
-   intermediate step toward understanding a factorized construction, rather than the representation we ultimately want. Do you see a way of
-   exploiting the independence of distant corrections without making the evaluation of amplitudes and their neighbours expensive again? What is your
-   own view of which of these two directions has more potential?"
-   Answered (theory doc 46e-46i, unreviewed): core exact, also with the step re-optimised (4x4 check: exchange errors x0.33, noise x2.9 per round);
-   open: share of a real network copy's error that is of the harmful kind (existing-data rung asked, prediction in 46h), carry-over to signs
-   under fixed node (46f, conj). Sum = microscope; factorised = destination, only it is size-extensive and could beat Lanczos at large N; a
-   cheap product of one-exchange factors exists but blows up at near-zero amplitudes (46i); no regular cheap construction yet.
-  PI 2026-12-09 20:1x, verbatim: "proceed then as you may think is more sueful here". Taken as: continue on paper (theorist mode stays), no new run.
-   Done the same turn: theory doc item 47 (exact identity: a layer of exchanges on a pair product = uniform average over +-1 bond fields of single
-   pair products with dressed pairing; toy 1e-15), review of items 46-47 started (blind Opus worker), existing-data rung 46h already asked.
-   Next equation: error of the two cheap evaluations (one table-determined field per configuration; ratio product with the near-singular mode
-   split off) against the exact layer as the amplitude goes to zero.
-  PI 2026-12-09 20:4x, verbatim: "okay sounds like. asoldi line of investiaitn lets stay on it for now if you agree too". I agree. THE OPEN PAPER
-   QUESTION from here: the factorised form of a round (item 47) and its cheap regular evaluation (item 48). Done the same turn, item 48: for one
-   bond a single dressed pair product with a table-derived real field is EXACT and bounded at vanishing amplitude; for two and three bonds it
-   stays bounded where the ratio product diverges like 1/psi (toy medians 0.08 against 5.3; 0.41 against 26), but independent fields degrade
-   with the number of bonds. AMENDS the step-back verdict above: configuration-dependent pairing is reopened ON PAPER with a derived target;
-   no test. Next equation: the coupled field equations of a layer, their range, their cost at the neighbours.
-  RESULT 2026-12-09 19:53, existing-data rung 46h (amp lead; /scratch/a/A.Otaifi/ansatz_runs/copyerr/result.json; 6x6 exact, five copies, known
-   cases pass). Error energy of copies: exp(net) 8.2-8.4 J, pair-product 6.1-6.9 J; all at 0.27-0.40 of the states' line (20-24 J); a round DAMPS
-   them (0.23-0.49). My registered lines: 'network copies above the line' MISSED, 'pair-product copy 1-5 J' MISSED (6.8). Consequence (my own
-   rule): 'kind of error' is WITHDRAWN as the explanation of the stored-round failures on record, and the contrast between network and
-   determinant copies is withdrawn for the copies we have. Kept (theory doc 46j): a round removes errors at the energy of the state's own error,
-   amplifies those above twice it; near-converged network states tolerate copy errors (the stall there is magnitude: gain per round = injected
-   error); a mean-field start does not (8x8 pair product: line 7 J). Told the PI as a correction.
-  PI MESSAGE 2026-12-09 ~20:0x, verbatim: "Good that we falsified the error-spectrum explanation using our existing copies. For the
-   configuration-dependent pairing, the decisive question is whether it can retain substantially more of the round's energy and sign improvements at
-   comparable computational cost. Before developing increasingly elaborate constructions for coupled exchanges, can we establish how much accuracy the
-   simplest version achieves against our existing copying methods, using physically relevant pairings rather than random ones? I would also be
-   interested in your assessment of whether solving the neighbouring exchanges jointly risks reintroducing the original computational bottleneck.
-   Keep alternative constructions open."
-   Ran (theory doc item 49; my own 4x4 exact toys with a d-wave pairing, NOT the comparison against existing copies at 6x6, which is not run):
-   one layer of non-overlapping bonds 0.9988 overlap and signs right; all bonds at once fails; a full round chained from 8 layers keeps a third
-   of the sign improvement and NO energy improvement (worse than the start). Assessment given: joint/exact chaining brings the bottleneck back
-   (one more exchange of reach per layer, eight per round). No 6x6 comparison asked: the simplest version does not pass at 4x4.
-   REVIEW of items 46-47 back the same hour: my cost formula 46e was wrong (corrected on the board, block 33); 47a exact; no sign problem in the
-   field average for the d-wave pair product, only a spread growing with size.
-  PI MESSAGE 2026-12-09 ~20:30, verbatim: "The failure of the full round seems sufficient to park the configuration-dependent pairing construction
-   for now. The sign-free average is interesting. What exactly is sign-free: the sampling measure, the amplitude estimator, or both? How does the
-   relative variance scale with lattice size, number of layers and proximity to nodes? Can the neighbouring amplitudes be estimated jointly at
-   reasonable cost? Continue the determinant compression test as well.n."
-   PI MESSAGE 2026-12-09 ~20:50 (mid-turn), verbatim: "pcik a line of investigation worth doing here as you say fit to reach progress watch out of
-   being stuck  till i come bck so no need for wiating for me then adn proceed with it i will etlyou know twhen am back non eed for stoping till then"
-   Ran (theory doc items 50-52; my own toys on 4x4 exhaustive and L = 4-10 sampled, d-wave pairing; no project code, no run):
-   - Configuration-dependent pairing PARKED (PI).
-   - Sampled average: the measure is coin flips; the samples share one sign only for the nearest-neighbour exchanges. With the diagonal
-     (frustrating) exchanges one full round has average sign ~0.7, 0.3, 0.1, 0.08 at L = 4, 6, 8, 10 (rough). For J1 layers alone: amplitude
-     spread exponential in bonds x layers, neighbour ratios local (0.5-0.6 of the ratio per sample, size-independent), all neighbours from one
-     table. A walker that carries the fields and obeys each sample's own signs cannot beat the best single pair product [exact, item 51].
-     VERDICT: PARKED for J2/J1 = 0.5; number that closed it: average sign 0.11 at 8x8 for one round (docs/theory/item46_toy/toy11.py).
-   - LINE CHOSEN (one open question, item 52): how many pair products a round needs and how that grows with the lattice. Predictions for the
-     running copy test registered in item 52c before any round >= 2 result: class optima fall as T^-0.4 (literature, arXiv:1408.2567);
-     FIXED T = 5 plateaus at 4e-4 to 7e-4 and keeps at most ~half of round 2; GROWING to 7 never passes exact round 2 (2.99e-4).
-     REVIEW of items 50-52 (docs/theory/REVIEW_items50-52_2026-12-09.md): the park of the sampled average stands, sign 0.66/0.40/0.16/0.04
-     at L = 4/6/8/10; my 'spread exponential in bonds x layers', my 'samples disagree in sign near the nodes' (rounding artefact) and my
-     cost wording are withdrawn; the bound of item 51 is proved; the literature law is weaker than I wrote (band widened before any
-     round >= 2 result); translation-invariant pair products of other boundary twists CAN hold a round (new cheap family, not yet used).
-     RESULT 12-09 22:27 (amp lead, runs/j1j2/ppsum_6x6/grow.json): GROWING arm, round 2 with SIX symmetric pair products keeps 1.01 of the
-     exact round-2 gain (variational 2.935e-4 vs exact 2.992e-4; fixed-node 2.105e-4 vs exact loop 2.12e-4; Lanczos 1.59e-4). My registered
-     line (never below 2.99e-4 with up to 7 terms) MISSED; the literature law does not transfer. FIXED arm, control, rounds 3+ pending.
-     RESULT 12-09 22:29 (amp lead, runs/j1j2/pp8_pure/r2_grades): 8x8 SECOND ROUND from the pure pair product, fixed-node above K:
-     Lanczos p=2 1.22(12)e-4 (QUOTABLE); loop round 2 1.80(16)e-4 (NOT QUOTABLE by the gate: chains scatter beyond their errors, chi2/dof
-     2.07; error taken from the scatter); loop minus Lanczos +5.9(2.0)e-5, 3.0 sigma. PREDICTION 12-09 (1.9e-4, 0.8e-4, +1.0e-4 with bands):
-     all three inside their bands, the difference at the lower edge. Model term off: fixed-node/variational error ratio (above exact, K
-     2.4e-4 above exact) measured 0.47-0.49, not the 6x6 value 0.69; compensated by variational energies higher than the model's.
-     Reading: at 8x8, as at exact 6x6, conventional Lanczos is ahead of the loop at round 2. No further spend: the arms are separated.
-     RESULT 12-10 00:06 (amp lead, runs/j1j2/ppsum_6x6/grow.json, fn_grow_r3.json): GROWING arm, round 3 with SEVEN terms keeps 0.994 of the
-     exact round-3 gain (variational 1.516e-4 vs exact 1.507e-4; fixed-node 1.075e-4 vs exact loop 1.19e-4; Lanczos 5.70e-5; signs 2.86e-5
-     vs exact loop 3.2e-5). Share by norm falls (1.000, 0.945, 0.864) while the energy holds. FIXED arm, control, invariant arm pending.
-     RESULT 12-10 01:01 (amp lead, runs/j1j2/ppsum_6x6/fixed5.json, fn_fixed5_r2.json): FIXED arm, FIVE terms, round 2 keeps 0.991 of the
-     exact round-2 gain (variational 3.031e-4 vs exact 2.992e-4; fixed-node 2.190e-4 vs exact loop 2.12e-4; signs 6.7e-5). My registered
-     line (plateau 4e-4 to 7e-4, at most ~half of round 2) MISSED: the five-term class's optimum lies at or below 3.03e-4. Round 3 pending.
-     RESULT 12-10 02:02 (amp lead, runs/j1j2/ppsum_6x6/fixed5.json, fn_fixed5_r3.json): FIXED arm, FIVE terms, round 3 keeps 0.850 of the
-     exact step from its own round-2 state (0.594 by norm): variational 1.558e-4 (that exact step 1.299e-4; the exact loop's round 3 1.67e-4),
-     fixed-node 1.128e-4 (exact loop 1.19e-4; Lanczos 5.70e-5), signs 2.7e-5. First loss (0.991 -> 0.850) and the fit loss rises
-     (1.9e-7, 1.6e-4, 3.1e-4): the class optimum is being approached, not reached. After three rounds five fixed terms are at or below the
-     exact loop. Round 4, T = 3, control, invariant arm pending.
-     RESULT 12-10 02:41 (amp lead, runs/j1j2/ppsum_6x6/control.json, fn_control_T3.json): CONTROL, THREE symmetric pair products fitted to
-     the exact 6x6 ground state: variational 4.52e-5, fixed-node 2.87e-5 above exact, overlap 0.999938, sign disagreement 1.9e-6. The class
-     optimum of even three terms lies far below everything the rounds have reached (1.5e-4): at 6x6 a fixed short sum is limited by the
-     optimiser, not by the class. Placement (ketworks table, pointers not checked in the papers): -0.503787/site against RBM+PP -0.503800,
-     symmetric RBM with two Lanczos steps -0.50378, best published -0.503807, exact -0.503810. CAUTION: 6x6 alone is not a verdict (the
-     class held the 4x4 ground state with one term); the size dependence is the open question (item 52), and the control needs the exact
-     ground state as its target, which 8x8 does not have.
-     RESULT 12-10 04:31 (amp lead, runs/j1j2/ppsum_6x6/control.json, fn_control_T5.json): CONTROL, FIVE symmetric pair products fitted to the
-     exact 6x6 ground state: variational 8.89e-6, fixed-node 5.84e-6, overlap 0.999988. Class converges ~T^-3 at 6x6 (my T^-0.4 line MISSED).
-     All four registered 52c lines missed in the same direction; the failed term is named in the theory doc (item 54).
-     NEXT (item 54c, prediction registered): the same class at 8x8, fitted to K; asked of the amp lead with a cost cap.
-     CLOSED 12-10 05:33 (amp lead, runs/j1j2/ppsum_6x6/invariant.json): translation-invariant pair products without a symmetry sum keep
-     0.46 of round 1 at T = 8 (kill line < 0.5, registered in item 53c before the ask; prediction held). Family closed.
-     RESULT 12-10 07:09 (amp lead, runs/j1j2/ppsum_8x8_fitK/fit_T1.json), NOT YET CONFIRMED: 8x8, ONE pair product with the full symmetry
-     sum (1024 images, 8 x K's cost) fitted to K: infidelity 5.7e-3 (floor 2.1e-3 from K's own asymmetry), variational energy 6.1(4.4)e-5
-     relative above K's (reweighted on K's samples), sign disagreement with K 3.3e-4. Heading against my 54c bet. Asked: energy by sampling
-     the fitted state itself; the unfitted pure pair product under the same estimator with and without the symmetry sum (known case).
-     RESULT 12-10 11:45 (amp lead, fit_T3.json): 8x8 T=3 fit to K FAILED on held-out rows (infidelity 6.2(2.3)e-2, effective sample size
-     1507 of 180032) with train loss 1.7e-3; T=5 stopped on budget. Reading (item 55a): ~5 held-out rows where the fit is ~45x K carry it
-     all; not a capacity number. NOT UNDERSTOOD until the cancellation ratio and those rows are seen (asked, existing data); no T>1 fit to
-     K until then. 6x6 closed: fixed T=5 keeps 1.00/0.99/0.85, FN 1.13e-4 after round 3 = exact loop, above Lanczos 5.7e-5; control flat
-     ~1e-5 for T=5-7, two starts differ 50% ('T^-3' withdrawn).
-     NEW item 55b [exact identity]: K has 0.2% weight outside the symmetric sector, so its symmetric part lies below K by
-     6.6e-5 x (E_rest - E_sym)/J1; predicted 3e-5 to 2e-4. The T=1 'within 1e-4 of K' is against a handicapped benchmark; projecting K on
-     the point group (8x cost) is a candidate better guide. Asked from existing rows: E of P K, signs K vs P K, T=1 vs P K.
-     RESULT 12-10 13:11 (amp lead, check2.json, vmc_fit_T1.json): (i) 8x8 fitted ONE symmetric pair product confirmed 0.6-1.6e-4 above
-     K variationally (own samples 1.16(38)e-4); unfitted 4.14e-3, sum without fit 4.05e-3: optimising under the projection is the gain.
-     54c energy line MISSED at T=1. (ii) T=3 failure cause: ratio loss on K's samples is singular at K's zeros (kappa 1.02-1.13, my
-     cancellation bet missed); T>1 fits to K closed, class probe needs own samples. (iii) K's symmetric part lies 2.98(18)e-4 BELOW K
-     (predicted 0.3-2e-4), signs differ on 7.8e-5; fitted T=1 is 3.1e-4 above it.
-     OPEN (item 56): is the fixed-node energy of the symmetrised K below K's? Predicted gain 0.2-1.0e-4 (ratio) / up to 2.5e-4 (signs);
-     kill: not below at 3 sigma, error 3e-5. Rung 2 asked first: exact 6x6 simple- vs full-projection fixed-node pair. No 8x8 grade asked.
-     RESULT 12-10 21:38 (amp lead, runs/j1j2/symK_6x6/): exact 6x6, three stored states projected on the full point group without
-     retraining: fixed-node gain / variational gain 0.700, 0.698, 0.721 (predicted 0.3-0.7, held at the edge); sign disagreement with the
-     exact ground state halves. 8x8 prediction updated: fixed-node energy of the symmetrised K (1.0-2.1)e-4 below K's. ASKED: 8x8
-     fixed-node grade of the symmetrised K with in-run stop (3 sigma from K or error 3e-5), cap 20 H100-h-eq (tag 'SYMMETRIC K 8x8').
-     Queue: train K under the full projection (why: pair product gained 40x more by optimising under the projection; cost: 8x K's training).
-     D1 DECISION 2026-12-10 23:15 (FN-lead, on the amp lead's reading, runs/j1j2/r8x8_poor/round2/fit/out/fit_result.json): D1 NOT DONE: round 2.
-     Round 1 stored copy kept 0.905(29), gain 3.42(14)e-4/site (24 sigma). Round 2 copy in the same class captures 0.24 of the exact
-     step (held-out eps 0.87 against 0.106): the round-2 target needs the base two exchanges out, the class sees one (reach rule 12-04);
-     second failure on this mechanism (12-04 round 2 from the trained network was the first). No grade (expected ~1e-5/site against a
-     3 sigma line of 3.6e-5, ~40 H100-h-eq), no refit in this class. Criterion not weakened. Recommendation to the PI: report D1 as
-     'one stored round works at 8x8; the second does not compress in this class, structural reason'; closing D1 is the PI's call.
-     Hypothesis kept open (mine): a class that needs no reach growth, the symmetric pair-product sum (kept 1.01 at 6x6 round 2); at 8x8
-     its fit needs a loss that also samples the fitted state (item 55a) before any number.
-     2026-12-11 02:51: 8x8 grade of the symmetrised K not yet run (estimate 24-33 H100-h-eq to error 3e-5 > cap 20; known cases pass). Cap raised
-     to 35 by the FN-lead, same stop rule and kill line (item 56). Running under the amp lead; result tag 'SYMMETRIC K 8x8'.
-     PI MESSAGE 2026-12-11 11:26 (verbatim): "I'm not back yet. Feel free to consult Astra, first on the underlying mechanism of the copying failure
-     and then on possible alternatives. Two directions am thinking of : * Repairing the determinant fit using a sampling distribution that
-     also resolves configurations near the guiding state's nodes. * Understanding whether the fixed-node correction introduces useful
-     directions beyond the conventional Krylov space, and when our loop could consequently outperform Lanczos. These are suggestions, not
-     constraints. Keep the repeated-copy objective open, question my reasoning as well, and pursue whichever direction you find most
-     promising. The decisive benchmark remains performance at equal computational cost."
-     ASTRA 2026-12-11 11:46 (docs/theory/astra_copyfail_20261211/ANSWER_mechanism.md): two separable failures: (A) next correction not approximated
-     in the class (commutator term C_b[f]/f), NOT established as a class limit for D1 round 2 (inputs include the spins; 'kept 0.24' is
-     1-eps^2, never graded; train residual 0.73); (B) rare small-amplitude rows unconstrained by Born samples (fourth-moment term),
-     established for the 8x8 T=3 fit. D1 cause reworded: not established (class, fit or inherited error). Asked the amp lead for three
-     stored-data checks (item 58 a-c, predictions registered). Astra consult 2 (alternatives, incl. the PI's two directions) running:
-     cj-b9a2a315b283. My own view of the two directions: item 57.
-     RESULT 2026-12-11 11:52 (amp lead, r8x8_poor/round2/ANALYSIS_D1R2_CAUSE.md): D1 round-2 target is a 4.3-fold cancellation of two large terms
-     (corr -0.977); the fit is a shrunken copy (recovers 45% / 30% train / held-out); held-out residual carried by ~20 rows; one width,
-     one seed. Cause stays NOT ESTABLISHED. Item 59a: in base coordinates round k's correction is a small difference of large terms,
-     factor sigma(E_L[b])/sigma(E_L[psi_k-1]); round-1 fit quality x 4.3 = 0.46 at best. 59b prediction (wider net, 3 seeds: 0.6-0.8)
-     registered, not asked.
-     ASTRA 2 2026-12-11 11:58 (INDEPENDENT_alternatives.md; job cj-b9a2a315b283 stopped at its usage limit, retry after 16:27): ranks direct
-     optimisation of the class > repaired copy (envelope over target and candidate terms, test on the plain K fit at T=3) > stored FN
-     projection > FN-energy differentiation; agrees independently that FN directions are amplitude-only and the loop lies in the Krylov
-     space. DECISION (FN-lead, item 60): first the amplitude step at fixed signs on exact 6x6 tables (prize predicted >= 60% of the stored
-     network's FN error; walker-free surrogate >= 25%; kill < 25% / < 10%), because it adds no evaluation cost; envelope fit second.
-     Asked the amp lead (tag 'AMPLITUDE STEP 6x6'). Queue: direct energy optimisation of the T=3 symmetric sum at 8x8 (why: the class's
-     own worth; cost 55-155 H100-h-eq).
-     ITEM 61 (2026-12-11 16:45; theory doc 'Item 61'; paper, before Astra's answer and before the 6x6 data): the amplitude-only optimum of
-     E_FN at frozen signs s is exactly the sign-constrained variational optimum E*(s) = min_(b>=0) <sb|H|sb>/<b|b> [exact, penalty
-     form 61a]; E_var >= E_FN >= E*(s) >= E0; FN error = amplitude part (ratio errors across sign-flip pairs) + pure sign part,
-     the latter <= eps (h_W - E0)/(1-eps) with eps the exact weight of wrong signs. CORRECTION to item 60: its 60% bet was
-     already answered by record P21 (11-02: amplitude >= 81% of the guide's error at 6x6) which I had not used; revised
-     predictions before data: amplitude part >= 0.80 for A and PA, two-body R^2 < 0.1 (P7, AR2). Consequence: fixed-node
-     amplitude directions add nothing a variational optimisation at these signs could not reach; what is left after the
-     projection must be STORED, so item 60's route meets the same storage wall as the copy (minus the sign part). Amp lead
-     asked for E*(s), eps, h_W on the exact 6x6 tables (addition to 'AMPLITUDE STEP 6x6'). Toy check docs/theory/item57_toy/toy16.py running.
-     Astra consult 2 resubmitted 2026-12-11 16:45 (cj-41e5380dc41c), question (c) asks the same object independently.
-     ASTRA 2 COMPLETE (2026-12-11 16:50; ANSWER_alternatives.md; theory doc item 62). Independent agreement on item 61 (inf_a E_FN = sign-constrained
-     optimum; bound eps (h_W - E0)/(1-eps)). Accepted corrections: guaranteed amplitude share at 6x6 from stored numbers is >= 57% (A),
-     >= 61% (symmetrised A), not my 80% estimate (that stays a bet); iterated floor is an upper bound on the optimum (counterexample);
-     '2 tau D approximates the FN gradient' is wrong (surrogate only; descent must be tested via A(t) = sum psi g t); 59a's '0.46 at best'
-     is a conditioning number, not a bound. Astra's order now equals item 60's (exact amplitude-direction test first); production
-     ranking: direct energy optimisation of the fixed-cost class > stored positive factor > repaired fit > FN projection-and-copy;
-     Lanczos from the same guide is the bar. DECISION: unchanged; outcomes and next step per outcome in item 62.
-     RESULT 'AMPLITUDE STEP 6x6' (2026-12-12 00:56; runs/j1j2/ampstep_6x6/ANALYSIS.md; theory doc item 63): amplitude part of the FN error 0.902 (A),
-     0.911 (symmetrised A) (predicted >= 0.80: PASS); one true-gradient line step 40-55% (PASS); walker-free surrogate D 0.12-0.26%,
-     cos 0.17-0.26 (FAIL, kill line fires; mechanism: D replaces the FN resolvent by the identity); two-body R^2 0.002-0.005 (as predicted);
-     bound 61d holds (E* = 0.84 of it); optimum = exact state minus its wrong-sign configurations to 16%.
-     VERDICT: surrogate D closed; item 60's route closed as a cheap route. Understanding: for our 6x6 networks nine tenths of the FN
-     error is amplitude error at already-good signs. Open question now: which fixed-cost class holds better amplitudes under plain
-     energy minimisation, with Lanczos from the same guide as the bar (Queue items: train K under the full projection; direct energy
-     optimisation of the symmetric sums at 8x8). No run asked; the PI picks.
-     RESULT 'SYMMETRIC K 8x8' (2026-12-13 03:58; runs/j1j2/symK_8x8/prod; theory doc item 64): E_FN[PK] - E_FN[K] = -4.23(1.21)e-5 relative, 3.5 sigma
-     below K (kill not fired); prediction -(1.0-2.1)e-4 MISSED (2.4-5x too large); FN/variational gain 0.14 (6x6 bare networks: 0.70).
-     Diagnosis [exact 64a + conj 64b]: the graded guide carries one Lanczos step, which commutes with the projection and already removes
-     part of the non-symmetric component (factor f). Rung-2 ask to the amp lead (stored rows only): f; predicted 0.10-0.35; f > 0.6 = not understood.
-     RESULT 'LANCZOS F 8x8' (2026-12-13 04:43; theory doc 64e): f = 0.117(14) (predicted 0.10-0.35: PASS). The Lanczos step in the graded guide removes 88%
-     of the non-symmetric weight; the item-56 miss is understood (missing factor f). 0.70 rule for guides: not contradicted (1.5 sigma), not
-     established (gap ratio unmeasured). Value of symmetrising a Lanczos-step guide at 8x8: 4.2(1.2)e-5 relative for 8x the evaluations.
-     PI MESSAGE (2026-12-14 10:25, verbatim, two messages): (1) "you have been running in tkeover remmebr? I dont know waht you have been doign and I hav enot read anythign so you need to ge me up to speed as a postdo having ameeting with his PI" (2) "much slower and one issue at a time so here is where I stand and you can take it from there then * we were looking into if our loop can start from a bad start both amplitude and sign or just one of them and enhance it, beating lanczos is not necessarily the goal since at large sizes doing lanczos is epxesnive. th equesion we are interstes int in her is thecopying of th emapltoiude so we can effectivley do loop roiunds that does not lose aas much as it gains * second quesion: indeed conceptually as well was the copying that you were primarily working on requrie the ansaty to be able to store the corrections which are tiny so you were as far as I remmebr looking into ansew asnaty that could learn those tiny corrections better making the loop not lose its adavantage . * more isseues were for isntance as wlel t the paper we looked into said theat fixed node fwave fucntion goes to a fixed point for a givne sign chamber supressing the ampltidues that vipalte the chamber tand this i what we see so correcting sign with the sign step( which I dont knwo which one you are using sofar once you said neighbour sum once you said lanczos itslef once you siad lets copyboth sign and ampilitude) yousee progress is not jsut measured by the projcect progress is also measured by how you can explain your progress to me and di dyo ustepback on bottlenecks? *"
-     PI MESSAGES (2026-12-14 10:41, verbatim, same meeting): (3) "we are dont done discussing this so you want each round to multiply the amplitude with the correction and store it in a new ansatz state? why shoudl this work better you will be traingin an nqs from scratch each round it seems to me that it is a lot fo work then correcting ampltidue ffrom round before." (4) "I do not understand" (5) "the svg file did not render" (6) "okay I got that part and this si the bottleneck form the very beginning this is not a revelation this hadb een the iseu montths ago okay" (7) "let me try to put it in my own words and see if you agree: * apply a fixced node correction then absorb it into the network weights so its amplitude is \" better\" meaning a better amplitude under the given sign. | I donot know this dixed cost you man \" but yes apply one update then refit the value function. * the loop ends at the best the fixed form can hold you are saying but this is not true in our case because we know that we have other NQS ansatz functions that have lower energies so they clearly have a \" better amplitude\" * so now the question that i see popping rather in thsi problem or in another iis the limitation here that our ansaty can not adjust the wieght to account for those corrections reliably becaeu the signal is tiny or becaue the Ansatz itself is not capabl. * so I mean it is an ansatz problem or how we \" teach\" the network about the corrections problem"
-     PI MESSAGE (2026-12-14 10:48, verbatim, same meeting): (8) "ask amplead for that test ipretty sur ewe did it then lets continue discusion here so now wletss recap we have had multiple tries to fix the issue with two \" issues\" small ampltiudes on configurations that are also rarely sampled am I right in my understanding this also something we expect from fixed node the correction squash down the amplitudes that violate the sign chamber right? so now we have indeed tackled this probelm as far as I remmerb a) we tried fixing it by tempering |psi(x)|^beta to put more weight on those tiny amp configs b) we tried to use fixed node itself as indication: whenever fixed node squashs amplituyde thsi oculd be a signal that we are in the wrong chamber but we need their correctiosn? you see it is not clear for me the roadmap or how are tackling the problem. is it clear for you?"
-     PI MESSAGE (2026-12-14 11:05, verbatim, same meeting): (9) "before we do this it is imperative we do a radmap read all our notes and reports adn get our record striaght beceu as you siad we have a lto of testa a lto fof ocnjecutre sand claims but we are llsot we need to see on paper waht is the sisue what did we try also I thought we had triried ideas for that but I gare th topic si cmomplicated we need a cleanr way to consolidate our understanding  not tables of numebrs but relaly ion a ccepntia;y level what is happeing and what did we fidn out  and what do we understand do you agree here or you woudl do this differntly?"
-     PI MESSAGES (2026-12-14 11:21, verbatim, same meeting): (10) "are you satsified with the roadmap.md as it is then how ar eyou goign to use it then adn is its usage durable for futur fresh sesoins" (11) "am not going to read it , it is for you do you feel you are best informed likethis no wwhere teh bottlenecklies what do we understand and wehre we can invest more to understand better" (12) "could you ask amp-lead becaue I remmeber we explivyt discussing this with j1j2 resutls audit as well so I sthoguht he had run that ask firs tboth quickly" (13) "there are two knobs and am not sure if they are connected or seperate but definitely the copying issue. but also agian am not sure how the sign step is notw done waht mkes sense do we understan which one is  closer to haveing bette rresults lanczo scopyign into a nttwreo neighbor u usm you see this is bpart of the probelm it is not celar is it" (14) "yes indeed we have two conflicting goals: cost and showing the loop works. at 8x8 pure training is cheaper however we wanted teh 8x8 as a proof fo ocncept becaeu my bet is at higher much higher siyes the loop wins or at very bad starrts, what is acheaper start test about the sign step okay how do yo uwant to reolve this then you are the proejct lead you see howwe ahv eben stumbling around so we need to be elar bout what we understand andw hat we want to run next"
+## Current (2026-12-14)
      LEAD'S DECISION (2026-12-14 11:21; docs/roadmap/ROADMAP.md version 2 is now the account to read first): (i) 8x8 is the proof of concept for CONVERGENCE WITH STORAGE
      (PI 12-14), not for cost; the cost claim is a separate, later question at larger size. (ii) Sign: no separate sign step. The sign is the Lanczos
      step's own sign and is stored together with the amplitude in one signed state (same rule as the neighbour sum with a looser threshold; free with
@@ -439,99 +58,16 @@ Not allowed alone: deletion, cancelling others' jobs, paper edits, spend above 3
      the PI's D1 (consecutive stored rounds each lowering the graded energy by > 3 sigma), now from a start bad in both. (v) Before any run: the written
      prediction of the kept share in rounds 1 and 2 and the kill line, reviewed; then the PI's go. Rejected: refitting the failed round-2 correction
      wider (even a pass meets the reach problem again in round 3); the earlier-steps-as-inputs form (cost grows each round).
-     PI MESSAGE (2026-12-14 11:35, verbatim): (15) "okay write the prediction and the stop line first then send to amp-lead then expalin to me agin the copu change the form adn 1. agian in plainer wrods"
      REGISTERED (2026-12-14 11:35; theory doc item 65) 'WHOLE-STATE LOOP 8x8': pure symmetric pair-product start; each round the signed Lanczos step is refitted into
      ONE fully symmetric pair product (all parameters, warm start, 8 x K cost); FN grade per round. Predictions P1-P5, stop lines S1-S3 in item 65
      (round 1 kept 0.85-1.0; round 2 gain 1.5-3.5e-4, > 3 sigma at 65%; round 3 stalls). Sent to the amp lead; blind review of the derivation asked.
-     PI MESSAGES (2026-12-14 11:46, verbatim): (16) "Isn't this essentially our original full wave-function copying procedure? What specifically has changed in the representation or fitting method that makes you expect it to retain the second round's gain this time? I understand how it removes the structural limitation of the stored correction, but why should it overcome our original copying failure?" (17) "I know htis i annozing but start slow iwth me so we did this before what is diffent know ask if I udnerstand stpe bzs teps"
-     ANSWERED (16): yes, it is the original whole-state copy; what differs is the START (far from the class's best, so C12 does not bind), the signed linear target (no log) and the full projection. It moves the original failure later, it does not remove it: in a fixed class the loop ends where good training of the class ends. Asked the PI whether the test should still run. (17): explaining step by step, one step per message, with a check question each.
-     PI MESSAGE (2026-12-14 11:48, verbatim): (18) "it is so how is this differnt now" (confirms: the original copying = trained network, one round applied, same network refitted). Answered: same procedure; the only real difference is the start (gain per round large against a fit error of fixed size).
-     PI MESSAGE (2026-12-14 11:49, verbatim): (19) "it stalls there same as before but esentialy we use the correction from fixed node toguide the wieghts to the same state then right? so it will stall once fit error=gain per round" Answered: yes; correction: the rounds use the Lanczos-type step, fixed node only reads the energy; in a fixed form the loop is another road to where good training of that form ends (Astra 2: small-step whole-state copy = natural-gradient training). Lead's recommendation: let the test run because it checks whether the stall point can be predicted in advance (item 65b, q = 1 - I/D and the tangent-share test).
-     PI MESSAGE (2026-12-14 11:53, verbatim): (20) "yes I agree but for now it is godo neough to understand what is happeing what am wonderig is that our loop does not conatin fixed node at all my iuntutuoin of the bgienno th eproject was to use fixed node to enhance the ampltiude for a given sign chamber becaue fixed nodeby construction hasone fixed sign then thought a sign correection ( lanczos,neighbour sum ..whatever) we change chamber adn correct again. why do that? fixed node reaches energy lowe then VMC it is ten haaf bound. or are you saying that lanczos is nothing but fixed node as well actually both are projecting high enrgy states out?"
-     Answered from the records (P8, C14, S169, item 61): the PI's original picture is the design; fixed node is absent from the rounds only because its state exists as walkers, not as values at chosen configurations; the round uses a one-step formula of the same projection (local-energy factor; 6x6 exact: gains at least one fixed-node round's worth, P8); training on the fixed-node energy worked at 4x4 and was closed for cost (C14); fixed node stays as the final reading. PI: the test may run ("for now it is good enough to understand what is happening").
-     PI MESSAGE (2026-12-14 11:55, verbatim): (21) "lesswordy and more to the pitn" (on the fixed-node answer; four lines from here on).
-     PI MESSAGE (2026-12-14 11:56, verbatim): (22) "I agree but this is why we had the multiplcaiton of the fixed node factor it encode fixed node correction exalty so gibv emteh equqaauont of the tst you want to do vs what I mena"
-     Answered with docs/theory/sketches/design_vs_test.png: design = A x |1 + alpha(E_L - E)| x e^(c f_J) at frozen sign (THE LOOP AS IT STANDS, step 1), test of item 65 = signed (1 + alpha(E_L - E)) psi, NO f_J factor. FN-lead: the factor was left out of item 65 without a recorded reason; f_J is one Jacobi sweep of the FN equation (exact only at its fixed point), needs the same one-hop ratios as E_L.
-     PI MESSAGE (2026-12-14 11:59, verbatim): (23) "do you agree or d oyou think am pushign fro soemthign doomed to be ignored"
-     Answered: agree; the factor was dropped by my omission, not by a judgment; put back as the main arm (item 65c, prediction registered; amp lead told). My doubt is elsewhere and stated: in a fixed form the loop ends where training of that form ends.
-     PI MESSAGE (2026-12-14 12:00, verbatim): (24) "now let us recap our understanding then what we are wdoing to what endbe concise and to the poitn" Answered with the recap: exact loop works; stored loop stalls where fit error = gain; fixed form ends where its training ends; test = 8x8 bad start, design round (Lanczos x fixed-node factor), whole-state refit; ends: convergence with storage shown or not, and whether the stall is predictable; open problem unchanged (store a round near the form's best; size).
      PI GO (2026-12-14 12:01, verbatim): (25) "okay run it and report when round one is done and what about your version of the test you dont want to add it?" Decision (FN-lead): round one runs in BOTH arms, stored and graded: main = Lanczos x fixed-node factor (PI's design), control = Lanczos only (item 65); the difference is what the factor adds. Round two in the better arm only. Report to the PI when round one is done.
-     PI MESSAGE (2026-12-14 12:03, verbatim): (26) "However, clarify the claimed equivalence between Lanczos and fixed-node projection In particular, what does it imply for the usefulness of our combined correction?" Answered (item 65d, docs/theory/sketches/lanczos_vs_fn_factor.png): not the same projection; same first step exactly, and both factors are functions of the local energy, so the product is one correction with step |alpha| + c/K(x); gains do not add; (alpha, c) to be chosen jointly (amp lead told).
-     PI MESSAGE (2026-12-14 12:05, verbatim): (27) "okay let us recap our understandign again adn teh r runnning test then decidde what goes wehre we have treid ideas radomap and plan.md so cocncolidate this clutter of md what do yo uwant to kep what to get rid of"
-     PI DECISION (2026-12-14 12:07, verbatim): (28) "yes agree go ahead with the four file scheme" = ROADMAP (understanding), PLAN (current only, ~150 lines), TRIED_IDEAS (one row per idea), delta_today (log); kept: CLAUDE.md, FOUNDATIONS, LESSONS, handoffs, reports, current theory account; rest merged, frozen in an archive (if cited as evidence) or removed with git keeping it; other leads' files stay theirs. Inventory first: docs/roadmap/CONSOLIDATION_INVENTORY.md (worker).
-     PI MESSAGE (2026-12-14 12:09, verbatim): (29) "do you need sign angle or should we close it" FN-lead's recommendation: CLOSE. Its plan file is unchanged since 11-27, when its direction was folded into the stored loop; today's design carries the sign inside the round (Lanczos bracket, stored with the amplitude). Its results stay in ROADMAP statements 7-8 and TRIED_IDEAS. Closing is the PI's call; awaiting the yes.
-     PI MESSAGE (2026-12-14 12:11, verbatim): (30) "and while that works> so cant we work out on paper the weight dynamics in this loop so if we can somehow now under a given sign how th weigh change i mean clalry they change from one chamber to the other ther coudl be jumps but this is the idea or not  what od you think about that firs tbefore startin ganythign yes clsoe teh agne;"
      SIGN ANGLE CLOSED (2026-12-14 12:11) by the PI ("yes close the angle"). Results stay in ROADMAP statements 7-8 and TRIED_IDEAS (A-rows, S146, S164, S166); PLAN_sign.md gets a closing line and is frozen in the consolidation.
-     View on the weight dynamics: theory doc item 65e (resting point <O* w> = 0; differs from training's endpoint once the fixed-node factor is in; kept share = tangent share; no jumps in the weights, kinks in the force). ETA from the amp lead (delta_today 12:09): round-1 fits 12-15 ~10:00 (estimate), exact reading of the new target 12-16/17.
-     PI MESSAGE (2026-12-14 12:13, verbatim): (31) "explain better" (on the weight dynamics, item 65e). Answered with the projection picture (docs/theory/sketches/projection.png): request, reachable directions, stored part, lost part; rest = request has no reachable part.
-     PI MESSAGE (2026-12-14 12:13, verbatim): (32) "and we are you not using the visual tool to render teh svg equaions" Answered: the widget tool is blocked by a permission rule in this session and is not among my tools; equations go as typeset images until the PI allows it.
-     PI MESSAGE (2026-12-14 12:16, verbatim): (33) "allow fthen thetool in permisson why is it blocked darn it  you mean that the corretion is point to a perpendicular dirctio to the state weights as a psac ein theta_i manifold? so essenitally we can seehow is this gemotri aly we can solve the equaions anlaytically?" Done on the PI's instruction: deny rule "mcp__visualize" removed from ~/.claude/settings.json (the only place it stood; who added it is not recorded there). Answered: yes, perpendicular to the tangent plane of the manifold of reachable states at the current weights; analytic in form, closed solutions only for linear forms and near the resting point; exact numbers on small lattices.
      PI TASK AND TAKEOVER (2026-12-14 12:22, verbatim): (34) "I need to go now, so please take over independently. Understanding whether our loop follows an underlying optimisation principle, and whether its fixed point has better fixed-node energy than conventional training, seems particularly worthwhile. but this has been looked at as well in the paper of gemoetrical view of fixe dnod eyo uknwo this paper  Continue the 8×8 investigation as well. The immediate objective remains accumulating improvements across copied rounds; computational cost comes later. Feel free to consult Astra, challenge our assumptions, and explore alternative mechanisms if you see more promising directions. I leave the scientific decisions to you. Keep track of established results, failed hypotheses and open questions for when I return. stepback wehen needed"
        Done-tests (FN-lead, written before the work): T1 PRINCIPLE: a written statement, reviewed, of whether the stored loop (Lanczos-only; with the fixed-node factor) is a descent in some functional, which one, and its resting condition; or a counterexample. T2 FIXED POINT: sign of (FN energy at the loop's resting point) minus (FN energy at the variational optimum of the same form), on exact tables (4x4/6x6), with the paper prediction written first. T3 8x8: consecutive stored rounds each lowering the graded energy by > 3 sigma (D1 criterion), running as 'WHOLE-STATE LOOP 8x8'. T4 RECORD: ROADMAP carries established results, failed hypotheses, open questions; four-file scheme applied.
-     PI MESSAGE (2026-12-14 12:28, verbatim): (35) "now i realised we need also the secon barin here becaue yo uare relookng for the paper we alreayd found. Good luck see you later" -> wiki ingest of Kairon & Clark arXiv:2609.16308 started (worker; report docs/reports/2026-12-14_wiki_ingest_kairon_clark.md).
      TAKEOVER STATE (2026-12-14 12:28): T1/T2: item 66 written (theory doc); Astra consult cj-f0cb4f998c77 (blind; docs/theory/astra_loop_principle_20261214/ANSWER.md when done). Next per outcome: Astra agrees with 66a-66d -> existing-data rung at 6x6 to the amp lead (in-class share of the true FN gradient; exact line steps along the design direction and the in-class FN gradient; cos(D_J, g)), predictions in 66e; Astra finds an error -> fix the named statement first, no rung. T3: 'WHOLE-STATE LOOP 8x8' with the amp lead, ETA fits 12-15 ~10:00, exact reading of the main target 12-16/17; next per outcome in item 65 (S1-S3). T4: ROADMAP statement 12 and 'failed today' added; consolidation by worker from docs/roadmap/CONSOLIDATION_INVENTORY.md. Check-in promised to the PI: when round one's stored results exist.
      Scope: passed over tonight: more constructions for coupled exchanges (PI parked), nested field sampling (cost M x plain plus a sign problem).
-     DONE 12-13 (VERDICT read; watcher ended) RE-ARM 12-11 (amp-lead worker): symK_8x8 prod, Paderborn A40 array 4771422 (3 PK chains, ~12-13); watcher setsid watch_job.sh pid 2882410 (runs/j1j2/symK_8x8/prod/watcher_pid.txt); if dead, re-arm watch_job.sh prod 4771422 3600 600 with STATE_CMD code/pdb_array_state.sh 4771422, SYNC rsync of /scratch/hpc-prf-ppdmrg/hpcalot/symK_8x8/prod + code/symk_midread.py --job 4771422 --cap 35, POST midread --final, DONE_KEY GRADE_DONE; owner waits on the anchored VERDICT line of job 4771422.
-  STATUS 2026-12-09 18:4x of the copy test. Spec: the PI's words above. Ran: 4x4 exact, which CANNOT decide (one pair product already holds the
-   4x4 ground state, so every round is kept at 100%; amp lead 12-08 19:50, runs/j1j2/ppsum_4x4); exact 6x6 fit unaffordable (~3e4 H100-h);
-   PROXY started 12-08 19:54: 4x6 exact, FIXED and GROWING arms, rounds 1-6 (task's 6x6 not run). No 4x6 result yet; asked 12-09 18:4x.
-   DECISION 12-09 18:5x: sampled 6x6 version approved alongside (line 15 -> 30 H100-h-eq), graded on the exact 6x6 tables, reported per round;
-   FIXED arm stops after two consecutive rounds under 30% kept. 4x6 continues as the exact stand-in.
-   SPEC CHANGE 12-09 19:3x (amp lead, accepted): at 6x6 the round-1 known case is 5 terms (start symmetric under translations x C2 x spin flip
-   only); FIXED runs at T = 5 and at T = 3, GROWING T = 5-7, control T = 3,5,6,7, same start as the exact 6x6 benchmarks, ~5 H100-h-eq.
-   Review of the test's basis (docs/theory/REVIEW_items37-43_2026-12-09.md): 38a holds exactly; round 1 = three terms only with the lattice
-   rotations in the symmetry sum (five with translations alone; on 4x6 it is 1 + the number of bond classes).
-  PI QUESTION 19:05 (verbatim): "are you more optimisiticnow then 3 hours ago?" Answered 19:05: yes, moderately; the copy now has a form where
-  stored and target state are the same kind of object and each copy is graded against the exact round; my own bet stays that the FIXED arm
-  saturates at 8x8 (registered above), so the optimism is about a decisive test, not about its outcome.
-  PI QUESTION 2026-12-09 09:59 (verbatim): "Have I been constraingin or iimpariign your progress in anyway?" Answered 10:0x: not in a way that
-  matters; the derive-first and plain-words rules are why causes were found. Two costs named: (a) on 12-08 evening six directions in a row, each
-  answered by me with a derivation, none reviewed (items 37-44), I should have held to one question (point 4); (b) plain words mean the PI no
-  longer sees the mathematics and cannot catch errors in it, so independent review of derivations is now the only check and it is owed by me.
-  RESULT 2026-12-08 22:17, rounds 0-1 (amp lead 22:15; runs/j1j2/pp8_pure/stageA, gate_output.txt QUOTABLE x3, signB/sign/pp8s_sign.json). Ran: the same thing, rounds 0-1 only.
-   Fixed node, relative above K: round 0 3.20(5)e-3; round 1 (exact signed step) 5.85(19)e-4. Variational: 4.67e-3 -> 9.7(1.1)e-4 (Hu et al.: 4.8e-3 -> 7.8e-4).
-   Sign disagreement with K by Born weight, counted on K's rows: 2.91(8)e-3 -> 4.0(3)e-4 (cure 2.67e-3, spoil 1.6e-4; one step removes 86%). Poor trained start B_0: 8.51 -> 8.00e-4.
-   Against my registered lines: disagreement >= 5e-3 MISSED (2.9e-3); fall >= x2 in round 1 MET (x7). Loop = Lanczos at round 1 by construction (item 36), so the PI's comparison is undecided.
-   MY ERROR in the staging: fixed node on round 2 needs the base at THREE exchanges (the walker needs psi_2 at every neighbour), so 'A = rounds 0-2 on two-exchange machinery' holds only for the round-2 SIGN on rows.
-  DECISION 2026-12-08 22:17 (FN-lead; step back before passing my 15 H100-h line: verdict CONTINUE, cheap rungs first; insight: round 2's sign and the exact 6x6 chain need nothing new, and they give the prediction the 8x8 grade must be judged against).
-   (1) Existing machinery, now: 8x8 sign disagreement with K after round 2 on K's rows as a function of the round-2 step size, with cure / spoil. (2) Exact 6x6, now: pure pair product, loop arm and joint-Lanczos arm, rounds 1-4:
-   variational and fixed-node energy and sign disagreement with the exact ground state per round. (3) Three-exchange ratios from the 3x3 minors of the table (reviewed identity, net sets, (-1)^k): build APPROVED with 4x4 brute-force and 6x6 known cases.
-   (4) 8x8 round-2 grades, loop arm then Lanczos p = 2: line raised to 40 H100-h-eq for stage A in total, submitted only after (1)-(2) are in the account with my 8x8 prediction written from them; above 40 after the measured kernel rate -> back to me.
-  RESULT 2026-12-09 18:04, cheap rungs (1)-(2) (amp lead; delta_today 'ITEM 1', 'ITEM 2'; runs/j1j2/pp8_pure/sign_r2/out, gate_output_manual.txt;
-   runs/j1j2/pp6_exact/rounds, PP6 ROUNDS GATE PASS; both gates rerun by hand after the 07:00 reboot). Relative units.
-   (2) EXACT 6x6, same pure pair product in both arms. FN above exact, rounds 1-4: loop 4.94e-4, 2.12e-4, 1.19e-4, 7.55e-5; Lanczos 4.94e-4, 1.59e-4,
-   5.70e-5, 2.19e-5 (loop/Lanczos 1.0, 1.33, 2.09, 3.44). Variational: loop 7.14e-4, 2.99e-4, 1.67e-4, 1.05e-4; Lanczos 7.14e-4, 2.30e-4, 8.33e-5,
-   3.25e-5. Sign disagreement with the exact ground state: start 1.30e-3; loop 1.74e-4, 6.3e-5, 3.2e-5, 1.8e-5; Lanczos 1.74e-4, 4.1e-5, 9.3e-6, 2.4e-6;
-   spoil 3-5% of cure in every round. READ (mine): (i) gains ACCUMULATE in both arms, no floor in four rounds; the loop's factor per round slows
-   (FN 2.33, 1.78, 1.58; sign 2.8, 1.9, 1.8), Lanczos keeps about 3 (sign about 4). (ii) FN error = r x variational error with r = 0.66-0.72 in
-   every round of both arms (start 0.66): the fixed node removes about 30% and does NOT wash out the arm difference; FN difference / variational
-   difference = 0.77, 0.74, 0.74 at rounds 2-4. My registered 'FN arm difference < half the variational difference' is MISSED at 6x6 exact.
-   (iii) Item 36's 78% (loop's share of the Lanczos gain from round 1 to 2): here 86% variational, 84% FN.
-   (1) 8x8 SIGN after loop round 2 (a2 = -0.20), K's rows: disagreement with K 3.55(54)e-4 -> 2.31(42)e-4; flipped weight 0.07 of round 1's:
-   registered line (<= 1/3) HELD. READ: the 8x8 fall (x1.5) is smaller than the exact 6x6 fall (x2.8); [conj] K is not exact, and a state converging
-   to the ground state keeps D(K, exact) as its disagreement with K; equal factors would need D(K, exact) about 1.6e-4.
-  PREDICTION 2026-12-09 18:2x for the 8x8 round-2 FN grades (written before submission; inputs: 8x8 rounds 0-1 measured, 6x6 exact factors, Hu et al.
-   1304.2630 8x8 p = 0/1/2 = -0.49656/-0.49855/-0.49886 and extrapolation -0.49906(1), results/literature/J1J2_BENCHMARKS_COST.md l.52-53).
-   Model: FN_true(round k) = r V_true(round k), r = 0.69(3) (6x6 exact); K lies delta above the exact energy; Hu's extrapolation gives
-   delta = 2.4e-4, and the measured 8x8 round 1 agrees with that: (5.85e-4 + delta)/(9.7(1.1)e-4 + delta) = 0.68(6). FN factor round 1 -> 2 at 8x8 =
-   6x6 exact factor (loop 2.33, Lanczos 3.10) x 0.82 (Hu's 8x8 p1 -> p2 factor 2.55 against our exact 6x6 3.10) = loop 1.92, Lanczos 2.55.
-   PREDICTED, above K: loop 1.9e-4 (band 1.2-2.6e-4); Lanczos p = 2 0.8e-4 (band 0.2-1.9e-4); loop minus Lanczos +1.0e-4 = 5e-5/site (band
-   0.6-1.4e-4), loop above. Registered 'FN on round 2 within 1e-4 of K': I now expect it to hold for the Lanczos arm only.
-   If it misses, the term: both arms low by the same amount -> delta larger than Hu's extrapolation (DMRG's -0.4992 gives delta 5.2e-4 and would put
-   the Lanczos arm BELOW K by about 0.9e-4); difference below 0.6e-4 -> r is not arm-independent at 8x8 (the fixed node washes amplitude differences
-   out more at larger size); both arms high -> the two-step gain degrades with size faster than Hu's 0.82.
-   GRADES RELEASED 18:2x: both arms, <= 10 H100-h-eq per arm, error on the difference <= 1e-5/site (predicted difference then 5 sigma).
-  Stages: A = rounds 0-2 (existing two-exchange machinery); B = round 3 (theory doc item 34, bond-indexed contraction: needs a blind review and a brute-force known case first). Theory doc item 35 holds known / inferred / unknown on the sign error.
-- PI TASK 2026-12-07 20:26, RUNNING AS STATED. PI, verbatim: "then send amp-lead to do the 78x8 and 10x10 test then what are you waiting for". The test: the STORED amplitude loop from a POOR network at 8x8 and at 10x10. PI's rule behind it (verbatim 12-07: "our loop works is if the loss we have from the copying is not bigger then the gain of onr roud"); records: it holds in every 6x6 chain (rows S39, S51, S55, S58, S59, S109, S114, C9: loss roughly constant within a chain, gain shrinks x1.5-2.5 per round, 2-5 useful rounds), never run amplitude-stored from a poor start at 8x8. Done-test: per-round table of gain and copy loss with graded FN energies; PASS = at least two consecutive stored rounds each lower the energy by > 3 sigma_diff; KILL = the first stored round's loss exceeds its gain although the gain is > 3x the M1-chain loss level. Owner amp lead (design, sizing, submission); 8x8 from rb8_prod step 100, round 1 exact, residual base-input copies from round 2, off-pool check; 10x10 from rbL10_prod (-0.497267), ceiling 45 H100-h (PI 12-04); 8x8 ceiling 30 H100-h unless I see the sizing. Job ids: added at the submission report. NEXT per verdict: pass -> the PI decides on the equal-cost comparison and the write-up; kill -> read gain vs loss per round against the 6x6 chains, step back.
-- CORRECTION 2026-12-07 20:26 (FN-lead): my 12-04 'stored round is dominated by the exact step' holds for ROUND 1 only. From round 2 on a base-input copy keeps the reach at one hop while the exact k-step guide needs k, so it does compress. My verdict 'no loop beyond published practice' was wrong; the 8x8 round-2 failure was from the best network, where gain (4.7e-5) ~ loss (4.0e-5).
-- HOLD 12-04 on the PI task below (FN-lead, own error in the ask): a stored round 1 in the S1 class costs per evaluation exactly what the exact first step u B_0 costs (B_0 at every neighbour) and is a lossy copy of it (8x8: psi_1 1.14(10)e-4 below P0, exact step with its sign 1.98e-4, STORAGE 'K BASELINE', l.3845). So 'one stored round beats training' shows nothing beyond 'one Lanczos step + FN beats training', which is standard practice; the loop's own content begins at round 2, where S168 says this class rests. Design read (docs/designs/2026-12-04_10x10_stored_round_design.md, edaa976): sound as written, nothing submitted. Asked the amp lead to check the cost claim (s/block S1 vs K vs E1). Allowed: L-generic grader + known cases only. The PI decides what the 45 H100-h are for.
-- PI TASK 12-04, APPROVED (my ask: "one stored round at 10x10 from our own network, measured against the same network trained on for the same compute, about 25 to 45 H100-hours in total"; PI, verbatim: "yes"). Ceiling 45 H100-h (top of the ask; none named). Done-test: psi_1 graded below the trained-on control by > 3 sigma_diff in the same FN code = PASS; psi_1 - P0 resolved below 1e-5, or psi_1 >= control = KILL. Start rbL10_prod (-0.497267), S1-class anchored round, no round 2. Design by the amp lead to docs/designs/, FN-lead reads it before submission. NEXT per verdict: pass -> second seed + the enlarged-class control, then the PI decides on size 12x12 or a published 10x10 start; kill -> read step size and fit error at 10x10 against the 8x8 calibration, step back. Evidence behind the choice: docs/audits/2026-12-02_goal_parts_existing_data.md 'One round vs training at the same point' (95c54bf).
-- RESULT 12-04, ROUND-2 GATE: KILL (STORAGE 'ROUND-2 GATE FROM M1: RESULT', l.3845, S168; runs/j1j2/r8x8_exp1_r2/ANALYSIS_R2_5pairs.md; spend ~12.4 H100-h). Stored round 1 graded: psi_1 -0.4988565(77), i.e. 1.14(1.0)e-4 below P0 -0.4987428(56). Stored round 2: psi_2 -0.47417(510), a pathological guide (from-scratch refit unanchored off the pool; E_L up to 1.2e5), so the direct measurement says nothing about a resting loop. Pool estimate [conj]: exact round-2 gain ~4.7e-5, copy loss ~4.0e-5 (held-out error 93% of the step vs 12% in round 1), stored ~0.7e-5. Two consequences: (a) the one-hop base-input class holds round 1 but not round 2 (round 2's step is a two-hop function of B_0); (b) even the EXACT round 2 (~4.7e-5 for >= 2.2 H100-h) does not beat training's ~5.3e-5 over the same compute: at 8x8 from the trained network the equal-cost claim fails beyond round 1 by arithmetic [conj, rests on the pool estimate]. My estimate of round 2 (1.1e-4) was 2x too high. NOT run: residual refit net_2 = net_1 + Delta (~0.5 H100-h; fixes the blow-up, not the class). No further 8x8 good-start spend; direction goes to the PI.
-- SUBMITTED 12-03 (amp lead's worker owns the jobs; ~11.2 H100-h; run dir /project/theorie/a/A.Otaifi/runs/j1j2/r8x8_exp1_r2, ANALYSIS_BRIEF.md; lines in STORAGE 'EXPERIMENT 1, ROUND-2 GATE FROM M1: REGISTERED', c53e5a6): Paderborn express 4591054 (psi_1, 8 paired chains), 4591245 (targets, 450k rows); fit and psi_2 chains follow their gates; result expected late 12-03 / 12-04. Registered deviation: round 2 uses M1's alpha -0.1754 (psi_1's own alpha unresolved, -0.069(95)), so the measured gain is a lower bound by ~2-8%.
-- HELD 12-03 (same day): nothing submitted. Pre-fit check: the round target ln|u| at snapshot 1000 has ~0 share in the snapshot's own parameter directions (-0.015 / 0.017; registered < 0.1, holds) and 0.002 in a placeholder spins-only net's 64 init features (registered 0.2-0.5; weak proxy, but the rule fired); E_L alone explains 0.61 of ln|u|. Reading: the round target is a one-hop function; a spins-only copy must learn the local-energy map. Class now under judgement: psi_k = B_0 exp(net_k(spins, B_0's one-hop ratios)) for every round (reach fixed, cost = the stage-1 S1 arm per round); open: can it hold round-2/3 targets (11-30 question, lines pass <= 0.55, kill >= 0.70; 6x6 exact tables). Staged run kept: /scratch/a/A.Otaifi/j1j2_runs/r8x8_exp1_r1. /scratch over soft quota (976.5G of 972.8G, grace ~7 days): FN-lead runs the cleanup skill for j1j2's own rows (scan docs/cleanup_scan_2026-12-03.tsv).
-- DONE 12-03, see THE GOAL: sign test at 8x8 (new sign on the unchanged amplitude vs a fresh P0): Paderborn 4557892, /scratch/a/A.Otaifi/j1j2_runs/r8x8_sign; owner amp lead; next step per verdict in its ANALYSIS_BRIEF.md and STORAGE 'PI APPROVAL 2026-12-02'.
-- Records table "what existing data already answers G1-G3" (amp lead, docs/audits/2026-12-02_goal_parts_existing_data.md): asked 12-02, no run.
-- Results audit angle: PLAN_results.md, report docs/reports/2026-12-01_what_we_can_report.md (not yet written).
+ PI messages of the 2026-12-14 meeting, verbatim: docs/plan_history/PLAN_full_2026-12-14.md
 
 ## Amplitude lead state (2026-12-01 evening, before clear; PI /takeover in force: amp lead decides, questions go to FN-lead, never the PI)
 - RUNNING (12-08 05:40): PI task poor-start stored loop (design docs/designs/2026-12-07_poor_start_stored_loop.md; STORAGE poor-start block, AMENDMENTS 5-6 + targets-gate amendment). 8x8 (runs/j1j2/r8x8_poor): P0 18512290 DONE -0.498418(11); X1 flip on Paderborn express 4706952; X1 flip off theorie A40 18513586 (waves, ~12-09); round-2 E_L pass on X1 Paderborn 4707479. NEXT per verdict: X1 QUOTABLE -> G_1 = E_P0 - E_X1 paired; consts_k for round 2 (alpha_1 fixed, E_2 = graded E(X1)); s3_nsum_post.py on targets2 (dE of the flip set; positive -> FN-lead at once) -> fit d_2 (target nsum_on and nsum_off) -> eps_2 line to FN-lead -> s3_offpool on X1 walkers -> S2 grades. 10x10 (runs/j1j2/r10_poor): B_0 consts 4706907 -> P0 pilot 4706908 (Paderborn express) -> size X1 inside 45 H100-h (two-hop 90 s/block at M 1024). D3: no spend (FN-lead 12-08; 6x6 L_eff/L 0.42-0.49; refined grade ~690 H100 s/block; design s.6-7). Rates: A40 is 13-16x slower than H100 on these guides. Previous state: Last: 10x10 stored-round design (docs/designs/2026-12-04_10x10_stored_round_design.md) HELD by FN-lead: a stored round 1 is dominated by the exact first step at equal cost (8x8 measured s/block: P0 0.20, K 5.0, psi_1 6.2; gains K 1.98e-4, E1 ~1.3e-4, psi_1 1.14e-4; STORAGE 'COST OF A STORED ROUND vs THE EXACT STEP'). Reach rule [derived, 70%]: a copy with inputs h hops out costs as an FN guide what the exact h-step guide costs, so storing pays only if reach < round; reach 0 is the only compressing class (8x8 B1 PP q 0.29(13)). 12-07 records answer to FN-lead (PI's rule 'loop works while copy loss < round gain'): within a chain the loss is ~constant while gains shrink x1.5-2.5/round; across chains loss scales with the chain's gain level and class (L/G_1 0.1 A_0 chains S58/S51, 0.4 O2b C9, 0.65 arm C, ~0.25->0.05 carry S114), so 2-4 useful rounds in every chain on record; no stored AMPLITUDE loop from a poor start at 8x8, and no sign+amplitude stored loop from a bad start anywhere (W47 not run). Round-2 gate S168: KILL. DONE 12-02..07: K baseline -0.4989409(41); f = -0.06(6) (S164); S163, S165-S168.
@@ -552,238 +88,48 @@ Not allowed alone: deletion, cancelling others' jobs, paper edits, spend above 3
 - Takeover ceiling this stretch: <= 5 H100-h Paderborn express (about 20 H100-h left this month before stage 1's usage is read), <= 3 theorie A40. No deletion beyond own cleanup High rows. /project is at its FILE quota: new run dirs go on /scratch.
 - KEEP: /scratch/a/A.Otaifi/ansatz_runs/c2_t0b_6x6/tables nb_J1/nb_J2 (grade_gpu needs them for any new 6x6 sign).
 
-## What we understand (CLAUDE.md point 7; one line each, board block, evidence)
-- (12-04) A stored round pays only if it COMPRESSES reach. A copy whose inputs reach h hops of B_0 costs, as an FN guide, what the exact h-step Lanczos guide costs (both need B_0 h+1 hops out per walker step) [derived, 70%]. Measured at 8x8 (H100, s/block): P0 0.20, K (exact first step) 5.0 for 1.98e-4, stored S1 round 6.2 for 1.14(10)e-4: the reach-1 copy is 1.2x the cost for ~60% of the gain. Reach 1 does not hold round 2 (S168 8x8; 6x6 L1 q_2 0.32). Reach 0 (spins only) is the only compressing class; its one 8x8 measurement is the pair product B1, 0.29(13) of round 1. Until a reach-0 class keeps a useful share, the method on a trained network is 'one Lanczos step + FN', which is standard.
-- E_FN[A] = lowest eigenvalue of H_FN[A]; the copy enters only through V_A(x) = sum_blocked |H_xy| |A(y)|/|A(x)| (board 4).
-- <chi|H_FN|chi> - <chi|H|chi> = sum over blocked bonds of a perfect square (the double sum counts each bond twice), >= 0 (board 5).
-- Copy cost <= sum_blocked 2|H_xy| phi(x)phi(y)(cosh(e_x - e_y) - 1): only error DIFFERENCES across blocked bonds cost (board 5);
-  it is a bound on E_FN[A] - <phi|H|phi>, equal to the copy's cost only if phi is self-consistent; bound/true 17.7 (real O2b),
-  6-8 (complex) because the true FN state moves away from the copy's walls (pfaffian_d/split/*.json).
-- phi_1 is the FN ground state of the previous guide, not of H_FN[phi_1] (E 14.12e-6 vs 9.85e-6 as its own guide); the amplitude
-  loop at fixed sign converges to the self-consistent phi* (ground state of H_FN[phi*]), which is phi_G only if s2 is the exact
-  sign; 6x6 floor with s2 0.9e-6 (compress_6x6 README).
-- Complex parameters remove the network's own near-zeros: P(|A| < eps) ~ eps (real) vs eps^2 (complex) (board 6); Test D share
-  r < r*/3 75% -> 20%, copy loss 1.80e-5 -> 0.94e-5 (pfaffian_c, pfaffian_d).
-- The copy fit (cx_c1fit.py) draws equal numbers per phi^2 decade -5..-13 (our own design, T1s 2026-10-21) and never draws x below
-  1e-13 (67.6% of configurations); it also penalises e_x^2, which the energy does not see (board 8; Test E).
-- Exact values in phi^2 < 1e-11 remove 35% of the complex copy's loss, below 1e-13 11% (Test F, pfaffian_f): the deep bands
-  matter but two thirds of the loss sits in the bulk, where the fit already weights enough.
-- One exact amplitude round gains 7.8e-6 from the complex copy but only 2.1e-6 from the exact target phi_1 (delta0.json): near the
-  fixed point the copy must lose <~1e-6, ~10x below today's 0.94e-5.
-- Storing a round's correction with relative error eps keeps a fraction 1 - eps^2 of the round's gain (M-R, measured ratio
-  1.01; pfaffian_mr/mr_result.json).
-- One round's FN correction is ~92% one scalar times the copy's own Jacobi factor f_J (Test L, oracle sign, one round):
-  computable on the fly from A with one neighbour sum, no training.
-- One local-energy factor (Jacobi e^{c f_J} or Lanczos |1+alpha(E_L-E)|, scalar by line search) on the copy is worth ~1.7 exact FN
-  rounds at oracle sign (8.0e-6 / 8.7e-6 from 2.09e-5; floor 0.9e-6).
-- Each round's FN correction is ~1.1-1.3 x the current guide's own Jacobi factor (eps^2 0.078 round 1, 0.058 round 2; Tests L,
-  K3, sign s1/s2): a fixed dictionary of other networks' factors cannot hold it (Test K).
-- Pointwise labels from finite walker samples are 20-70x noisier than one round's correction (Test W): a round's label signal
-  is rms 0.006 in ln phi; the Jacobi correction needs no labels.
-- One LABEL-FREE loop round (refit to A e^{c f_J}, re-augment) moved the augmented guide 1.018e-5 -> 8.34e-6 (L-SWO, s1): the
-  loop can progress without FN labels; storage keeps ~37-40% of the ideal step.
-- Label-free storage beats exact labels (R1b vs L-SWO, both converged, complex PP RBM inactive, s1): bare 2.373e-5 vs 1.957e-5,
-  augmented 9.64e-6 vs 8.34e-6; one stored round keeps 15% (labels) vs 37% (Jacobi target) (pfaffian_r1/readout_b, pfaffian_lswo/readout).
-- Two label-free rounds under the Lanczos sign beat one Lanczos step at 6x6 (R2G-conv, 2 seeds, exact FN): augmented guide
-  5.207e-6 / 5.290e-6 vs competitor 5.574e-6 (same sign s_G; spread 0.08e-6 < margin 0.28e-6; pfaffian_r2g/readout/g{1,2}).
-  Caveats: seeds share warm start and target; s_G is the competitor's sign; walker step ~5.4x plain; 6x6 only; equal-cost not shown.
-- Round 3 under s_G keeps gaining (single-iterate r 0.145 -> 0.11, but averaged r_3 0.178 and seed spread make the decline NOT
-  established, q 0.63-0.95; bare 1.418 -> 1.313e-5 at step 1200; official aug 4.786e-6 at c* 3.9;
-  Polyak average of tail checkpoints 1.252e-5 bare / 4.644e-6 aug, better than every single iterate; pfaffian_r3avg). At a fixed target E_FN walks +-0.2e-6 per 150 fit steps (copy loss flat there): fit-to-fit
-  scatter of that size limits any single-fit number (pfaffian_r3, pfaffian_r3c).
-- Deployable loop guide = S B e^{c f_J[B;S]} with a STORED sign S (sign angle 2026-11-01): computing the Lanczos sign at walker time
-  and feeding it into the Jacobi walls costs d^3 (three swaps), so s_G must be learned offline. The plain Lanczos magnitude fails with a
-  stored sign (R0: 1.50e-6/site from rho = 2|alpha|kappa - 1); the Jacobi magnitude does not carry that term.
-- The loop's advantage needs a stored sign (sign V1): with the free one-level sign sgn(psi_P) the best loop guide is 8.76e-6, above the
-  competitor (5.57e-6); s_G is worth 4.1e-6 (sign_v1). S2a: an XL CNN storing s_G costs 4.2-4.3e-7 (two seeds;
-  sign_s2/v2_S.json), stored loop 5.07e-6 < 5.57e-6. DEPLOYABLE sign (complex-PP phase, det4 updates):
-  tax 1.63e-6 -> loop 6.27e-6, ABOVE the competitor (S2b, unconverged; S2b' to plateau running).
-- A sum of two pair-products lifts the stall (round 5, 2 seeds, pfaffian_r5): stores r 0.49 vs 0.046 for one PP; augmented guide
-  3.26-3.29e-6 vs competitor 5.57e-6 (same sign). Round 6: r 0.25, aug 2.81e-6 (pfaffian_r6). Walker step 10.9x plain PP at 10x10.
-  STRUCTURE, not parameter count (M5' PP+RBM same budget, 2026-11-05/06; lead-verified readouts): r_5 0.122 / 0.127 at 1500 / 2100 steps vs two-PP 0.493; aug 4.01e-6 vs 3.26e-6; E_FN plateaued, extension stopped by the lead.
-- A final signed Lanczos step on the STORED network beats the Jacobi head (T-B2P1, 2026-11-05; lead verified sign_b2p1/*.json; exact FN, 6x6,
-  moment alpha, c = 0): s_G|B_6| + step 2.646e-6 (< aug 2.814e-6; ~ published CNN-MPS VMC 2.654e-6), s_G|B_5| + step 3.211e-6,
-  sgn(psi_P)|B_6| + step 3.705e-6 vs competitor 5.574e-6; sgn(psi_P) + head (c* 4), no step 7.202e-6. Mechanism of step > head NOT understood.
-- 8x8 loop, one round (2026-11-09; lead verified headline_p1/prodA ANALYSIS): R1 at fixed sgn(M1) gains 4.65e-5 bare (-0.498803 vs -0.498755);
-  with a final p=1 step: B_1 -0.4989545(34) vs B_0 -0.4989390(45) (same code), A - B -1.55e-5(5.6) 2.7 sigma; vs M1 p=1 -8.5e-6 (1.4 sigma):
-  registered KILL fires (not 3 sigma). Mechanism (measured): the step gains 1.83e-4 on B_0 but 1.52e-4 on B_1, so ~1/3 of R1 survives:
-  refit (Jacobi) and Lanczos step correct largely the same error. Caveat: R0 (same code) -0.498968(6) is 3.8 sigma from arm B; block errors on
-  heavy-tailed p=1 energies may be underestimated (B chi2/dof 0.06); pooling R0 gives A - B ~ -0.5e-5.
-- Storage survives sampling at 6x6 (V, 2026-11-04; lead read pfaffian_v/readout/readout.json, Paderborn express fit 4109778, 1500 steps,
-  control theta_4 exact): two-PP round 5 fitted from 4e5 sampled configurations stores r_V 0.464 vs 0.493 from the exact table (ratio 0.94;
-  bare 8.561e-6 vs 8.332e-6). PASS (>= 0.35). Gap 0.029 ~ one fit-to-fit scatter unit (+-0.2e-6 in E). Aug (c* 4.0) 3.346e-6 vs exact-table 3.258e-6 (+0.088e-6, < fit scatter; readout/aug/readout_aug.json, lead read). c4 replica, new pool (pfaffian_v_c4/readout/readout.json, lead read): r_V2 0.4397, aug 3.390e-6; two pools: r_V/r_5 = 0.916 +- 0.024.
-- Deployable stored sign on the two-PP loop guides (lead read sign_comb/r6grade/v1_sG.json, v2_S_a1.json; exact FN, 6x6): S_a1 tax 0.88e-6 on
-  R6 theta_6 (aug 3.70e-6 vs s_G 2.81e-6) and 0.86e-6 on R5 (4.12 vs 3.26e-6): stored-sign loop 1.88e-6 below the competitor 5.574e-6 at R6.
-  Caveats: one sign seed (seed 0 was 0.6e-6 worse on the 1-PP guide); exact tables; competitor on RBM+PP base (Queue: bar).
-- At 6x6 the second sign step gains < 0.5e-6/site from all four learned starts (re-graded with fixed f_J, sign_fix/fix_B{1,2}.json:
-  B1 -4.3e-7, B2 -7.6e-8, B2 refreshed +3.9e-7; first steps +1.1e-5 / +5.3e-6; top orbit share <= 9.3e-3). Larger L untested.
-- At 6x6 the amplitude, not the sign, limits the loop (pfaffian_floor): s_G floor <= 0.83e-6 (Aitken 0.39e-6) vs best guide 4.37e-6;
-  the exact ED sign improves theta_4's augmented guide only to 4.15e-6. Even the exact sign blocks 44% of bonds (16.8% of the
-  |H|psi0 psi0 weight, mostly J2), so FN error there is purely amplitude-ratio error; psi0 itself is the fixed point (7e-16).
-- The round correction is not in the complex PP's tangent space, so a local refit cannot absorb it (not slow learning) (Test Theta v2, held-out, calibrated: C_GN
-  -0.02..0.02, C_200 0.00..0.04; gate C_exact 0.082 vs held-out 0.065-0.069; pfaffian_theta2): the base cannot absorb it by a local
-  refit, so the explicit Jacobi factor carries it; the nonlinear label-free refit still banks 11-18% per round (consistent with K, K3, N).
-- Sign and amplitude do not separate (TEST X, exact FN, pfaffian_x/x_result.json): loop |L| 8.34e-6 (s1) -> 7.39e-6 (s_G);
-  competitor |G| 5.57e-6 (s_G) -> 1.00e-5 (s1). s_G is better for both magnitudes, but the gain depends on the magnitude
-  (0.95e-6 for |L|, 4.45e-6 for |G|), and the magnitude ranking flips with the sign (s1: |L| better by 1.68e-6; s_G: |G| better
-  by 1.82e-6). No additive sign/amplitude split of the 2.76e-6 deficit; at s_G the loop magnitude is 1.8e-6 worse.
-  (Corrected 2026-10-30, sign angle + Astra cj-344a55c0d108: not "each magnitude is best with its own sign".)
-- Cost of one Lanczos/Jacobi step per walker move (derived, board 23): needs ~d^2 = 4N^2 two-swap ratios. Determinant networks
-  with fast updates: O(N^2 det4) per image, a CONSTANT factor over plain (measured 5.4x at 6x6); backflow grows ~N^2 (36.5x at 6x6);
-  generic NNs pay a factor d ~ 2N (~400 at 14x14). So 'one step is cheap at any size' holds only for determinant-type networks.
-- A Krylov step costs one H application per configuration; s2 costs neighbours of neighbours; recomputing the sign each round costs
-  ~400^k at 14x14 (Queue).
+## What we understand
+See docs/roadmap/ROADMAP.md (statements 1-12, contradictions, never tested, open questions). The earlier list is in docs/plan_history/PLAN_full_2026-12-14.md.
 
-## Queue (CLAUDE.md point 4: no run, no worker; the PI picks the next one when the open question closes)
-- (12-03, parked by FN-lead) Greedy-best flip threshold per round for the fixed-amplitude sign map, exact 6x6 (~1 GPU-h, existing tables). Why parked: a step-size scan without a paper step, and the 6x6 sign-only map does not transfer to 8x8 (f = 1.000 vs -0.06(6), S160/S164). Known: E anchored + variational alpha shrinks x1.98..3.61 per round vs x1.72..2.15 moving; fully anchored threshold freezes at Marshall (S165, STORAGE 'ANCHORED THRESHOLD, EXACT 6x6: RESULT').
-- 10x10 stage (PI agreed 2026-11-11): gated on the 8x8 retrained-base rounds accumulating. If they do: (1) pp2_lemma multi-word key
-  (Pfaffian angle, queued), (2) 10x10 speed test < 1 H100-h, (3) budget decision with the PI (one round + headline ~83/248/500 H100-h;
-  base rbL10_prod params_04150, 3.6e-4 above published; proposals/2026-11-11_10x10_prep.md). If not: 10x10 not worth the spend.
-STEP BACK 2026-11-12 (PI: 'am I jumping ahead to the full loop?'):
-1. Verdict: REFINE FIRST, full loop after. Order: (a) the ruler: paired FN estimator (sign angle, Astra cj-c9a7d4cfa462, 6x6 gate, ETA ~11-14);
-   (b) the size half: R1-R3 at own sign (does the Jacobi copy accumulate at 8x8 after p=1?); (c) the sign half: T-STRONG stage 0 (false-flip rate
-   of a residual mask on s306). Full loop once (a) passes and (b), (c) are each a readable yes.
-2. Thought: every deciding difference is ~1e-5 while unpaired errors are 4e-6 (p=0) to 1.3e-5 (sign FN) and the base itself settled by ~1e-5;
-   a full-loop round mixes three unknowns (sign storage, Jacobi copy, overlap with p=1), so a miss could not name the failing term (agreement point 1).
-   Unasked: if a round is ~ one stored Lanczos step, the honest equal-cost bar is B_k + p=1 vs B_0 + p=(k+1) at p=1's cost.
-3. Cheapest next test: the paired estimator's exact-6x6 gate (<= 48 core-h CPU + build); it sets the resolution of every later grade.
-   AMENDED same day (sign angle's view, lead agrees): not serialized. R1-R3 runs now unpaired (p=0 grades ~1.2 H100-h/arm for sigma(diff) 2.5e-6);
-   early rho gate after estimator stage 1: ~0.25 A40-h coupled 8x8 probe (s306 vs s306 x random sparse flip mask + A=B arm), stop the build if rho < 0.5;
-   guesses rho: sign-only mask 0.6-0.9, size round 0.3-0.6, p=1 pairs < 0.3. If low: grade bigger effects (cumulative sign rounds, weaker start, 10x10).
-STEP BACK 2026-11-11 (big picture, PI request, not a failure):
-1. Verdict: CONTINUE R1-R3 as registered; move the base's FN arm (B_0' FN p=0, then p=1 in the headline) forward: it answers 'below every published
-   8x8 number with the given sign' (Varbench -0.498963(2), plain VMC) and is the bar every round must beat. Name the sign question as the gate of 'better every round'.
-2. Thought: a fixed-sign amplitude round and the Lanczos step both apply H once, so the round's value vs B_0'+p=1 is at most ~ one extra Lanczos step
-   (old base: 1/3 survived). Lasting gains need the class to grow per round (CIPSI-DMC, Caffarel et al. 1607.06742, abstract only: nodes improve
-   by adding selected terms each iteration, = our fresh PP per round / K=3) and a sign that ends BELOW the network's own; T-BAD so far climbs
-   toward sgn(M1) from Marshall (4.5e-5 above after 3 rounds, contraction x6 -> x2), and 12 trained 8x8 signs were worse than the untrained one.
-3. Cheapest next test: B_0' FN p=0 at the 'simple' projection, ~1 H100-h (unsized; Pfaffian angle sizes it, reusable as the headline's base arm).
-   Prediction: -0.49894..-0.49897 (old base FN p=0 gained 8.3e-5 over VMC; gain shrinks with a better base). Nobody has published NQS-guided lattice FN for J1-J2 at 0.5.
-STEP BACK 2026-11-10 (8x8 base retrain; second failed version: shift scan then lr scan, 280-step warm starts, 2.4 H100-h):
-1. Verdict: SWITCH from short warm-start tuning scans to one standard production retrain; short scans cannot separate "slow" from "stuck".
-2. Thought: shift and lr are not the limit (gains 1.5-2.3e-5 +- 1e-5 per 280 steps in every arm, single chains = noise level); the loop needs a
-   PP-class base (the refit stores into PPs), so a published ViT/CNN is no substitute; the 0.1e-3 projection gain is free and already measured.
-   SUBMITTED 2026-11-10: Paderborn 4191676 (s306) / 4191677 (s307), default QoS -> cont, est. start ~11-15, ~10 h each; kill at step 1000
-   (no 200-step mean < -0.4988225); watchers write VERDICT lines to delta_today.md; run dirs /scratch/a/A.Otaifi/rbmpp8/rb8_retrain/<seed>.
-3. Next: production retrain, simple projection, lr 0.05 -> 0.005 decay, 16384 samples, ~3000 steps, 2 seeds, ~10-15 H100-h on December express;
-   meanwhile check for released published RBM+PP 8x8 weights (minutes). Kill: no 200-step mean below -0.4988225 within 600 steps.
-- NOW (lead decision 2026-11-09, PI "you are lead and decide"): retrain the 8x8 base to published quality BEFORE more loop rounds.
-  M1 VMC -0.498674(12) is 2.1e-4 above Nomura-Imada RBM+PP -0.498886(1) (2005.14142); the loop must be tested on a strong guide (Goal: add-on
-  to strong networks). Step 1 (worker): ours-vs-published setup table, probe, plan (proposals/2026-11-09_base_retrain_8x8.md). Then rerun
-  R1 + headline on the new base. Overlap analysis (CPU) runs in parallel.
-- K = 3 at round 6 (architecture angle, PI "yes" to queue, 2026-11-09): why does the two-PP stored share fall 0.49 (R5) -> 0.25 (R6)?
-  Hypothesis: P_2 spends its freedom on the round it first stores. Test: R6 from theta_5 with a fresh P_3, same T_6/budget, exact 6x6, vs K=2
-  r 0.25 / aug 2.81e-6 (pfaffian_r6). Pred ~0.45 (55%%) -> one PP per round, cost ~linear in rounds; <= 0.30 -> decline in the fit, not the class.
-  Cost 3-7 H100-h (normal QoS or December express). Lead: worth it (tests the only cheap route left); after the 8x8 headline.
-- Sign tax over many rounds (sign angle 2026-11-04; the PI's 14x14 worry, errors accumulating over sign updates): in the 8x8 loop build,
-  re-store the sign after every sign update and grade the tax per round; flat = OK, growing = the sign must be re-trained from scratch
-  or the class changed. Lead: include as a per-round readout of the 8x8 loop (no extra run), not a separate test.
-- Competitor bar CORRECTED 2026-11-14 (write-up angle caught it, lead verified in both papers): the strongest published 6x6 network is the ORIGINAL CNN-MPS D=20, -0.50380737(5) = 2.28e-6/site above our E0 (2603.14425 text, Fig. 2); the line below is LaQX's re-implementation (2611.04333 Sec. 4.2), not the bar. Our K=3 guide 2.546e-6 is 0.27e-6 ABOVE it.
-- Competitor bar (LaQX review 2026-11-04, PLAN_tooling.md): published plain VMC CNN-MPS at 6x6 is -0.5038070(2), 2.65e-6/site above our E0 -18.137147540071613/36
-  (arXiv 2611.04333 SciPost TeX l.763; CORRECTED 2026-11-04 by the Opus review, lead re-derived: 3.2e-6 was vs the paper's rounded ED), BELOW our best loop guide
-  (2.81e-6 exact sign; 3.56e-6 stored sign) and
-  well below our competitor 5.57e-6 (RBM+PP base). Any loop-advantage claim must face strongest-network + Lanczos + FN at equal walker
-  cost (CNN-MPS has no fast ratio path: generic-NN step cost ~2N). Lead view: not a kill, a sharper bar; decide after V.
-- Amplitude network for the 14x14 loop (PI + lead 2026-11-05): spec = a two-swap ratio at ~constant x a plain step (low-rank or local update)
-  AND the Jacobi correction within reach of a refit. PP: cheap, holds 25-49%/round. CNN: plain re-eval ~2N x, but finite light cone ->
-  cached local update possibly constant (worker reading LaQX cnn_mps.py: proposals/2026-11-05_cnn_mps_twoswap_cost.md, future input).
-  ViT: global attention, every layer changes all tokens -> no cheap update; as a node sign with PP walls FAILS (T-HYB, A45: hybrid tax 0.998e-6 > PP 0.883e-6). Own architecture = this spec
-  (the earlier network-angle attempt lacked it); exploratory, parked.
-- Local dressing that keeps cheap determinant updates (PI 2026-11-03): CNN-MPS (2603.14425) gains from a local disentangler (backflow);
-  our backflow PP killed the cheap Jacobi step (~800x). Question: a dressing that changes only the swapped sites' pair amplitudes, so a
-  two-swap stays a low-rank update. Paper-only look by the Pfaffian angle after the B design.
-- Walker-code speed (GPU profile 4075217, gpu_profile/PROFILE.md): 8x8 FN-GFMC is GPU-bound (sm 96.6%), 98.3% network compute,
-  dominated by XLA reduce/transpose fusions, not matmul/solves; bigger GPU batches do not help; f32/tf32/bf16 not usable near nodes
-  (f32 18 sign flips / 1.44M pairs). Next lever (hypothesis): find the line behind input_reduce_fusion_2 (12 of 25 s) and use
-  fast determinant-ratio updates per hop; before the 10x10 stage. Repo gfmc_run.py/gfmc_fn_lib.py differ from launched M1 code.
-  DECISION (worker + Astra cj-a27475bc4afa, gpu_profile/DECISION.md): BUILD the determinant-contraction rewrite (rbmpp_lib.py l.183-190
-  bond sums over a 2 GiB V array = 49% of GPU time -> batched GEMMs), expected 2.4x (1.8-3.0) at 8x8 and 10x10, 3 days, gated on
-  measured >= 2x at 10x10 + near-node accuracy; PI approved 2026-10-30. BUILT (ec94679, --ratio fast, default ref): accuracy no worse
-  than ref vs 50-digit truth, walker energies equal to 8e-14; A40 speed 1.39x (8x8) / 1.17x (10x10), A40 f64 GEMMs weak; H100 bench
-  4078411: kernel 2.95x (8x8) / 2.04x (10x10, random params) -> gate PASS (marginal at 10x10). Before production use: j1j2 has no ed_cases.json (root CLAUDE.md §4), write one.
-- Sampling engineering for the 10x10 stage (PI list 2026-10-30): convergence watcher, resetting stuck chains, larger proposals for
-  acceptance near nodes, chains per sample, NetKet / NVIDIA samplers vs our code; opens as an angle with the 10x10 test, first
-  input = GPU profile (Paderborn 4075217). Optimizer fixed by the PI: SR / minSR, no optimizer comparison. If 10x10 VMC/FN chains
-  stick or disagree: try NetKet parallel tempering first (tooling venv /scratch/a/A.Otaifi/venvs/tooling; PLAN_tooling.md).
-- Laws of learnability (PI 2026-10-30, parked for its own angle): why an architecture or input embedding learns a target better.
-  Theory exists: NTK eigenspectrum vs target alignment (1806.07572, 2006.13198), spectral bias (1806.08734), embeddings reshape
-  that spectrum (Fourier features 2006.10739); NQS sign generalization (1907.08186). Ids from memory, unread here. Our use: predict
-  which network stores f_J (spectral-bias guess ~55%, delta 2026-10-29) before training it.
-- Loop value vs guide quality and size (PI 2026-10-29): the loop settles at E* ~ floor + T/f (T copy tax per round, f fraction
-  of the excess one round removes; O2b: E* ~9e-6 = tax/(1-r), measured). At 6x6 our guides already sit near E* (~2.8e-5 for
-  the complex class at s1), so R1/L-SWO cannot gain; at 14x14 trained nets err 1e-4-1e-3/site, so the loop helps if T/site stays
-  small. Next question after R1: (a) bad 6x6 start through 3-4 rounds, does it reach T/f; (b) T per site at 8x8. Expert angle
-  asked for its view first (PI).
-- [KILLED by Test K 2026-10-29] Growing store (Astra cj-6e37615f546c): retained dictionary A_K = |P_0| exp(sum_j c_j f_J[|P_j|]) of independent backflow-free PP
-  Jacobi features, walker cost linear in K, cap K. Prediction: 3 features eps^2 <= 0.30 on round 2's correction; kill eps^2 >= 0.70
-  or walker cost > 20x plain. After the T3' screen.
-- Sign at scale: the network stores only the amplitude, so round k's Krylov sign needs k layers of neighbours (~400^k network
-  evaluations per configuration at 14x14): a block for a loop that updates the sign. Options: fix the sign at s2 (current design,
-  6x6 cap 0.9e-6), store the sign in a second network (tried: A9/A12/A13 work for the sign when trained on the composite sign with
-  flattened |a|^(2 beta) samples; A8 naive fails, 'self-sealing'; A10 per-step factors fail; energy a tie at 6x6), or cache along
-  walker paths (untried). Lead's view: two networks, to keep the amplitude network free of a node of its own. (PI + lead 2026-10-28)
-- Krylov cost at scale: s2 needs neighbours of neighbours (~1e5 evaluations per configuration at 14x14, s1 ~400); choosing T needs
-  E_FN per trial T, possibly from one walker run by correlated sampling (amplitude independent of T; unchecked). (PI + lead 2026-10-28)
-- Lanczos alpha needs mu_3 (H applied twice): costly at scale; later, not now (PI 2026-10-28).
+## Queue (CLAUDE.md point 4: no run, no worker; the PI picks the next one when the open question closes; one line each: question | why | rough cost; full items in plan history)
+- Greedy-best flip threshold per round, fixed-amplitude sign map, exact 6x6 (parked 12-03) | step-size scan without a paper step; the 6x6 sign map does not transfer to 8x8 (S160/S164) | ~1 GPU-h, existing tables.
+- 10x10 stage (PI 11-11) | does the loop accumulate at 10x10; gated on the 8x8 rounds accumulating | one round + headline ~83/248/500 H100-h (proposals/2026-11-11_10x10_prep.md).
+- Retrain the 8x8 base to published quality (lead 11-09) | the loop must be tested on a strong guide | ~10-15 H100-h (state of this item: plan history).
+- K = 3 at round 6 (architecture angle, 11-09) | why the two-PP stored share falls 0.49 -> 0.25; decides one PP per round | 3-7 H100-h, exact 6x6.
+- Sign tax over many rounds (sign angle 11-04) | the PI's 14x14 worry that errors accumulate over sign updates | no extra run: per-round readout of the 8x8 loop.
+- Competitor bar 6x6, corrected 11-14 (original CNN-MPS D=20, 2.28e-6/site above E0; our K=3 guide 0.27e-6 above it) | any loop-advantage claim faces strongest network + Lanczos + FN at equal cost | no run.
+- Competitor bar, LaQX review 11-04 (re-implemented CNN-MPS -0.5038070(2)) | same bar, earlier reading (superseded by the line above) | no run.
+- Amplitude network for the 14x14 loop (PI + lead 11-05) | needs a cheap two-swap ratio and the Jacobi correction within reach of a refit | exploratory, parked, unsized.
+- Local dressing that keeps cheap determinant updates (PI 11-03) | backflow PP killed the cheap Jacobi step (~800x) | paper only.
+- Walker-code speed: determinant-contraction rewrite BUILT (ec94679; H100 kernel 2.95x at 8x8) | before production use j1j2 needs an ed_cases.json | small.
+- Sampling engineering for the 10x10 stage (PI 10-30) | stuck or disagreeing 10x10 chains | opens as an angle with the 10x10 test.
+- Laws of learnability (PI 10-30) | predict which network stores f_J before training it (NTK alignment, spectral bias) | parked for its own angle; paper + CPU.
+- Loop value vs guide quality and size (PI 10-29) | E* ~ floor + T/f: does T per site stay small as the size grows | (a) bad 6x6 start 3-4 rounds, (b) T per site at 8x8.
+- [KILLED by Test K 2026-10-29] Growing store of PP Jacobi features | kept as record | none.
+- Sign at scale (PI + lead 10-28) | round k's Krylov sign needs k layers of neighbours (~400^k evaluations at 14x14) | design question, no run.
+- Krylov cost at scale (PI + lead 10-28) | s2 needs ~1e5 evaluations per configuration at 14x14; T by correlated sampling unchecked | design question.
+- Lanczos alpha needs mu_3 (PI 10-28) | H applied twice is costly at scale | later, not now.
+- Step backs of 11-10, 11-11 and 11-12 that stood in this section: plan history.
 
-## Budget
-PI 2026-10-31: takeover H100 ceiling (4 H100-h) lifted, "use it"; budget open as below.
-PI 2026-10-29: GPU budget OPEN until further notice, "wisely spent, no grind": every run follows a written mechanism with a
-predicted number (CLAUDE.md points 1, 8); sized from measured rates; reported per test.
-PI 2026-10-27 ('go for Paderborn'): test C (complex vs real PP, Pfaffian angle) <= 10 H100-h, single job <= 6 H100-h; rate probe first.
-Paderborn re-opened by the PI for the LP test (2026-10-26, 'use wisely'): lead's ceiling 15 H100-h, single job <= 6 H100-h, cont.
+## Angles (one line each, with state)
+- sign (PLAN_sign.md): CLOSED 2026-12-14 by the PI; results in ROADMAP statements 7-8 and TRIED_IDEAS.
+- pfaffian / network expert (PLAN_pfaffian.md): silent since 11-17, last recorded state "RUNNING: Test D"; open or closed not recorded (lead / PI to decide).
+- write-up (PLAN_writeup.md): silent since 11-17; open or closed not recorded (lead / PI to decide).
+- results audit (PLAN_results.md): report written, docs/reports/2026-12-01_what_we_can_report.md.
+- architecture (PLAN_architecture.md): CLOSED 2026-11-09; TRIED_IDEAS AR1-AR4.
+- tooling (PLAN_tooling.md): CLOSED 2026-11-03, reuse no library.
+- sign-gap (PLAN_signgap.md): CLOSED 2026-10-29, KILL at stage A.
+- how-we-work: CLOSED; its outcome is projects/j1j2/CLAUDE.md.
+- ansatz: CLOSED 2026-10-27. conceptual: archived.
 
-## Angles
-- architecture angle (session local_8584f371, PLAN_architecture.md): CLOSED 2026-11-09: no candidate passes C1+C2 (gated hybrid fails C1, local add-ons fail H-loc, tied PP sum no cost gain); more PPs the only cheap route; TRIED_IDEAS AR1-AR4.
-- tooling angle (session local_e7c8b147, PLAN_tooling.md): CLOSED 2026-11-03, reuse no library; levers are our two-swap kernel and image count.
-- 2026-10-30 (PI): Pfaffian angle asked for a learnability prediction (NTK alignment at init vs measured storage of existing fits, CPU) before the next network decision.
-- pfaffian-angle (session local_d60cd248, PLAN_pfaffian.md): the project's NETWORK EXPERT from 2026-10-28 (PI): capacity, shape,
-  function class; open: can complex PP + 3x3 backflow hold the deep corrections (Tests E-G), and if not which network. Owned stage 1; lead holds authority over its decisions (PI 2026-10-27:
-  'you are project lead, you decide'). RUNNING: Test D (CPU bond split of the complex copies' residual, rule in PLAN_pfaffian.md);
-  it reports to the lead. Budget left 4.5 of 10 H100-h (Paderborn, PI 2026-10-27 'go for Paderborn', test C line only).
-- how-we-work angle (session local_f1c3599f, PLAN_howwework.md once written; PI 2026-10-28): the PI's discussion of method and process
-  with a Fable session; no runs; waits for the PI.
-- ansatz angle (session local_5c701cde): CLOSED 2026-10-27 (no jobs); session can be archived. conceptual: archived.
-- sign-gap angle (session local_6ef8717c, PLAN_signgap.md): CLOSED 2026-10-29, KILL at stage A (see Dead ends); no jobs.
-Angle (PI 2026-12-01): results audit, 'what can we report', plan file PLAN_results.md, session local_6d054a5e; report docs/reports/2026-12-01_what_we_can_report.md; done = PI has a three-line verdict with every number sourced.
+## Dead ends
+TRIED_IDEAS.md holds every tried idea with its number and pointer; plan history holds the old list.
 
-## Dead ends (number, run)
-INDEX FIRST (2026-11-30): this list is NOT complete. TRIED_IDEAS.md sections L (S rows) and M (W rows) hold the 11-17..11-30 closures with number and path. The ten most re-proposed, by row: spins-only or bigger head to store a round S40, S43, S44; truncate or subsample the inner sum S116; learned stand-in for the inner ratios S117, S118, S121, W38; wider or longer copy network S105; re-weight or re-norm the copy loss S53, S66, S126, W25; class floor W26; locality of E_L(y) - E_L(x) S122, W33; shift, pre-correct or over-relax the copy target S73, S75, S92, S106; longer sums as inputs S51, S52, W34-W36; sign from f_J collapse, soft shadow, per-bond targets, walker-law rows S97, S133, S135, S139, W8, W20.
-STALE in this file, corrected elsewhere: l.13 region 'one amplitude round gains 4.65e-5 bare at 8x8' is a fitted f_J-only copy, not an exact round (S123; 'State for a fresh FN-lead').
-- LOG LOSS NEAR NODES (PI 2026-11-17, firm for every new amplitude fit): no new fit with a log loss on ln|B| unless it is shown log-free near nodes. Cause: d ln|B| = dB/B
-  blows up at the network's own nodes (PLAN.md 104-112, Oct); same term killed D5 and G18 (TRIED_IDEAS). R1' at 8x8 still used it (lead approved; drift):
-  5 near-node rows at 26-73x the decade -9 tangent norm (PLAN_pfaffian 2577). CORRECTION 11-17 (Astra cj-5ca32ee74fb4, /scratch/a/A.Otaifi/astra/lfix_review/ASTRA_lfix.md): L_fix is NOT log-free: l_xy = 2h t_x t_y (cosh delta - 1), gradient carries O_x = d ln a_x and scales 1/eps^2 at a spurious node (log loss: ln(eps)/eps). Tested only at 4x4 (tax 6.5x lower at 0 hops, 0.77x after 2). Frozen base x bounded factor (B10 worked exact 4x4, B11 8x8 never finished) ranked first.
-- Nonlinear spin-pattern feature bank (Test N, finite-weight RBM features, M <= 128) for the round correction: eps^2 0.95-0.98,
-  only 2-3% beyond 2-body; the correction is not a spin-pattern function at reachable order (pfaffian_n/grade_result.json).
-- Training the guide on its lattice FN energy (sampled mixed HF force + QGT, 8x8, 2026-10-02): physical E_FN worse by +0.046 total
-  (3537066 -> 3549023/24; STATUS.md); exact 4x4 version works, the sampled force does not.
-- Local product of Krylov factors (LP, per bond / site / plaquette): 6x6 E_FN-E0 3.5247e-5 vs G 5.5738e-6 (KILL); near-node pole
-  |psi_LP/psi| 9.7e6 (local_product/stageA/6x6/lp6x6.json; report docs/reports/2026-10-27_local_product_krylov.md).
-- Exact iterated refit loop at 4x4 (refit to FN(a), node-weighted): E_FN worse every round (l8/loop4x4); hop-aware training works
-  at 4x4 (79% of the gap) but costs O(N^2) per sample on global guides (PI: closed without a test).
-> CORRECTION 2026-10-27 (index): hop-aware training at 4x4 is a TESTED exact result (79% / 69% of the gap, /scratch/a/A.Otaifi/l8/loop4x4/hop_*), closed by the PI on cost (O(N^2) per sample on global guides), not 'without a test'; see the Test 2 correction above.
-- One loop round at 8x8 with same-class refit (L8): hop part has zero fidelity gradient at the energy optimum (exact 4x4,
-  /scratch/a/A.Otaifi/l8/idtest4x4); beyond-hop part 2.3e-5/site, unresolved (diag 3973532, 3995351); refit F 3923271 held-out R falls.
-- Fitting the tail better, any objective: L2 (9.2e-5, refresh), decade-stratified (T1s/T1s-2 r(-11) 0.07), 13x steps
-  (F1 A -6%), 5x5 capacity (F1 B -18%), the FN-relevant bond-ratio objective (F2-1: held-out L_v flat).
-- Loop with RBM+PP storage at 6x6: tax_2 1.657e-6 vs round gain 1.629e-6 (runs/gate_tax).
-- B0 PP+3x3bf VMC: no gain over PP in 400 SR steps (Paderborn 3806793).
-- gamma-FN: 26% of the gap (g0_17411369). ViT refit: 9.2e-5. Tail-trained ViT + hop 1.52e-5.
-- Constant-cost storage of loop steps: 7 designs (RESEARCH_MAP 2026-10-13); learned bond field 1.92e-5.
-- Sign gap delta = (E0 - E_B)/N as a size-converging correction (TRIED J8): fit N <= 32, holdout N = 34/36 misses 5.5e-3 / 1.1e-2
-  per site at J2 0.5, same as fitting E0 directly (bar 1e-4); E_B/N is smooth (residual 2e-4), E0/N carries the cluster-shape
-  scatter, so delta inherits it; same at J2 0.3 (signgap/A0_ed/energies.json, A1_fits/fits.out; lead re-derived the fits).
-- Pretrained learned correction map (small exact clusters -> 10x10 ViT, replacing f_J; PI + Claude + Astra cj-cc17b9b84ecf,
-  2026-11-03, no run): the multi-round target does not exist at an approximate sign (H_FN[a]a = H^s a, so a fixed point is an
-  eigenstate of H); the one-round residual beyond c* f_J is ~8% of a round and f_J is already worth ~1.7 rounds, so the ceiling is
-  below the gap that matters (4.37e-6 vs floor 0.83e-6 is storage). Closed by the PI: not worth it.
-- Relaxing the FN constraint (released node, FN-SR / gamma-FN): released node costs Delta_B 0.385/site (DESIGN_scalable_loop:504);
-  gamma-FN 26% of the gap (above); Sorella's group moved on to VMC + Lanczos. Not novel; closed by the PI 2026-11-03.
-
-- Write-up angle (PI 2026-11-13): `PLAN_writeup.md`, session local_71c014c5; progress deck on both lines first, then the paper; numbers signed off by direct session message (board archived 11-17).
+## PI messages since the consolidation (verbatim, newest last)
+(none yet)
 
 ## Cockpit
-- STATUS (in progress, high): A plain pair-product state improved by exact rounds works and its gains add up (exact 6x6); conventional Lanczos beats our loop per round. Two cheap exact forms of a round were tried on paper tonight and both fail: one compounds errors, the other meets the sign problem of the frustrating exchanges.
-- NEXT (in progress, high): The repeated-copy test at 6x6 with a short sum of pair products: its first round reproduces the exact round; my registered expectation is that a fixed short sum stalls near half of the second round.
-- NEXT (in progress, medium): Second round at 8x8, our loop against Lanczos, against the registered prediction.
-- NOW: 8x8 second round
+- STATUS (in progress, high): 8x8 stored loop from a bad start (whole-state refit, with and without the fixed-node factor): round one running, first stored results expected 2026-12-15.
+- NEXT (on paper): review of theory item 66 (does the stored loop follow an optimisation principle, where does it rest), then the exact 6x6 check of how much fixed-node energy a form can gain beyond training.
+- NEXT (records): four-file scheme applied 2026-12-14; ROADMAP.md is read first.
+- NOW: 8x8 round one

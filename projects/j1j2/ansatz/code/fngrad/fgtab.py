@@ -54,3 +54,14 @@ def lanczos_beta(amp, psi, Hp=None):
     E = float(np.sum(sec.n * psi * Hp)); h2 = float(np.sum(sec.n * Hp * Hp)); HHp = sec.Hv(Hp); h3 = float(np.sum(sec.n * Hp * HHp))
     A = np.array([[E, h2], [h2, h3]]); B = np.array([[1.0, E], [E, h2]]); ev, ec = S.scipy_eigh(A, B)
     return float(ec[1, 0] / ec[0, 0]), float(ev[0])
+
+
+@njit(parallel=True, cache=True)
+def _tapply(indptr, idx, J1h, J2h, s, a, rho, invden, out):
+    """(T rho)(x) = (D_x - E)^-1 sum_kept (J/2) (a_y / a_x) rho_y   (T = (D - E_FN)^-1 B in the amplitude ratio frame)"""
+    for i in prange(a.shape[0]):
+        acc = 0.0; si = s[i]
+        for p in range(indptr[i], indptr[i + 1]):
+            k = idx[p]; j = k & 1073741823
+            if s[j] != si: acc += (J2h if (k & 1073741824) else J1h) * a[j] * rho[j]
+        out[i] = acc / a[i] * invden[i]

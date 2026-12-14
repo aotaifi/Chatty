@@ -1,6 +1,7 @@
 #!/bin/bash
 #SBATCH --no-requeue
 #SBATCH --job-name=ws8
+#SBATCH --time=24:00:00
 # WHOLE-STATE LOOP 8x8 round 1, CPU part.  usage: tools/submit.sh RUN ws8.sbatch -c 64 --mem=48G --time=HH:MM:SS --export=ALL,MODE=pool|loop|vmc|r2|r2known,TAG=r1|k0|brk,SUB=<subdir> --output=RUN/slurm/%x-%j.out
 # RUN = runs/j1j2/wsloop_8x8/r1/<SUB>; big data in /scratch/a/A.Otaifi/wsloop_8x8_data/<SUB>; resumable (loop: stage checkpoints; pool/vmc/r2 rerun).
 set -uo pipefail
@@ -13,7 +14,8 @@ source /project/theorie/a/A.Otaifi/ai-env/bin/activate
 cd $C; rc=0; O=$R/stdout_${MODE}_${TAG:-x}.txt
 case $MODE in
   pool) python3 ws8fit.py pool $R $DAT >> $O 2>&1 || rc=$?; python3 ws8test.py >> $O 2>&1 || rc=$?; python3 ws8joint.py $R >> $O 2>&1 || rc=$? ;;
-  loop) python3 ws8fit.py loop $R $DAT $TAG ${LOOPARGS:-} >> $O 2>&1 || rc=$? ;;
+  poolk) python3 ws8fit.py pool $R $DAT >> $O 2>&1 || rc=$? ;;
+  loop) python3 ws8fit.py loop $R $DAT $TAG ${LOOPARGS//_/ } >> $O 2>&1 || rc=$? ;;
   vmc)  python3 ws8vmc.py $R ${NPZ:?} --tag ${TAG:-psi1} >> $O 2>&1 || rc=$? ;;
   r2)   python3 ws8r2.py $R ${NPZ:?} >> $O 2>&1 || rc=$? ;;
   r2known) python3 ws8r2.py $R x --known >> $O 2>&1 || rc=$? ;;

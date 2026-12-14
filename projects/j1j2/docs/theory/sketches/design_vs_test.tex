@@ -1,0 +1,28 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=17cm,paperheight=13.2cm,margin=0.6cm]{geometry}
+\usepackage{amsmath,amssymb,xcolor}
+\pagestyle{empty}\setlength{\parindent}{0pt}
+\begin{document}
+\textbf{Your design} (one round, signs $s$ frozen; amplitude $A_k$)
+\[
+\boxed{\,A_{k+1}(x)=A_k(x)\;\underbrace{\bigl|1+\alpha\,(E_L(x)-E)\bigr|}_{\text{one Lanczos step}}\;\underbrace{e^{\,c\,f(x)}}_{\text{fixed-node factor}}\,}
+\]
+\[
+f(x)=\ln\frac{\sum_{z\ \mathrm{kept}}|H_{xz}|\,A_k(z)}{\bigl(H_{xx}+V_{\mathrm{sf}}(x)-E_{\mathrm{FN}}\bigr)\,A_k(x)}
+\]
+{\small one sweep of the fixed-node equation; $f=0$ exactly when $A_k$ is the fixed-node state.}\\[2pt]
+{\small Then: store $A_{k+1}$; then the sign step $s\to s'$; repeat.}
+
+\vspace{0.5cm}\hrule\vspace{0.4cm}
+
+\textbf{The test I asked for} (signed state $\psi_k$, sign and amplitude together)
+\[
+\boxed{\,t_k(x)=\bigl(1+\alpha_k\,(E_L(x)-E_k)\bigr)\,\psi_{k-1}(x)\,}
+\qquad \psi_k=\text{one whole state fitted to }t_k
+\]
+{\small No fixed-node factor. The sign of the bracket is the sign step.}
+
+\vspace{0.4cm}\hrule\vspace{0.3cm}
+{\footnotesize $E_L$: local energy of the current state.\quad kept: neighbours $z$ whose bond obeys the current signs.\quad
+$V_{\mathrm{sf}}$: sign-flip potential of fixed node.\quad $E_{\mathrm{FN}}$: fixed-node energy of the current state.\quad $\alpha,\,c$: step sizes ($c\approx1.3$).}
+\end{document}

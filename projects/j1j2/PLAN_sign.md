@@ -1,3 +1,5 @@
+**CLOSED 2026-12-14 12:11 by the PI ("yes close the angle", recorded in PLAN.md). The sign is now decided inside each loop round and stored with the amplitude. Results: docs/roadmap/ROADMAP.md statements 7-8, TRIED_IDEAS.md. This file is frozen: evidence pointers into it stay valid.**
+
 # PLAN_sign: sign-storage angle (angle lead, session started 2026-10-30; reports to the FN-loop lead)
 Shared lessons with the lead: LESSONS.md (read before designing any test; add a row when a lesson costs a run).
 Open discussion with the PI (points P1-P8, nothing settled): DISCUSSION_sign_2026-11-08.md.

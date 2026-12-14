@@ -951,3 +951,1786 @@ Write the state as psi(x) = s(x) a(x), s = +-1, a > 0, H real symmetric, N = sum
    near the node costs far less energy than its Born weight suggests. Open on paper: the energy held by the floor in item 6 against
    the 1e-5 bar. Not covered: clusters that the linear step is too slow to flip within the rounds we can afford (rate = alpha times
    the excitation energy of that cluster's mode).
+
+### ENERGY HELD BY A SIGN DISAGREEMENT, AND THE TWO OPEN POINTS OF THE SECTION ABOVE (FN-lead, 2026-12-08 evening; paper, not yet reviewed)
+
+9. [exact; convention] The code writes u_k = 1 + alpha_k (E_L - E_k) with alpha_k < 0 (ansatz/code/s3_targets.py l.11; 6x6 record
+   alpha_1 = -0.10, delta_today 11-17 23:18). This is item 5's psi' = psi - alpha (H - E) psi with alpha = -alpha_k > 0. A row flips
+   iff E_L(x) - E > 1/|alpha_k|. No sign discrepancy between paper and code.
+10. [exact] Why every neighbour-sum flip row is a Lanczos flip row. Both rules are thresholds on the same number E_L(x) - E:
+    neighbour-sum at H_xx - E (item 1: flip iff B(x) = E_L - H_xx > 0), Lanczos at 1/|alpha|. So the neighbour-sum set is inside the
+    Lanczos set for every row iff 1/|alpha| <= min_x H_xx - E. Since H_xx >= -N/4 (classical bound at J2 = J1/2), it is enough that
+    1/|alpha| <= N (|e| - 1/4): 15.9 at 8x8, 9.1 at 6x6. The two-state minimum gives 1/alpha = Delta/2 + sqrt(Delta^2/4 + mu_2), with
+    mu_2 the energy variance and Delta = mu_3/mu_2 the mean excitation energy of the residual: order one near a good state, at most
+    order sqrt(N), against a threshold of order N. So the inclusion holds at every size from 8x8 on [cond: 1/|alpha_1| < 15.9 at 8x8,
+    value to be stated by the amp lead], and the neighbour-sum set is the far tail of the Lanczos set.
+    Consequence: the rows the Lanczos step flips and the neighbour sum does not are rows with B(x) < 0, where a bare sign flip at
+    the old amplitude RAISES the energy. They are right only together with the step's amplitude factor |u| (the amplitude passes
+    through zero, item 5). This is the S164 record (flip-only share -0.06) and it means a stored Lanczos sign without its stored
+    amplitude is harmful, not neutral.
+11. CORRECTION of item 8. "Linear in the row's amplitude, so it costs far less than its Born weight suggests" is wrong near an
+    eigenstate: there sum_y H_xy psi_y = (E - H_xx) psi_x, so the vote |h_x| is itself proportional to a_x and the single-flip cost
+    is 4 p_x (H_xx - E), p_x the Born weight: no discount for small rows.
+12. [exact to leading order in the weight of F] Take K as the reference state (energy E_0) and F a set of rows where a state's sign
+    is opposite to K's. Whatever the amplitudes, the lowest energy with those signs is reached by letting the amplitude on F go to
+    zero, and  E - E_0 >= <K_F| (G_FF)^{-1} |K_F> / <K|K>,  G = sum_{n>0} |n><n| / (E_n - E_0) restricted to F.
+    It bounds the fixed-node grade too: the fixed-node state carries the guide's signs and E_FN >= <psi_FN|H|psi_FN> (ten Haaf).
+13. [cond: F rows not strongly connected to one another] G_xx lies between (1 - p_x)^2/(H_xx - E_0) (Cauchy-Schwarz) and 1/gap; a
+    basis row's spectral weight sits around H_xx with width sqrt(sum_y H_xy^2), far above E_0, so G_xx = 1/(H_xx - E_0) up to
+    (width/(H_xx - E_0))^2 (about 5% at 8x8). Hence
+        (E - E_0)/|E_0|  ~=  (1 - <H_xx>_F / E_0) D_K  ~=  (2/3) D_K,
+    D_K = K's Born weight on F (NOT the other state's), using <H_xx> = E_0/3 for a singlet.
+14. Against the bar. Relative 1e-5 needs D_K <= 1.5e-5. Item 7(c) guessed a floor of order 8.5e-4 for the present class: if that
+    weight is also K's weight, the floor holds about 6e-4 relative, sixty times the bar, and my statement to the PI (12-08) that the
+    near-node sign disagreement "probably does not block the target" is wrong. It also reopens the reading of the amplitude-bad start:
+    its measured disagreement 8.51(40)e-4 is weighted by ITS Born distribution; with K's weight of the same size, signs would force
+    up to 5.7e-4 of its 9.6e-4 gap, i.e. it would be sign-limited as much as amplitude-limited (my 14:55 reading rested on a 1e-3
+    line that had no conversion to energy).
+    Decided by one number from existing data (rows and both log-amplitudes are stored): D_K and sum_F p^K_x (H_xx - E_0)/|E_0| on
+    the disagreement set of the 8x8 bad start. Registered before the number: D_K < 3e-5 -> signs hold less than 2e-5, the start is
+    amplitude-bad as said, the floor question moves to the bad-sign start; D_K > 2e-4 -> signs force more than 1.3e-4 of the gap,
+    the "sign-good start" label is withdrawn and the stall of the SIGN near the node is the binding term for the 1e-5 bar.
+    Prediction [conj, 55%]: D_K between 1e-4 and 8.5e-4 (rows near one state's node are near the other's).
+    Caveat: K is not the ground state. The bound is exact against the true ground state; against K it holds for disagreement
+    weights whose cost exceeds K's own fixed-node error. Two equally good networks may disagree on some weight D* at no energy
+    cost to either; D* (two independent best networks, existing data if both are stored) calibrates what "unremovable" means.
+
+### ROUND 1 FLIP-OFF GRADE READ AGAINST ITEMS 12-14, AND WHAT THE COPY MUST DO NEAR THE ZEROS (FN-lead, 2026-12-08 ~16:36; paper, not reviewed)
+
+15. Record (amp lead, delta_today 12-08 16:30): the exact one-step amplitude factor with the start's signs kept lowers the
+    fixed-node energy by 1.88(19)e-4 per site = 3.77(38)e-4 relative. Units: the registered G_1 = 3.0e-4 (band 2.0-4.5e-4,
+    STORAGE l.3881) is per site and for the flip-on arm; the flip-off arm sits at the band's lower edge, not above it.
+    Gap to K after the step: 9.6e-4 - 3.8e-4 = 5.8(4)e-4 relative.
+    Reading with item 13: a state that keeps the start's signs cannot go below (2/3) D_K. If D_K were the 8.5e-4 measured in
+    the start's own weighting, that floor is 5.7e-4 and the flip-off arm would already sit on it after ONE step, which I do
+    not believe (one step does not remove all amplitude error). So I expect D_K well below 8.5e-4 [conj 60%]; the amp lead's
+    number decides.
+    PREDICTION for flip-on minus flip-off, written before the flip-on grade. Registered 04:32: agree within 2 sigma_diff, 75%.
+    Item 13 adds a size for the other branch: the sign part of round 1 is about (2/3) x [K-weight of rows the step moves onto
+    K's sign minus K-weight moved off it], at most (2/3) x 3.4e-4 = 2.3e-4 relative if every flipped row were a correction.
+    I lower "agree within 2 sigma_diff" to 55%; if they differ, flip-on is LOWER, by 0.5-2.3e-4 relative. Kill for item 13 as
+    a guide to sizes: flip-on lower by more than 2.3e-4 relative, or flip-on HIGHER by more than 3 sigma_diff while the
+    flipped rows overlap the disagreement set with K.
+16. [cond: error uncorrelated from row to row] Cost of a copy error. Copy c, target t, e = c - t. From 'WHAT SETS THE COPY'S
+    LOSS' item 1 the loss is Q[e] ~ <e|(H - E)|e>. For an error that is rough on the configuration graph (independent from row
+    to row) the off-diagonal part averages out and Q[e] = sum_x (H_xx - E) e_x^2: about (2/3)|E| per unit of squared error,
+    21 at 8x8 and growing like N. For a smooth error (a low excitation) the same squared error costs only that excitation's
+    energy, order one. Near the zeros the copy's error is of the rough kind (sign and size of small rows are decided row by
+    row), so the same squared error costs ten or more times what it costs in the bulk, and that factor grows with size.
+17. [exact, from 16] Best copy of an uncertain row. If the row's magnitude a is known and its sign is wrong with probability
+    q, the value that minimises the expected cost is c = (1 - 2q) a x (likelier sign): the amplitude shrinks. Expected cost
+    4 q (1 - q) a^2 against 4 q a^2 at full amplitude: a factor (1 - q), at most 2 for a coin-flip row. A certainly wrong
+    row at full size costs 4 a^2, at zero size a^2. So shrinking is worth at most a factor 2 on honestly uncertain rows: real,
+    not a cure. It comes for free from any loss that fits the signed VALUE in absolute terms (posterior mean); a loss on
+    log-magnitude plus a separate sign can never do it, because log-magnitude punishes c -> 0 without bound.
+18. [conj, 60%] What the fit needs, in order of expected effect: (a) rows near the zeros in the training set at a rate set
+    by their NEIGHBOURS' weight, not their own: these are exactly the rows whose value one more step changes most (item 5:
+    the neighbours vote); (b) their error counted in absolute terms with the weight of item 16; (c) the shrink of item 17.
+    Literature for (a): Wan, Wiersema, Zhang arXiv:2603.18148 (read: abstract, Sec. II.3, III.1, Table 1, Eqs. 5-12):
+    "blurred sampling" draws x from the Born distribution and with probability q replaces it by a Hamiltonian-connected
+    neighbour; reweighting factors are bounded by 1/(1 - q), effective sample size >= 1 - q at every system size, no extra
+    network evaluations in discrete spaces. Their Table 1: the |psi|^alpha broadening (what our tempered pool is) loses
+    effective sample size exponentially with N. So our way of reaching near-zero rows is the one that does not scale, and
+    theirs is the one that does: this bears directly on the large-size claim. Not in TRIED_IDEAS (F1 is the tempered kind).
+    Not yet read: their results section; Misery et al. 2507.05352 and Krinitsin-Schmitt 2605.03930 (worker extracting).
+    Decides on paper next: the variance of the fit's loss estimator on blurred rows against tempered rows at 8x8 and 10x10,
+    from the bound ESS >= 1 - q against the measured ESS of the tempered pool (existing pool statistics).
+    Added ~16:38 (worker extraction, sections read listed in its report; not re-read by me): Misery et al. 2507.05352 sample
+    |psi|^alpha with alpha adapted per step from the gradient's signal-to-noise (Eqs. 11-14); on fitting a state (infidelity,
+    4x4 Ising, one step) 2^13 broadened samples match what the Born distribution needs more than 2^17 for (Fig. 5); gain at
+    6x6 J1-J2 about half an order of magnitude at J2 = 0.5 only. This is the tempered kind (does not scale, per 2603.18148
+    Table 1). Krinitsin-Schmitt 2605.03930 put a floor under the sampling weight, q = max(|psi|^2, eps max|psi|^2), eps ~ 1e-3
+    (Eq. 17); it removes the bias from zeros in time evolution, demonstrated to 20 spins. Neither paper fits log-magnitude
+    or treats the fit at near-zero rows as such; all three only change which rows are drawn. So items 16-17 (how an error
+    there is COUNTED) are not in these papers.
+
+### AFTER THE REVIEW OF ITEMS 1-6 (amp lead's blind reviewer, delta_today 12-08 16:40) AND AN EXACT LINE FOR THE FLIP-ON ARM (FN-lead, 2026-12-08 16:43)
+
+R. Review outcome, taken as stated (not re-run by me): items 1-3 hold. Item 4 holds only for an amplitude free row by row; a
+   capacity-limited trained state has single-flip-unstable rows, and on those the energy-favoured flip can be AWAY from the true
+   sign (4x4 Jastrow). Item 5: the algebra holds; (a) "converges from any start" needs alpha re-optimised each step (a fixed
+   alpha above 2/(Emax + E0 - 2E), ~0.025 at 8x8, diverges); (b) at 8x8 the own-amplitude coefficient c_x = 1 - alpha (H_xx - E)
+   is NEGATIVE on every configuration (alpha = 0.1756, 1/alpha = 5.69 < 15.88), so "inertia" is the wrong word: the row keeps its
+   sign because its neighbours' vote beats |c| psi_x, and a Lanczos-only flip row is one whose vote agrees with it but is too
+   weak for its size; (c) the flip-set inclusion is confirmed with the same argument as item 10, whose condition is thereby
+   met at 8x8 (and fails at 4x4). Item 6 holds only when the copy's error is an absolute floor; with a RELATIVE error the step
+   amplifies the noise in the neighbours' vote and writes wrong signs with no row below a floor, and then the energy levels off
+   BEFORE the signs do. My 70% on "signs stall before the energy" drops to about 45%: it depends on which kind of error the
+   real copy makes near the zeros, which is a number the amp lead was already asked for (copy error against amplitude).
+19. [exact] Gain of the exact step. With the two-state optimal alpha (alpha^2 mu_2^2 + alpha mu_3 - mu_2 = 0) the variational
+    energy falls by exactly  E_var[psi] - E_var[psi'] = alpha mu_2.  Both numbers are recorded before any grade (consts: alpha,
+    variance), so each round's exact variational gain is known in advance. And 1/alpha >= Delta, the mean excitation energy of
+    the residual: when the copy's rough error dominates the residual, 1/alpha climbs toward H_xx - E, the step only removes the
+    roughness the last copy put in, and the loop rests. Records agree in direction: 6x6 rounds 1/|alpha| = 10, 14, 24
+    (alpha -0.10, -0.070, -0.042; H_xx - E ~ 12); 8x8 first round 5.7 from both the trained and the bad start (H_xx - E ~ 21).
+    So 1/|alpha_k| per round, against (2/3)|E|, is a free dial for "how much of this round is repair of the last copy".
+20. [cond: recorded variance 2.69e-3 is Var(E_L)/N; recorded alpha is the two-state optimum of the graded state] PREDICTION for
+    the flip-on arm, before its grade, replacing the 55% of item 15. Variational energy after the step:
+    -0.498223 - 0.1756 x 2.69e-3 = -0.498695 per site. The fixed-node energy of a guide is never above its variational energy,
+    so E_FN(flip-on) <= -0.498695: at most 4.9e-4 relative above K, a round-1 gain of at least 5.5e-4 relative, and BELOW the
+    graded flip-off arm (-0.498607(16)) by at least 8.8e-5 per site = 1.8e-4 relative, about 4 sigma. I put 75% on "flip-on
+    lower than flip-off by more than 1.2e-4 relative". My 04:32 prediction (the two arms agree) was wrong in its reasoning: it
+    counted single flips at fixed amplitude, but the flip-off arm keeps the step's amplitude with the old sign on the rows
+    where the step's value has crossed zero, an error of twice the row's new value, charged at the rough rate of item 16.
+    Kill: flip-on graded above -0.498695 by more than 3 sigma means one of the two conditions fails (unit, or the graded state
+    is not the optimal-alpha Lanczos state); then the amp lead states which.
+    CORRECTION to item 20 (16:45, after the amp lead's facts, delta_today 16:45): the numbers I used were not the recorded
+    ones. Variance 2.66(17)e-3 (one seed, drifting, +-15%), state energy -0.498171(27), so the line is
+    E_FN(flip-on) <= -0.498638(41) per site, which is the recorded two-state energy of the step. Against the graded flip-off
+    arm (-0.498607(16)) that is a difference of 3(4)e-5: the inequality forces NOTHING between the two arms. The "at least
+    1.8e-4 relative, 75%" is withdrawn. What stands: item 19 (gain = alpha x variance, exact) and the cure/spoil count (flips
+    net only 6% of the disagreement), which together put me back near the 04:32 prediction: the two arms agree within
+    2 sigma_diff, 60%. My error: I wrote a prediction from two numbers taken from a log line before asking what they were.
+
+### HOW THE BLURRED MEASURE WOULD ENTER THE COPY, AND WHAT OUR RECORDS ALREADY SAY ABOUT IT (FN-lead, 2026-12-08 16:49; paper)
+
+21. [exact] Two reasons to count a copy error e_x in absolute terms with a row-independent weight. (i) Energy: item 16,
+    (H_xx - E) e_x^2. (ii) Next round's targets: an error e_x changes the local energy of each neighbour y by H_yx e_x / psi_y;
+    Born-weighted over y this is e_x^2 sum_y H_xy^2, independent of the neighbours' amplitudes (about 0.39 N e_x^2). So the
+    loss that matters is plain squared error of the VALUE; the current signed-residual form (psi_k = psi_{k-1} (1 + d_k), d_k
+    fitted with Born weight of psi_{k-1}) is that loss, so items 16-17 are already met in principle. What differs is where
+    rows are drawn and how the target is scaled.
+22. [exact] In the blurred measure the step is a bounded function. Let S_x^2 be the mean of psi_{k-1}(y)^2 over the N_c
+    configurations y connected to x, and r(x) = (1 - q) psi_x^2 + q S_x^2 (the blurred distribution of 2603.18148 Eqs. 6-10,
+    up to normalisation). The step's change is Delta_x = -alpha [(H_xx - E) psi_x + sum_y H_xy psi_y], so
+        |Delta_x| / sqrt(psi_x^2 + S_x^2) <= alpha [(H_xx - E) + sqrt(N_c sum_y H_xy^2)]   for EVERY row,
+    about 14 at 8x8 at most and of order one typically. The present target d = Delta/psi_x is unbounded where psi_x -> 0
+    (records D7: the unclipped Lanczos target diverges on the tail; clipping is what made it usable). So: rows drawn from r,
+    target g = Delta / sqrt(psi_x^2 + S_x^2), uniform weights, is a fit with bounded target and bounded weights at every
+    size, and it includes the rows where the value crosses zero (the sign changes) at their natural size instead of
+    as the clipped tail. S_x needs the neighbours' amplitudes of the round's base state, which the local-energy pass has.
+    Cost not hidden: for k >= 2 S_x of the stored state would nest; using the start's one-hop ratios (already network
+    inputs) avoids nesting but flags only the start's zeros, not zeros that have moved.
+23. What our records already say, each under its own conditions (6x6, exact tables):
+    S36: target dips below -0.5 carry none of the gain (retention 0.997-1.006 for any clip >= 0.5).
+    S49: additive against log target for the spins-only readout: same function (|r| > 1 on 0.000 of rows in the gain decades).
+    S60: clipped spikes account for part of the copy error (0.253 -> 0.179-0.20), not most of it.
+    So at 6x6 the near-zero rows held almost none of the AMPLITUDE gain, and I expect the same at 8x8 for the amplitude part
+    [conj 65%]. Item 22 can then matter in two places only: the sign residue near the zeros (worth at most (2/3) D_K, item 13,
+    number pending) and the sampling efficiency at 10x10 and beyond (Table 1 of 2603.18148 against our tempered pool).
+    I therefore do NOT propose a run. Decided by existing numbers, asked or to ask of the amp lead: (a) D_K (asked);
+    (b) the share of the exact round-1 gain alpha x variance carried by rows with |d| above the present clip, at 8x8
+    (asked as "step-weight share of u < 0 rows"; the clipped share is the same pass); (c) effective sample size of the
+    tempered pool at 8x8 and, when built, 10x10. Lines: (a) < 3e-5 and (b) < 5%: item 22 is dropped for 8x8 and kept only as
+    the 10x10 sampling question; (a) > 2e-4 or (b) > 20%: item 22 goes to the amp lead's reviewer as the next change to the copy.
+
+### DOES THE GAIN OF ONE STEP SHRINK WITH SIZE? (FN-lead, 2026-12-08 16:5x; answers the open risk of 'Step back 2026-12-08')
+
+24. [exact formula; cond for the reading: variance per site v and residual excitation energy Delta do not grow with N]
+    Item 19 with mu_2 = N v: gain per site = alpha mu_2 / N = v / (Delta/2 + sqrt(Delta^2/4 + N v)).
+    Two regimes: N v << Delta^2: gain per site = v / Delta, independent of size. N v >> Delta^2: gain per site = sqrt(v / N).
+    Numbers (amp lead 16:45): 8x8 bad start v = 2.66(17)e-3, 1/alpha = 5.69, so Delta = 1/alpha - alpha mu_2 = 5.66 and
+    Delta^2 = 32 against N v = 0.17: deep in the size-independent regime. The crossover N v = Delta^2 is at N ~ 12,000 sites
+    for a start of this quality (later for a better one). Delta itself is the same at 6x6 and 8x8 in the records (1/alpha
+    5.9-6.0 at 6x6 starts, 5.6-5.7 at 8x8). So "the step size goes like 1/N" does not apply at 10x10 or 16x16: one exact
+    step from an equally well trained start gains the same energy PER SITE at every size we can reach. What can still shrink
+    the stored gain with size is the copy, not the step. Check on arrival, no run needed: the 10x10 start's recorded alpha
+    and variance (its consts) must give 1/alpha within 10% of 5.7 and gain per site v/Delta; if 1/alpha at 10x10 is above 8,
+    the cond fails and I say so.
+    SECOND NOTE on item 20 (17:0x, amp lead's correction of 17:00): the pool measurement (450k rows, 640 chains) gives
+    variance 2.687(59)e-3 and E -0.498223(9), so my original inputs stand and the line is E_FN(flip-on) <= -0.498695(13);
+    the seed-1 two-state energy -0.498638(41) is 1.4 sigma above it. Two measurements of the same line, 1.4 sigma apart.
+    Status of the prediction: flip-on lower than flip-off, 65%; by at least 8.8e-5 per site if the pool line is the right one.
+    Not sent to the PI again before the grade (three versions in one afternoon is noise, not understanding).
+
+### WHY THE SECOND STORED ROUND KEEPS SO LITTLE (FN-lead, 2026-12-08 17:0x; the PI's question for my paper time; mostly a reading of records)
+
+25. [exact] The stored class is psi = B_0 x F(spins, one-hop ratios of B_0 at x). Round 1's target u_1 = 1 + alpha (E_L[B_0] - E)
+    is an explicit function of exactly those inputs, so round 1 is a lookup, not a compression (fit error 1.3% at 6x6, 12.5% at
+    8x8). Round 2's target needs E_L[psi_1](x) = H_xx + sum_y H_xy (B_0(y)/B_0(x)) F(y)/F(x), and F(y) depends on B_0's one-hop
+    ratios AT y, which are two-hop ratios at x: not among the inputs. The class is closed under zero further steps. What it
+    keeps of round 2 is only the part of a two-hop function that one-hop data and the spins happen to predict.
+    Records: 6x6 exact, 11-18 (STORAGE l.785-790): round 2 loses 34% with fixed one-hop inputs against 1.3% in round 1, "fixed
+    inputs do not carry many rounds cheaply; at best 2". 8x8 from M1 (S168): held-out error 93% of the step. Same cause, and
+    worse at 8x8.
+26. [exact] So the loss of round 2 is an INFORMATION limit of the inputs, not a sampling or small-amplitude limit. Three ways out,
+    each with its known price: (A) two-hop inputs: every further round multiplies the per-configuration cost by about the
+    number of connected configurations (130 at 8x8, growing with N; measured 137x for the two-hop neighbourhood, STORAGE l.580);
+    (B) re-base: fit psi_1 back into a class with cheap one-hop ratios (a new pair product), so that round 2 is again a
+    round 1; this is supervised training of the base and competes with plain training of the same parameters (L-SWO, October:
+    37% per round, saturated after about 3 rounds; P29: +1.55(56)e-5 at 8x8); (C) let the spins-only part absorb the step:
+    measured 6-13% (M-R, AR2), i.e. as hard as training a network.
+    [conj, 60%] (B) is the only one that can scale, and it is most favourable exactly in the PI's regime: from a cheaply
+    trained start a large part of the step lies inside what the base class can still learn, so the re-based fit loses little;
+    near a trained network it loses almost everything (SR stationarity, item 6 of 'WHAT SETS THE COPY'S LOSS').
+    PREDICTION for stored round 2 of the running 8x8 bad-start test (design: d_2 of spins and B_0's one-hop ratios), before its
+    grade: it keeps at most 35% of the exact round-2 gain, 70% (the amp lead's reading R2: about 15%). If it keeps more than
+    60%, the spins part absorbs two-hop content from a bad start and (C) is alive there.
+    AMENDMENT to item 26 (after the PI's question "did you check all tried ideas"; I had not): (B) re-base is TRIED_IDEAS rows
+    B21, B22, B27, C8, C12, C13, C16, P12, P15, P29, S53, S75: 15-37% kept per round or less, every one from a trained base,
+    where C12 shows why (the step has no component the class can absorb at its own optimum). (A) cheap two-hop information is
+    rows C14 (closed on cost), D12, P10 (cheap for a plain pair product only), S132 (two-swap ratios 57-71x), W35 (not run).
+    What those records do not cover: re-base from a cheaply trained start, and growing the base by one fresh pair product per
+    round (P31, 6x6: 0.49 against 0.25, one test). My 60% on (B) is not supported by any record; it is a conjecture about a
+    regime we have not tested, and far from the optimum a re-based round is close to an ordinary training step.
+
+### ITEM 23's LINE (b) HAS FIRED (FN-lead, 2026-12-08 17:1x; amp lead's numbers, delta_today 17:03, not recomputed by me)
+
+27. At the 8x8 bad start the exact round-1 gain (alpha x variance, 4.72e-4 per site) sits on a thin tail of configurations:
+    58% of it on 0.75% of the Born weight (|d| > 0.3), 26(2)% on 0.055% (|d| > 1), 15(1)% on the 0.034% where the step
+    changes the sign. My item-23 conjecture (65%: near-zero rows hold almost none of the amplitude gain at 8x8, as at 6x6
+    in S36) is REFUTED for this start; the 6x6 records did not transfer. The registered line (b) > 20% fires, so item 22
+    (rows drawn by their neighbours' weight, target scaled by the neighbours' size) goes to the amp lead's reviewer as the
+    next change to the copy. The PI's point of 12-08 ("the signal is low there, there must be a way to reward the network
+    there") is the right one: these rows have a LARGE correction each, but a Born-drawn fit meets them 1 time in 130 to
+    1 time in 2000, so the fit is starved of them, not the target weak.
+    What decides next, existing data once round 1's fit exists: the held-out fit error of the stored round 1 in the same
+    |d| bands. Registered: if the fit error on |d| > 0.3 rows is above 50% of the step there while below 15% in the bulk,
+    the stored round loses at least a third of the exact gain for this reason alone, and item 22 is the fix to test; if
+    the tail is fitted as well as the bulk, item 22 is not needed at 8x8. Prediction: starved, 65%.
+    Also from the same line: the tempered rows add nothing to Born-weighted estimates (their weight is spent elsewhere);
+    whether they cover the |d| > 0.3 rows is the count to ask for with the bands.
+
+### Item 28 (FN-lead, 2026-12-08 17:14): outcome of the blind review of items 21-22 (amp lead, delta_today 12-08 17:11)
+
+- Item 22's bound holds (Cauchy-Schwarz; per-row 14.0-14.7 on the 8x8 pool, ceiling 14.98; broken versions fail). It is loose: true max is ~0.3 of it on 4x4.
+- CORRECTION to item 22: my S_x^2 (mean over x's own neighbours) is not the measure of 2603.18148. The paper's r(x) = (1-q) p(x) + q sum_{y~x} p(y)/N_c(y) divides by the SOURCE's neighbour count. With the paper's S the weights stay <= 1/(1-q) and ESS is 0.72-0.76 at q = 0.5.
+- CORRECTION to item 21: the present Born fit of d with uniform weight is ALREADY the value-space loss (psi^2 (f-d)^2 = e^2). The blurred scheme changes only which rows are drawn, not the loss. So items 21-22 reduce to one question: are the rare large-|d| rows under-drawn. That is exactly what the approved round-1 band fit measures.
+- The premise 'cost = (H_xx - E) e^2' holds only for row-uncorrelated errors (exact/diagonal 1.00-1.05 iid; 0.04-0.20 for smooth relative errors).
+- New blocker, quantified: storing psi_k = psi_{k-1} + sqrt(psi^2 + S^2) f needs N_c (128-170 at 8x8) evaluations of psi_{k-1} per row, compounding ~N_c^k. In this form the scheme is a round-1 tool only.
+- Status: the blurred fit is not pursued beyond the round-1 band fit (step-back 12-08 evening). If that fit shows the tail is fitted as well as the bulk, the line is dropped; if the tail is starved (my 65% prediction, item 27), the only version worth a test is drawing rows from the paper's r with the unchanged loss, round 1 only.
+
+### Items 29-31 (FN-lead, 2026-12-08 17:19): the copy as a mathematical problem (PI 12-08: "you kept giving up ... it is a mathematical problem and we are good at math and machine learning")
+
+The step-back line "no new copy scheme on paper this week" is OVERRULED by the PI and withdrawn. The copy is the open paper question again.
+Stripped form: store g = (a + b H) psi, psi cheap, into a cheap f. Two separate obstacles: where the fit is rewarded (29) and what f has to be faithful in (30).
+
+29. [exact, first order in the step] The step's gain is alpha x variance = |alpha| sum_x rho(x), rho(x) = ((H - E) psi)(x)^2 = psi(x)^2 (E_L(x) - E)^2.
+    A copy that stores (1 - eta(x)) of the step on row x keeps the rho-weighted mean of (1 - eta) of the gain. So rho, the residual's own
+    Born measure, is the measure in which 'share of the gain kept' is a plain average. The present loss (Born rows, uniform weight on the
+    relative change d) has the SAME expectation, sum_x rho eta^2 (review, item 28); what differs is the estimator: its summand is d^2 eta^2
+    with d^2 heavy-tailed. Effective sample fraction of a Born pool for this loss: ESS = <d^2>^2 / <d^4>. From the measured shares at the 8x8
+    bad start (item 27: 26% of sum d^2 on 0.055% of Born weight, a further 32% on 0.70%): <d^4>/<d^2>^2 >= 0.26^2/0.00055 + 0.32^2/0.0070
+    = 123 + 15 = 138, so ESS <= 0.7%. [exact bound given the two measured shares; Cauchy-Schwarz per band]
+    Rows drawn from rho have ESS = 1 for the same loss: the same number of rows is worth >= 140 times more for learning the step, gradient
+    noise down >= 12x. Drawing from rho costs no extra network calls per usable row (E_L is needed on every training row anyway): a chain
+    on |(H - E) psi|^2, or rows from the paper's blurred measure reweighted (ratio bounded, item 28 A). Safe form: mixture m = (Born + rho)/2,
+    weights <= 2 on both parts (defensive mixture, Hesterberg 1995).
+    Inputs: on rho-drawn rows the one-hop ratios are unbounded (psi(x) -> 0). S61 (reweighted fit, 16x worse) failed for exactly that reason
+    (global cubic in unbounded inputs), so it binds only that class. Cure on paper: item 22's scaling, patch normalised to a unit vector;
+    then round 1's target is LINEAR in bounded inputs.
+    Not in TRIED_IDEAS: drawing rows from rho (W40 names 'residual sampling', never started). S49 (additive vs log target, 6x6) found no
+    large-|d| rows at 6x6; item 27 shows 8x8 from a bad start is different.
+    Limit: this cures a sample-starved fit only. It does nothing for an information-limited one (items 25-26).
+
+30. [exact, two-state] A copy need not be faithful if the step is stored as an ADDED function with its weight set by energy. Let phi be
+    normalised, orthogonal to psi, o = <phi|H|psi>/sigma its overlap with the normalised residual, D = <phi|H|phi> - E. Lowest energy in
+    span{psi, phi}: gain = sigma^2 o^2 / (D/2 + sqrt(D^2/4 + sigma^2 o^2)). Exact Lanczos is o = 1, D = Delta (item 24's formula). In the
+    regime of item 24 (Delta^2 >> 4 sigma^2): kept share = o^2 x Delta / D. A copy that loses the rough part of the step (D < Delta) keeps
+    MORE than o^2; a copy that is rougher than the step keeps less. The weight c comes from a 2x2 problem measured by sampling, so an
+    amplitude error of the fit costs nothing; only the direction counts.
+    In this form the 'small amplitude' problem disappears as a statement about the object: phi ~ (H - E) psi is not small where psi is
+    small; d = phi/psi is. The thin tail of item 27 is the multiplicative representation, not the step.
+    Cost: k stored spins-only functions cost k calls per row, and the exact step on top of all of them k x N_c, linear in k, not N_c^k.
+    Records: P31 (6x6, one fresh pair product per round restores storage, 0.49 against 0.25); W32 (same at 8x8, staged 11-30, no result);
+    AR2 / M-R (spins-only log-additive add-on under Born rows: 0.08-0.13 overall and NEGATIVE on the heavy rows, i.e. the tail was fitted
+    worse than not at all, which is what item 29 predicts for a Born-starved tail in log form).
+
+31. [conj, 40%] Stored as an added spins-only function, fitted on rows drawn from rho with bounded inputs, a round's step reaches
+    overlap o >= 0.7 with the true step from a cheaply trained start, i.e. keeps about half the exact gain per round, round after round.
+    What would decide it on paper: the share of the normalised residual inside the fresh function's reach (tangent share, CLAUDE.md
+    point 1), which I have not derived. What argues against: learning a frustrated sign structure from samples generalises badly
+    (Westerhout et al. 2020, abstract only), and the residual carries its own sign structure. What argues for: P31, and that the residual
+    far from the optimum is dominated by low excitations the class can still reach.
+    Existing-data rung, already approved and owned by the amp lead: the round-1 fit error by |d| band says whether the present fit is
+    starved in the tail (item 27's registered lines). No run is proposed here.
+
+32. (2026-12-08 17:19) Item 13's bound, exact check at 4x4 (J2 = 0.5, dense ED; script ansatz/code/toys/sign_cost_bound_4x4.py, identity check on a toy,
+    no network): single row, exact cost of deleting it = p/G_xx to 1e-4 relative (3.1598e-7 vs 3.1598e-7; 1.03361e-5 vs 1.03361e-5;
+    7.4540e-4 vs 7.4552e-4). Sets F: cost of the bound relative to D_K |E_0| is 0.61-0.85 for the smallest-amplitude rows (20-400 rows)
+    and 0.49-0.58 for random rows, so '(2/3) D_K' is right to +-30% and smaller when the rows are many. The energy of the state with the
+    signs actually flipped at unchanged amplitudes is 4.0-5.2 times the bound (4.65e-7 vs 1.06e-7; 6.61e-1 vs 1.27e-1): the bound is a
+    lower bound, the variational cost of a true flip is about 3 D_K. Item 13 is no longer paper-only at 4x4; the fixed-node grade sits
+    between the two (not checked here).
+
+### AMENDMENT to items 29-31 (2026-12-08 17:21; PI: "check first if we have tried it before or not"; my first grep was too narrow)
+
+- Item 29 (draw rows where the step is large) is NOT new in substance. The copy pools have over-drawn small-amplitude rows since October:
+  S1 (6x6 copy draws configurations equally per amplitude decade -5..-13), B29 (decade-stratified tail-weighted fit: fails / inconclusive,
+  no arm converged), P26 and P33 (tempered and decade-balanced pools, pool_comb 2.12M rows), A48 (importance-weighted), S23 (the 6x6
+  add-on target: 20% of orbits, 1.9e-5 of the weight, 32% of the variance, "a Born-sampled fit cannot see"), S61 (p_mix reweighting: fails,
+  unbounded inputs). What no row does: draw by the step's own size |(H-E)psi|^2 and bound the inputs by the patch norm. That is a
+  refinement of an existing practice, not a new idea. My sentence to the PI "our training set is worth under 1% of its size" holds for
+  Born-drawn rows only; the 8x8 pools are not purely Born, and whether their tempered rows cover the large-|d| rows is the count already
+  asked for with the band fit (item 27).
+- Item 30/31 (step stored as an added component, weight by energy) IS in the records: P22 (6x6 two pair products: stores 0.49 against 0.046),
+  P31 (fresh third: 0.49 against 0.25), W41 (grow a sum, one fresh component per round + final exact step; Astra 11-30, 40%), S151 (2x2
+  optimum used). At 8x8 it has two results, both weak: P33 (gain -1.20(23)e-5 per site against a sealed -4.6..-8.3e-5; stored fraction
+  0.145(19) where the tangent share allowed 0.51-0.90; "the linear map fails at the high-weight near-node rows, |d ln B/d theta| 34x the
+  median, d ln|P_1| ~ 1/P_1; NOT UNDERSTOOD which term limits f") and S1_PP (12-02: one added pair product, held-out error 2.038e-2 ->
+  2.010e-2, -1.4%, barely moves). S156: one added term flips a row only where |P_2/B_0| > 10, on 1e-4 of the Born weight.
+- So the open question is not a missing idea. It is the one the records mark "not understood": at 8x8 the added component WAS shown the
+  near-node rows and still stored 15% of a step of which 51-90% lay within its reach. The term to derive: the fit moves ln B, whose
+  derivative grows as 1/P_1 at the node, so the Gauss-Newton step is set by the near-node rows' curvature, not their target. S30 (paper,
+  OPEN) compared plain square, relative square and log near a cancelling row; no 8x8 fit of the VALUE (not the log) of an added component
+  is recorded. Item 31's 40% is withdrawn until that derivation exists.
+
+### SECOND AMENDMENT to items 29-31 (2026-12-08 17:24; PI: "we already also tried not fitting the log"). The PI is right; my bet is refuted by our own records.
+
+- The log's 1/B at near-node rows was diagnosed on 11-17 (S25, 8x8: stiffness = cancellation of the 256 symmetry images, corr -0.93). Remedies
+  that leave the log: plain and relative square (S30, the PI's own "(T - copy)^2", 11-17), asinh (P34: weak), saturating variable (P35:
+  rejected), trust regions (P36, P37: fail / stall), frozen-target relative loss L_rel (S53, 11-19), additive target (S49), and the frozen
+  base x bounded head with no moving 1/B (S29), which IS the present stored class (S124: its 8x8 round-1 fit works).
+- What the records conclude instead (S53, STORAGE 'REFRESH-THE-BASE CHECKS, RESULT' l.1099, 6x6): the residual of a full refit sits where
+  the TARGET is small and the copy failed to follow it down (copy too large: 30.4% / 8.4% of the residual; copy too small, where the log's
+  1/B acts: 1.8% / 10.9%). "The deciding property of a refit class is whether it can place the target's near-zeros."
+- So neither sampling (first amendment) nor the loss is the open term. The open term is placing the step's new near-zeros: approximation
+  of a function with prescribed zeros. Caveat that stays: S53's deciding check is 6x6 only; at 8x8 the same split (too large / too small)
+  of P33's and S1_PP's residual has not been computed.
+- Three times this evening I proposed from memory what the records hold (re-base, sampling, log). From now: grep the CAUSE I name, not
+  only the remedy, before a sentence reaches the PI.
+
+### Item 33 (FN-lead, 2026-12-08 17:46): proposal, how to compress the neighbour information (PI: "we are working on solving it; you are not a butler")
+
+Records read first (map docs/theory/2026-12-08_copy_causes_map.md, G3; STORAGE 'ASTRA AS SOLVER' l.3034, 'FULL CONTRACTION INPUTS' l.3051 and its
+correction l.3089; S150, S144, W35, P10, S132, D9). Greps for resolvent, generating function, sufficient statistic, message passing: empty.
+
+33a. [exact, signed loop] Since 12-07 the loop is signed and linear: psi_k = prod_j (1 + alpha_j (H - E_j)) B_0. So psi_k(x)/B_0(x) =
+     sum_{j<=k} a_j mu_j(x), mu_j(x) = (H^j B_0)(x)/B_0(x), with x-INDEPENDENT a_j. The whole neighbour information of round k is the k numbers
+     mu_1..mu_k at x. No per-neighbour kink |u(y)| exists in this form; that kink is what capped the 11-30 pooled-moment test (S150, old
+     unsigned map: q_2 0.75, 0.83 with exact r_1*; "what words cannot make", l.3058).
+33b. [exact, determinant lemma / Wick; = the G, R, Q tables of l.3053] For a pair product, the ratio B_0(pi x)/B_0(x) for ANY k exchanges
+     is a minor of size ~2k of three N x N tables computed from the one inverse the base already holds at x. So the tables T(x) are a
+     sufficient statistic for the entire z^k neighbourhood: N^2 numbers, not z^k. And T(y) at a neighbour is a rank-2 update of T(x),
+     O(N^2): the inputs are 'hop-updatable', which is the property the present inputs (one-hop ratios, z base calls at every argument) lack
+     and the reason every round nests.
+33c. [exact] mu_2 from T(x): z^2 minors of size 4, arithmetic only (P10: cheap for a plain pair product; S132). So on a pure pair-product
+     base rounds 1 and 2 need no copy at all. mu_k, k >= 3: a degree-2k polynomial in T(x), sum over k-bond minors. Exact cost grows as
+     N^O(k) (it must: the full generating function <x|e^{-tau H}|B_0> is the sign problem; phase-averaging identity
+     E_s det(1 + t D_s M) = sum over bond sets of minors, s = +-1 per bond, is auxiliary-field QMC).
+33d. [structure] Expanding the minors into cycles, the sum over bonds is a contraction of copies of T along diagrams. Chain / ring diagrams
+     at order k are matrix products of masked tables: O(N^3) per order, all orders at once from one eigen-decomposition (resolvent). The other
+     topologies cost more and are the remainder. Not derived: how large the remainder is for projected exchange (no small parameter is known
+     to me; unprojected hopping would be rings only).
+33e. PROPOSAL. Head input = T(x) (edge features on the SITE graph), not ratios to neighbouring configurations. Layers = products of masked
+     tables (each layer one more hop of chains; this is the matrix-product graph layer of Maron et al. 2019, PPGN, from memory), readout =
+     bond-pooled bilinears. Rounds 1-2 exact and explicit (33c); the head learns only mu_k, k >= 3, minus its chain part. Message passing
+     moves from the configuration graph (z^k) to the site graph (N^3 per layer, flat in k). Polynomial layers keep T(y)'s low-rank update,
+     so the head at a neighbour costs O(N^2 2^L), not N^3 L.
+33f. Conditions and what is not new. Needs a base that is a (symmetrised sum of) PURE pair products; an RBM factor breaks 33b for sums
+     (path-wise ratios stay cheap, sums no longer factor). That is why W35 / 'contraction words' (Astra route 2, 30%, 11-30) was never run:
+     the 6x6 base is a complex Pfaffian times a fitted add-on (l.3091), "loop words stay open only on a pure pair-product base" (l.3094).
+     New here: 33a (linear in the signed loop, no kink), 33b's hop-update as the reason for nesting, 33d-e (chain resummation, layer form).
+     Other fields with the same form: mixed estimators of H and H^2 from the mixed Green function in auxiliary-field QMC; moment
+     propagation in nuclear statistical spectroscopy (French); connected-moments expansion (Horn-Weinstein, Cioslowski). From memory, not read.
+33g. [conj, I would bet modestly] On a pure pair-product start the head on T(x) holds round 3 where S168's class (93% error at round 2)
+     fails. What decides it on paper: the size of the non-chain remainder of mu_3 on 4x4 (exact enumeration, a toy the equations cover).
+     Kill: if chains carry less than half of the connected part of mu_3 on 4x4, the layer form has no advantage over a generic network on T.
+
+### Item 34 (FN-lead, 2026-12-08 17:57): the exact third round in terms of M(x), and what matrix-product layers capture (PI's question)
+
+Status: derived tonight, not reviewed. Two toy checks pass (ansatz/code/toys/mu3_minor_and_diagram_check.py, no network): the minor identity
+to 2.7e-14 on 600 random cases (broken version, direct term dropped: 0.75 off), and the diagram enumeration below (36 classes).
+Setting: one pair product psi_0(x) = det F, F = f[U, D] (U up sites, D down sites, n = N/2 each), W = F^-1. Sign convention of the exchange
+absorbed in g_b = +-J_b/2. Symmetry images and an RBM factor are NOT covered (33f).
+
+34a. [exact] M(x) = [[R, X], [W, Q]], an N x N matrix, blocks n x n with rows on D and columns on U:
+     R = f[D,D] W, Q = W f[U,U], X = f[D,D] W f[U,U] - f[D,U]. For ANY set I of m up sites and J of m down sites exchanged,
+     psi_0(x')/psi_0(x) = det M[(J,J),(I,I)], a 2m x 2m minor. (33b made precise: one matrix, 64 x 64 at 8x8.)
+34b. [exact] psi_3/psi_0 = a_0 + a_1 mu_1 + a_2 mu_2 + a_3 mu_3, a_k the elementary symmetric combinations of (alpha_j, 1 - alpha_j E_j).
+     mu_k(x) = sum_{m<=k} sum_{I,J} C^(k)_{IJ}(sigma) det M[(J,J),(I,I)], where C^(k) is a CLASSICAL path weight: the sum over all length-k
+     words in the diagonal energy d and the bond exchanges that turn x into x^{I->J}, of the product of d's and g's. It depends on the spins
+     near I and J only, never on the wave function. For m < k the weights are products of masked coupling matrices (chains of exchanges give
+     an effective exchange between sites up to k steps apart).
+     The only piece new at third order: m = 3, C = 6 g_b1 g_b2 g_b3 for three disjoint antiparallel bonds (six orderings), minors 6 x 6.
+34c. [exact] Diagram form. A term of a 2m x 2m minor is a product of 2m entries of M; rows belong to J sites, columns to I sites, each site
+     twice. With the coupling edge g between the two sites of a bond, every term is a cubic bipartite graph on the 2m sites: A = 1 + P_1 + P_2
+     (bond matching + two table edges per site, P_1, P_2 permutations of the m bonds). A sum over sites of such a product can be done with
+     matrix products and elementwise products of N x N arrays if and only if the graph has no K_4 minor (series-parallel reduction).
+34d. [exact, enumerated] m = 1, 2: every graph reduces. So mu_1 and mu_2, including all diagonal-energy insertions (each adds at most one
+     edge) and all exclusion terms (pairs sharing a site: identify two sites), are captured exactly by one or two matrix-product layers.
+     m = 3: of the 36 classes (P_1, P_2), 34 reduce: disconnected products, rings Tr[(g o T) T' (g o T) T' (g o T) T'], rings with one
+     chord. Exactly 2 do not: P_1 = cyclic shift, P_2 = its inverse, A = all ones = K_3,3. In words: the product of six entries of M, one
+     from each of the six off-diagonal blocks between the three bonds, none inside a bond.
+     K33(x) = sum_{b1,b2,b3} g g g sum_{slots} +- prod_{a != c} M_{s s'}[j_a, i_c].
+     This term is MISSED by matrix-product layers of any depth (they are bounded by treewidth 2; from memory: the 2-FWL limit of PPGN).
+34e. [exact] Cost of the missed term done explicitly: build V_a[i_a, i_b, i_c] = sum_j g[j, i_a] M[j, i_b] M[j, i_c] (n^4), then contract three
+     V's (n^3): O(n^4) per slot choice, about 1e8 multiply-adds at 8x8, against z^3 ~ 3e6 full determinant evaluations by brute force.
+     So round 3 is exact without any network for a single pair product, at n^4. Order k: worst diagram K_{k,k}-like, cost n^(k+1).
+34f. Not derived: the SIZE of the K_3,3 term relative to the rings. That number decides whether matrix-product layers suffice or the layer
+     must contract three-index objects. It is computable exactly on 4x4 (identity check on a toy).
+
+### CORRECTION to item 34d-e (2026-12-08 18:00; question put by the PI: "why can't you group the six factors into three pairwise Hadamard products and contract them as a triangle?")
+
+34d's "missed by matrix-product layers of any depth" is true ONLY for layers whose arrays are indexed by SITES. It is wrong as a general
+statement. Between bonds a and b the fully crossed term has the two factors M[j_a, i_b] and M[j_b, i_a]. They sit on two different site
+pairs that share no site, so their product is not an elementwise product of two site-indexed matrices; it is a four-site object, and three
+of them in a triangle is K_3,3 on the six sites. But the coupling ties i_a to j_a (each site has at most 8 partners), so the pair (i_a, j_a)
+can be made ONE index, the bond. Then P[a,b] = M_B[a,b] M_B[b,a] with M_B[a,b] = M[j_a, i_b] is an ordinary elementwise product of the
+z x z bond-indexed matrix with its transpose, and
+    K_3,3 = (1/6) sum over slot states of Tr[(D P)^3],  D = diag(g x sign of the slot state), P masked to disjoint bonds.
+Slots: each bond carries 4 states (which block row feeds the next bond, which block column is fed by the previous one); the sign of the
+permutation factorises over the three bonds. Disjointness is pairwise, so the mask is exact.
+Toy check (ansatz/code/toys/k33_bond_triangle_check.py, 12 bonds, 95 disjoint triples): direct sum of the fully crossed permutation terms
+-58.921841500636, bond-space triangle -58.921841500636, ratio 1.0000000000; broken version (elementwise product of the SAME entry, i.e.
+ignoring that the two factors sit on different site pairs): ratio 1.50.
+Consequences. (i) With bond-indexed arrays, rounds 1 to 3 are captured exactly by matrix products, cost (4z)^3, about 2e8 at 8x8, the same
+order as 34e's n^4 (it is the same sparsity used differently). (ii) The obstruction moves up one order: at round 4 the term in which all
+four bonds are pairwise linked is K_4 in bond space (example of the eight entries: a->b, a->c, b->c, b->d, c->d, c->a, d->a, d->b), which
+bond-indexed matrix products cannot contract; exact cost z^4. In general round k first needs arrays with about k-2 bond indices.
+(iii) 33e's layer should therefore act on bond-indexed arrays (line-graph of the lattice restricted to antiparallel bonds), not on sites.
+
+### Item 14 RESULT (2026-12-08 18:01; amp lead's number, delta_today 12-08 18:00, not recomputed by me)
+
+D_K = 8.22(43)e-4 on K's own Born rows (prediction 1e-4..8.5e-4 at 55%: inside, at its upper edge; registered line > 2e-4: the bad start is
+SIGN-LIMITED, 4x above the line). Direct bound G = mean 1[F](H_xx - E_K)/|E_K| = 5.91(31)e-4 relative, against (2/3) D_K = 5.5e-4.
+Reading with the two grades already in hand: the start sits 9.6e-4 above K; the exact step with the signs kept (flip-off) lands at
+5.8(4)e-4 above K. That equals the sign bound within errors. So at this start about 6e-4 of the gap is the price of B_0's wrong signs and
+about 4e-4 is amplitude; one exact step with fixed signs removed the amplitude part and sits on the sign floor. [inferred from three
+numbers; the floor is a lower bound, and item 32 says a true flip can cost more than the bound.] The flip-on grade now measures how much of
+the 6e-4 the step's own sign changes recover; registered prediction (items 19-20) unchanged.
+
+
+### Item 35 (FN-lead, 2026-12-08 18:06): the sign error, known / inferred / unknown (PI's request), and the pure pair-product start
+
+KNOWN, counted directly on Born rows (amp lead's files, not recomputed by me):
+ - rb8_prod step 1000 (the cheap start, NOT a pure pair product: RBM factor, 256 images) disagrees in sign with K on 8.22(43)e-4 of K's Born
+   weight, 8.51(40)e-4 of its own; 98% near the node; on the larger-|K| half 4.4(4.4)e-6.
+ - One exact step from that start flips 3.36e-4 of the weight: 1.93e-4 toward K's sign, 1.42e-4 away. Net 0.51e-4, i.e. 6% of the
+   disagreement removed in round 1; 58% of the flips go the right way.
+ - Marshall sign against K: 1.5e-2 (1.95e-2 on K's rows). Training repairs signs within the first 100 steps (7.5e-4 at step 100).
+INFERRED from energies plus the bound (items 12-14, 32):
+ - 'Signs cost about 6e-4 of the start's 9.6e-4 gap': the bound gives 5.91(31)e-4; the fixed-sign exact step lands at 5.8(4)e-4.
+   Two loopholes. (i) K is the reference, not the truth: K's fixed-node energy is 2.4e-4 above Hu's extrapolation and ~5e-4 above the DMRG
+   one, so part of the disagreement can be K's own error and the bound does not apply to that part. (ii) The bound is a lower bound,
+   checked exactly only at 4x4, where a true flip costs 4-5x more than it.
+ - 'The fixed-sign step removed the amplitude error': follows only if the 5.8e-4 left is all signs; not measured separately.
+UNKNOWN: the sign disagreement of a PURE pair product with K; what rounds 2 and 3 do to signs from any start; nothing counted yet.
+Reading for the PI's question: on the one start we have counted, the exact step is a weak sign repairer (6% net). The published energies
+(PLAN, PI TASK of 2026-12-08 18:06) say the energy keeps improving for two steps from a projected fermionic state, slower each time. Whether that
+energy gain comes with sign repair is exactly what stage A counts.
+
+
+### Item 36 (FN-lead, 2026-12-08 18:08): our loop against conventional Lanczos from the same pure pair product (PI's follow-up)
+
+36a. [exact] With exact rounds and no copy, our k rounds give psi_k = prod_j (1 + alpha_j (H - E_j)) psi_0, each alpha_j chosen greedily.
+     That is one particular element of the Krylov space span(psi_0, H psi_0, ..., H^k psi_0). Conventional p = k Lanczos is the variational
+     optimum of that same space. So E_var(loop, k) >= E_var(Lanczos, k) for every k, with equality at k = 1. The exact loop is steepest
+     descent; Lanczos is its accelerated form. Record: the repeated step keeps 78% of the optimal p = 2 gain (D9, 6x6, ViT base).
+36b. What the loop can still offer beyond conventional Lanczos, as open questions and nothing more:
+     (i) the fixed-node energy is not ordered by 36a: it depends on the node and on amplitude ratios across it, and the polynomial that is
+         best variationally need not give the best node. Unmeasured.
+     (ii) reach: conventional Lanczos stops at p = 2 because of cost. Going further needs either an exact cheap contraction (item 34: p = 3
+         on a pure pair product; this helps conventional Lanczos just as much, it is not specific to the loop) or the stored copy, which is
+         the loop's own idea and the part that does not work yet (map, G3-G4).
+     (iii) cost: a greedy step needs moments one order lower than the joint optimum at the same p. Small.
+     My view: from a pure pair product with exact rounds the loop is a weaker Lanczos on variational energy, and its only possible edge
+     is (i). If the fixed-node energies of the two arms agree, the loop adds nothing there, and its case rests entirely on (ii).
+36c. [derived, cond: flips follow the threshold rule of item 10] Signs under the loop's step flip where E_L - E > 1/|alpha|, with
+     1/|alpha| = Delta/2 + sqrt(Delta^2/4 + mu_2) >= Delta. As the state improves the spread of E_L (mu_2) falls while the threshold stays
+     of order Delta, so the weight beyond the threshold shrinks at least as fast as the variance. Sign changes therefore SATURATE by
+     construction unless the remaining wrong signs sit exactly in the high-E_L tail; the one count we have says they mostly do not
+     (58% of flips right, net 6%, item 35). Prediction registered in PLAN. Not derived: the sign changes of the jointly optimised
+     polynomial, which has no single threshold.
+
+
+### Item 37 (FN-lead, 2026-12-08 18:16; UNREVIEWED): what of the matrix representation survives a correlation factor and a symmetry sum (PI's question)
+
+Records checked first (TRIED_IDEAS grep: contraction, minor, determinant lemma, cumulant, hidden, per-image, tables as input): P10 (one Jacobi
+level via the determinant lemma: "cheap for plain PP only; backflow base breaks it"), W35 (contraction tables as head inputs: never run, the
+6x6 base carried a fitted add-on), S82 / S114 (exact step as input). Nothing on the questions below. Base form (FOUNDATIONS l.4):
+B = sum_g phi_RBM(z_g) [det f_1 + lam det f_2], 256 images, complex.
+Toy: ansatz/code/toys/dressed_projected_ratio_check.py (4x4, under a minute).
+
+37a. SUMS (symmetry images, several determinants). [exact; toy k = 1,2,3 max rel. error 3e-14; broken (uniform weights) 1.85]
+     psi(x) = sum_t c_t phi_t(x), t = (image g, determinant d). H is linear and commutes with the lattice symmetries, so
+       mu_k^psi(x) = sum_t w_t(x) mu_k^(t)(x),   w_t = c_t phi_t(x) / psi(x),   sum_t w_t = 1.
+     Each term keeps its own table and its own exact contraction. Survives: everything. Price: cost x number of terms (512 for our base), and
+     the weights are signed (complex for us): any error eps made per term is multiplied by Lambda(x) = sum_t |w_t| >= 1, which diverges at the
+     nodes of psi. In absolute terms |delta psi_k(x)| <= eps sum_t |c_t phi_t(x)|: finite, but not small relative to psi_k near its nodes.
+     This is the 256-image cancellation of S25 in a new place. (Toy, random pairing, 16 translations: Born mean of Lambda 2.0, 99th pct 139.)
+37b. TWO-BODY JASTROW exp(sum v_kl s_k s_l). [exact; toy 6 flips to 1e-12]
+     Ratio for a flip set F = prod_(k in F) u_k(x) * prod_(k<l in F) w_kl, u_k = exp(-2 s_k h_k(x)), h = v s, w_kl = exp(4 v_kl s_k s_l).
+     Pair functions of sites are pair functions of bonds: an entrywise dressing of the bond-indexed arrays of item 34's correction. Table:
+     M(x) plus the N-vector h(x), updated in O(N) per hop. Survives: everything through round 3.
+     Stated plainly so it is not oversold: w connects the otherwise disconnected terms, so every third-order class costs n_b^3; and in bond
+     space order k costs n_b^k, the same exponent as enumerating k-exchange sets. The matrix form removes the per-neighbour evaluation of the
+     state and vectorises; it does not change the exponent in k.
+37c. RBM FACTOR prod_h 2 cosh theta_h(x), theta = b + W s.
+     (i) [exact] theta(x) is a finite table: ratio(F) = prod_h cosh(theta_h - delta_hF)/cosh(theta_h), delta_hF = 2 sum_(k in F) W_hk s_k.
+     (ii) [exact] It is NOT a product of pair functions of the flipped sites: every hidden unit couples all of them.
+     (iii) [exact; toy 1e-15] ratio(F) = sum over hidden spins of p(h|x) prod_(k in F) t_k(h), t_k = exp(-2 s_k sum_h h W_hk), p a product
+          weight. In the enlarged space (x, hidden spins) the RBM is a two-body factor and 37b holds term by term: each hidden configuration
+          is a pure pair-product contraction with rows and columns of M rescaled. What is lost is exactly the sum over hidden spins: 2^M terms,
+          and with complex W the weight p is not a probability, so it cannot be sampled either.
+     (iv) [cond: weak weights] log ratio = -sum_h tanh(theta_h) delta_hF + (1/2) sum_h sech^2(theta_h) delta_hF^2
+                                           - (1/3) sum_h tanh(theta_h) sech^2(theta_h) delta_hF^3 + ...
+          First term: single-site. Second: a pair factor with an x-dependent matrix Gamma(x) = W^T diag(sech^2 theta(x)) W, so 37b applies.
+          First dropped term: three-site. Toy (random real W, 32 hidden, 16 sites; relative error of the ratio at 2 / 4 / 6 flips):
+          weight scale 0.05: 0.4% / 0.9% / 0.5%; 0.1: 0.3% / 15% / 15%; 0.2: 29% / 77% / 86%. An approximation for weak factors only.
+          [conj, 65%] For our trained 8x8 base the pair truncation is off by more than 10% at four flips. Deciding number, existing data
+          only: the dropped term |sum_h tanh sech^2 delta^3 / 3| on Born rows for the two- and four-flip sets of rounds 1-2; usable if < 0.05.
+37d. DEEP FACTOR, BACKFLOW. [exact] No finite table beyond the first layer; with backflow f depends on x and M(x) has no rank-2 update
+     (record P10). Fundamentally lost.
+37e. OUR 8x8 BASE: 512 terms by 37a, each an RBM times a determinant (37c). Tables exist (512 M-tables and 256 theta-vectors per x), the outer
+     sum is exact, and the single non-pairwise piece is the RBM's hidden sum.
+37f. LEARNING THE CONTRACTIONS, NOT THE WAVE FUNCTION (PI's idea), as an approximation problem. The hard objects are fixed functions of the
+     tables: Phi_k : (M, theta, classical bond pattern) -> mu_k of ONE term. [exact] properties:
+     (1) the same function for every image, determinant and parameter value: a property of H and of the class, not of the state;
+     (2) exact labels on any row by brute force (cost n_b^k), so no label noise and no dependence on a previous copy;
+     (3) no node of psi to represent: psi's nodes come from the exact outer sum 37a; the term's own nodes are poles of M, removed by
+         working with det * M (cofactors);
+     (4) only the remainder is learned: orders <= 3 and the pair part are exact.
+     Error budget: rel. error of psi_k(x) <= Lambda_k(x) * (share of the learned remainder in the term) * (network's rel. error on it).
+     Unknown: the share (size of the fourth-order term; RBM part beyond pairs) and Lambda on Born rows at 8x8.
+     [conj, 45%] With the exact parts in place the learned share is below 10% at 8x8 for a pure pair product through round 4.
+     Difference from S82 / S114 / P10 / W35: there the tables or the exact step were INPUTS to a network that still output the wave
+     function, so it still had to carry the nodes and the image cancellation; here the network outputs a contraction and the wave function
+     is assembled exactly around it.
+     What would ground approximability (next equations, not derived; fourth order waits on the pair-product test, PI): (alpha) low rank of
+     the bond-space pair matrix P (rank r makes the fourth-order complete-graph term cost r n_b^3); (beta) decay of M's entries with
+     distance, which makes far-apart exchanges factorise so that only connected clusters remain (linked-cluster form).
+
+
+### REVIEW OUTCOME for items 33-34 and the correction (amp lead, 2026-12-08 18:16; blind reviewer, scripts 143b125)
+- 34a minor identity HOLDS (4x4 m = 1,2,3 incl. shared-site and repeated-bond paths; 6x6 sampled), with two conditions I had not written:
+  the minor is over the NET flipped sets (A = up->down, B = down->up, k = |A| <= m) and the sign is (-1)^k, not (-1)^m.
+- BROKEN in 34a/34b: "the exchange sign is absorbed in g_b = +-J_b/2". Paths whose exchanges share a site (m = 2, net k = 1) need the
+  opposite sign; no per-bond sign fixes it. My toy drew disjoint positions only and never tested this. WITHDRAWN; mu_k must be organised
+  by net flipped sets with (-1)^k.
+- Bond-indexed triangle identity HOLDS for the fully crossed term on site-disjoint triples. But that term is a subset: it is 0.48, -2.9,
+  -32 times the full connected three-bond part on three 4x4 states, and shared-site / repeated-bond paths are -11% to +220% of the full
+  three-exchange sum. So round 3 is built on the full minor with net sets, checked against brute force at 4x4, never on the triangle alone.
+- Consistent with item 38a below (not checked against each other): with the eps convention each exchange is the operator identity
+  P_b psi_f = -psi_(f pi_b), sign constant; the x-dependence found by the reviewer sits in the ratio of eps.
+
+### Item 38 (FN-lead, 2026-12-08 18:22; UNREVIEWED): the copy re-posed in the pair-product family (PI: "rethink the copying step itself")
+
+Records checked first (grep: sum of pair products, second PP, size consistency, linked cluster, compress): P22, P23, P31, P32, P33, W41, D4, D10.
+Toy: ansatz/code/toys/exchange_maps_pp_to_pp_check.py.
+
+38a. [exact; toy 4x4, random pairing: max abs error 4e-12 on scale 2e3; broken (sign flipped) 1e4]
+     psi_f(x) = eps(x) det f[U,D] (FOUNDATIONS l.2). The spin exchange on bond b gives  P_b psi_f = - psi_(f pi_b),  f pi_b = f with the two
+     sites of b swapped in rows and columns. Hence
+        H psi_f = - sum_b (J_b/2) psi_(f pi_b) - (sum_b J_b/4) psi_f .
+     One round on a pair product is EXACTLY a sum of pair products; k rounds, a sum over products of at most k site swaps. The same holds with
+     a factor in front: P_b (J phi) = (J pi_b)(phi pi_b), e.g. an RBM with its visible weights permuted.
+38b. [cond: f invariant under the lattice group up to a character; NOT toy-checked] The sum over a symmetry orbit of bonds is the symmetry
+     sum of one representative, so H psi_f lies in span(psi_f, P_sym psi_(f pi_J1), P_sym psi_(f pi_J2)): round 1 on a symmetric pair product
+     is exactly three symmetry-summed pair products with unconstrained pairing. That is the class of our 8x8 base's backbone
+     (sum over images of det f_1 + lam det f_2, f free).
+38c. THE COPY RE-POSED. Store = sum_t c_t P_sym psi_(f_t), T terms. After a round the exact state is sum_t sum_b (...) P_sym psi_(f_t pi_b):
+     T n_b KNOWN pair products. Copy = compress them into T' free ones.
+     - Store and target are the same kind of object.
+     - Every stored term has its table (37a), so the next rounds' neighbour information is exact by construction. The term the causes map
+       blames (G3-G4: the round's own step at the neighbours, one hop further per round) is not in this copy's error at all; what is left
+       is the approximation error of a short sum.
+     - Mathematical form: best T-term approximation in a nonlinear dictionary (canonical low-rank form; greedy version = matching pursuit).
+       Elsewhere: symmetry-projected few-determinant expansions and resonating Hartree-Fock in quantum chemistry / nuclear structure
+       (from memory, NOT looked up; owed before any design).
+38d. RECORDS, and a candidate mechanism for a row marked not understood. P22: second pair product stores r 0.49 against 0.046 for one (6x6).
+     P31: one fresh pair product per round restores 0.49. P32: tangent and Hessian directions explain none of it: "storage mechanism NOT
+     UNDERSTOOD (nonlinear finite move)". P33: at 8x8 0.14-0.26 of the prediction. W41 (Astra, 40%): grow a sum of pair products; not run.
+     [conj, 55%] 38a is P32's missing mechanism: the round correction is a sum of pair products whose pairing differs from f by a finite
+     site swap, not by a tangent vector, so only a free extra pair product (a finite move) can align with it. Deciding equation on paper:
+     the overlap of the best single free pair product with sum_b psi_(f pi_b) after projecting out psi_f, at 6x6 with exact tables.
+38e. WHAT CAPS IT. (i) [exact] The exact sum grows by a factor of the number of bond classes per round. (ii) [exact] A sum of a fixed number
+     of terms is not size-consistent; the same holds for any fixed number of Lanczos steps. Record D4: global Lanczos gains not diluted below
+     1e3-1e4 sites with good guides, so this need not bind at 8x8-14x14. Record D10: a Chebyshev-filtered Jastrow guide "fails size consistency".
+     (iii) Copying into ONE pair product is stochastic reconfiguration: its fixed point is the optimised pair product. The class must grow
+     per round (linear cost) or be multiplicative.
+     [conj, 50%] The form that scales: (short sum of pair products) x exp(sum of connected local functions of table entries), the local
+     functions being the cumulants of the round (far-apart exchanges factorise when M decays). Next equation: the connected part of the
+     two-exchange minor as a function of bond separation for a pair product, i.e. how fast M(x)'s entries decay.
+
+
+### Item 39 (FN-lead, 2026-12-08 18:31; UNREVIEWED): size-extensivity of the pair-product sum, and a family closed under the loop with signs (PI's questions)
+
+Records checked first (grep: hidden fermion, ancilla, Fredholm, determinantal, enlarged, principal minor, backflow; PLAN_pfaffian class lines):
+backflow rows (G3, G4, C11, P2, P10) only; nothing on a fixed-coupling hidden-orbital pair product or a generating determinant. Classes
+on record: 6x6 = complex unconstrained f (36x36), 576 images; 8x8 = unconstrained f, 256 images. Toy: ansatz/code/toys/swap_gas_determinant_check.py.
+
+39a. WHERE THE SIZE PROBLEM IS, from 38a. [exact counting]
+     Round 1 on psi_f = one swap at each of the n_b = 4N bonds. One pair product holds a swap at ONE place.
+     (i) f symmetric: the symmetry sum copies it everywhere; three symmetry-summed pair products hold round 1 exactly at ANY size (38b).
+         No extensivity problem in round 1.
+     (ii) f not symmetric (our 6x6 and 8x8 classes): the image sum of psi_(f pi_b0) puts, on image g, the swap at the single bond g^-1 b0;
+         the round needs every bond on every image: n_b |G| terms against |G|. The held share is between 1/n_b (images unrelated) and 1
+         (images equal); it is set by how alike the images are, and its lower end falls like 1/N.
+     (iii) From round 2 on, for any f: swaps at two places at once, all relative positions: ~N distinct symmetry-summed terms; round k:
+         ~N^(k-1). A state near convergence carries swaps at finite density, so the number of patterns is exponential in N.
+     So the PI's sentence ("a global sum struggles to represent independent local corrections occurring simultaneously") is exact for (iii),
+     and holds for round 1 only through (ii).
+     On the records: P22 (0.49, 6x6, round 5, stored share) and P33 (0.14-0.26 of the predicted gain, 8x8, round 1, fixed-node gain) are
+     different quantities on different rounds; they are consistent in direction with (ii)/(iii) and cannot separate them. [conj, 60%] the
+     fall is this counting. Deciding number (existing exact tables): the share of one round held by one extra symmetry-summed pair product,
+     same round, at 4x4 / 6x6 / 8x8.
+39b. WHY A LOCAL FACTOR ON TABLE ENTRIES. [exact] A product over places of local factors holds corrections at many places at once with a
+     number of parameters independent of N; the local swap amplitude at bond b is a 2x2 minor of M(x), available at every bond from one table.
+     Constraint from the loop's signs: a positive factor (Jastrow, exp of anything real) cannot move a node. The local factors must be
+     allowed to change sign.
+39c. A SIGNED, EXTENSIVE OBJECT BUILT FROM THE TABLE: the generating determinant.
+     [exact; reviewed part: the m-exchange ratio is a minor of M(x) (item 34a review). Toy here: for 4 disjoint bonds on 4x4, all 15 swap
+      sets equal the principal minors of the 8x8 bond block A(x) on full-bond slots, max rel. error 6.5e-14]
+     det(1 + u A(x)) = sum over ALL subsets S of slots of u^|S| det A_S(x): one determinant sums exponentially many simultaneous patterns
+     with product weights; its log is extensive when A decays; it changes sign.
+     [exact] It is a pair product with extra fixed orbitals (Schur complement: psi_f(x) det(D + C W(x) B) = eps det of the enlarged matrix),
+     so it has its own table and 38a applies to it again: a swap maps a member of the family to a member with permuted couplings.
+     Candidate family closed in form under the loop: PAIR PRODUCTS WITH FIXED HIDDEN ORBITALS (two per bond).
+39d. WHAT IS WRONG WITH THE PLAIN VERSION. [toy] Subsets with unpaired slots are not spin swaps (they are hop-type, tangent-like terms) and
+     they dominate: at u = 0.05 / 0.2 / 0.5 the swap part is 0.90 / -0.70 / -15.0 and the rest -0.97 / +0.20 / +30.1 (random pairing).
+     The pure swap sum is the plain determinant averaged over one sign per bond: 2^m terms, the exponential again.
+     [conj, 50%; derived on paper only] A Pfaffian removes them at no cost: Pf(Lam + K(x)) with K = [[0, A],[-A^T, 0]] and Lam pairing the
+     two row-slots (and the two column-slots) of each bond; by the Pfaffian sum rule only whole-bond subsets survive. It then contains,
+     besides swap sets, rearrangements between different bonds (rows from one bond set, columns from another): physical spin
+     configurations, weights not yet understood.
+     Also open: shared-site sets (review: sign (-1)^k on NET flips); what the copy of a round into this family costs (adding two orbitals per
+     bond per round is linear growth; refitting at fixed size is the copy).
+     Literature owed before any design: hidden-fermion determinant / Pfaffian states exist in the NQS literature with network-valued hidden
+     rows (from memory, not looked up); ours would have fixed couplings, i.e. a plain pair product in a larger orbital space.
+
+
+### Item 40 (FN-lead, 2026-12-08 18:39; UNREVIEWED): the bond projection; relation to hidden-fermion states; what is realistic (PI's questions)
+
+Toy: ansatz/code/toys/generating_det_is_a_pair_product_check.py. Literature read as ABSTRACTS ONLY: 2111.10420 (Moreno, Carleo, Georges,
+Stokes), 2311.09450 (Liu, Clark), 2111.14148 (Ohsaka, Matsuoka). Wiki not searched beyond the index grep.
+
+40a. CORRECTION TO 39c. [exact; toy: 20 configurations x 2 weights, max rel. error 1.3e-13; other slot-sign choices off by 40-140x]
+     For a dimer covering C with hopping matrix k_C:
+        psi_f(x) (1-u^2)^(parallel dimers of x) det(1 + u A_C(x)) = psi_f'(x),   f' = (1 + u k_C)^T f (1 + u k_C).
+     The generating determinant is a one-body (Thouless) rotation of the pairing: it is just ANOTHER PAIR PRODUCT of the same size, no
+     hidden orbitals needed. The 'unpaired-slot' terms are single hops onto an occupied site (a doublon and a hole): the unprojected state's
+     amplitudes. So the 'family of pair products with fixed hidden orbitals' of 39c is the pair-product manifold itself, whose fixed point
+     under the loop we know (the optimised pairing). WITHDRAWN as a new family. General statement [exact]: any single determinant or
+     Pfaffian with configuration-independent couplings is a free-fermion transformation; with fixed hidden couplings the hidden block
+     integrates out to a modified pairing f - B D^-1 C.
+40b. THE PROJECTION, named (PI: 'retain minors only when both entries of a bond participate'). [exact] It is the Gutzwiller projection of
+     the INTERMEDIATE state: swap = hop, hop back through a doubly occupied site (superexchange). The average over one sign per bond is a
+     discrete Hubbard-Stratonovich field for the exchange; summing it is the auxiliary-field sign problem on a projected BCS state.
+40c. THE PFAFFIAN FIX OF 39d FAILS. [derived on paper, not toy-checked] By the Pfaffian sum rule, Pf(Lam + K) with within-bond pairing of
+     row slots and of column slots sums det A over (row bond set S_r, column bond set S_c) of equal size with a PRODUCT OF SINGLE-SITE
+     weights: all spin flips of the designated sites at fixed S^z, uncorrelated between the two ends of a bond. That is a site-dependent
+     spin rotation of the pair product (a general Pfaffian state of the same size), not a swap gas. DEAD.
+40d. NO EXACT WAY AROUND IN GENERAL. [reduction mine; hardness theirs, abstract only] For A = [[0,B],[C,0]] the bond-paired sum is
+     sum_S (+-u^2)^|S| det B_S det C_S, the normalising constant of a product of two determinantal point processes: #P-hard in general
+     (Gillenwater, cited in 2111.14148), and computable in k^O(k) n^O(1) when the matrices have rank or treewidth k (2111.14148 result 3).
+     So the structure of our matrix can help in exactly two ways: LOW RANK of the bond-to-bond part, or LOCALITY (entries decaying with
+     distance: treewidth ~ L x range in 2D, or clusters).
+40e. THE REALISTIC VERSION. Family: psi(x) = psi_f(x) prod over clusters c of F_c(x), F_c = sum over swap sets inside the cluster of
+     w_S det A_S(x) (the exact, signed, bond-projected sum inside a cluster of <= c bonds, 2^c terms), weights translation-invariant.
+     [exact] signed; extensive; one table; neighbours by rank-2 update; parameters = one weight per cluster shape, so the copy of a round
+     is a small refit at fixed cost.
+     Not killed by AR2 (local add-ons in SPIN coordinates explain 0.08-0.13): there locality was demanded of the spins; here the
+     non-locality is carried by the table, and the factor is local in table coordinates only.
+     Tension, stated: one round is a SUM of single-bond terms (linear step); a product of local factors holds it only up to the
+     disconnected two-swap terms. The loop in this family converges to the family's own fixed point, not to the exact rounds.
+     Deciding number (existing data, CPU, no training): decay of |M(x)| entries (and of the connected two-swap minor) with bond separation
+     on Born rows of a pair product. Usable if the connected two-swap part falls below 10% of the disconnected part within 2-3 lattice
+     spacings. [conj, 40% that it is]; a gapless (Dirac-type) pairing would give a power law and slow convergence in cluster size.
+40f. RELATION TO THE TWO PAPERS (abstracts only). 2111.10420: Slater determinants in an enlarged space with hidden fermions, projected by
+     a constraint parametrised by a neural network. 2311.09450: such a state = backflow with an r x r determinant factor and a rank-r
+     additive correction to the orbitals. Ours: (i) with fixed couplings it is the degenerate corner of theirs and collapses to a plain
+     pair product (40a); (ii) a table-built cluster factor is formally inside their class (a small determinant factor with
+     configuration-dependent entries), with the network replaced by entries of the reference's own table; (iii) [exact] a swapped pair
+     product f pi_b is a rank-2 change of the orbitals, i.e. exactly their low-rank correction with the swap fixed, so a backflow network
+     can be read as choosing, per configuration, which swaps to apply: one determinant in place of the sum over swaps. What differs is what
+     is kept: theirs gives up the table (every neighbour is a network evaluation; record P10), ours keeps it and gives up expressiveness.
+
+
+### Item 41 (FN-lead, 2026-12-08 18:43; UNREVIEWED): the connected two-exchange term and the cluster expansion (PI's questions)
+
+Records checked (grep: connected, factorise, independent exchanges, Mayer, cluster expansion): nothing. Toy:
+ansatz/code/toys/connected_two_exchange_decay.py (d-wave BCS pairing, t = 1, Delta = 0.5, 16x16, antiperiodic in x; a short Metropolis walk,
+3 configurations, low acceptance: ILLUSTRATIVE, not our state and not equilibrated).
+
+41a. [exact; Schur complement; toy: checked on 200 bond pairs to 1e-8] For two site-disjoint exchanges a, b with 2x2 table blocks
+        R_ab / (R_a R_b) = det(1 - T_ab),   T_ab = A_bb^-1 A_ba A_aa^-1 A_ab,
+        connected share  f_ab = R_ab/(R_a R_b) - 1 = - tr T_ab + det T_ab.
+     The connected part is a PRODUCT of one 'there' block A_ab and one 'back' block A_ba. If single entries fall like g(r), the connected
+     part falls like g(r)^2: twice the exponent of a power law. The PI's hypothesis holds exactly; my 40e named the wrong quantity.
+     Toy (relative sizes, medians): separation 1 / 2 / 3 / 4 / 5 lattice spacings: f_ab = 0.35 / 0.18 / 0.054 / 0.024 / 0.013, equal to the
+     there-times-back block product within 15% at every separation; fitted exponents: product -2.4 (so single entries about -1.2), with
+     periodic images flattening the last shells (2 to 5 spacings alone: about -2.8).
+     Caveat that survives: in 2D the number of partner bonds at distance r grows like r (about 12 r), so the summed |f_ab| per shell is
+     2.0 / 1.2 / 0.8 at 3 / 4 / 5 spacings in the toy: it converges, slowly. What enters the expansion is that sum times the swap weight.
+     Also: T contains A_aa^-1, so a nearly vanishing single-swap ratio amplifies the connected share.
+41b. THE CONNECTED-CLUSTER EXPANSION FROM THE DETERMINANT. [exact for a site-disjoint swap set S with invertible diagonal blocks]
+        log R_S = sum_(a in S) log R_a + Tr log(1 + D^-1 O) = sum_a log R_a - (1/2) sum_(a != b) tr(T_ab-type 2-loops) + (1/3) 3-loops - ...
+     D = diagonal blocks, O = off-diagonal blocks restricted to S. Every connected term is a CLOSED LOOP of blocks through distinct bonds:
+     the 2-loop is 41a, the 3-loop is the bond-space triangle of item 34's correction. The linked-cluster theorem here is the cycle
+     expansion of Tr log.
+     The sum over swap sets is then a classical lattice gas of swaps: activity z_a(x) = (weight) x R_a(x) (signed), hard core for bonds that
+     share a site, pair interaction e^(v_ab) = 1 + f_ab, three-body terms from 3-loops. Its Mayer expansion:
+        Z(x) = prod_a (1 + z_a) * prod_(a<b) (1 + p_a p_b f_ab) * ...,   p_a = z_a / (1 + z_a),
+     product form kept so that the factors can change sign. The Mayer bond is exactly the PI's R_ab - R_a R_b, normalised.
+     Convergence is controlled by  kappa_a(x) = sum_b |p_b f_ab|  (Kotecky-Preiss type criterion, from memory, not looked up).
+41c. WHERE IT MUST FAIL. [derived] p_a diverges where a single factor 1 + z_a vanishes, and R_a = psi_f(x_a)/psi_f(x) is large where
+     psi_f(x) is small. So the gas is dilute and weakly interacting on typical configurations and dense near the reference's nodes, which
+     is where the loop's sign corrections happen (items 10, 35: flips sit in the high-E_L tail). Locality is the right principle for the
+     bulk; near the nodes the normalised expansion is not small. Unnormalised quantities (psi_f * R) stay finite there but do not factorise.
+41d. IF THE CONNECTED PART STAYS LONG-RANGED: two other structures.
+     (i) [exact] One determinant sums ALL closed loops, of any range, at cubic cost (40a): long-range correlation between hops is the cheap
+         part. What is hard is the bond pairing (40b), and that constraint is strictly local (one sign per bond). So: long range by one
+         global determinant, the constraint by exact sums inside clusters, coupling between clusters by cumulants in f_ab.
+     (ii) [conj, 50%] A slowly decaying tail is smooth, hence carried by few long-wavelength modes: the far part of the bond-to-bond matrix
+         is of low rank, the second tractable case of 40d (cost k^O(k) in the rank k). Split as in Ewald sums: near part by clusters, far
+         part by a few collective variables. Deciding equation: the singular values of the far part of A(x).
+41e. Deciding number (existing data; registered in PLAN before it is asked for): median f_ab by separation and kappa_a on Born rows of the
+     symmetric 8x8 pair product, separately on the rows where round 1 flips the sign.
+
+
+### Item 42 (FN-lead, 2026-12-08 18:47; UNREVIEWED): singular modes near a node, and the bond-pairing constraint (PI's hypothesis)
+
+Records checked (grep: singular value / mode, condition number, deflation, rank-one): only S25 (cancellation between images). Toy:
+ansatz/code/toys/singular_mode_split_check.py (same d-wave 16x16 toy as item 41: ILLUSTRATIVE).
+
+42a. [exact] F(x) = f[U,D] = sum_k sigma_k p_k q_k^T, so W(x) = sum_k q_k p_k^T / sigma_k and psi_f(x) = +- prod_k sigma_k. A node of the pair
+     product is sigma_min -> 0; generically ONE singular value vanishes there (a node is a surface of codimension one). All four blocks of
+     M(x) inherit the same split: M = (1/sigma) a b^T + M_reg, with a = (f_DD q; q), b = (p; f_UU^T p).
+42b. [exact; toy: second difference of 200 random minors 2e-13] A rank-one part enters any minor AT MOST LINEARLY:
+        R_S = R_S^reg + (1/sigma) b_S^T adj(A^reg_S) a_S.
+     This also holds under the average over bond signs (the average is linear), so for the bond-paired sum
+        Z(x) = Z_reg(x) + (1/sigma) Z_1(x),   Z_1 = d/d eps Z[A_reg + eps a b^T] at eps = 0,
+     and Z_1 is a RESPONSE FUNCTION of the regular swap gas, computed by the same cluster machinery. With psi_f proportional to sigma:
+        psi_new(x) = psi_f(x) Z(x)  ~  ( sigma(x) Z_reg(x) + Z_1(x) ) x (the other singular values).
+     The 1/sigma blow-up that made the swap gas dense near nodes (41c) is gone: the corrected amplitude is the old distance to the node,
+     sigma, plus a shift Lambda = Z_1/Z_reg built from the regular part. THE SIGN CORRECTION IS A SHIFT OF THE NODE BY Lambda(x).
+     Round 1 as the special case, no bond pairing needed: psi_1 ~ sigma (1 + alpha (E_reg - E)) + alpha Lambda_1, with E_L = E_reg + Lambda_1/sigma;
+     the flip rule of item 10 (E_L - E > 1/|alpha|) is sigma < -alpha Lambda_1 / (1 + alpha (E_reg - E)).
+     For rank K: a polynomial of degree <= K in the 1/sigma's with K-point response functions as coefficients: the 'tractable in the rank'
+     case of 40d, made explicit. So locality (typical configurations) and low rank (near a node) are complementary, as the PI proposed.
+42c. WHAT IT DOES NOT DO. [toy] On typical configurations there is no isolated small singular value: the five smallest are 0.063, 0.089,
+     0.115, 0.145, 0.182 (median 3.7, largest 413): a continuum. Removing the K smallest modes lowers the far entries of W only modestly and
+     then saturates: rms entry at 8 lattice spacings relative to 1 spacing: 0.30 (K = 0), 0.22 (1), 0.13 (4), 0.12 (16); fitted exponent
+     -0.5 -> -0.9. So the split removes the node-specific divergence and returns the problem to the typical-configuration problem; it does
+     not make the typical table short-ranged. In the toy the remaining tail comes from the long range of the pairing function itself (the
+     decay theorem for inverses of banded, well-conditioned matrices, Demko-Moss-Smith, from memory, needs a short-ranged F).
+     So my guess of 41d(ii), that the Ewald-type far part and the small singular modes are the same thing, is only partly true: [toy] a few
+     modes carry about half of the far tail, not all of it.
+42d. TWO KINDS OF NODES. [exact] (1) The pair product's own node: singular F, rank one, 42b applies. (2) A node of a symmetry-summed state:
+     cancellation between images with every F(gx) regular (37a, S25): there is no singular mode to separate; the cure there is to keep the
+     terms separate and never divide by the total. Our 8x8 states have mostly kind (2); a single symmetric pair product has only kind (1).
+42e. Deciding number (existing data, registered in PLAN): the ratio sigma_2/sigma_min of F(x) on the rows where round 1 flips the sign.
+
+
+### Item 43 (FN-lead, 2026-12-08 18:53; UNREVIEWED): can the node shift be absorbed into the pairing; how to store it (PI's questions)
+
+Records checked (grep: node shift / displacement, absorb into the pairing, re-optimise the pairing): no row. Related recorded fact: the
+pair product's tangent space holds 0-4% of a round's residual (PLAN_pfaffian l.39, P16), on image-summed states whose nodes are of the
+cancellation kind (42d). Toy: ansatz/code/toys/node_shift_absorbable_check.py (d-wave 16x16, J2/J1 = 0.5 bonds, 160 configurations from a
+short walk; typical configurations, sigma_2/sigma_min 1.4: ILLUSTRATIVE).
+
+43a. THE NODE SHIFT OF ONE EXCHANGE, exactly. [exact; toy: R_b = R_b^reg + Lambda_b/sigma to 1e-12, and against brute-force determinants]
+     For an antiparallel bond b = (i up, j down) the swapped pairing matrix is F + Delta_b with Delta_b of rank two (row i and column j):
+     Delta_b = U_b V_b^T. Then R_b = det(1 + G_b), G_b = V_b^T W U_b (2x2), and with W = q p^T/sigma + W_reg:
+        Lambda_b(x) = y_b^T adj(1 + G_b^reg(x)) x_b,     x_b = V_b^T q,  y_b = U_b^T p .
+     In words: the singular mode sits at one end of the bond and a REGULAR table entry at the other end.
+     A fixed change of the pairing shifts the node by p^T df[U,D] q (first-order perturbation of the smallest singular value): the same
+     singular-mode factors times a CONSTANT. So 'absorb the node shift into the pairing' means: replace the regular entry at the other end
+     of the bond by a configuration-independent number. That is the mean-field decoupling of the exchange (from memory: the fermionic
+     mean-field theory of the Heisenberg exchange); re-optimising the pairing each round does exactly this part.
+43b. WHAT CANNOT BE ABSORBED. [exact] The part of adj(1 + G_b^reg(x)) that varies with the configuration. In general no fixed pairing holds
+     it: if the improved state's nodes were pair-product nodes for every round, fixed-node on the best pair-product nodes would be exact.
+     [toy] Share of the round-1 node shift reproduced by a fixed pairing change (uncentred, two-fold held-out): the natural direction
+     df* = sum_b g_b (f pi_b - f): 0.00; a free translation-invariant change of range <= 2 (12 parameters): 0.34 (in-sample 0.60);
+     range <= 3 (24 parameters): 0.33 (in-sample 0.70). About a third, on a toy with few configurations.
+43c. STORING THE REST WITHOUT LOSING THE TABLE. The shift is not stored as a function; it is GENERATED by a local rule on the reference's table:
+        Lambda(x) = sum_b w_b y_b^T adj(1 + G_b^reg(x)) x_b  (+ cluster terms: the response Z_1 of 42b),
+     with one weight per bond type or cluster shape. The reference stays an ordinary pair product with a fixed pairing and its compact
+     table M(x); added per configuration: its smallest singular triple (sigma, p, q), obtainable from W by power iteration, O(N^2).
+     The corrected state  psi = (sigma + Lambda) Z_reg x (other singular values)  is not a pair product: formally it is a
+     configuration-dependent rank-two change of the orbitals (the form of 2311.09450), but its configuration dependence is computed from
+     the reference's table instead of being a free network. Neighbours: rank-two update of M, then re-evaluate the local rule.
+43d. THE COPY, RE-POSED (my approach). Each round: (1) absorb the average part into the pairing (a pair-product refit; keeps the table);
+     (2) refit the few weights of the node-shift rule; (3) the positive amplitude part goes into Z_reg's local weights. Three small fits of
+     fixed size, with the sign information confined to (1) and (2).
+     NOT DERIVED, and the real test of 'repeatable': whether a round applied to this stored form gives the same form again with new weights
+     plus terms of a higher cluster order, and how large those are. Next equation: (1 + alpha (H - E)) applied to (sigma + Lambda) Z_reg
+     near the shifted node.
+     Caveat (42d): cancellation nodes of symmetry-summed states have no singular mode; this construction is for a single symmetric pair
+     product or for each term separately.
+
+
+### Item 35 UPDATE (2026-12-08 18:53): round-1 flip-on, INTERIM (amp lead 18:51; 2 of 8 chains; the 8-chain grade stays the record)
+- E_FN after one exact signed round on the poor start: 3.4e-4 relative above K (start about 1.0e-3). Round-1 gain 6.96(50)e-4 relative.
+  Sign part (flip-on minus flip-off, 8 flip-off chains unpaired) 3.2(4)e-4 relative; amplitude part about 3.8e-4 relative.
+- My registered lines: 'flip-on lower than flip-off' (65%): HOLDS. Gain 3.0e-4/site: MISSED low (measured 3.47(25)e-4/site, 2.4 sigma).
+- REFUTED: my inference in item 35 that the fixed-sign step sat on a sign floor of about (2/3) D_K. Flip-on is 3.4e-4 above K while the
+  Born-weight sign disagreement with K changed by only -6% net (D about 7.7e-4, 'floor' 5.1e-4). Named term that was wrong: a UNIFORM cost
+  per unit of disagreeing Born weight. The flips happen where E_L - E > 1/|alpha| (item 10), i.e. where the cost per unit weight is largest;
+  the bound of items 12-14 holds per row but its (2/3) prefactor is an average and does not apply to this selected set. Also K is a
+  reference, not the truth. Consequence: Born-weight disagreement with K is NOT the measure of sign quality; the energy-weighted one is.
+- Consistent with item 42b: the sign correction is a node shift concentrated where sigma is small, carrying about half of a round's gain.
+
+
+### Item 44 (FN-lead, 2026-12-08 18:57): stop constructing, what to test, and the prediction written before it (PI: 'settle on the simplest promising construction')
+
+44a. COUNTING PREDICTION for the pair-product-sum copy (38c) from a symmetric start. [exact counting; cond: classes nearly orthogonal, equal norm]
+     Round 1: exact with three terms (38b): kept share 100%, the known case.
+     Round 2's new part: symmetry classes of pairs of swaps (b0, b'): b0 one of two representatives, b' any of 4N bonds modulo the
+     stabiliser of b0 (order 4), cross-type pairs merged: about N/2 classes each of types J1J1, J1J2, J2J2 with weights^2 1, 1, 1/16:
+     total about 1.03 N. One added term holds one class: share per added term about 1/(1.03 N) = 6% (4x4), 2.7% (6x6), 1.5% (8x8).
+     Orthogonality is plausible, not derived: <P_b> = 2<S.S> + 1/2 is about -0.17 on a nearest-neighbour bond of a good state.
+44b. THE RECORD DISAGREES. P22 / P31 (6x6, rounds 5-6, unsymmetric image-summed base, share of the fixed-node gain): one added free pair
+     product keeps 0.49 against 0.05 without it. A factor of about 18 above 44a at 6x6. Different round, base and metric, so not a
+     refutation; but it means my account of this copy does not reproduce a number we already hold, and P32's 'not understood' stands:
+     my 38d (the round is a sum of finite swaps) explains WHY tangent directions fail, not why one free term holds half.
+     Candidate reasons, none derived: the fixed-node gain sits in a low-dimensional part of the correction (P23: 'a smooth multiplicative
+     factor over the bulk'); the classes are far from orthogonal; a free pairing aligns with a superposition of classes.
+44c. ASSESSMENT. Tonight five of my own steps were withdrawn within the hour (sign rule of 34, the 'closed family' of 39c, the Pfaffian fix,
+     Ewald = singular modes, the sign floor of 35). One identity is reviewed (34a minor), one more is exact and toy-checked (38a). Items
+     39-43 are unreviewed constructions on an illustrative state. Further construction before a test would be drift.
+     There is no remaining mathematical question that blocks a test. There are two derivations of its outcome that disagree by a computed
+     factor (44a vs 44b), which is the condition under which a test is worth running (CLAUDE.md point 9).
+     Simplest promising construction: the pair-product sum. Nothing unproven is needed; round 1 is a built-in known case; on a pure pair
+     product rounds 1-3 are exact, so every copy is graded against the truth and not against a proxy; the start is already being prepared.
+     The test is specified in PLAN and waits for the PI's word. If it fails by counting, the local construction is justified by a number.
+
+### Item 45 (FN-lead, 2026-12-09 18:2x): what the exact 6x6 rounds say, and the 8x8 round-2 prediction
+Data (amp lead, exact, PLAN 'RESULT 2026-12-09 18:04'): same pure pair product, loop arm and joint-Lanczos arm, rounds 1-4.
+- (45a) [measured, exact] FN error / variational error = r, with r = 0.66 (start), loop 0.69, 0.71, 0.71, 0.72, Lanczos 0.69, 0.69, 0.68, 0.67.
+  The fixed node removes about 30% of the variational error at every round and in both arms. Consequence: the ordering theorem of item 36
+  (variational, exact) carries over to the fixed-node energies in practice, with FN difference = 0.74-0.77 of the variational difference.
+  This contradicts my registered guess that the fixed node would halve the arm difference. No theorem orders FN energies; this is a measurement.
+- (45b) [measured, exact] sign disagreement with the ground state falls every round in both arms (loop x7.5, 2.8, 1.9, 1.8; Lanczos x7.5, 4.2,
+  4.4, 3.8), spoil 3-5% of cure. Accumulation, with the greedy arm slowing: the loop fixes its early coefficients, Lanczos re-optimises all.
+- (45c) [cond: r and the size factor carry from 6x6 and Hu et al. to our 8x8 state; conj] 8x8 round 2, FN above K: loop 1.9e-4, Lanczos 0.8e-4,
+  difference 1.0e-4 (PLAN 'PREDICTION 2026-12-09' has the model, bands and the term each miss would name).
+- (45d) [conj] the exact loop has no advantage over exact Lanczos at equal rounds, at any round (36 + 45a). Its case is cost alone: an exact
+  round k needs k-exchange ratios in either arm (measured: three-exchange guide 3.0x the two-exchange one at 8x8), so only a STORED round,
+  at constant cost per round, can beat Lanczos. The deciding comparison is at equal cost: the stored loop after k rounds against the deepest
+  exact Lanczos step affordable at that cost. Exact 6x6 scale for it: the loop needs three rounds to pass Lanczos p = 2 (1.19e-4 against
+  1.59e-4) and more than four to pass p = 3 (7.55e-5 against 5.70e-5), before any loss in the copy.
+
+### REVIEW OUTCOME for items 37-43 (2026-12-09; blind Opus worker, numpy brute force up to 4x4 and Born samples of an 8x8 d-wave pair product)
+Report: docs/theory/REVIEW_items37-43_2026-12-09.md (37 identity rows, 22 prose objections); scripts docs/theory/review_items37_43_scripts/.
+I read every row. Verdicts I take over, each checked on its face against the reviewed minor identity (item 34a review) or a textbook expansion:
+- 38a HOLDS exactly [REVIEWED]: P_b psi_f = -psi_(f pi_b) and the form of H psi_f, any f, any bond, 1.4e-14 at 4x4 J1-J2. Conditions: the eps
+  convention of FOUNDATIONS and the UNROTATED basis (in the Marshall-rotated frame each J1 term changes sign).
+- 38b CORRECTED: 'three symmetry-summed pair products hold round 1 exactly' needs a symmetry group that maps every J1 bond onto every other
+  and every J2 bond onto every other (the lattice rotations). With translations alone it takes FIVE terms (three leave 62% of H psi_f). If f
+  carries a character chi, psi_f carries chi^(N/2) sgn(g), and the symmetry sum must be built with that. Reused in 39a(i) and 44a: the
+  'T = 3' of the FIXED arm and the known case 'round 1 = 100%' of the 4x4 copy test hold only with rotations in the sum (the amp lead found the same at 4x4 on 12-08 19:50: translation-only start leaves a 3-term residual of 1.8).
+- 39b, 39c, 43a CORRECTED (sign): amplitude ratio = (-1)^k det A_S; one bond: -det(1 + G_b). 37c(iv): third-order term is +1/3, not -1/3.
+  Same class as the withdrawn 34a/b absorption; 40a and 41a unaffected. The running code uses the reviewed identity with (-1)^k.
+- 41b WITHDRAWN as written: only log R_S = sum_a log R_a + Tr log(1 + D^-1 O) as a DETERMINANT is exact. The loop series runs over closed
+  walks that revisit bonds ('distinct bonds' is false from fourth order) and diverges where the spectral radius of D^-1 O reaches 1: on
+  11-13% of three-bond sets on Born samples of an 8x8 d-wave pair product (11% of nearest-neighbour pairs), before any node. The product
+  (Mayer) form is first order only. Consequence: 41c ('dilute, weakly interacting on typical configurations'), 40e's and 41e's deciding
+  numbers and 41d's 'exact sums inside clusters' lose their basis and drop to [conj, unsupported]. If the local construction is reopened it
+  starts from the determinant form (41a, 40a hold exactly), not from a cluster expansion.
+- 42a holds for REAL F only (complex F: conjugates, det F = phase x prod sigma). 42b: the split removes only the 1/sigma_min part; Z_reg
+  keeps 1/sigma_2, ..., and 42c's own toy has no gap (sigma_2/sigma_min about 1.4), so 'the node correction is a shift by Lambda' holds
+  only where sigma_min is isolated; the flip-rule form needs 1 + alpha(E_reg - E) > 0. 43a's Lambda_b formula holds exactly.
+- 43b '[exact] no fixed pairing holds it' -> [conj] (the argument assumed its conclusion). 43c: rank one suffices; the cost left out a
+  re-solve of the singular triple at every neighbour, with slow power iteration when there is no gap.
+- 38c overclaim CORRECTED: after compression into T' terms the tables are exact for the compressed state, not for the exact round; the
+  neighbour error is relabelled as approximation error, it does not vanish.
+- Not checked by the reviewer: 40d (#P-hardness, known to me from an abstract only), 37f (error budget; 'share' undefined): both stay [conj].
+
+### Item 46 (FN-lead, 2026-12-09 19:2x; UNREVIEWED): which copy errors the next round amplifies, and whether the number of terms can stay fixed
+PI (verbatim in PLAN): neighbours 'correctly by construction, rather than merely consistently'? a physical reason for a manageable number of terms?
+- (46a) [exact] The PI is right (and the 12-09 review, objection 4): the tables of a compressed sum are exact for the COMPRESSED state. What the
+  next round needs is stated by linearity: copy = psi + delta gives after a round (1 + alpha(H - E)) psi + (1 + alpha(H - E)) delta. An error
+  component at energy Delta above E is multiplied by 1 + alpha Delta (alpha < 0): damped for 0 < Delta < 2/|alpha|, amplified above.
+  8x8 pure pair product: alpha = -0.272 (round 1), -0.200 (round 2), so the line is Delta = 7.4 J and 10 J (total-energy units).
+- (46b) [exact; cond: psi a singlet, noise uncorrelated between exchange neighbours] A multiplicative error delta(x) = n(x) psi(x) with n
+  uncorrelated has energy <H_xx> under psi^2 = E/3 (S^z S^z part of a singlet), i.e. Delta = (2/3)|E|, extensive. 8x8: Delta = 21 J,
+  1 + alpha Delta = -4.8 (round 1), -3.3 (round 2): norm^2 of that error grows 23x and 11x per round, and the factor grows with N.
+  Identity check (docs/theory/item46_toy/toy.py, 4x4 J1-J2 exact ground state, 200 noise draws): Delta 5.649(8) against (2/3)|E0| = 5.639.
+  This is the equation behind 'log / exp(net) copies fail and fail faster at 8x8' as far as their error is uncorrelated; the part of a
+  network's error that is smooth between neighbours sits lower. [conj: which share is uncorrelated; existing copies could tell.]
+- (46c) [exact for one exchange; cond for k] An error made of single exchanges on psi, delta in span{P_b psi}, has energy within the
+  change of the <= 2z bond terms touching b: O(J), independent of N (P_b is unitary). Same toy: P_b psi sits 1.1-1.4 J above E0, the whole
+  single-exchange span (63 dimensions, orthogonal to psi) between 0.55 and 4.26 J above, against a spectrum 20.5 J wide. Below the 7.4 J line:
+  such errors are DAMPED by the next round. k-exchange residuals: <= about k times that [conj]; from round 2 on they approach the line.
+  So the expectation 'a determinant-sum copy preserves what the next round needs' is this: its residual is a low-energy, local object
+  (dropped or merged exchange terms), not that neighbours are 'correct'. NOT shown: that a nonlinear fit of the pairings leaves only such a
+  residual; the fit's loss is an overlap, which does not weight by energy. If needed, the fit can add the energy of the residual to its loss
+  (both are exact from the tables).
+- (46d) [exact counting + physics] Number of terms. Round 1 is three symmetric terms at any size. From round 2 the exact state holds pairs of
+  exchanges at every relative position: ~N classes, N^(k-1) at round k. Those at short separation influence each other (connected; their
+  number is set by the decay of the connected part, 41a, not by N); the rest are products of independent corrections, each small but ~N of
+  them, total weight growing with N. A plain sum must list each one; a pair product holds products of independent corrections only for
+  corrections that are changes of the pairing (det(F + dF) = det F exp tr ln(1 + W dF)), and at the optimised pairing the round's
+  correction is orthogonal to those (the energy gradient vanishes there; 43b toy 0.00-0.01). So no physical reason for a FIXED number of
+  terms; a reason against, the same one that makes fixed-length determinant expansions lose accuracy with molecule size (not size-extensive).
+  Manageable by physics: the connected terms. Consequence if the FIXED arm fades with size: store connected corrections as terms and
+  independent ones as a product. The product form is what the network-with-table-ratio-inputs class was, whose error is of kind (46b).
+  The open design question is therefore a product form whose error stays of kind (46c). No proposal yet.
+- (46e) [exact to first order in the error's norm^2 eps, incoherent part only] With the step RE-OPTIMISED on the contaminated state (what the
+  loop does), let m_k = <(H - E)^k> in the error, a = mu3/(2 mu2), s = sqrt(a^2 + mu2), |alpha| = (s - a)/mu2 of the clean state. Energy cost
+  of the error before the round: eps m_1. After: eps [ m_1 + ( |alpha| (m_3 - 2 a m_2) - m_2 ) / (2 s) ]. For an error at one energy Delta
+  the ratio is 1 + (Delta/2s)(|alpha|(Delta - mu3/mu2) - 1): below 1 for Delta < Delta* = 1/|alpha| + mu3/mu2, growing like Delta^2 above.
+  8x8 pure pair product, round 1 (alpha -0.272, variational gain 0.118 J gives mu2 0.434, mu3 1.55): Delta* = 7.2 J; uncorrelated noise at
+  21 J: ratio >= 22; an exchange error at 2 J: 0.25.
+  Check (item46_toy/toy2.py; 4x4, trial = J2 = 0 ground state under the J2 = 0.5 Hamiltonian, eps 1e-5, +- pairs): exchange errors ratio 0.33
+  measured, 0.31-0.35 formula; uncorrelated noise 2.88 measured against 1.19 from the one-energy form: the noise has a wide energy spread,
+  so m_2, m_3 must be used, not Delta alone; the one-energy number is a LOWER bound for noise. Terms linear in the error's amplitude
+  (coherent with psi) are not in this formula; for a dropped term they are the 'kept share' itself.
+- (46f) [conj] Fixed-node grading. One graded round ignores bulk amplitude errors (only signs and the ratios on sign-violating bonds enter).
+  But the NEXT round's signs are sgn(1 + alpha(E_L - E)), and the error of E_L under psi^2 has mean square eps m_2: the same high-energy
+  content decides the false flips, through the tail of the E_L error (heavy-tailed for exp(net) copies, S168). Not derived as a number.
+- (46g) [conj] Across many rounds: a damped kind of error injected at every copy reaches a floor (injection / (1 - ratio)); an amplified
+  kind compounds geometrically and ends the loop within one or two rounds. Record to compare: S168 (stored round 2 at 8x8 pathological),
+  kept share per round 58% -> 16% (memory note 'copy metric per round').
+- (46h) EXISTING-DATA RUNG, number written first (asked of the amp lead 12-09): on 6x6 exact vectors of copies we already have, the residual
+  delta = copy - (its projection on the exact round): eps, m_1, m_2, m_3, and the state's Delta*. PREDICTED: network copies (exp(net) class)
+  m_1 between 5 and 12 J (uncorrelated limit (2/3)|E| = 12.1 J) and above Delta*; the two-pair-product copy below Delta*, 1-5 J. If a network
+  copy's m_1 is below its Delta*, 46b is NOT the mechanism of the stored-round failures and the claim to the PI is withdrawn.
+- (46i) [conj; for the PI's question on a factorised form] psi prod_b (1 + c_b r_b(x)), r_b = one-exchange ratio from the table, holds all
+  products of distant corrections; at a neighbour the r_b are ratios of 2x2 to 1x1 minors of the SAME table, so a configuration with all
+  its neighbours costs O(N^2), like the plain pair product. Where it fails: r_b ~ 1/psi near a near-zero amplitude, so m large factors
+  overshoot the exact (finite) sum by psi^(1-m); there R_ab != R_a R_b (41a's det(1 - T) -> 0; the review's divergent 11-13%). Regular
+  alternative: corrections inside the determinant, det(F + dF(x)) = det F exp tr ln(1 + W dF), size-extensive and finite at near-zeros, but
+  a partial rank-two change gives 1 + k tr G + k^2 det G, not the exchange's 1 + k tr G + k det G: exact only as an average over a hidden
+  0/1 variable per bond (39d, reviewed). No construction yet that is both regular and cheap.
+
+### Item 47 (FN-lead, 2026-12-09 20:2x; UNREVIEWED): the factorised form of a layer of exchanges, without division
+PI (verbatim in PLAN): exploit the independence of distant corrections without making amplitudes and neighbours expensive again? Then: 'proceed'.
+- (47a) [exact; rests on 40a (reviewed) and 39d row 16 (reviewed); toy docs/theory/item46_toy/toy3.py: N = 6, 8, random f, three coverings,
+  deviation 2.5e-16 to 1.3e-15; without the average the deviation is 0.56 to 10] For a set C of site-disjoint bonds and any pairing f,
+      prod_{b in C} (1 - u^2 P_b) psi_f  =  2^-|C| sum_{s in {+1,-1}^C} psi_{f_s},   f_s = T_s^T f T_s,  T_s = 1 + u sum_b s_b (E_ij + E_ji).
+  With u^2 = tanh(tau J_b / 2) the left side is proportional to exp(-tau H_C) psi_f. So a whole layer of simultaneous exchanges on a pair
+  product is a UNIFORM average (positive weights) over one +-1 field per bond of ordinary pair products with locally dressed pairing.
+  It is regular (no ratio, finite where psi_f vanishes), size-extensive (a product over bonds), and holds every product of distant
+  corrections. Several layers (4 J1 and 4 J2 coverings on the square lattice): T = product of the layers' T_s, still one pair product per field.
+- (47b) [exact] Where the earlier objects sit in it. Expanding the average in the number of exchanged bonds gives the determinant SUM (linear,
+  not size-extensive: the loop's and Lanczos's form). Replacing the average by independent factors gives the RATIO PRODUCT of 46i (singular
+  where psi_f -> 0). Keeping ONE field configuration per x gives a configuration-dependent pairing (backflow / hidden-fermion kind): regular,
+  but a single member is 1 + u s tr A_b + u^2 det A_b per bond, and only the average removes the term linear in u; that linear term is a
+  hop into double occupancy of the unprojected state, not an exchange. This is the equation behind 43b's toy (best fixed change of the
+  pairing holds 0.00-0.01 of the round) and a mechanism candidate for the October backflow record (G3/G4/C11): a deterministic dressed
+  pairing reaches the exchange only at second order, behind a first-order term the round does not contain. [conj for the record's cause]
+- (47c) [conj; standard result I rely on from memory] No closed cheap form of the average in general: sum over bond sets of paired principal
+  minors = <prod_b (1 + g n n)> in a free-fermion state, a Gutzwiller-type sum. So 'cheap and exact' is not available; the choices are
+  (i) exact field sums on small clusters, (ii) sampling the fields together with the configurations, (iii) one table-determined field per
+  configuration (saddle point), (iv) the ratio product with the near-singular mode split off (42, where sigma_min is isolated).
+- (47d) [conj, order of magnitude] (ii) has a sign problem of its own: at fixed x the members fluctuate by ~ u sqrt(n_bonds) |tr A| around a
+  mean correction ~ u^2; with u^2 ~ 0.13 (tau ~ |alpha|) and n ~ N/2 per layer this is of order one at 8x8 and grows with N. And a
+  fixed-node guide must be a number per configuration, not a sampled average. So (ii) is for variational energies at best.
+- (47e) Literature (abstracts only): the form 'average over auxiliary fields of dressed mean-field states, optimised variationally' is known
+  for the Hubbard model (Sorella 2101.07045; Levy, Morales, Zhang 2308.08594). One arXiv search for the same on Gutzwiller-projected pair
+  states / frustrated Heisenberg models returned nothing; I do not claim it is new.
+- NEXT EQUATION (paper): for one bond and then one layer, the error of (iii) and of (iv) against the exact average, as a function of
+  psi_f(x) -> 0: which of the two cheap forms stays bounded there, and at what order in u each first departs from the exact layer.
+
+### Item 48 (FN-lead, 2026-12-09 20:5x; UNREVIEWED): the two cheap evaluations of a layer near a vanishing amplitude (47's NEXT EQUATION)
+Notation: for an antiparallel bond b, e_b(x) = psi_f(x_b) (exchanged amplitude) and t_b(x) = psi_f(x) tr A_b(x) = the two single-hop amplitudes of
+the unprojected pair state; both are finite determinants, no ratio. One member of the average: psi + s u t_b - s^2 u^2 e_b (one bond, real s).
+- (48a) [exact] ONE bond: the single dressed pair product equals the exact exchange psi - u^2 e_b for the real field
+      s*_b(x) = r - sgn(r) sqrt(r^2 + 1),  r = t_b / (2 u e_b),   |s*| <= 1,
+  a function of two finite table quantities; nothing is singular as psi(x) -> 0. Toy (item46_toy/toy4.py, N = 8, random f, 1600
+  configurations): deviation <= 3e-13 in every amplitude bin, max |s*| 1.00.
+- (48b) [exact algebra; toy] TWO bonds. Ratio product: error = u^4 [ psi(x_ab) - e_a e_b / psi(x) ], which diverges like 1/psi(x). Single
+  dressed pair product with the two one-bond fields: error = s_a s_b u^2 (mixed two-slot amplitudes, finite) + higher, bounded as psi -> 0.
+  Toy, median error relative to the exact layer, by |psi|/median: below 0.03: ratio product 5.3 (max 1e4), dressed pair product 0.08;
+  0.03-0.1: 0.72 against 0.15; at typical amplitude (0.3 and above) both 1-5%.
+- (48c) [toy, random f = no locality, the harsh case] THREE bonds: below 0.03: ratio product 26, dressed pair product 0.41; typical: both
+  2-12%. So the dressed pair product stays bounded where the ratio product fails, but independent one-bond fields degrade as bonds are added
+  (0.08 -> 0.41): the fields of nearby bonds must be solved together.
+- (48d) [conj] What remains after independent fields is made of two correlated single hops on different bonds: a local object; by 46c the
+  benign kind of error, if f decays. Not shown.
+- Meaning: a configuration-dependent pairing with the field DERIVED from the table (not learned) is the regular cheap form; this reopens,
+  on paper only, the class I stopped in the 12-09 step back, now with a target. The ratio product is out as it stands.
+- NEXT EQUATION: stationarity equations for all fields of a layer (one equation per bond), their range for a decaying pairing, and the cost
+  of re-solving them at every exchange neighbour.
+
+### Item 46h RESULT and item 46j (FN-lead, 2026-12-09 20:0x): the existing-data rung, and what it withdraws
+Data (amp lead 19:53, 'COPY ERROR ENERGY RESULT'; /scratch/a/A.Otaifi/ansatz_runs/copyerr/result.json, code ansatz/code/copyerr/copyerr.py; 6x6
+exact, five copies; known cases pass: random noise m_1 = 12.131(23) against (2/3)|E| = 12.091; exchange error 1.40 J; two broken versions fail).
+- MEASURED: error energy m_1 of the copies: exp(net) copies 8.2 and 8.4 J; pair-product copies 6.1, 6.9, 6.8 J. The states' line
+  Delta* = 20.3-24.3 J (alpha -0.08 to -0.10, mu3/mu2 = 10.2-12.1 J). m_1/Delta* = 0.27-0.40 for ALL five. With the full m_2, m_3 the
+  error energy after a round is 0.23-0.49 of before: DAMPED, both kinds. The coherent term 2<psi*|(H-E)|delta> is as large as eps m_1
+  and of either sign.
+- AGAINST MY REGISTERED LINES (46h): 'network m_1 between 5 and 12 J': held. 'network copies above Delta*': MISSED (0.37-0.40 of it).
+  'pair-product copy 1-5 J': MISSED (6.8 J). By 46h's own rule: 46b is WITHDRAWN as the mechanism of the stored-round failures on
+  record, and the contrast 'network copies leave high-energy errors, determinant copies low-energy ones' is withdrawn for the copies we have:
+  the two kinds differ by 8.3 against 6.5 J, both about half-way to the uncorrelated limit.
+- (46j) [exact in the limit mu2 << (mu3/2mu2)^2, from 46e; matches the data: R1b 0.22 against the amp lead's 0.23-0.49 with full moments]
+  ratio = (1 - Delta/Delta_s)^2,  Delta_s = mu3/mu2 = the energy of the STATE'S OWN dominant error (then |alpha| = 1/Delta_s).
+  A round removes errors at the energy it is tuned to, leaves lower-energy errors nearly untouched, amplifies only errors above 2 Delta_s.
+  Two regimes follow. (i) Near-converged network states: their own error is noise-like, Delta_s = 10-12 J at 6x6, close to the
+  uncorrelated limit 12.1 J; every copy error sits below 2 Delta_s and is damped; the loop stalls there because the gain per round has
+  shrunk to the size of the error each copy injects (S168: 4.7e-5 against 4.0e-5), a matter of MAGNITUDE. (ii) A mean-field start:
+  8x8 pure pair product, Delta_s = 3.6 J, line 7.2 J: errors like the measured ones (6-8 J at 6x6, about half the uncorrelated limit,
+  so 11-15 J at 8x8 if that share carries [conj]) would be AMPLIFIED, by (1 - 13/3.7)^2 ~ 6 per round. There the kind matters, and
+  the copies measured so far, of either kind, are on the wrong side.
+- Not covered by this data: copies of a pair-product loop's own rounds (the copy test now running); a dropped-term residual as in 46c.
+  The targets here were stored fixed-sign states, not exact rounds.
+
+### REVIEW OUTCOME for items 46-47 (2026-12-09; blind Opus worker; 4x4 exact, rings 8-20, d-wave pair products to 10x10)
+Report: docs/theory/REVIEW_items46-47_2026-12-09.md (42 claims, 12 prose objections); scripts docs/theory/review_items46_47_scripts/.
+- 46e's formula is WRONG (mine, never tested in its m_1, m_2, m_3 form). Correct to first order in eps, for an error orthogonal to psi, H psi,
+  H^2 psi, H^3 psi: cost after = (eps/2s) [ mu2 + (3a - s) m_1 + (|alpha|(s - a) - 2) m_2 + |alpha| m_3 ], a = mu3/(2 mu2). Consequences: errors
+  very low in energy (below ~0.4 J) are amplified, not damped; the upper line (7.4 J at 8x8) survives within 2-10%. 46j's (1 - Delta/Delta_s)^2
+  was derived from my form and is WITHDRAWN until re-derived from this one.
+- 46b/46g: the amplification picture holds only for eps << mu2/m_2 (about 1e-3 at 8x8). For larger errors a re-optimised round loses at most
+  its own gain (noise at eps = 0.1 eats 56-59% of it); for exchange-type errors the term LINEAR in the error's amplitude dominates below
+  eps ~ 1e-2. So 'noise is amplified, exchange errors are damped' is not established at the error sizes our copies have (eps 4e-6 to 1e-4
+  at 6x6 is inside the small-eps range, and there the measured copies were all damped: 46h RESULT stands on the amp lead's full-moment numbers,
+  which used my wrong formula: TO REDO with the corrected one; asked).
+- 47a HOLDS exactly (4e-15), for site-disjoint bonds and layers applied in the stated order. 47b's per-bond member holds for ONE bond only:
+  a layer's member is det(1 + u S A_C) with cross-bond minors (median deviation 25% d-wave, 94% random f); the linear (double-occupancy hop)
+  term is large (median 1.37 against the exchange ratio 0.71). My link of that term to 43b and to the October backflow record does not follow.
+- 47d is WRONG in kind: for the d-wave pair product the members of the field average keep ONE sign at fixed x (average sign 1.000 at L = 4-10;
+  4x4 exhaustive: opposite-sign weight 1e-4). What grows is their spread: std/mean 1.3, 1.8, 3.1, 6.5 at L = 4, 6, 8, 10 for one layer (3.0 to
+  9.6 for four layers): a variance problem, not a sign problem. Sampling the fields for VARIATIONAL energies is therefore open, not closed.
+- Not checked by the reviewer: 46d (pair product and products of distant corrections), 47c (no cheap closed form), 46h, 47e.
+
+### Item 49 (FN-lead, 2026-12-09 21:xx): the simplest configuration-dependent pairing with a PHYSICAL pairing (PI: 'not random ones')
+Toys docs/theory/item46_toy/toy5b.py, toy6.py, toy7.py: 4x4 J1-J2 exact, d-wave BCS pairing (antiperiodic in x, Delta = 2.0 best of a grid,
+3% random perturbation to lift the symmetric state's exact zeros; start 3.3e-2 above exact, sign disagreement 5.9e-2; exact Lanczos round
+1.54e-2, sign 5.7e-3). A poor start with many near-zero amplitudes (a fifth of the configurations below 0.03 of the median): a harsh case.
+- (49a) ONE LAYER of 8 site-disjoint J1 bonds, independent one-bond fields (48a): overlap with the exact layer 0.9988 (unchanged start 0.878),
+  sign disagreement with the exact layer 8e-7 (start 4e-4); error 2.6% at typical amplitudes, 42% (bounded) below 0.03 of the median.
+  Ratio product: overlap 0.0006 (destroyed by the near-zero amplitudes).
+- (49b) ALL 64 bonds in one T (overlapping): FAILS, energy 0.22-0.92 above exact (worse than the start at every step scale).
+- (49c) FULL ROUND as 8 layers chained with frozen fields (each layer's fields from the current dressed pairing of the same configuration):
+  half step: exact layered round keeps 76% of the Lanczos round's gain, sign disagreement 2.5e-3; the chained pair product has overlap 0.972
+  with it, sign disagreement 1.9e-2 (a third of the start's), and its ENERGY IS WORSE THAN THE START (5.9e-2). Full step: overlap 0.57.
+  The simplest full-round version keeps part of the sign improvement and none of the energy improvement; errors compound over the layers.
+- (49d) [exact counting] Chaining without freezing: layer l needs the state of layer l-1 at the exchange neighbours, whose fields need their
+  own neighbours' tables: the reach grows by one exchange per LAYER, eight per round: worse than the exact round. Solving nearby fields
+  jointly is the same problem plus an O(n^3) solve at every neighbour. The only version with constant cost per round stores the fields as
+  a local rule of the configuration; then every neighbour needs a fresh determinant unless few bonds change (record P10: 36x the plain pair
+  product for 3x3 backflow).
+- Alternatives kept open (PI): (1) the short sum of pair products (copy test running at 6x6); (2) sampling the field average for variational
+  energies (no sign problem for the d-wave pair product per the review; spread grows with size); (3) exact field sums on small clusters;
+  (4) fields stored as a local rule, trained on the one-layer target that 49a shows is accurate.
+
+### Item 50 (FN-lead, 2026-12-09 20:37): the field average as a sampled object (PI: what is sign-free, how the spread scales, neighbours jointly)
+Configuration-dependent pairing (items 48-49) PARKED on the PI's word after 49c.
+- (50a) [exact] Phi(x) = prod_{b in C}(1 - u^2 P_b) psi_f(x) = 2^-|C| sum_s psi_{f_s}(x). The measure over s is uniform coin flips: no sign
+  by construction. What the review measured is a property of the ESTIMATOR: at fixed x the members psi_{f_s}(x) share the sign of Phi(x).
+- (50b) [exact, given same-sign members at x] Phi(x')/Phi(x) = sum_s p(s|x) r_s, p(s|x) = psi_{f_s}(x)/sum_s psi_{f_s}(x) >= 0,
+  r_s = psi_{f_s}(x')/psi_{f_s}(x). So a neighbour's ratio is the average, over fields drawn with the amplitude as weight, of ONE pair
+  product's ratio: every neighbour of x comes from the same field sample and the same table, at the plain pair product's cost per sample.
+  Likewise <Phi|H|Phi>/<Phi|Phi> = average over (x, s, s') with weight psi_s(x) psi_s'(x) >= 0 of the local energy of member s'.
+- PREDICTIONS written before toys 8-9 (4x4 exhaustive; L = 4-10 sampled, d-wave pairing of the review, u^2 = 0.135):
+  (i) amplitude estimator under uniform fields: var(ln member) proportional to the number of bonds, about 0.07 per bond (from the review's
+      std/mean 1.8, 3.1, 6.5 read as log-normal), layers additive [conj]: relative variance exponential in bonds x layers;
+  (ii) ratio estimator r_s under p(s|x): std of order 0.3-0.6 of a typical ratio, the same within 30% at L = 4, 6, 8, 10 (local) [conj];
+  (iii) opposite-sign members sit in the lowest-amplitude bin of Phi and on the configurations where Phi and psi_f differ in sign; a single
+      member's signs are therefore no better than psi_f's own on that set [conj].
+
+### Item 50 RESULTS (2026-12-09 20:57; toys docs/theory/item46_toy/toy8.py-toy11.py; d-wave pairing of the review, tau = 0.272)
+- (50c) 4x4 exhaustive, ONE J1 layer (256 fields): identity 2e-15. Opposite-sign members by amplitude of the layer's output (|Phi|/median):
+  0.35 below 0.01, 0.11 at 0.01-0.1, 0.04 at 0.1-0.5, 0.003 at 0.5-2, 0.000 above 2; total weight 9.5e-5. They sit on the configurations
+  where the layer changes the start's sign (5.8% of members there, 0.0000 elsewhere). Prediction (iii) HELD for where they sit; its last
+  clause MISSED: a single member's signs agree with the layer's output far better than the start's (disagreement median 4.2e-5, best 9e-7,
+  worst 6.7e-4, against 9.1e-4 for the start).
+- (50d) Amplitude estimator under uniform fields, J1 layers: var(ln member) = 1.2, 3.5, 7.5, 8.0 for one layer at L = 4, 6, 8, 10
+  (0.15-0.24 per bond; at L = 8: 1.8, 4.7, 7.5 for 8, 16, 32 bonds), and 6.0, 11.3, 19.8, 26.7 for four layers. Prediction (i): proportional
+  to bonds HELD, coefficient MISSED (0.15-0.24, not 0.07: std/mean from 400 samples of a log-normal underestimates). Layers add sublinearly.
+  The amplitude at a fixed configuration is not estimable by plain sampling at 8x8 and beyond.
+- (50e) Neighbour ratio r_s under p(s|x) (Metropolis over fields, 4 configurations x 5 neighbours, 60 sweeps, autocorrelation not measured):
+  std/|ratio| of one sample 0.58, 0.58, 0.55, 0.47 for one J1 layer at L = 4, 6, 8, 10; 0.91, 0.89, 0.93, 0.82 for four. Prediction (ii) HELD:
+  local, size-independent. 4x4 exhaustive: median 0.88; ratios below 0.05 need ~9 samples to fix their sign.
+- (50f) THE FRUSTRATING LAYERS BREAK IT (the review tested J1 layers only). Members with the sign opposite to the start's, typical
+  configurations, uniform fields: 4 J1 layers 0.0000 at every L; 4 J2 layers 0.14, 0.26, 0.36, 0.40 at L = 4, 6, 8, 10; full round (4 J1 + 4 J2)
+  0.32, 0.44, 0.50, 0.51. Average sign of the fields at fixed x under weight |member| (Metropolis, 4 configurations, 40 sweeps: rough):
+  one J2 layer 1.00, 1.00, 1.00, 0.94; four J2 layers 0.81, 0.66, 0.47, 0.30; full round 0.74, 0.29, 0.11, 0.08. 4x4 exact, one J2 layer:
+  average sign for energies 0.991, against 1.000 for a J1 layer. So 'sign-free' is a property of the unfrustrated exchanges on this pairing
+  (the Marshall-rule part); with J2 = 0.5 one round at 8x8 already costs ~1/0.11^2 ~ 100 in samples, and it falls with size and rounds.
+  [not derived: why the J1 layers are sign-free; no theorem; random pairings are not (review)].
+- VERDICT on the sampled average for this model: PARK. Not a route at J2/J1 = 0.5 beyond 6x6; it would be one for an unfrustrated model.
+
+### Item 51 (FN-lead, 2026-12-09 20:57): a fixed-node walk that carries the fields cannot beat the best single pair product
+- (51a) [exact] Extended space (x, s), H_ext = H (x) 1 + lam L, L = Laplacian of the hypercube of fields (L >= 0, L const = 0), so the ground
+  energy of H_ext is E_0. Guide G(x, s) = psi_{f_s}(x). Without sign violations the walk's mixed distribution is G(x, s) phi_0(x), whose sum
+  over s is Phi(x) phi_0(x): the walker needs member ratios only (one table, plain pair-product cost, plus field flips).
+- (51b) [exact] With the fixed-node rule in the extended space, H_ext^FN = (+)_s H^FN[psi_{f_s}] + lam L^FN and <F|L^FN|F> >= <F|L|F> >= 0, hence
+  E_ext(lam) >= min_s E_FN[psi_{f_s}] for all lam >= 0, nondecreasing in lam. Every member is an ordinary pair product (pairing T^T f T), so the
+  field-carrying walk is bounded below by the fixed-node energy of the best pair product. The gain of FN[Phi] over that bound is lost in the
+  configurations where members disagree in sign (the 'thick node'), however small their weight.
+- (51c) [counting] Imposing the constraint on the sign of Phi itself needs M field replicas per walker (ratio of means): cost ~M x (plain +
+  field refresh), M >= 10-30 from 50c/50e for J1 layers alone, and a sign problem on top for the J2 layers (50f).
+  Toy docs/theory/item46_toy/toy12.py (4x4, 3 bonds, 8 sectors): result appended below when it finishes.
+
+### Item 52 (FN-lead, 2026-12-09 20:59): the line chosen while the PI is away, and predictions for the running pair-product-sum copy test
+QUESTION (one): how many pair products does round k need, and how does that number grow with the lattice? It decides whether the determinant
+compression can reach 10x10, which the 6x6 test cannot say.
+- (52a) [exact, records 38e(iii), STORAGE_PROBLEM 1090] A FIXED class with a least-squares copy in the Born metric: the loop's fixed point obeys
+  <d_i Phi|(H - E)|Phi> = 0, the variational stationarity of the class. So the FIXED-T arm converges to (at best) E*_T, the variational
+  optimum of T symmetry-projected pair products, and can never pass below it; rounds add nothing a direct optimisation of the class lacks.
+  Reading rule: FIXED-T energies must approach the control arm's E*_T from above. A FIXED energy below the control's is an unconverged control.
+- (52b) [literature, same mathematical form: n non-orthogonal symmetry-projected determinants, fully optimised] Rodriguez-Guzman, Jimenez-Hoyos,
+  Scuseria, arXiv:1408.2567, Sec. III.1 (text read; Fig. 3 not inspected), 2D Hubbard, U = 4t, half filling: share of the correlation energy
+  6x6: 98.57% (n = 1), 99.46% (n = 10), 99.81% (n = 120); 8x8: 96.05% (n = 1), 97.90% (n = 10), 99.07% (n = 108).
+  Computed from these: missing share falls as n^-0.42 (6x6) and n^-0.34 (8x8) between n = 10 and n ~ 110; at fixed n it grows from 6x6 to 8x8
+  by 2.8 (n = 1), 3.9 (n = 10), 4.9 (n ~ 110), i.e. faster than the number of sites squared (1.78^2 = 3.2). Their words: 'with increasing
+  lattice size, we need to increase the number n'. Assumption our problem may break: Slater determinants with spin and space-group projection
+  on the Hubbard model, variational energy; ours are pair products on a frustrated spin model graded by fixed-node energy.
+- (52c) PREDICTIONS for the 6x6 copy test, registered before any round >= 2 result (round 1, the 5-term known case, is in: kept 1.000).
+  Variational error relative to exact, start 3.55e-3, exact rounds 7.14e-4, 2.99e-4, 1.67e-4, 1.05e-4.
+  (i) control arm, class optima: E*_T proportional to T^-0.4 (band -0.3 to -0.5): E*_3 : E*_5 : E*_6 : E*_7 = 1.23 : 1 : 0.93 : 0.87.
+  (ii) FIXED T = 5: plateau E*_5 in [4e-4, 7e-4] [conj, my bet 5e-4]: it keeps at most ~half of round 2's exact gain and stops by round 3
+       (the 30% rule fires at round 3 or 4). FIXED T = 3 plateaus above the round-1 energy and fires first.
+  (iii) GROWING T = 5 -> 7: never below the exact round-2 energy 2.99e-4 (from (i): 0.87 x 5e-4 = 4.4e-4).
+  (iv) by the same law, holding exact round 3 or 4 at 6x6 needs T of order 10^2 (5 x (E*_5/1.67e-4)^2.5 ~ 80 for E*_5 = 5e-4), and ~4 times
+       the missing share at 8x8 for the same T.
+  Terms that would be wrong on a miss: the n^-0.4 law does not transfer from Hubbard determinants to pair products with a local-defect
+  structure (then (i) fails first, in the control arm); or E*_5 lies far below the constructed round-1 state (then (ii) fails, FIXED T = 5
+  holds round 2 at > 60%, and the sum is better than its literature cousin: the result that would keep this route alive).
+- (52d) [counting, mine] Cost. A term whose pairing is not translation invariant needs the symmetry sum: |G| full tables per term (144 at 6x6
+  for translations x C2 x spin flip, 256+ at 8x8) unless it is 'an invariant pairing with one local defect', whose translates all come from one
+  table as local minors; then the guide's neighbour ratios need two-defect minors, the cost of the exact round-1 guide per term. A sum of T
+  translation-INVARIANT pair products cannot hold a round: sum_b D^2_{g_b} needs the q != 0 pairing directions in pairs (g_q, g_-q).
+  Asked of the amp lead: the per-step cost of the fitted T-term guide against the plain pair product and the exact round-1 and round-2 guides.
+  Item 51 toy12.py: NOT FINISHED (solver too slow twice, stopped by its time limit; no number). 51b stands as a derivation only; its
+  numerical check is claim 4 of the running review (REVIEW_items50-52), not repeated by me.
+
+### REVIEW OUTCOME for items 50-52 (2026-12-09 21:59; blind Opus worker, own code, broken version per claim)
+Report: docs/theory/REVIEW_items50-52_2026-12-09.md; scripts docs/theory/review_items50_52_scripts/.
+- 50f HOLDS, and is WORSE than I measured: average sign of one full round at fixed typical x (4 independent chains per x, fields decorrelate
+  in ~1.5 sweeps) 0.66, 0.40, 0.16, 0.04 at L = 4, 6, 8, 10, about exp(-0.035 N) (mine: 0.74, 0.29, 0.11, 0.08). Unchanged by layer order,
+  Delta 0.1-5, t', mu, extended-s, sublattice-sign pairing. Imaginary u gives sign 1.000 but implements FERROMAGNETIC J2. Rule found: members
+  keep one sign exactly when every bond factor is sign-free in the Marshall basis; the antiferromagnetic J2 factor is not. PARK stands.
+- 50c WITHDRAWN in its sign statements: my 4x4 'opposite-sign J1 members near the zeros' were np.sign of amplitudes that vanish by symmetry
+  (~1e-26). For the BCS d-wave pairing psi_f and every single J1 member are exactly Marshall-signed at 4x4 for any u; so the J1 layer changes
+  no sign there, and my 'a single member has the layer's signs 20x better than the start' is void. Not a theorem of d-wave symmetry: random
+  d-wave-symmetric pairings give average sign 0.90-0.99.
+- 50d: var(ln member) grows with bonds within a layer, layers do NOT add; the log-normal reading overstates the true 4x4 relative variance
+  10-60 times. 'Exponential in bonds x layers' and 'not estimable at 8x8' DO NOT FOLLOW and are withdrawn; the true spread above 4x4 is open.
+- 50b/50e: algebra holds; one-sample spread of a neighbour ratio ~0.5 for one J1 layer, size-independent (HOLDS); four layers 1.2-1.4
+  (mine 0.82-0.93 was low). My cost wording FAILS: every field sample has its own table; an independent sample costs ~n_layers N^3/2, and
+  the estimator needs 25-140 samples per x. 'All neighbours of x from one sample' is true per sample, not 'at the plain cost' overall.
+- 51b HOLDS (proved: the fixed-node field Laplacian >= the plain one >= 0; 4x4 numerics). The walk is far ABOVE the bound: at lam = 100
+  above even the worst member (-7.987 vs -8.012). At tau = 0.272 FN[Phi] (-8.039) is itself above the best member (-8.043): at 4x4 there is
+  no gain to lose; at tau = 1.5 the walk loses the gain of 0.22 plus ~0.7. 51a holds exactly.
+- 52a HOLDS WITH CONDITIONS: amplitude least-squares copy (equivalently Born-weighted ratio fit) with a free scale; then exact for any alpha,
+  attracting for alpha < 0. A Born-weighted LOG fit moves the fixed point in proportion to alpha (8e-4 above the optimum at alpha = 0.1);
+  a fixed scale breaks it. So the reading rule 'FIXED-T approaches E*_T' holds for the amplitude-L2 copy the test uses, to be confirmed
+  with the amp lead.
+- 52b: the six percentages and my exponents are right, but the reference energies' own errors (+-0.01 t, +-0.03 t) move the 6x6 exponent
+  between 0.32 and 0.61 and the 8x8/6x6 ratio at n ~ 110 between 2.7 and 11; the paper states no size law.
+- 52d FAILS as an exact statement: with all four boundary twists allowed, the 4x4 round-1 target lies inside the 81-dimensional span of
+  translation-invariant pair products (4e-15); two terms suffice on rings of 8 and 10. It holds only if every term keeps f's own twist
+  (8% stays outside). So invariant terms of other twists are a CHEAP family worth knowing: no symmetry sum, plain cost per term.
+AMENDMENT to 52c, 2026-12-09 21:59, before any round >= 2 result exists (checked: delta_today has only the round-1 line): prediction (i) widened to
+  E*_T ~ T^-x with x in [0.3, 0.6]; (iv) '~4 times at 8x8' replaced by 'between 3 and 11 times, weakly supported'. (ii) and (iii) unchanged.
+
+### Item 53 (FN-lead, 2026-12-09 22:00): a cheaper family for the copy, from the review's counterexample to 52d
+- (53a) [exact] A translation-invariant pairing with another boundary twist is, in f's frame, f'_ij = F'(i - j) e^{i phi.(r_i + r_j)}; every site
+  sits in exactly one pair, so the phase is prod_i e^{i phi.r_i}, the same for every configuration. psi_f' is therefore an ordinary
+  translation-symmetric spin state built on a shifted momentum grid: no symmetry sum, the plain pair product's cost, exact neighbour ratios.
+- (53b) [review, 4x4] The four twists together span the round-1 target exactly (rank 81); one twist leaves 8% outside; a single fitted term
+  leaves 18%. Where my 52d argument failed: it was a tangent-space argument at f, and terms far from f are not bound by it (the same lesson
+  as record P32, 'nonlinear finite move'). 4x4 cannot decide how many terms are needed (the span is a large part of the sector there).
+- (53c) PREDICTION, registered before the amp lead is asked: at 6x6, T translation-invariant pair products with free twists, fitted to the
+  exact round-1 state, keep UNDER 50% of the round's exact energy gain for every T <= 8 [conj, my bet 60%; kept share at T = 8: 20-45%].
+  Reason: the exact round is 4 classes x 36 translated defects, and the span of invariant terms per twist grows with the number of
+  independent pairing amplitudes (~N/2), not with the sector's dimension, so the 4x4 inclusion should not survive at 36 sites.
+  Lines: KEEP ALIVE if T <= 8 holds >= 80% of round 1 (then this family, at T x the plain cost, replaces the symmetric sum in the FIXED arm,
+  and rounds 2-3 are run with it); KILL if T = 8 holds < 50%. Term wrong on a miss: 'span grows with the pairing amplitudes only'.
+  Cost: one extra arm on the existing sample set and fit code, inside the copy test's approved line (<= 30 H100-h-eq, CPU).
+
+### Item 52c, FIRST RESULT (2026-12-09 22:29): prediction (iii) MISSED
+Amp lead, COPY TEST RESULT 6x6 grow round 2 (runs/j1j2/ppsum_6x6/grow.json, fn_grow_r2.json): T = 6 symmetric pair products keep 1.014 of
+the exact round-2 energy gain (0.945 by norm): variational error 2.935e-4 against the exact round's 2.992e-4, fixed-node 2.105e-4 against
+the exact loop's 2.12e-4 (Lanczos 1.59e-4); sign disagreement 6.35e-5 (exact loop 6.3e-5).
+My line 'GROWING to 7 never passes exact round 2 (2.99e-4); 0.87 x 5e-4 = 4.4e-4 expected' is wrong already at T = 6. Term that failed, as
+named: the slow n^-0.4 law of Hubbard determinant sums does not transfer; one added symmetric pair product holds one whole round at 6x6.
+Consequences: (iv) ('T of order 10^2 for rounds 3-4') is void; (i) and (ii) are still open (control and FIXED arms not in) but (ii)'s
+basis is weakened: E*_5 may lie well below the constructed round-1 state. What the result does NOT yet show: FIXED size (the PI's
+question), rounds 3+, 8x8, and the cost of a symmetric term (asked).
+
+### 8x8 round-2 grades against the registered prediction (2026-12-09 22:30; amp lead, runs/j1j2/pp8_pure/r2_grades)
+Fixed-node above K: Lanczos p=2 1.22(12)e-4 (pred 0.8e-4, band 0.2-1.9e-4: HELD); loop 1.80(16)e-4, chain-scatter error, gate NOT QUOTABLE
+(pred 1.9e-4, band 1.2-2.6e-4: HELD); loop - Lanczos +5.9(2.0)e-5 (pred +1.0e-4, band 0.6-1.4e-4: at the lower edge, inside within its
+error). Variational above K: loop 6.2(1.4)e-4, Lanczos 5.3(1.5)e-4. Model term that was off: FN error / variational error above exact =
+(1.80+2.4)/(6.2+2.4) = 0.49 and (1.22+2.4)/(5.3+2.4) = 0.47, against 0.69(3) at exact 6x6 (item 45a): the fixed-node step removes a larger
+share of the error at 8x8 from this poorer start. The ratio is not size-independent; item 45a holds at 6x6 only.
+Item 52c, SECOND RESULT (2026-12-10 00:06): GROWING round 3, T = 7: kept 0.994 by energy (0.864 by norm); variational 1.516e-4 (exact round 1.507e-4),
+fixed-node 1.075e-4 (exact loop 1.19e-4, Lanczos 5.70e-5), sign disagreement 2.86e-5. One added symmetric pair product per round holds
+three rounds at 6x6; the copy drifts from the exact round state (norm share 1.000, 0.945, 0.864) without losing energy, as expected of a
+class that is optimised and not merely matched (52a). Open: FIXED size, control optima, invariant arm, cost per term, 8x8.
+Item 52c, THIRD RESULT (2026-12-10 01:02): FIXED T = 5, round 2: kept 0.991 by energy (0.874 by norm); variational 3.031e-4 (exact 2.992e-4),
+fixed-node 2.190e-4 (exact loop 2.12e-4, Lanczos 1.59e-4), sign disagreement 6.7e-5. Prediction (ii) MISSED (plateau 4e-4 to 7e-4, at most
+half of round 2). Term that failed, as named in 52c: E*_5 lies far below the constructed round-1 state (E*_5 <= 3.03e-4 < 7.14e-4): the five
+pairings of round 1 were fixed by construction, and freeing them is worth a whole round. By 52a the FIXED arm must still stop at E*_5;
+the test of fixed size is now round 3 (exact 1.67e-4) and round 4 (1.05e-4), and the control's E*_5.
+Item 52c, FOURTH RESULT (2026-12-10 02:03): FIXED T = 5, round 3: kept 0.850 by energy (0.594 by norm) of the exact step from its own stored state;
+variational 1.558e-4 (exact step from the copy 1.299e-4; exact loop round 3 1.67e-4), fixed-node 1.128e-4 (exact loop 1.19e-4, Lanczos
+5.70e-5), sign disagreement 2.7e-5. Gains per round of the FIXED arm: 2.83e-3, 4.11e-4, 1.47e-4, with kept shares 1.000, 0.991, 0.850 and
+fit losses 1.9e-7, 1.6e-4, 3.1e-4: the pattern 52a predicts on approach to E*_5 (the tangent share of the step falls as the state nears the
+class optimum). Not yet a stall. Note: the exact step from the optimised 5-term state (to 1.299e-4) is larger than the exact loop's own
+third round (to 1.67e-4): freeing the pairings changes which errors remain.
+Item 52c, FIFTH RESULT (2026-12-10 02:43): CONTROL T = 3, fitted to the exact 6x6 ground state (not energy-optimised, so an upper bound on E*_3):
+variational 4.52e-5, fixed-node 2.87e-5, overlap 0.999938, sign disagreement 1.9e-6. Hence E*_3 <= 4.5e-5 and E*_5 <= E*_3: prediction (ii)'s
+plateau (4e-4 to 7e-4) is wrong by an order of magnitude; (i) (ratios of class optima) awaits T = 5, 6, 7. Reading by 52a: the FIXED arm at
+1.56e-4 after three rounds is far from its floor; the falling kept share (0.991, 0.850) is then NOT the approach to E*_5 that I wrote in
+the fourth result but a property of the round-by-round fit (norm share 0.874, 0.594; fit loss rising): withdrawn, open.
+[conj] The decisive unknown is the size dependence of this class: one term holds 4x4, three hold 6x6 to 5e-5; how many at 8x8 and 10x10?
+Item 52c, SIXTH RESULT (2026-12-10 02:46): FIXED T = 3, its 'round 2' (the first exact step from the start, 3.599e-3 -> exact 7.292e-4): kept 1.000 by
+energy (0.975 by norm), variational 7.298e-4, fixed-node 5.07e-4. Three free symmetric terms hold the first round that needs five by
+construction. My line 'FIXED T = 3 plateaus above the round-1 energy and fires first' is not yet tested (next rounds).
+Item 53c, FIRST RESULT (2026-12-10 03:14): invariant arm, T = 1 (best of 4 twists): worse than the start (kept -0.65 of round 1 by energy; variational
+5.38e-3 against the start's 3.55e-3). Consistent with the prediction's direction; T = 2, 4, 8 decide. Cost fact from the amp lead: the
+symmetry sum of the test is 16 images, so a symmetric term costs 16 determinants and a T-term symmetric sum 16 T (the start itself: 16).
+
+### Item 52c, RESULTS of the night and item 54 (2026-12-10 04:33)
+- CONTROL T = 5 fitted to the exact 6x6 ground state: variational 8.89e-6, fixed-node 5.84e-6, overlap 0.999988, sign disagreement 1.8e-7
+  (runs/j1j2/ppsum_6x6/control.json, fn_control_T5.json). With T = 3 at 4.52e-5: E*_5/E*_3 <= 0.20. Prediction (i) (T^-0.4, ratio 0.81)
+  MISSED: the class converges as about T^-3 at 6x6. Placement (ketworks pointers, not checked in the papers): 8.9e-6 relative is
+  -0.503806/site against the best published -0.503807 and exact -0.503810.
+- FIXED T = 3, round 3: kept 0.893, variational 3.98e-4 (runs/j1j2/ppsum_6x6/fixed3.json). INVARIANT arm: T = 1 keeps -0.65, T = 2 keeps
+  0.23 of round 1 (prediction 53c: < 0.5 for T <= 8; T = 4, 8 pending).
+- All four of my 52c lines were wrong in the same direction. The common failed term: I transferred the behaviour of sums of Slater
+  determinants (uncorrelated terms, Hubbard) to sums of projected pair products, whose single term is already a correlated spin state
+  3.5e-3 from exact; and I took the constructed round-1 pairings as near the class optimum.
+- (54a) What 6x6 now says: a short FIXED sum of symmetric pair products can represent the ground state to 1e-5; the rounds reach only
+  1.5e-4 in three steps. The representation is not the bottleneck at 6x6; the route to it is. Since 52a makes the loop an optimiser of the
+  class, the fair competitor is direct energy optimisation of the same class.
+- (54b) What it does not say: size. 4x4: one term exact. 6x6: T = 3 -> 4.5e-5, T = 5 -> 8.9e-6. Record P33: at 8x8 a second pair product
+  stored 0.14-0.26 of what the 6x6-calibrated model predicted (6x6: 0.49). 6x6 alone is not a verdict.
+- (54c) PREDICTION for 8x8, registered before asking for it: T symmetric pair products fitted to our best 8x8 network K on its own samples.
+  T = 1 must reproduce a single pair product's known gap to K (known case). For T = 5: infidelity to K >= 1e-3 (6x6 against exact: 1.2e-5)
+  and variational energy >= 3e-4 relative above K's [conj, my bet 60%]. Basis: P33's factor 2-3.5 loss of storage from 6x6 to 8x8, the
+  sector growing from ~1e7 to ~1e15 states while the parameters per term grow by 3.2, and 1408.2567's direction. Lines: ALIVE if T <= 8
+  comes within 1e-4 relative of K's variational energy (then: energy-optimise the sum and grade it by fixed-node against K); DEAD for
+  10x10 as a stand-alone guide if T = 8 stays above 1e-3. Term wrong on a miss: 'expressive power per term falls with the sector size'.
+Item 53c, RESULT (2026-12-10 05:34): invariant arm, T = 8 (best of 10 twist assignments): keeps 0.460 of round 1 by energy (0.334 by norm), variational
+2.25e-3, fixed-node 1.49e-3 (exact round 1: 4.94e-4); T = 1, 2: -0.65, 0.23 (runs/j1j2/ppsum_6x6/invariant.json). Prediction HELD (< 50% for
+T <= 8; my range 20-45% was slightly low). KILL line met: translation-invariant pair products without a symmetry sum do not hold a round
+at 6x6 at up to half the start's cost; the 4x4 inclusion was a small-lattice effect, as argued in 53c. Family closed.
+
+### Item 54c, FIRST RESULT (2026-12-10 07:10): 8x8, ONE symmetric pair product fitted to K
+Amp lead (runs/j1j2/ppsum_8x8_fitK/fit_T1.json): 1024 symmetry images, fitted on 60000 of K's Born rows, graded on 180032 held-out rows:
+infidelity to K 5.74(27)e-3 (to K's A1 part 3.63e-3; K itself has A1 weight 0.99788, so 2.12e-3 is the floor for any symmetric state);
+variational energy by reweighting on K's rows -31.91385(100), i.e. 6.1(4.4)e-5 relative ABOVE K's; sign disagreement with K 3.3(4)e-4;
+cost 1024 determinants per amplitude = 8 x K. Broken version (shuffled target) rejected (overlap 0.004).
+Against 54c: the infidelity line (>= 1e-3) holds trivially (floor 2.1e-3: my line did not allow for K's asymmetry, a defect of the
+prediction); the energy line (>= 3e-4 above K's for T = 5) is heading for a MISS: T = 1 is already at 6(4)e-5, inside the ALIVE line (1e-4)
+within its error. NOT YET ACCEPTED as a number: (a) the energy is a reweighted estimate on K's samples, to be confirmed by sampling the
+fitted state itself; (b) my known case (the unfitted pure pair product's known gap to K under the same estimator, with and without the
+1024-image sum) has not been run, so it is not known whether the gain comes from the symmetry sum or from the fit. Both asked.
+If confirmed: the size-dependence worry of 54b is answered at 8x8 for T = 1 (the class with the full symmetry sum is within 1e-4 of K
+variationally at 8 x K's cost), and the next steps are the fixed-node grade against K and direct energy optimisation of the sum.
+
+### Item 54c, SECOND RESULT and item 55 (2026-12-10 11:48)
+**Data (amp lead, runs/j1j2/ppsum_8x8_fitK/fit_T3.json).** 8x8, T = 3 symmetric pair products fitted to K on 180000 Born rows: train loss
+1.73e-3 (T = 1: 1.86e-3), but on 180032 held-out rows infidelity 6.2(2.3)e-2, reweighted energy 5.4(2.7)e-2 above K's, effective sample
+size 1507 of 180032, sign disagreement 1.07(9)e-3. T = 5 stopped on budget. T = 1 check (own-sample energy, known case) not in yet.
+**6x6 closing statement (amp lead summary 11:45).** FIXED T = 5 keeps 1.00/0.99/0.85 per round, FN after round 3 1.13e-4 (exact loop
+1.19e-4, Lanczos 5.7e-5); GROWING 1.00/1.01/0.99, FN 1.07e-4. Second start of the control: T = 3 3.4e-5 (first 4.5e-5), T = 5/6/7
+1.33/1.26/1.28e-5 (first 0.89/0.86/0.85e-5). WITHDRAWN (mine, 54a): 'the class converges like T^-3 at 6x6'. From T = 5 to 7 the fitted
+energy is flat in both starts and the starts differ by 50%: what is measured is an upper bound ~1e-5 on the class optimum for T >= 5,
+fit-limited or class-limited not known. FIXED T = 3 round 1 was a fitter stall (no accepted step), not a capacity number; that arm is void.
+Cost per fitted term: 36 x the plain projected pair product at 6x6 (576 images against 16); counted 64 x at 8x8, 100 x at 10x10.
+
+**55a. Reading the T = 3 failure [derived from the two numbers, two-level model of the weights].** r(x) = psi_T(x)/K(x) on K's Born rows.
+The fit minimises var(r)/|<r>|^2 on the train rows (1.7e-3: r is flat there). On held-out rows <|r|^4>/<|r|^2>^2 = n/ESS = 119. If a
+fraction p of rows carries |r|^2 = R times the typical value: p R^2 = 119 and (infidelity) ~ p R = 0.06, so R ~ 2000, p ~ 3e-5: about
+FIVE held-out rows where |psi_T| is ~45 times K, and they carry the whole 6% and the whole energy shift. The same five-in-180000 exist
+in the train set and were fitted away one by one (12k+ parameters). So the number is NOT a capacity of the class; it says the fitted
+function has rare spikes relative to K that K's own samples cannot police. T = 1 has n/ESS = 1.03: no spikes.
+Candidate terms [conj]: (i) cancellation: the three terms are individually much larger than their sum on typical rows, and the
+cancellation fails on rare rows; decided by kappa = <sum_t |c_t D_t|^2>/<|psi_T|^2> on K's rows (kappa >> 1: cancellation; ~1: not).
+My bet kappa >= 10 [conj, 65%]. (ii) K is small on those rows (near K's nodes) and a sum of three determinants is not: decided by where
+the five rows sit in K's amplitude distribution. Both are readable from fit_T3.npz (existing data, rung 2). Status of the T = 3 line by
+CLAUDE.md point 2: NOT UNDERSTOOD until kappa and the five rows are seen; no T > 1 fit to K runs until then (T = 5 stays stopped).
+Structural remark [exact]: a loss sampled only from K cannot bound psi_T where K has no samples; energy optimisation samples from psi_T
+itself and has no such blind side. This is one more reason (54b) that the fair probe of the class at 8x8 is direct energy optimisation,
+started from the T = 1 fit; the fit to K is only a cheap first look and it has now given what it can for T > 1.
+
+**55b. K's symmetry handicap [exact identity, then conj on the size].** H commutes with the point group. P = projector on the fully
+symmetric sector, w = ||P K||^2/||K||^2 = 0.99788(18) (measured). Then E_K = w E_A + (1 - w) E_R, with E_A the energy of the projected
+state P K and E_R that of the remainder, hence
+   E_K - E_A = (1 - w) (E_R - E_A),   relative to |E| = 31.9:  6.6e-5 x (E_R - E_A)/J1.
+The remainder lives at zero momentum in the other point-group sectors; their lowest levels at 8x8 are a few tenths of J1 above the
+ground state and the remainder is an average, not the lowest level, so I expect E_R - E_A between 0.5 and 3 J1: the projected K lies
+3e-5 to 2e-4 BELOW K [conj, 70% for >= 3e-5]. Two consequences. (1) The 54c line 'within 1e-4 of K' was measured against a benchmark
+that carries this handicap; the T = 1 state at 6(4)e-5 above K is then roughly 1e-4 to 2.5e-4 above K's symmetric part, i.e. the ALIVE
+reading is weaker than the gate says. (2) Projecting K on the point group (8 x K's cost, the same 1024 evaluations as the T = 1 state)
+is a candidate better guide in its own right; not in TRIED_IDEAS (A51 is about the sign network). E_A needs no new samples:
+E_A = <(PK/K)^* E_loc^K>_K / <PK/K>_K on the rows that gave w (rung 2). Its fixed-node energy is a separate question: the sign
+disagreement between K and P K on the same rows says how many signs the projection changes; also T = 1 against P K instead of K.
+Prediction registered now: E_A - E_K = -(3 to 20)e-5 relative; sign disagreement K vs P K below T = 1 vs K (3.3e-4), i.e. most of the
+3.3e-4 is NOT K's asymmetry [conj, 55%].
+
+**55c. Two derivations of the T = 1 fixed-node energy against K that disagree (so a grade would be informative, CLAUDE.md point 9).**
+(A) ratio: fixed-node error / variational error above exact is 0.47-0.49 for the 8x8 loop states (item 52c block), so
+FN(T1) - FN(K) ~ 0.5 x 6(4)e-5 = 3(2)e-5. (B) signs: if the 3.3e-4 sign disagreement is T = 1's error, the 6x6 pairs (sign weight, FN
+error) = (2.9e-5, 1.08e-4), (6.4e-5, 2.1e-4) extrapolate to 5e-4 to 1e-3 above K. They differ by a factor 15-30. 55b's sign number
+moves (B): the part of the 3.3e-4 that is K's asymmetry does not count against T = 1. No grade asked yet: first the T = 1 check and 55b.
+
+### Item 55 RESULTS and item 56 (2026-12-10 13:14) (amp lead, runs/j1j2/ppsum_8x8_fitK/check2.json, vmc_fit_T1.json, known.json)
+**T = 1 confirmed at the 1e-4 level.** Own-sample energy of the fitted single symmetric pair product: 1.16(38)e-4 relative above K's
+(reweighted 6.1(4.4)e-5; with later burn-in 1.4-1.6e-4): the gap to K is 0.6-1.6e-4, not resolved below that. Known case reproduced:
+the unfitted pair product is 4.14(3)e-3 above K (record 4.16e-3); with the 1024-image sum and no fit 4.05(6)e-3. So the symmetry sum
+alone gains 1e-4 and the fit under the sum gains 3.9e-3: optimising AFTER projecting is worth 40 times projecting after optimising.
+54c: the energy line (>= 3e-4 above K for T = 5) MISSED already at T = 1; fifth miss in the same direction. Failed term: I took the
+optimised unprojected pair product as the measure of what one pair product can do. Our own record said otherwise and I did not use it:
+TRIED_IDEAS G2, 6x6, full projection: pair product alone 6.3e-5 against 4.74e-5 with the network factor.
+**55a: my bet MISSED (kappa = 1.02-1.13, no cancellation); candidate (ii) is the cause.** The ten heaviest held-out rows are K's smallest
+amplitudes (rank 1-25 of 180032, ln|K| 8-11 below the median); there the two added terms are 10-90 times K. Top 5 rows carry 3.8% of the
+weight, top 100 5.5% (T = 1: 0.04%, 0.25%). Mechanism [named term]: the loss is a ratio psi_T/K on K's samples; near K's zeros the
+ratio is singular, such rows are rare (3e-5), the fit removes the few it sees and nothing constrains the rest. It is the project's old
+mechanism (a ratio or log at a vanishing amplitude) in the fit loss. Consequence: the T = 3 number is no statement on the class; a T > 1
+probe of the class at 8x8 must sample from the fitted state too (energy optimisation, or a mixed-sample loss). T > 1 fits to K closed.
+**55b: direction right, size above my range.** K's symmetric part P K lies 2.98(18)e-4 relative BELOW K (predicted 0.3-2e-4; the
+remainder sits 4.5 J1 above, more than the 0.5-3 I allowed); identity checked on the same rows. Signs K vs P K differ on 7.8(3.6)e-5 of
+K's Born weight (bet 'below 3.3e-4' held). Fitted T = 1 against P K: infidelity 3.4e-3, signs 2.0(6)e-4, energy 3.1(5)e-4 above P K.
+So at 8x8: K_var = reference; P K -3.0e-4; fitted T = 1 +1e-4; unfitted pair product +4.1e-3.
+
+**Item 56. Does the symmetric part of K give a better FIXED-NODE energy? [predictions registered here, before any grade is asked]**
+Numbers: E_var[K] = -31.9158 (from the T = 1 pair), E_FN[K] = -31.93222, so K's fixed-node gain is 5.1e-4 relative and, with K's
+fixed-node energy 2.4e-4 above exact (estimate), K's variational error is 7.5e-4 and its ratio FN error / variational error rho = 0.32.
+56a [exact]: E_FN[P K] <= E_var[P K] = E_var[K] - 3.0e-4, which is still 2.1e-4 ABOVE E_FN[K]: no guarantee from the bound.
+56b [conj, ratio model]: P K has variational error 4.5e-4; with rho between 0.32 (K's own) and 0.49 (loop states) its fixed-node error
+is 1.4-2.2e-4, i.e. E_FN[P K] - E_FN[K] = -(0.2 to 1.0)e-4.
+56c [conj, sign model]: the projection changes 7.8e-5 of the signs; the 6x6 pairs (sign weight, FN error) put the largest possible
+effect of that many signs at ~2.5e-4, either direction; if they are corrections, a gain up to 2.5e-4.
+The two agree on the sign (gain) for different reasons and differ in size by up to 10x. Kill line for 'P K is a better guide': fixed-node
+energy of P K not below K's by more than 3 sigma at error 3e-5. Rung 2 first: the same question exactly at 6x6 (stored network with the
+simple projection against its full projection, exact fixed-node energies of both; G2 has the variational pair 4.74e-5 / +1.8e-5).
+Prediction for 6x6: FN gain / variational gain of the projection between 0.3 and 0.7 [conj, 60%].
+Cost note (amp lead): P K is 8 x K per step; a grade at the round-2 error ~67 H100-h-eq, at error 3e-5 about a quarter of that.
+
+### Item 56 RESULT at 6x6 (exact, rung 2) and the 8x8 prediction updated (2026-12-10 21:39) (amp lead, runs/j1j2/symK_6x6/symK_{A,PP,B2,known}.json)
+Three stored 6x6 states trained with the simple projection, projected on the full point group with no retraining, exact tables.
+Per site above exact, before -> after: network+pair product: variational 8.39e-5 -> 4.74e-5, fixed-node 6.08e-5 -> 3.53e-5; pair product
+alone: 1.234e-4 -> 6.30e-5, 8.99e-5 -> 4.77e-5; an early loop copy: 2.38e-4 -> 1.55e-4, 1.82e-4 -> 1.22e-4. Weight in the symmetric
+sector 0.99975 / 0.99958 / 0.99942. Fixed-node gain / variational gain = 0.700, 0.698, 0.721 (predicted 0.3-0.7: HELD at its upper edge;
+the third is just outside). Signs: the projection changes 4e-6 to 1.4e-5 of the weight and halves the disagreement with the exact ground
+state (2.1e-5 -> 1.1e-5, 4.4e-5 -> 2.4e-5, 1.4e-4 -> 9.2e-5): the flips are corrections, as 56c assumed. Known cases pass (projected
+ground state unchanged, broken signs +1.1e-3).
+Reading [measured at 6x6]: the gain ratio of the projection equals the state's own ratio fixed-node error / variational error (0.72-0.76
+here). So the projection moves the state along the same line as everything else at this size.
+8x8, updated [conj, 65%]: variational gain 2.98(18)e-4; with the ratio between K's own 0.32 and 6x6's 0.70,
+E_FN[P K] - E_FN[K] = -(1.0 to 2.1)e-4 relative. Kill line unchanged (not below K at 3 sigma, error 3e-5). Both rungs recommend the
+grade; asked with an in-run stop (3 sigma separation from K or error 3e-5), cap 20 H100-h-eq, under the PI's 'pick a line and proceed'.
+Note on fairness: P K costs 8 x K per step; a network TRAINED under the full projection would gain more than projecting afterwards
+(the pair product gained 40 x more that way, item 55); that is a training question, queued, not asked.
+
+### Item 57 (2026-12-11 11:33): the PI's two directions, my own derivation BEFORE reading Astra (job cj-f2261279faf7, mechanism question)
+**57a. Direction 1, a sampling distribution that resolves the nodes. Form of the problem: importance sampling with an unbounded weight;
+solved in rare-event simulation by the defensive mixture (Hesterberg 1995): sampling from q = sum_j a_j q_j bounds every weight
+p_j/q by 1/a_j, so all moments exist.** Two different blind sides, each with its own component:
+ (i) target side, loop round: target Phi = (1 + alpha(H - E)) psi does not vanish at psi's zeros; on Born samples of psi the weight
+     |Phi/psi|^2 = (1 + alpha(E_L - E))^2 is unbounded. Component q2(y) = sum_x |psi(x)|^2 |H_yx| / d_x (draw x from psi^2, hop over one
+     bond chosen with probability |H_yx|/d_x, d_x = sum_y |H_yx|). [exact, Cauchy-Schwarz] |(H psi)(y)|^2 <= d_y sum_x |H_yx| |psi(x)|^2
+     <= d_y d_max q2(y), so with q = (psi^2 + q2)/2: |Phi|^2/q <= C(alpha, E, N J) everywhere. Cost: one more amplitude per sample to
+     draw; q2(y) itself needs psi on y's neighbours, which the target Phi(y) needs anyway. So the target-side repair is free.
+ (ii) fit side (what broke T = 3 at 8x8): the fitted psi_T is large where the sampling density is small. No fixed density can police a
+     function that is still moving; the component must be psi_T^2 itself. [exact] Two-sided overlap
+     F = <psi_T/Phi>_{Phi^2} <Phi/psi_T>_{psi_T^2}: a share p of psi_T's weight sitting where Phi ~ 0 lowers the second factor by p; both
+     factors have finite variance (second moments are norms). Known form: Sinibaldi et al. arXiv:2305.14294 (abstract-level recall, to be
+     read before use). Cost: a walk on psi_T every fit iteration (measured 0.65 core-s per own sample at 8x8, T = 1).
+ Honest limit: this repairs the ESTIMATOR. It does not touch the D1 failure (round 2 in the base-input class), which is a class limit.
+**57b. Direction 2, does the fixed-node step bring directions outside the Krylov space?** H_FN[psi] = H without the sign-flip bonds
+ sf(x) = {y: psi_x H_xy psi_y > 0}, plus V_sf(x) = sum_{y in sf(x)} H_xy psi_y/psi_x on the diagonal; phi its ground state, rho = phi/psi.
+ [exact] H_FN psi = H psi, so the first step is Krylov. Second step: (H_FN - H) H psi = D,
+     D(x) = sum_{y in sf(x)} H_xy psi_y (E_L(x) - E_L(y)):   the first direction outside span(psi, H psi, H^2 psi).
+ [exact] rho >= 0: every such direction keeps psi's signs. The fixed-node step cannot repair a sign; it moves amplitudes only.
+ [exact, checked by finite differences to 6 digits on 4x4, toy13.py] The fixed-node energy depends on amplitudes only through the ratios
+ across sign-flip bonds, and its gradient at fixed signs is
+     dE_FN/dpsi_z = g(z) = sum_{y in sf(z)} H_zy psi_y (rho_y^2 - rho_z^2),   g.psi = 0.
+ [first order in projection time] rho ~ 1 - tau(E_L - E) gives g ~ 2 tau D: the first non-Krylov direction of the fixed-node step is the
+ leading term of the fixed-node energy's own gradient. D needs no walkers: psi and E_L on x and on its sign-flip neighbours.
+ [toy, 4x4, guide = ground state at J2 = 0.4 used at 0.5, toy15.py; total energies above exact]: fixed-node 6.7e-2; ONE sign-preserving
+ step along the natural gradient -g/psi: -4.6e-2; along the walker-free surrogate -D/psi: -1.2e-2 (cosine with the true gradient 0.92
+ Born-weighted, 0.36 unweighted); guide replaced by phi itself: -1.5e-2. Lanczos p = 1: 1.27e-2, then one gradient step: -6.6e-3;
+ Lanczos p = 2: 1.76e-3, then one gradient step: -1.24e-3 (70% of what was left). A noise-perturbed guide gave cosine 0.09 unweighted
+ (toy13). 4x4 is no verdict (signs are nearly trivial there).
+ What this says about the PI's reasoning. (1) 'Our loop' in exact form is a product of linear factors in H: with free step sizes it
+ spans the same quadratics as Lanczos p = 2 (real roots), so it can beat variational Lanczos in fixed-node energy only by the CHOICE of
+ coefficients, never by a new direction. (2) The fixed-node step does carry new directions, but they are amplitude-only: they cannot be
+ the reason a sign-repair loop beats Lanczos; they are a separate, additive gain that Lanczos states leave on the table (toy: large).
+ (3) So the answer to 'when could the loop outperform Lanczos' is: when each round also takes the amplitude step along g, which a
+ polynomial in H does not contain. At equal cost the question is the price of g: it needs rho on x and its sign-flip neighbours.
+ Records: exact gradient works at 4x4 (E1, C14: 75-86% of the gap), walker estimates of it fail at 8x8 (C15: signal-to-noise; E2),
+ two-hop training closed for cost (C14); one round's rho is ~92% one scalar times a Jacobi factor at oracle sign (PLAN 'Test L', P7).
+ New here: the identification g ~ 2 tau D (walker-free, sign-flip neighbours only, ~15 of 34 bonds at 4x4) and the size after Lanczos.
+ Predictions registered for the exact 6x6 tables (rung 2, not asked yet): for the stored network and for the pair product after Lanczos
+ p = 1, one sign-preserving natural-gradient line step removes >= 30% of the fixed-node error [conj, 55%]; the surrogate D keeps >= 20%
+ of that gain [conj, 40%]. Kill line for the direction: < 10% at 6x6 for the stored network.
+
+### Item 58 (2026-12-11 11:46): Astra on the mechanism of the copying failure (docs/theory/astra_copyfail_20261211/ANSWER_mechanism.md, job cj-f2261279faf7) and what I change
+**Astra's verdict.** Two separable failures, not one. (A) the next correction is not approximated in the class: with psi_1 = b f,
+ E_L[b f] = E_L[b] + C_b[f]/f, C_b[f](x) = sum_y H_xy (b_y/b_x)(f_y - f_x); round 2's target is the base term plus the commutator term
+ v_2 = alpha_2 C_b[f]/f, which needs the first correction on the neighbours. (B) finite Born samples leave rare small-amplitude
+ directions unconstrained: the population loss var_K(psi_T/K) is a regular amplitude distance, the term that blows up is its sampling
+ variance, sum_x psi_T^4/K^2 (fourth moment over the reference probability). (B) is ESTABLISHED for the 8x8 T = 3 fit (Astra rebuilt the
+ ratios: one row carries 90% of the fourth moment; 78% of the residual sits at ln|K| more than 8 below the median); (A) is NOT
+ established as a class limit for the 8x8 round 2.
+**Where Astra breaks what I and the amp lead wrote, and I accept it.**
+ 1. D1 round 2: 'the class sees one exchange, the target needs two' is a statement about how the target is computed, not a bound on the
+    class: the network's inputs include the spins, so no information is missing; what could be missing is finite complexity, a good
+    fit (train residual 0.73 against held-out 0.87, four regularisation settings only), or the first copy's own errors fed back through
+    E_L[u + delta] - E_L[u] = ((H delta) - E_L[u] delta)/(u + delta). The cause is therefore [conj], not 'structural'. CORRECTION owed
+    to the PI: I wrote 'the reason is structural, not a matter of fitting harder'.
+ 2. 'kept 0.24' is 1 - 0.87^2, a prediction from the residual, not a measured retained gain; the copy was never graded. At 6x6 the
+    fixed T = 5 round 3 kept 0.59 by norm and 0.85 by energy, so the norm share is not the energy share.
+ 3. 55a wording: 'the loss is singular at K's zeros' is wrong as a statement about the loss; right about its estimator. 'Five rows
+    carry it all' is too strong: 61% of the residual; without them the infidelity is still 2.5%.
+ Agreed: 52a's stationarity (necessary condition only, no convergence claim), withdrawal of the determinant-count law, 55b-56.
+**Astra's separator, adopted:** eta_k = (E_FN[copy_k] - E_FN[target_k]) / (E_FN[psi_k] - E_FN[target_k]) per round and size; this is our
+ per-round kept share in fixed-node terms (1 - eta_k). Conditional floor: an absolute copy penalty b with contraction kappa of the exact
+ rounds gives a resting error b/(1 - kappa) (this is the 'resting energy' of this file, item 1, in Astra's notation).
+**Three checks on stored data that decide D1's cause (rung 2), predictions registered now.**
+ (a) split the round-2 target into base term and v_2: I expect v_2 to carry > 70% of the target's squared norm and > 80% of the
+     residual [conj, 65%]; if the residual sits in the base term instead, the fit is at fault.
+ (b) where the residual's weight sits: share of sum w e^2 in the 1% of rows with the smallest |f| or |psi_1|. I expect < 30% [conj, 60%]
+     (the failure is not of the rare-row kind); > 60% would make it mechanism (B) and repairable by sampling.
+ (c) the first copy's error fed back: correlation of the round-2 residual with the round-1 residual pushed through the formula in 1.
+     No number predicted; reported as a share of the residual.
+ D1 stays NOT DONE; the wording of its cause changes from 'structural' to 'not established: class, fit or inherited error'.
+
+### Item 58 RESULTS and item 59 (2026-12-11 11:52) (amp lead, runs/j1j2/r8x8_poor/round2/ANALYSIS_D1R2_CAUSE.md; stored data)
+(a) The round-2 target is a near-cancellation: base term alpha_2(E_L[b] - E_2) rms 0.101, neighbour term v_2 rms 0.107, their
+    correlation -0.977, sum (the target) rms 0.023: a 4.3-fold cancellation. My bet ('v_2 > 70% of the target') has no reading: void.
+    The fit is a shrunken copy of the target: residual = -0.55 x target (train), -0.70 x (held-out); 41% / 32% of it outside both parts.
+(b) Smallest 1% of |f|: 0.355 / 0.307 of the residual (bet '< 30%': borderline miss on train, pass on held-out). Held-out residual is
+    carried by few rows (effective number 20.6; top 5 rows 42%, with LARGE |f| up to 7.2; dropping them gives 0.78 instead of 0.87);
+    rows from the broadened sampling rung carry 75-86% on 16% of the weight. (c) not computable from stored rows. (d) one width, one
+    seed, four regularisation values. Amp lead's reading, which I share: class, optimisation and inherited error are NOT separated.
+**59a. The term this adds [measured ratio; cond on how the class computes].** Under psi_1's sampling,
+    rms(target) / rms(base term) = sigma(E_L[psi_1]) / sigma(E_L[b]) = 1/4.3:
+ round 2's correction, written in the base's one-exchange quantities, is a small difference of two large terms. Round 1's target is
+ exactly linear in those inputs and was still fitted only to 0.106. If the neighbour term is fitted to the same relative accuracy, the
+ residual relative to the round-2 target is 4.3 x 0.106 = 0.46 at best [cond: the network builds the target from the base inputs with a
+ round-independent relative error]; measured 0.73 (train), 0.78-0.87 (held-out). In round k the factor is sigma(E_L[b])/sigma(E_L[psi_k-1])
+ and grows as the state improves. Form: catastrophic cancellation; the textbook remedy is to stop expanding around the old origin
+ (re-base), which here means a class that represents the state itself each round (the symmetric pair-product sums of the 6x6 test,
+ where no base term appears) or inputs taken from psi_k-1 (which costs what the exact step costs: the 12-04 reach rule).
+ This is a statement about conditioning in base coordinates; it is NOT a lower bound for a network that learns the target directly from
+ the spins, so D1's cause stays 'not established'. It does say why round 1's success predicted nothing about round 2.
+**59b. Prediction registered (not asked): the same round-2 fit with a 4 x wider network and 3 seeds gives held-out residual 0.6-0.8
+ [conj, 60%], not below 0.5. Below 0.5 would reopen the grade of D1 round 2 in this class; above 0.8 on all seeds supports 59a.**
+
+### Item 60 (2026-12-11 11:58): Astra on the alternatives (independent draft only; the job hit its usage limit before the final answer) and my decision
+Source: docs/theory/astra_copyfail_20261211/INDEPENDENT_alternatives.md (written BEFORE it read item 57; job cj-b9a2a315b283 failed at
+the quota, retry owed after 16:27 for the part 'read item 57 and break it').
+**Astra's position.** Ranking by expected fixed-node gain per cost, 'a judgment under missing timings': (1) direct variational
+optimisation of the same fixed-cost class; (2) the repaired copy; (3) a stored fixed-node projection; (4) direct differentiation of the
+fixed-node energy (last, because it needs the pure distribution: C15/E2). Recommended single step: repair the determinant-sum fit with
+an envelope h = t^2 + sum_j u_j^2 over target AND the candidate's individual terms ((c - t)^2/h <= T + 1, Cauchy-Schwarz; defensive
+importance sampling), tested first on the plain fit to K at T = 3, not on a loop. It keeps the repeated copy as a falsifiable objective;
+abandon if coverage is controlled and eta still reaches 1, or the fixed-cost frontier loses to Lanczos and to direct optimisation.
+Reminder it gives, which I accept: an exact small-step copy in a smooth class IS natural-gradient energy optimisation of that class
+(52a); the copy's novelty can only be finite steps, other minima, or cost.
+**On the second direction Astra and I agree independently** (its (i)-(iii) = my 57b): loop inside the Krylov space; fixed-node
+directions keep the signs; the same gradient formula (its log-amplitude form equals my g psi). Two exact statements it adds:
+ E_FN[sign(g) u] <= E_var[sign(g) u] = E_FN[g] - u^T D u <= E_FN[g]  (the fixed-node state as next guide never raises the energy), and
+ Q(a'|a) = u(a)^T F[a'] u(a) >= E_FN[a'] with equality at a' = a, convex in free log-amplitudes (a majorisation: any decrease of Q is a
+ certified decrease of the fixed-node energy at fixed signs). Both need the pure distribution u^2; that is why it ranks them last.
+ It had not yet seen the walker-free surrogate D of 57b.
+**My decision (the PI left the choice to me): the amplitude step at fixed signs first, on exact 6x6 tables (rung 2), then the envelope fit.**
+ Why this order. (a) Equal cost: at 8x8 the fitted single symmetric pair product is 3.1e-4 above the symmetrised K at the same 1024
+ determinants per amplitude, and a T-term sum costs 8T x K; the repaired fit is a better probe of that class but K fitted cannot beat K,
+ so its best outcome is a costlier copy of K. The class's own worth at 8x8 is a direct-optimisation question (Astra's rank 1; queue).
+ (b) The amplitude step costs nothing at evaluation time: the guide stays K times a stored positive factor. Storing a positive bounded
+ factor does not have failure (B) (no ratio to a vanishing reference) and its target each round is the whole exponent, not a small
+ difference of large terms (59a). (c) Paper estimate of the prize [conj]: with the old empirical law 'fixed-node cost of wrong signs
+ ~ 0.8 x their Born weight per site' (items near line 684), the stored 6x6 network (signs wrong on 2.1e-5, fixed-node error 6.1e-5
+ per site) owes ~1.7e-5 to signs and ~4.4e-5, about 70%, to amplitudes across sign-flip bonds: removable without touching a sign.
+ What could break it: (1) the walker-free surrogate D is only the leading term of the true gradient (4x4: 27% of the line gain; a
+ noise guide gave cosine 0.09 unweighted); (2) D/psi is unbounded at the guide's zeros, the same place C16's seven storage designs
+ died ('non-local near-node structure'); it must be clipped and the clip may cost the gain; (3) the labels need the state on a
+ configuration's sign-flip neighbours and theirs (two exchanges, training only): counted ~n_sf x (d + 1) ~ 6500 amplitudes per row at
+ 8x8, guessed 20-30 core-h per round for 1e4 rows.
+ Predictions for exact 6x6 (stored network A and its symmetrised form; in addition to item 57's): the amplitude-only optimum at fixed
+ signs (iterating the exact majorisation) removes >= 60% of the fixed-node error [conj, 55%]; the iterated clipped surrogate reaches
+ >= 25% [conj, 40%]. Kill line for the direction: optimum < 25%, or iterated surrogate < 10%.
+
+## Item 61 (2026-12-11 16:35): what the best amplitudes at frozen signs are (written before Astra's answer to the same question, and before the 6x6 amplitude-step data)
+
+Setup: signs s fixed, guide psi = s a (a > 0), trial phi = s b (b >= 0), rho = b/a, "sf pair" = (x,y) with psi_x H_xy psi_y > 0.
+
+61a [exact]. Penalty form of the lattice FN Hamiltonian:
+  <phi|H_FN[psi]|phi> = <phi|H|phi> + P(a,b),   P(a,b) = sum_{sf pairs} |H_xy| a_x a_y (rho_x - rho_y)^2
+                                                       = sum_{sf pairs} |H_xy| (b_x^2 a_y/a_x + b_y^2 a_x/a_y - 2 b_x b_y) >= 0.
+  (Proof: the sf hop is removed, -phi_x H_xy phi_y per ordered pair, and added on the diagonal, phi_x^2 H_xy psi_y/psi_x; collect per pair.)
+  In the frame s the kept off-diagonal elements are <= 0, so the FN ground state has b >= 0 (Perron-Frobenius) and
+  E_FN[s a] = min_{b>=0} { <sb|H|sb> + P(a,b) } / <b|b>.
+61b [exact]. Define the sign-constrained optimum E*(s) = min_{b>=0} <sb|H|sb>/<b|b>. Then
+  E_var[s a] >= E_FN[s a] >= E*(s) >= E0   for every a,   and   inf_a E_FN[s a] = E*(s),
+  reached at a = b* (the minimiser of E*(s)): P(b*,b*) = 0, so E_FN[s b*] <= E_var[s b*] = E*(s).
+  So the amplitude-only optimum of the fixed-node energy IS the best variational energy with these signs; at that guide the
+  fixed-node projection gains nothing (E_FN = E_var). The FN error splits exactly:
+  E_FN[psi] - E0 = (E_FN[psi] - E*(s))  [amplitude part: ratio errors a_y/a_x across sf pairs only]  +  (E*(s) - E0)  [pure sign part].
+61c [exact]. Monotone chain (the self-healing iteration; Astra's draft has the same inequality): with phi = FN ground state of psi,
+  E_FN[phi] <= E_var[phi] = E_FN[psi] - P(a,b)/<b|b> <= E_FN[psi].  A fixed point has P = 0 and is an eigenvector of H on its support
+  (H_FN[psi] psi = H psi), so with inexact signs the optimum sits on the boundary: b*_x = 0 on some configurations
+  (KKT: (s H s b*)_x = E* b*_x where b*_x > 0, >= 0 where b*_x = 0). 'Floor(s)' of record P21 (PLAN_pfaffian 'Result s_G floor') is E*(s) [cond:
+  the iteration converges to the global constrained minimum, not another KKT point].
+61d [exact bound]. Let W = configurations where s differs from the exact sign, eps = sum_{x in W} psi0_x^2, and
+  h_W = <P_W psi0|H|P_W psi0>/eps. The trial b = |psi0| off W, 0 on W gives
+  E*(s) - E0 <= eps (h_W - E0)/(1 - eps).
+  Both eps and h_W are computable from exact tables. At 6x6, network A: eps = 2.1e-5 [cond: the recorded sign error is this
+  exact-weight], and h_W - E0 <~ |E0| (diagonal energies lie between about -N/4 and +3N/8), so E*(s) - E0 <~ 2e-5 |E0|,
+  against A's FN error 6.075e-5/site = 1.2e-4 |E0|: the amplitude part is >= ~80% of A's fixed-node error.
+61e. What this does to item 60.
+  - CORRECTION: the 60% bet of item 60 was already answered by a record I did not use: P21 (11-02, 6x6, pair-product guide):
+    amplitude >= 81% of the guide's error (91% extrapolated); exact signs gain 5%. Part (1) of my 6x6 ask repeats it for network A.
+    Prediction for A and PA, revised before data: amplitude part >= 80% (61d).
+  - Part (4) (two-body positive factor): record P7 already says one round's correction is 92% a scalar times the local-energy
+    (Jacobi) factor, and a two-body form leaves residual 0.973; record AR2: local additive add-ons explain 8-13% at 8x8.
+    Prediction revised before data: two-body R^2 < 0.1.
+  - The target of the amplitude step is the variational optimum at frozen signs, so every fixed-node amplitude direction is also a
+    plain variational direction: the FN gradient points at the same optimum as energy minimisation of a positive factor on top of
+    the guide. What the projection gives is not a new direction but a discount: it supplies part of the amplitude repair by walkers
+    without storing it (E_var - E_FN), and what is left (E_FN - E*(s)) needs STORED amplitude ratios across sf pairs. Storing them is
+    the copy problem again (C16, AR2, D1 round 2). So item 60's route does not avoid the storage wall; it only removes the sign
+    part of it (the factor is positive, so failure (B) and the 59a cancellation do not arise).
+  - Answer to the PI's second direction, sharpened: the loop with free steps lies in the Krylov space (57b); the fixed-node
+    correction adds amplitude-only directions; their total possible gain is E_FN - E*(s) (>= 80% of the FN error at 6x6), and none
+    of it is beyond what variational optimisation of amplitudes at these signs could reach. The loop can beat Lanczos at equal
+    cost only if these amplitude ratios can be stored more cheaply than a Lanczos step evaluates them (a Lanczos step costs one
+    local energy per configuration).
+61f. Toy identity check (4x4, guide = ground state at J2 0.4 used at J2 0.5; numpy only), predictions before the run:
+  (i) the self-healing iteration and a bound-constrained minimisation of <sb|H|sb>/<b|b> give the same E*(s) to solver accuracy;
+  (ii) E*(s) - E0 <= eps (h_W - E0)/(1-eps); (iii) E_FN along the iteration is monotone and equals E_var[previous phi] - (penalty) exactly.
+
+## Item 62 (2026-12-11 16:50): Astra's second answer (docs/theory/astra_copyfail_20261211/ANSWER_alternatives.md, job cj-41e5380dc41c) against items 57, 59a, 60, 61
+
+Agreements reached independently (Astra had not seen item 61; I had not seen its answer):
+- 61b = its eq. (3): inf_a E_FN[s a] = E_s, the sign-constrained (cone-constrained Rayleigh quotient, 'Pareto eigenvalue') optimum. [exact, two derivations]
+- 61d = its eq. (7). It adds the two-sided bound  Delta eps <= E_s - E0 <= (E_max - E0) eps  (its eq. 6), E_max = 3N/4.
+- 57b: D formula and the exact gradient g correct (its eqs. 11, 12; finite-difference check to 8 digits); loop inside the Krylov space.
+Corrections to my items, accepted:
+- 61d number: my '>= ~80% for A' used h_W - E0 <~ |E0|, an estimate, not a bound. Guaranteed from stored numbers alone (h_W <= 27):
+  amplitude part >= 57% for A, >= 61% for symmetrised A. >= 60% for A needs h_W < 23.81 (to be measured; my 0.80 prediction stands as a bet, [conj 60%]).
+  The '>= 81%' of record P21 is for the pair-product guide of 11-02, not for A.
+- 61c: the self-consistent iteration is monotone but need not reach the global optimum (its 3-state counterexample: a unique interior
+  fixed point that is not the minimum; interior fixed points can be excited eigenstates). So an iterated floor is 'achieved relaxation',
+  an upper bound on E_s. My [cond] stands, now with a counterexample. Item 60's kill line 'optimum < 25%' cannot fire for the true optimum.
+- 57b 'g ~ 2 tau D to first order': WRONG as an approximation of the true gradient. 2 tau D is the gradient formula evaluated on the
+  short-time state, not on the FN ground state; on 4x4 the relative error of 2 tau D against g stays ~1 as tau -> 0, and a 4-state example
+  has cos(g, D) = -0.44 (the D step raises E_FN). D is a surrogate with no descent guarantee; test A(t) = sum_x psi_x g_x t_x > 0 on the
+  exact 6x6 tables for the clipped direction (its eq. 9). The 4x4 physical toy stays favourable (cos 0.92).
+- 59a '0.46 at best': not a bound. The factor 4.3 is a conditioning number (upper sensitivity), not a lower limit on the residual; equal
+  relative errors on both parts give 0.106. 59a stands as a warning about base coordinates only. 59b is a hypothesis, not a consequence.
+- 60(b): positivity alone does not remove failure (B); a uniform bound |f| <= M does, at the price of a density ratio up to e^{4M}
+  and of excluding the near-zero amplitudes the optimum needs (bias instead of variance).
+Astra's ranking after reading: next scientific step = the exact-table amplitude-direction test (it moved to item 60's order because the
+6x6 prize is guaranteed and the determinant sum is costly to evaluate). Production ranking at equal work (its judgment): 1 direct
+energy optimisation in the fixed-cost class, 2 stored positive factor, 3 repaired determinant fit, 4 full FN projection-and-copy.
+Lanczos p=1,2 from the same guide is the mandatory competing frontier; an amplitude factor applied after Lanczos is credited to that
+combined route. A fixed-sign route stops at E_s and cannot replace sign improvement.
+Both views, where they differ: I rate the stored positive factor lower than Astra does, because records P7/AR2/C16 say the correction is a
+function of the local energy and not a short-range factor (61e); Astra notes P7 is one oracle-sign case, not a theorem. The 6x6 exact
+numbers (A(t), one-step and iterated gain of the clipped surrogate, two-body R^2) decide between us.
+DECISION (mine): unchanged order. Exact 6x6 amplitude-direction test first (in flight); if the clipped surrogate has A(t) > 0 and keeps
+>= 10% iterated, the next question is which fixed-cost positive class stores it; if not, Astra's rank 1 (direct energy optimisation of the
+fixed-cost class, Queue) is next, with Lanczos from the same guide as the bar.
+
+61f RESULT (2026-12-11 17:00; docs/theory/item57_toy/toy16.py, toy16.out; 4x4, guide = ground state at J2 0.4 used at J2 0.5; total energies above E0):
+  E_var 9.06e-2, E_FN 6.67e-2, E*(s) 9.840369e-3 (bound-constrained minimisation, three starts agree to 7 digits; 2624 of 12870
+  amplitudes vanish at the optimum). (i) the self-healing iteration is monotone and heads to the same value but slowly
+  (6.67e-2, 5.20e-2, 4.31e-2, 3.69e-2, ... 1.095e-2 at step 20; run stopped by its time limit before convergence, so equality is
+  NOT verified to solver accuracy, only 'iteration >= constrained minimum, still falling'). (ii) bound: eps 2.41e-3, h_W - E0 5.45,
+  bound 1.319e-2 >= 9.84e-3 HOLDS. (iii) E_FN[k+1] <= E_var[phi_k] <= E_FN[k] holds at every step printed.
+  Amplitude part of this guide's FN error: 85%. Use the constrained minimisation, not the iteration, to get E*(s) (the iteration
+  needs tens of solves; same slow contraction as record S96).
+
+## Item 63 (2026-12-12 00:56): exact 6x6 amplitude-step result against items 57, 60, 61 (amp lead, runs/j1j2/ampstep_6x6/ANALYSIS.md, star_{A,PA}.json; code 9e3a176)
+
+Numbers (E_FN per site above exact, 1e-6): A 60.75 -> E*(s) 5.96; symmetrised A 35.25 -> 3.14; pair product by iteration 89.88 -> 12.57.
+| registered | predicted | measured | verdict |
+| amplitude part of the FN error (61e) | >= 0.80 (bet); >= 0.57 / 0.61 guaranteed | 0.902 (A), 0.911 (PA) | PASS |
+| one line step along the true gradient g (60) | >= 30% [conj 55%] | 43% / 55% (A), 40% / 53% (PA), clip 3 / 8 | PASS |
+| walker-free surrogate D keeps >= 20% of that (60) [conj 40%] | >= ~9% of the FN error | 0.12-0.26% of the FN error; cos(g, D) 0.17 / 0.26 clipped, 0.006 / 0.025 unclipped | FAIL; kill line (< 10%) fires |
+| two-body positive factor R^2 (61e) | < 0.1 | 0.0016 / 0.0048 | as predicted |
+| bound 61d | must hold | 7.09 / 3.76 vs E* 5.96 / 3.14 (E* = 0.84 of the bound) | HOLDS |
+| 61b on 4x4: constrained minimum = converged iteration | equal | equal to 1e-10 (1400 steps) | PASS (closes 61f (i)) |
+New facts: the optimal amplitudes vanish on 14% / 11% of configurations whose exact weight equals eps to 0.3%: the sign-constrained
+optimum is, to 16%, 'the exact state with its wrong-sign configurations removed'. So for these guides the pure sign part of the FN
+error is 6e-6 / 3e-6 per site (a tenth), and nine tenths is distance of the stored amplitudes from the exact ones.
+Diagnosis of the surrogate's failure (before the verdict), as an equation [exact]: with r = (E_L - E_FN) psi,
+  psi - c phi = (H_FN - E_FN)^+ r   (pseudo-inverse off phi),  so  rho - const = -[(H_FN - E_FN)^+ r]/(c psi),
+while D is what the same formula gives with the resolvent replaced by tau times the identity (Astra's eq. 14). The two directions agree
+only if r sits on a narrow band of FN excitations. [conj 70%] On 4x4 with a neighbouring-coupling guide r is one smooth physical mode
+(cos 0.92); for a trained network r is the network's rough residual spread over many excitations, and 1/(E_n - E_FN) reweights it
+(cos 0.17-0.26). The term that fails is the resolvent; supplying it is the projection itself (walkers), not a cheaper rule.
+VERDICT: the walker-free surrogate D is CLOSED (kill line fired, mechanism named, Astra's counterexample of item 62 predicted it could).
+The amplitude prize is real (90%) and half of it is one step along the true gradient, but the true gradient needs the converged
+fixed-node state per configuration (pure estimator: records C14 137x, C15 noise; density-ratio learning from walkers: record B35 partial)
+and the correction is not a two-body factor. So item 60's route is closed as a cheap route; it stands as a statement of where the error is.
+What follows on paper: (a) at 6x6 the signs of our networks are already good enough for a tenth of the present FN error, so the loop's
+sign improvement is not what limits us here; amplitudes are. (b) The symmetrisation result (FN gain 0.70 x variational gain) is the same
+fact seen from the other side: any amplitude improvement at nearly fixed signs feeds the FN energy. (c) The open question becomes the
+ordinary one: which fixed-cost class holds better amplitudes, trained by plain energy minimisation (Astra's rank 1), with Lanczos from the
+same guide as the bar. [conj] 8x8: if K's sign part is also ~a tenth, K's FN error could fall from 2.4e-4 to ~2-3e-5 relative by amplitudes alone;
+eps is not measurable at 8x8, so this is a bet, not a bound.
+
+## Item 64 (2026-12-13 03:58): 8x8 fixed-node grade of symmetrised K against item 56, and the term that failed
+
+RESULT (amp lead; runs/j1j2/symK_8x8/prod/gate_output.txt, QUOTABLE): E_FN[PK] - E_FN[K] = -4.23(1.21)e-5 relative (3.5 sigma below K).
+Registered (item 56): -(1.0 to 2.1)e-4 [conj 65%]; kill: not below K at 3 sigma. Kill did NOT fire; the prediction MISSED, 2.4-5x too large.
+FN gain / variational gain = 0.14 against 0.70 on the three exact 6x6 cases. Sixth miss in the direction 'too optimistic'.
+Diagnosis on paper, before any verdict on the 0.70 rule:
+64a [exact]. The graded 8x8 guide is not K but G = L K, L = 1 + alpha (H - E) (one Lanczos step, alpha and E from the bare network), and PK was
+  graded as L PK. L commutes with the projection P, so with K = A + R (A = PK, weight w; R non-symmetric, weight 1-w = 2.12e-3):
+  P G = L A, and item 55b's identity holds for the guides:  E_var[G] - E_var[LA] = (1 - w') (E[LR] - E[LA]),
+  (1 - w')/(1 - w) = <L^2>_R / <L^2>_K =: f,   <L^2>_R = (1 + alpha Delta_R)^2 + alpha^2 sigma_R^2,   Delta_R = E_R - E = 4.5(4) (item 55 result),
+  sigma_R^2 = energy variance inside R, <L^2>_K = (1 + alpha(E_K - E))^2 + alpha^2 sigma_K^2 ~ 1.
+64b [conj 65%]. The Lanczos step is tuned to the mean excitation energy of K's own error, 1/|alpha| ~ sigma_K^2/(E_var - E0), a few J, i.e. the
+  same scale as Delta_R. Then (1 + alpha Delta_R)^2 << 1 and the step already removes most of the non-symmetric weight; what symmetrisation can
+  still gain is f times the bare gain. Term that failed in item 56: I applied a ratio measured on bare networks to a guide whose Lanczos step
+  acts on the same component. If the 0.70 rule holds for the guides, the measured 0.14 requires f' = 0.14/0.70 = 0.20 (f times the ratio of
+  energy gaps (E[LR]-E[LA])/(E_R-E_A), which needs third moments and is not asked).
+64c. Rung 2 (existing rows only): f = <[(1-a) + alpha(e_K - e_A a - E(1-a))]^2>_K / ((1-w) <[1 + alpha(e_K - E)]^2>_K), a = PK/K, e_K, e_A the
+  local energies of K and PK on K's samples, alpha and E the guide's. PREDICTION, written before the number: f = 0.10-0.35 [conj 65%].
+  If f > 0.6 the mechanism 64b is wrong and the miss sits in the 0.70 rule itself (size or guide quality), named as 'not understood'.
+Consequence either way [measured]: at 8x8, symmetrising K buys 4e-5 relative in fixed-node energy (about a sixth of K's estimated FN error)
+for 8x the evaluations. Queue item 'train K under the full projection' loses most of its expected FN gain when the guide carries a Lanczos step.
+
+64d (2026-12-13 04:00). Rung 2 returned 'not computable from stored rows' (rows hold a = PK/K and e_K, not e_A). It did return the guide's constants:
+  alpha = -0.17543, E = -31.91514 (r8x8_Kbase), so 1/|alpha| = 5.70 against Delta_R = 4.5(4): the conjectured coincidence of scales (64b) is
+  MEASURED. Mean piece (1 + alpha Delta_R)^2 = 0.045 (0.020-0.079 over Delta_R's error). So f = 0.045 + 0.0308 sigma_R^2, and my range
+  f = 0.10-0.35 is the statement sigma_R^2 = 1.8-10 (sigma_R 1.3-3.2 in total-energy units). Paper bound on sigma_R^2 from stored numbers:
+  (1-w)(sigma_R^2 + (E_R-E_K)^2) <= sigma_K^2, i.e. sigma_R^2 <= sigma_K^2/(1-w) - Delta_R^2; with sigma_K^2 ~ 0.14 (estimate from
+  (E_var - E0)/|alpha|) this gives sigma_R^2 <~ 46, f <~ 1.5: no use. So the spread of R in energy is the one open quantity, and it needs
+  e_A (PK at the neighbours of each row): a new evaluation, small. Known cases held on the stored rows: <a>_K reproduces 1-w = 2.118e-3;
+  <(1-a)^2>_K = 1.947e-3 agrees within w's error.
+  DECISION: ask for that pass with a cap (2 H100-h-eq), because without it the miss of item 56 stays 'not understood' and the Queue item
+  'train K under the full projection' cannot be valued. Prediction and kill line are those of 64c (earlier turn), unchanged.
+
+64e (2026-12-13 04:43) RESULT 'LANCZOS F 8x8' (amp lead; 16000 of the stored 64000 rows, 64 chains, bootstrap by chain; full line in delta_today):
+  f = 0.117(14) (registered 0.10-0.35: PASS, at the lower edge). Pieces: (1 + alpha Delta_R)^2 = 0.0227(73) (paper 0.045, range 0.020-0.079),
+  alpha^2 sigma_R^2 = 0.0949(143), sigma_R^2 = 3.08(43), Delta_R = 4.84(12) (item 55: 4.5(4)). Broken arms: alpha = 0 gives 1, alpha flipped 3.50,
+  e_A -> e_K 0.99. Caveat: f was 0.088(12) at 4000 rows (drift ~1.6 sigma, heavy rows).
+  Reading: the Lanczos step in the graded guide removes 88% of the weight of the non-symmetric part; what is left is set by the energy spread of
+  that part, not its mean. Mechanism 64b CONFIRMED. Then the 0.70 rule predicts 0.70 x f x 2.98e-4 = 2.4e-5 times the gap ratio
+  (E[LR]-E[LA])/(E_R-E_A); measured 4.23(1.21)e-5, i.e. gap ratio 1.7(5) if the rule holds, or the rule at 1.2(4) if the gap ratio is 1.
+  Consistent within 1.5 sigma; the gap ratio needs third moments and is NOT measured, so 'the 0.70 rule holds for guides' is not established,
+  only 'not contradicted'. The miss of item 56 is understood: its failed term was the missing factor f.
+  Lesson for predictions here: a rule measured on bare networks must be re-derived for the graded guide (bare state times a Lanczos step).
+
+## Item 65 (2026-12-14 11:35): PREDICTION AND STOP LINES for the 8x8 proof of concept (whole-state signed refit), written before the ask
+PI 2026-12-14: "okay write the prediction and the stop line first then send to amp-lead". Decision context: PLAN 'LEAD'S DECISION' of today; docs/roadmap/ROADMAP.md v2.
+
+TEST 'WHOLE-STATE LOOP 8x8'. Start: the pure symmetric pair product of runs/j1j2/pp8_pure (bad in sign and amplitude: fixed node 3.20(5)e-3
+relative above K, sign disagreement with K 2.9e-3). Each round k: target t_k = (1 + alpha_k (H - E_k)) psi_(k-1), signed, alpha_k and E_k the
+variational Lanczos constants of psi_(k-1); store: refit ALL parameters of ONE fully symmetric pair product (1024 images, fixed cost 8 x K) to t_k,
+warm-started from psi_(k-1); sign and amplitude in the one state; no separate sign step. Grade: fixed node on the bare stored state each round.
+Criterion (PI's D1, unchanged): consecutive stored rounds each lowering the graded energy by > 3 sigma.
+
+Inputs (all measured, relative to K unless said): exact round 1 from this start: FN 3.20e-3 -> 5.85(19)e-4, variational 4.67e-3 -> 9.7(1.1)e-4
+(PLAN 12-08 22:17); exact loop round 2: FN 1.80(16)e-4 (not quotable) (PLAN 12-09 22:29); one symmetric pair product fitted to K: variational
+0.6-1.6e-4 above K, and against symmetrised K infidelity 3.4e-3 with energy 3.1e-4 above it (item 55 results); |alpha| ~ 0.18 (K's; item 64d).
+Derivation.
+ (a) Size of the change a round asks for: infidelity between psi and its step, D_k = alpha^2 sigma_k^2/(1 + alpha^2 sigma_k^2), with
+     sigma_k^2 ~ (E_var,k - E0)/|alpha| [cond: one dominant excitation scale 1/|alpha| ~ 5.7]. Round 1: E_var - E0 ~ 4.9e-3 x 31.9 = 0.156, sigma^2 ~ 0.89,
+     D_1 ~ 2.7e-2. Round 2 (from ~9.7e-4 + 2.4e-4 above exact): 0.039, sigma^2 ~ 0.22, D_2 ~ 6.8e-3. Round 3 (~5e-4 above exact): D_3 ~ 3e-3.
+ (b) Energy cost of a fit residual of infidelity I: measured conversion from the T=1 fit to symmetrised K: 3.1e-4 / 3.4e-3 = 0.091 relative energy per
+     unit infidelity (residual's mean excitation ~2.9 J) [cond: same kind of residual for a step target].
+ (c) What the class can reach: I_fit for a target of this family [conj]: 1e-3 to 4e-3 (the fit to symmetrised K, a harder non-pair-product target,
+     reached 3.4e-3; a step target is a sum of 1 + 4N exchanged pair products, record AR3, closer to the class).
+ (d) Kept share of a round's variational gain: q_k ~ 1 - 0.091 I_k / G_k, G_k the exact round's variational gain: G_1 = 3.7e-3, G_2 ~ 5e-4 [conj from
+     the FN gain 4.0e-4 and the 6x6 FN/variational ratio], G_3 ~ 2e-4 [conj]. So q_1 = 0.90-0.98; q_2 = 0.3-0.8; q_3 = <0 to 0.5.
+     Rest level: the class's own best, 1-4e-4 above K variationally (b,c): the loop should stall in round 3.
+PREDICTIONS (registered):
+ P1 held-out infidelity of the round-1 fit: 1e-3 to 4e-3 [conj 70%].
+ P2 fixed node after stored round 1: 5.9e-4 to 9.8e-4 above K (kept share of the exact FN gain 0.85-1.0) [conj 75%]; gain over the start > 3 sigma [90%].
+ P3 fixed node gain of stored round 2 over stored round 1: 1.5e-4 to 3.5e-4 (kept 0.4-0.8 of the exact step from its own start); > 3 sigma [65%].
+ P4 stored round 3: gain < 1e-4, > 3 sigma [30%]. The stall in round 3 at the one-term class's own best is the predicted floor.
+ P5 sign disagreement with K falls each gaining round (round 1 exact: 2.9e-3 -> 4.0e-4); stored round 1: below 1e-3 [conj 70%].
+STOP LINES:
+ S1 before any grade: held-out infidelity of the round-1 fit > 1e-2, or effective sample size of the held-out estimate < 2% of the rows: STOP, no grade,
+    report train vs held-out and where the residual sits (the failure of the 3-term fit to K).
+ S2 stored round 1 keeps < 0.5 of the exact FN gain (FN above 1.9e-3 relative above K): STOP. The class cannot hold even the largest round at 8x8.
+ S3 stored round 2 not below stored round 1 by 3 sigma at error 2e-5 relative: STOP, no round 3. Proof of concept NOT shown in this class; the
+    account gets the fit infidelity, D_2 and the conversion (b) measured, and the term (a)-(d) that missed.
+ Round 3 runs only if S3 does not fire. Total above 50 H100-h-eq: back to the FN-lead before spending more.
+Terms that would be wrong on a miss: P1/S1 -> (c) or the sampling of the fit; P2 -> (b); P3 -> (a) for D_2 or (c) staying at I ~ D_2.
+Records this could collide with, and why it differs: S1_PP and P33 (8x8, one added pair product on a frozen TRAINED base, simple projection: barely
+learned / 0.145) and S156; here the start is bad, all parameters move, and the projection is the full one, under which the one-term fit to K gained
+3.9e-3 (item 54c results). C12 (zero gradient at the trained optimum) does not apply to this start. 6x6 counterpart: fixed five-term sum kept 1.00, 0.99, 0.85.
+
+65b (2026-12-14 11:40) BLIND REVIEW of item 65 (docs/theory/REVIEW_item65_2026-12-14.md; reviewer derived its own prediction first) and REVISED PREDICTIONS,
+registered before any result of the test (only the staging line exists in delta_today).
+Accepted, with my own re-derivation:
+ - Step size from the measured gain alone [exact at the optimal alpha]: the optimal Lanczos step obeys G = |alpha| sigma^2 (stationarity of
+   (2 alpha sigma^2 + alpha^2 mu_3)/(1 + alpha^2 sigma^2) gives E_t - E = alpha sigma^2), so D = alpha^2 sigma^2/(1+alpha^2 sigma^2) = |alpha| G/(1 + |alpha| G).
+   My step (a) was wrong twice: it used E_var - E0 (with the fixed-node offset where the variational one belongs) in place of the round's gain G.
+   Round 1: G_1 = 3.7e-3 x 31.9 = 0.118, D_1 ~ 0.020 (at |alpha| 0.175; the start's own alpha is to be reported).
+ - Kept share to first order: q_k = 1 - I_k/D_k (the lost part of the step loses its share of the gain), i.e. the energy cost of a fit residual on
+   a STEP target is I/|alpha| = 0.179 relative per unit infidelity, about twice my 0.091, which was calibrated on a fit to a near-eigenstate
+   where the first-order cross term is absent. Equivalent statement (project CLAUDE point 1): q_k is the share of (E_loc - E) psi that the class's
+   own parameter directions hold.
+ - My G_2 was inconsistent between (a) and (d) (factor 2.4); honest range G_2 = 5e-4 to 1.2e-3, D_2 = 2.8e-3 to 6.7e-3.
+ - P2, P3 quoted variational shares as fixed-node shares without evidence that a residual costs both in the same ratio.
+ - S3 must be read on the error of the DIFFERENCE.
+REVISED PREDICTIONS (replace P2-P4; P1, P5 stand):
+ P1' held-out I_1 = 1e-3 to 4e-3, and I_1/D_1 = 0.05-0.2.
+ P2' stored round 1 keeps 0.75-0.95 of the exact gain (variational; fixed node conditional on the same ratio) [conj 70%]; > 3 sigma gain [90%].
+ P3' stored round 2: fixed-node gain 0.3e-4 to 2.5e-4; > 3 sigma [50%, was 65%].
+ P4' stored round 3 gains > 3 sigma [25%].
+ NEW, cheap, before any round-2 fit: T1 = 1 - I_1/D_1 must predict the kept share of round 1 within 0.1; T2 = R^2 of (E_loc - E) regressed on the
+ stored state's log-derivatives (Born-weighted, held-out rows) predicts q_2; T2 < 0.3 predicts a stall at round 2. A short variational energy of
+ the stored round-1 state decides between the conversions 0.091 and 0.179.
+STOP LINES: S1, S2 unchanged. S3 clarified: stored round 2 not below stored round 1 by 3 sigma when the error of the DIFFERENCE reaches 2e-5 relative.
+Not claimed by a pass: that the loop goes below what direct energy optimisation of the same one-term class reaches (its fixed-node energy is
+not graded; Queue). A pass shows convergence with storage from a bad start, which is what the 8x8 proof of concept is for.
+
+65c (2026-12-14 11:59) FIXED-NODE FACTOR PUT BACK (PI 2026-12-14: "this is why we had the multiplcaiton of the fixed node factor"). Item 65's target dropped the
+e^(c f_J) factor of 'THE LOOP AS IT STANDS' step 1 without a recorded reason (my omission). Target of the main arm becomes
+t_k = (1 + alpha_k (E_L - E_k)) e^(c f_J[psi_(k-1)]) psi_(k-1), f_J = one Jacobi sweep of the FN equation at the current signs (fixed family, bounded on
+rows without kept bonds, record A40/A41), sign from the Lanczos bracket. Same one-hop inputs as E_L.
+Prediction, registered before any result [conj, from 6x6 P8 only: from one copy, Lanczos factor alone 8.68, Jacobi factor alone 8.03, one exact FN round
+13.1 (1e-6/site)]: the exact round-1 target with the factor has FN energy below the Lanczos-only target's 5.85e-4 by 0 to 1e-4 relative [60%]; not
+above it by more than its error [80%]. Kept shares P2', P3' unchanged. Term that is wrong on a miss: the 6x6 overlap of the two factors does not carry
+to a start this far from the FN fixed point (f_J large, c ~ 1.3 overshoots). The Lanczos-only target of round 1 (already graded exactly) is the control.
+
+65d (2026-12-14 12:03) HOW THE LANCZOS FACTOR AND THE FIXED-NODE FACTOR RELATE (PI's question; corrects my loose 'the same projection' of today).
+ [exact] (H_FN[psi] psi)(x) = (H psi)(x): the sign-flip potential is built to make this hold, so the first power step of either Hamiltonian on the
+   guide is the same vector; they differ from the second step on (H_FN keeps the signs, H does not).
+ [exact] With K(x) = sum_kept |H_xz| A(z)/A(x) and E_L = H_xx + V_sf - K: e^(f_J) = K/(K + E_L - E_FN) = 1/(1 + (E_L - E_FN)/K) (PLAN_pfaffian l.385).
+ [first order] e^(c f_J) ~ 1 - (c/K(x))(E_L - E_FN); Lanczos factor = 1 - |alpha|(E_L - E). Product ~ 1 - (|alpha| + c/K(x))(E_L - E): ONE correction along
+   the local energy with a global plus a configuration-dependent (Jacobi-preconditioned) step. Consequences: (i) the gains do not add (6x6 P8: alone
+   8.68 and 8.03 from 20.9, 1e-6/site); (ii) alpha at its stand-alone optimum plus c ~ 1.3 overshoots: (alpha, c) must be chosen JOINTLY;
+   (iii) what the factor adds beyond a retuned step is the 1/K(x) weighting and its positivity (it never flips a sign; the Lanczos bracket does).
+   Prediction 65c (0 to 1e-4 below the Lanczos-only target) stands for the JOINT optimum; at alpha_Lanczos with c = 1.3 I expect it to be WORSE than
+   Lanczos-only if c/K is comparable to |alpha| on the bulk rows [conj 60%].
+
+65e (2026-12-14 12:11) WEIGHT DYNAMICS OF THE STORED LOOP (PI's idea of today: "work out on paper the weight dynamics in this loop ... under a given sign how the
+weights change"). View given to the PI before any work; nothing run.
+ Setting: whole-state refit of t = w(x) psi_theta, w = (1 - |alpha|(E_L - E)) e^(c f_J), by maximal overlap. O_k = d ln psi/d theta_k, centred; S = <O* O>.
+ [exact] Resting point: theta is a fixed point of 'apply, refit' iff <O_k* w>_(|psi|^2) = 0 for all k (the overlap gradient is linear in the target).
+   c = 0: <O_k*(E_L - E)> = 0, the variational stationary point of the class (= C12, = training's endpoint). c > 0: a DIFFERENT point,
+   <O_k* (1 - |alpha|(E_L - E)) e^(c f_J)> = 0; to first order <O_k* (|alpha| + c/K)(E_L - E)> = 0. CORRECTS my statement of today 'in a fixed form the
+   loop ends where training of that form ends': shown only for the Lanczos-only round.
+ [first order] One round: d theta = S^-1 <O* (w - <w>)>; kept share of the step by norm q = F^dag S^-1 F / <|w - <w>|^2>, F = <O*(w - <w>)> (for c = 0
+   this is the SR/imaginary-time TDVP step and q is also the energy share; = the reviewer's 1 - I/D).
+ [exact] Chamber changes: psi_theta is one signed smooth function, so the weights do not jump; a configuration changes chamber when psi_theta(x)
+   crosses zero, where the kept set and V_sf change, so the FORCE has a kink of the size of that configuration's weight.
+ OPEN on paper (the next equation): is the c > 0 resting point lower in FIXED-NODE energy than the variational stationary point? Decided by the sign
+   of g . S^-1 F_c at the variational optimum, g = true FN-energy gradient (item 63). Existing-data rung: 6x6 exact tables.
+ Records this rests on / must agree with: P16 (one pair product's tangent space holds 0-4% of a round's residual at a fitted 6x6 point), P22 (two: 0.49),
+   S16 (RBM head 2-3%), E1 (exact FN force + SR works at 4x4), PLAN l.490 region (8x8 step-1000 start: ~0 share).
+
+## Item 66 (2026-12-14 12:26): DOES THE STORED LOOP FOLLOW AN OPTIMISATION PRINCIPLE, AND WHERE DOES IT REST? (PI task T1/T2 of 12-14; paper rung; review pending)
+Literature and records first: Kairon & Clark arXiv:2609.16308 (read 11-27, notes at 'Reading: Kairon & Clark' above): exact map T(psi) = ground state of
+H_FN[psi]; E_(k+1) <= E_FN,k <= E_k; fixed points = eigenstates of H on the surviving support; they leave sampled, approximate and STORED versions open.
+Caffarel et al. arXiv:2609.01301 (wiki): the L2-projected version has an attractive WRONG fixed point and the FN energy RISES. Ours: B11/B15 (10-03/06:
+'by majorisation = fixed-sign VMC step'; FN surrogate has no edge over VMC at 4x4), C13 (4x4 restricted classes: refit to the FN state raises E_FN every
+round), C12 (identity at the VMC optimum), E1/C15 (exact E_FN force works at 4x4; walker force fails at 8x8), P29/P30 (8x8 trained start: refit to the
+Jacobi target lowers the BARE FN energy 6.5 sigma, attributed to the target), S169 (surrogate D fails).
+Notation: psi = s a (a > 0 amplitudes), H_FN[psi] = D - N in the sign frame (N >= 0 kept bonds, D = H_xx + V_sf), K(x) = (N a)(x)/a(x),
+d(x) = D(x) - E', E_L = D - K, slack g = E_var - E_FN >= 0, O_k = d ln psi/d theta_k (centred), <.> over |psi|^2.
+66a [exact] MAJORISER. F_psi(phi) = <phi|H_FN[psi]|phi>/<phi|phi> >= E_var[phi] for every phi, with equality AND equal gradient at phi = psi (item 61
+  penalty form: the excess is sum_sf |H_xy| a_x a_y (rho_x - rho_y)^2, second order around rho = 1). The exact loop 'minimise F_psi fully' is
+  majorise-minimise on E_var: this is Kairon-Clark's monotonicity. Principle of the UNSTORED loop: descent of the variational energy.
+66b [exact] THE FIXED-NODE (JACOBI) FACTOR IS A PRECONDITIONED GRADIENT STEP. a' = a e^f = (D - E')^-1 N a = a - (1/2)(D - E')^-1 grad L(a),
+  L(a) = <a|H_FN[psi] - E'|a> (H_FN frozen at the current guide). At a = current guide, L = g <a|a> (the slack). First order:
+  c f(x) = -c (E_L(x) - E)/K(x) - c g/K(x): energy descent preconditioned by 1/K(x), PLUS a drift that removes weight from rows with few sign-keeping
+  bonds, in proportion to the slack. The drift is not a gradient of E_var; it is the part that moves the guide toward the FN state (support collapse).
+66c [exact] TANGENCY: WHERE A CONSISTENT STORED LOOP RESTS. Restrict to a class psi_theta. (i) Lanczos-only, fidelity refit: d theta = -(tau/2) S^-1 grad E:
+  natural-gradient training; rests at grad_theta E_var = 0. (ii) 'Minimise F_psi inside the class' (restricted majorise-minimise): monotone in E_var and,
+  by the equal gradients of 66a, also rests at grad_theta E_var = 0. (iii) The design (fidelity refit of w = Lanczos x Jacobi) rests at
+  <O_k w> = 0, to first order |alpha| F_1 + c F_K + c g <O_k/K> = 0 with F_1 = <O(E_L - E)>, F_K = <O (E_L - E)/K>: NOT a stationary point of E_var
+  and not the gradient of any functional I can identify (metric of the step, 1/K, differs from the metric of the fit, |psi|^2): no monotone quantity,
+  so Caffarel's failure mode is possible in principle. (iv) Fitting with weights K|psi|^2 instead would turn the first term into S_K^-1 grad E (descent,
+  same resting point as training) and leave only the drift.
+  Consequence: a stored loop can end anywhere other than training's endpoint ONLY through the drift term / the metric mismatch, i.e. only through the
+  fixed-node factor. This corrects 65e's wording ('a different point') by saying which term moves it.
+66d [exact] CERTIFICATE. If the stored state has E_var[stored] <= E_FN[previous guide], then E_FN[stored] <= E_var[stored] <= E_FN[previous]: the
+  fixed-node energy has provably dropped, from a VMC number alone. At the class's variational optimum theta* the certificate can never hold
+  (E_var >= E_var(theta*) >= E_FN(theta*)): beyond training's endpoint nothing is guaranteed by majorisation.
+66e [exact formula, open size] BEYOND TRAINING'S ENDPOINT the only lever is grad_theta E_FN != 0 at theta*. Hellmann-Feynman in function space:
+  dE_FN/d ln a(z) = sum_(x: sf bond to z) |H_xz| a_x a_z (rho_x^2 - rho_z^2)/<phi|phi>, rho = phi_FN/a: it lives on sign-violating bonds and asks to
+  equalise rho across them. The best state of the class FOR FIXED NODE is grad_theta E_FN = 0, not grad_theta E_var = 0. Three points to compare in one
+  class: theta* (training), theta_FN (best fixed-node guide), theta_loop (66c iii).
+  [conj 65%] at theta*, one design round moves toward lower E_FN at first order, because c f tracks ln rho on the collapsing rows (collapse check:
+  AUC 0.9999). Existing evidence: P29/P30 (8x8, trained start, 6.5 sigma, attributed to the Jacobi target). [conj 60%] the size available inside a
+  class is SMALL compared with the function-space gain of item 63 (90% of the FN error), because tangent shares of such corrections in our classes
+  were 0-4% (P16), 2-3% (S16), ~0 (8x8 step-1000): bet in-class share of the true FN gradient < 0.1 for the trained 6x6 networks.
+  CANDIDATE walker-free estimate of the FN gradient: D_J(z) = sum_sf |H_xz| a_x a_z (e^(2 c f_x) - e^(2 c f_z)) (one Jacobi sweep in place of the
+  resolvent; S169's D used the identity and reached cos 0.17/0.26). [conj 55%] cos(D_J, true gradient) >= 0.5 on the 6x6 tables; kill < 0.3.
+NEXT ON PAPER: review of 66a-66d (Astra, blind, with a 4x4 exact check of the three points); then the existing-data rung at 6x6 (in-class share of the
+true FN gradient; exact line steps along the design direction and along the in-class FN gradient; cos(D_J, g)), predictions above.

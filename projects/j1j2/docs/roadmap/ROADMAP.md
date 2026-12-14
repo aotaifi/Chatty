@@ -1,0 +1,143 @@
+# The loop and its copy: what we understand, what we tried, what is open
+
+Version 2, 2026-12-14 (FN-lead), after an independent check against the primary records (CHECK_roadmap.md: 9 statements
+supported, 9 narrowed, 6 overstated; all folded in below) and two records answers (amp lead, results audit) of the same day.
+Written in words on purpose. Evidence and pointers: draft_copy.md, draft_sign.md, draft_goal.md, CHECK_roadmap.md beside this file.
+
+HOW TO USE (every session): read this first. Before proposing anything or reporting to the PI, name the open question it serves
+and the statement it would change, and check the condition (size; trained or bad start; exact or stored; storage form) matches
+the goal's. After a result, edit the statement here; do not only append a block to PLAN.md.
+
+## The goal, as the PI states it (12-14)
+The loop starts from a bad state (bad amplitude, bad sign, or both) and improves it. Beating Lanczos is not required, because
+Lanczos becomes expensive at large sizes. The open issue is storing the amplitude so that a round does not lose as much as it gains.
+The PI sees two knobs, the copy and the sign step, and asks whether they are connected.
+
+## The loop in one paragraph
+One round applies a Lanczos-type step to the current state. At each configuration the new value is the old value corrected by the
+old values at all configurations one spin exchange away; where the correction is negative the sign flips. Done exactly, every round
+multiplies the cost by the number of neighbours (about 130 at 8x8). So after each round the result must be stored in a state whose
+cost does not grow, and the next round starts from that stored copy. The final energy is read with fixed node.
+
+## What we understand
+1. **Without storage the loop works.** Computed exactly, it converges from bad starts in the right symmetry sector, and the number
+   of rounds needed does not grow with size. Up to 36 sites only. Sure.
+2. **With storage the loop rests where one round's gain equals the copy's loss.** At 6x6 from trained starts the copy's error stays
+   about the same size each round while the gains shrink. From a poorer start it was measured once, at 6x6 (statement 6): there the
+   copy's loss grew each round. At 8x8 from a bad start it was never measured.
+3. **What a round has to store is simple if the neighbour values are given, and hard otherwise.** A written-out formula that uses the
+   neighbour values keeps nearly all of rounds one to three, so the difficulty is cost, not existence. A small correction network
+   that sees only the spins keeps about 5%. 6x6, exact tables, trained start, given sign. Sure at 6x6.
+4. **Each further round looks one move further out.** At 6x6 a correction fed the first-neighbour values stores round one and not
+   round two; fed the earlier rounds' own steps, three rounds hold, at a cost that grows again; every cheap substitute failed.
+   At 8x8 round two failed twice in the first-neighbour form (trained start: graded, pathological; poor start: fitted, never
+   graded), with the cause not separated between form and fit. The earlier-steps form was never tried at 8x8.
+5. **Refitting a network's own weights to the step is blocked exactly only at its energy minimum, and is hard elsewhere too.** At the
+   minimum the neighbour part of the step has zero gradient (exact identity). This does not explain the failures of the
+   correction-on-a-frozen-state form. Two facts cut both ways: a refit of all weights from a trained 8x8 start did gain before the
+   final Lanczos step; and at a cheaply trained 8x8 start the round's target had almost no share in the network's own directions.
+   So "far from the minimum the weights can follow" is not established.
+6. **Refitting one whole state of fixed size kept pace for three rounds at 6x6, sign and amplitude together.** From a pure
+   pair-product start, a fixed sum of symmetric pair products kept all of rounds one and two and 85% of round three and ended equal
+   to the exact loop, which itself was twice as far from the answer as Lanczos after three rounds. Letting the sum grow kept all
+   three. One size, one start, expensive to evaluate, limited by the optimiser, never run as a loop at 8x8.
+7. **A bad sign was repaired by a stored loop at 8x8.** From the Marshall sign, with the amplitude held at a trained one, the sign of
+   the Lanczos step was copied into a network that sees only spins; three rounds each lowered the energy. It ended far below one
+   training run of that same sign network at matched compute. Limits of this result: one training setting, still slowly falling;
+   training of the sign alone is not ordinary training; it recovers a sign we already had and does not beat it (a later variant
+   with the neighbour-sum rule rests slightly above the trained sign; the first variant's fourth round is unresolved).
+8. **Near a trained sign, flipping signs gains nothing at 8x8; the gain is in the amplitude.** The neighbour-sum rule and the sign of
+   the Lanczos step are one test with two thresholds: both flip a configuration whose local energy is too high, the neighbour-sum
+   rule only the clearest cases (about a fifth of the Lanczos flips). Using fixed node's squashing as the detector did worse even
+   with exact amplitudes and failed from a stored copy. A network fed only spins stored the many flips of a bad sign (statement 7)
+   but not the few remaining flips near a good sign (6x6).
+9. **For our trained networks the fixed-node error is almost all amplitude error.** Exact at 6x6 for two networks: about nine
+   tenths. The best amplitudes for given signs are exactly the best variational state with those signs (proved; Astra agrees).
+   At 8x8 this is a bet.
+10. **A stored round and a final Lanczos step repair partly the same thing.** At 8x8, trained start, about a third of a refit's gain
+    survived the final step. From a pure pair-product start plain Lanczos gains more per round than our loop from round two on
+    (sure at 6x6 exact; at 8x8 the loop arm was not good enough to quote).
+11. **At 8x8 from a bad start, ordinary training is far cheaper than a loop round.** From the training curve of our network (records
+    only, 12-02): early training gains in about five minutes more than one loop round gains in about two hours. So a bad start can
+    show that the loop converges, not that it is cheaper. A cost advantage can only appear where training has flattened, which is
+    where the copy must be most accurate. This is why most tests were on trained starts.
+
+12. **The exact loop follows a principle; a stored loop follows it only for the Lanczos factor** (paper, 2026-12-14, theory doc items 65d-66; review
+    by Astra pending). Exact loop: each round minimises an upper bound of the variational energy that touches it at the current state, so the
+    variational energy can only fall (this is the Kairon-Clark monotonicity). Stored loop, Lanczos factor only: it is ordinary training in another
+    form and rests where training rests. Stored loop with the fixed-node factor: that factor is the same downhill step with a step size per
+    configuration, plus a drift that removes weight from configurations with few sign-keeping neighbours. Only this drift (and the mismatch between
+    the step's weighting and the fit's) can make the stored loop rest anywhere else than training's endpoint; no quantity is known to fall
+    monotonically there, and the literature has a case where such a projected loop makes the fixed-node energy worse (Caffarel et al.).
+    Guarantee we do have: if a stored state's variational energy is below the previous fixed-node energy, its fixed-node energy has dropped.
+    That guarantee can never apply at training's endpoint. Beyond it, the only lever is the true gradient of the fixed-node energy inside the form;
+    how much that can give inside our forms is not known (bet: little). Evidence that the direction is right at least once: the November 8x8 refit
+    of a trained network to the fixed-node target lowered the bare fixed-node energy clearly.
+
+## Are the two knobs connected?
+Far from a good sign they separate: the sign was repaired with the amplitude held fixed (statement 7). Near a good sign they do
+not: flips alone gain nothing (statement 8), and the sign test itself reads amplitude ratios, so a noisy stored amplitude disturbs
+it. Like-for-like, the two sign thresholds were never compared at 8x8 from the same bad start.
+
+## Where our records contradict each other
+- **Where the copy's error sits.** Most 6x6 tests say ordinary configurations; two say very small amplitudes. At 8x8 a round's gain
+  is mostly a gentle reshaping of ordinary configurations, yet the December fits failed on a few rare rows. Never reconciled.
+- **Whether one step's gain shrinks with size.** "Like one over the number of sites" against "the same per site": different step
+  sizes assumed; the 10x10 check never arrived.
+- **What we compare against.** Lanczos (November, 8 December), training at equal cost (2 December), now "Lanczos is not the goal".
+  Only the cheap-start equal-cost test has a written pass line, against training.
+- **Is the optimiser a limit.** Several 6x6 tests say no; converging one fit doubled a late round's share, and the 6x6 pair-product
+  sums were optimiser-limited. Never matched. Treat as open, leaning yes.
+- **Why the second 8x8 round failed.** "Structural" in one place, "not established" in another. The second is right.
+- **The copy-loss rule of thumb** (kept share is one minus the squared relative error): refuted as an exact law, yet it held on
+  11 of 14 recorded 6x6 rounds. Usable as a guide, not as a prediction.
+- **"Beats training of the same network"** in the plan is true only for the sign network at one setting.
+
+## What we never tested, although the goal needs it
+- From a bad start at 8x8: a round absorbed into all the weights of a capable network.
+- From a bad start at 8x8: a second stored round that was graded; more than two stored rounds from any start.
+- Sign and amplitude stored together at 8x8 (done at 6x6 only, statement 6).
+- A fair comparison with ordinary training: proposed twice (1 and 2 December), never run; the cheap-start version was approved
+  on 8 December and stopped at its preparation.
+- Anything stored at 10x10 beyond one sign round.
+- Where the copy's error sits at 8x8.
+- Eleven approved plans were not finished; five of them never started (draft_goal.md part 6, CHECK_roadmap.md).
+
+## What we tried, collapsed to families
+- **Frozen state times a small correction**: fed spins only (fails); fed neighbour values (round one only, and then it costs what
+  the exact step costs, so it is not yet compression); fed earlier steps (holds at 6x6, cost grows); cheap substitutes (all fail).
+- **Refit of a whole state**: the same network (statement 5); sums of pair products (statement 6; at 8x8 only fits to our best
+  network, which failed beyond one term).
+- **A state that grows each round** (holds at 6x6; cost grows).
+- **Changing the loss** (many variants; not the limit at 6x6; one known stiffness at 8x8).
+- **Changing which configurations we train on** (tempering, balancing by amplitude, walkers: fixes seeing them, not holding them).
+- **Sign rules and sign networks** (statements 7, 8).
+- **Skipping storage**: training on the fixed-node energy directly worked at 4x4 and was closed for cost and noise; reading the
+  correction off fixed node without walkers fails.
+- **No storage at all**: network plus Lanczos steps plus fixed node. This works and is the benchmark.
+
+## The open questions, in the order I would take them
+1. **Where can the loop have an advantage at all?** Statement 11 says not from a bad start at 8x8 on cost. So either late, where the
+   copy must be very accurate, or at larger sizes, where training is expensive and nothing is measured. This decides what a
+   demonstration should be, and is the PI's to set.
+2. **From a bad start at 8x8, how many stored rounds are useful, and why did round two fail: the storage form or the fit?**
+3. **Which storage form:** a correction on a frozen state (meets the one-move-further problem each round) or a refit of the whole
+   state (worked at 6x6 from a poor start; may amount to ordinary training; statement 5 is the caution).
+4. **Sign and amplitude together at 8x8**, and which sign threshold.
+5. **Size.** Nothing is known beyond 8x8.
+6. **How much fixed-node energy can a form gain beyond its training endpoint?** (statement 12; exact 6x6 tables can answer it; asked after the review of item 66.)
+
+## Hypotheses that failed today (2026-12-14)
+- 'The Lanczos step and fixed node are the same projection': too loose; they share the first step only (item 65d).
+- 'In a fixed form the loop ends where training ends': shown only for the Lanczos factor (item 66c).
+- My first prediction of the kept share used half the right cost of a fit error on a step target (item 65b).
+- 'No fair comparison with training exists' stands; 'invest in bad starts for the cost claim' was wrong (statement 11).
+
+## Running (2026-12-14)
+'WHOLE-STATE LOOP 8x8' (PLAN; theory doc items 65-65d): pure pair-product start; round = Lanczos factor x fixed-node factor (steps chosen jointly),
+control = Lanczos only; whole-state refit; fixed-node reading each round; predictions and stop lines registered. Astra consult on item 66 running
+(docs/theory/astra_loop_principle_20261214/). Sign angle closed by the PI 2026-12-14.
+
+## The lead's reading (opinion)
+The project sits in a squeeze: where the loop's gains are large (bad starts), ordinary training is cheaper at 8x8; where training
+is slow (late), the loop needs a copy more accurate than any we have. The way out the PI has named is size. We have no data on it.

@@ -1,0 +1,194 @@
+{
+  "short_projection_4x4": [
+    {
+      "tau": 0.01,
+      "short_force_over_2tau_relative_error_to_D": 0.050950910191661154,
+      "true_ground_force_relative_error_of_2tauD": 0.9764939158811011
+    },
+    {
+      "tau": 0.001,
+      "short_force_over_2tau_relative_error_to_D": 0.00529855096208023,
+      "true_ground_force_relative_error_of_2tauD": 0.9976076526060735
+    },
+    {
+      "tau": 0.0001,
+      "short_force_over_2tau_relative_error_to_D": 0.0005319673569488108,
+      "true_ground_force_relative_error_of_2tauD": 0.9997603576715016
+    }
+  ],
+  "physical_4x4_positive_sign_sector": {
+    "cone_optimum": -4.0,
+    "uniform_eigenvalue": 12.000000000000018,
+    "uniform_eigen_residual": 1.889215015009786e-15,
+    "number_minimum_diagonal_rows": 30,
+    "positive_approach_to_cone_optimum": [
+      {
+        "epsilon": 0.01,
+        "EFN": -3.84,
+        "Evar": 5.142857142857077
+      },
+      {
+        "epsilon": 0.0001,
+        "EFN": -3.9984,
+        "Evar": -3.994741796678222
+      },
+      {
+        "epsilon": 1e-06,
+        "EFN": -3.999984,
+        "Evar": -3.999967794112208
+      }
+    ]
+  },
+  "irreducible_three_state_counterexample": {
+    "H": [
+      [
+        -0.16666666666666666,
+        0.8333333333333334,
+        -0.6666666666666666
+      ],
+      [
+        0.8333333333333334,
+        -0.16666666666666666,
+        -0.6666666666666666
+      ],
+      [
+        -0.6666666666666666,
+        -0.6666666666666666,
+        1.3333333333333333
+      ]
+    ],
+    "FN_spectrum_at_uniform": [
+      3.209257510802703e-16,
+      0.6666666666666667,
+      1.9999999999999996
+    ],
+    "self_consistency_error": 3.8459253727671276e-16,
+    "all_Pareto_candidates": [
+      [
+        -0.4201328815660246,
+        [
+          0.9347217015464174,
+          0.0,
+          0.35538055751288666
+        ]
+      ],
+      [
+        -0.4201328815660246,
+        [
+          0.0,
+          0.9347217015464174,
+          0.35538055751288666
+        ]
+      ],
+      [
+        -1.2565539260986226e-16,
+        [
+          0.5773502691896258,
+          0.577350269189626,
+          0.5773502691896258
+        ]
+      ]
+    ],
+    "global_cone_optimum": -0.4201328815660246,
+    "boundary_FN_approach": [
+      -0.41942685781290506,
+      -0.42012581291987444,
+      -0.42013281091792243
+    ]
+  },
+  "wrong_direction_counterexample": {
+    "trial": 30,
+    "H": [
+      [
+        -0.27518221148975064,
+        -0.007574747594098652,
+        0.3669756100126528,
+        0.21582828711411442
+      ],
+      [
+        -0.007574747594098652,
+        0.21086441355198104,
+        -0.732889660721715,
+        -0.672371527499359
+      ],
+      [
+        0.3669756100126528,
+        -0.732889660721715,
+        2.2160757165104754,
+        0.027730838447890593
+      ],
+      [
+        0.21582828711411442,
+        -0.672371527499359,
+        0.027730838447890593,
+        -0.10173227940196082
+      ]
+    ],
+    "guide": [
+      0.8791360333859177,
+      0.24243987579166454,
+      0.11909463161503617,
+      0.39263113751850554
+    ],
+    "g_dot_D": -0.3198356606147444,
+    "cosine": -0.4369784211430923,
+    "EFN_old": -0.4355192120038679,
+    "EFN_after_negative_D_log_step": -0.4355160136347103,
+    "eta": 1e-05,
+    "FN_gap": 0.30653175450690917,
+    "FN_min_amplitude": 0.019058397849956207
+  },
+  "stored_59a_moments": {
+    "train": {
+      "mean_base": -31.93900627287103,
+      "mean_current": -31.916095992861038,
+      "E_shift": -31.92064,
+      "sigma_base_under_current_measure": 1.0370452895854114,
+      "sigma_current": 0.23865749227066235,
+      "rms_base_about_shift": 1.0372079119590536,
+      "rms_current_about_shift": 0.23870074699883154,
+      "RMS_cancellation_factor": 4.345222731808756,
+      "sigma_ratio": 4.345328863211613,
+      "full_two_part_condition_number": 8.979602369871786,
+      "correlated_10p6percent_part_errors_relative_total_error": 0.10599999999999991
+    },
+    "heldout": {
+      "mean_base": -31.94822993520319,
+      "mean_current": -31.914639707943216,
+      "E_shift": -31.92064,
+      "sigma_base_under_current_measure": 1.1133404520433052,
+      "sigma_current": 0.2610524763856782,
+      "rms_base_about_shift": 1.1136822557087394,
+      "rms_current_about_shift": 0.2611214256468852,
+      "RMS_cancellation_factor": 4.264997607721296,
+      "sigma_ratio": 4.264814750879663,
+      "full_two_part_condition_number": 8.817437016460069,
+      "correlated_10p6percent_part_errors_relative_total_error": 0.106
+    }
+  },
+  "six_by_six_sign_cone_bounds": {
+    "A": {
+      "wrong_sign_exact_GS_Born_weight": 2.0851981106406736e-05,
+      "initial_FN_gap_per_site": 6.074628265641103e-05,
+      "spectral_width_total": 45.137147540071616,
+      "upper_bound_sign_cone_gap_per_site": 2.6144415213962963e-05,
+      "lower_bound_removable_fraction": 0.5696129199898665,
+      "h_W_threshold_for_60percent_removal_total": 23.812258878040353
+    },
+    "P_A": {
+      "wrong_sign_exact_GS_Born_weight": 1.0948228242713132e-05,
+      "initial_FN_gap_per_site": 3.52494376767925e-05,
+      "spectral_width_total": 45.137147540071616,
+      "upper_bound_sign_cone_gap_per_site": 1.372699426371449e-05,
+      "lower_bound_removable_fraction": 0.6105755107477343,
+      "h_W_threshold_for_60percent_removal_total": 28.225271479795424
+    }
+  },
+  "sign_cone_bound_check_4x4": {
+    "wrong_GS_mass": 3.555711476330034e-05,
+    "trial_gap": 0.0002474124764013652,
+    "cut_formula": 0.0002474124763936113,
+    "spectral_upper_bound": 0.0007274247284243489,
+    "spectral_lower_bound_on_cone_gap": 1.134038317109417e-05
+  }
+}

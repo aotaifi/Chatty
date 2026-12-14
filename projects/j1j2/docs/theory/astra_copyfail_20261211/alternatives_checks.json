@@ -1,0 +1,84 @@
+{
+  "model": {
+    "N": 16,
+    "J2": 0.5,
+    "dimension": 12870,
+    "seed": 20261211,
+    "E0": -8.457923351394845,
+    "eigen_residual_max": 9.157751645707264e-12,
+    "nonzero_exchange_degree_mean_uniform": 33.92323232323233
+  },
+  "fixed_node_identities": {
+    "Da_norm": 5.655328287328888e-16,
+    "edge_quadratic": 4.525065768086948,
+    "matrix_quadratic": 4.525065768086948,
+    "quadratic_difference": 0.0,
+    "broken_omit_sign_flip_potential_identity_error": 3.829464986211766,
+    "F2_identity_norm": 1.1846396456137969e-14,
+    "DHa_norm": 3.629698215274092,
+    "outside_K2_norm": 1.3755244314515018,
+    "outside_fraction_of_DHa": 0.37896385591043713,
+    "outside_fraction_of_F2a": 0.026098517872598054,
+    "loop2_K2_projection_residual": 4.183235688635762e-15,
+    "loop2_Evar": -8.072017951773942,
+    "Lanczos2_Evar": -8.147864356028853,
+    "FN_short_projection_min_amplitude": 0.0016364753740421712,
+    "FN_ground_min_amplitude": 0.0003183982017936603
+  },
+  "FN_derivative": {
+    "finite_difference": -0.034979048724181894,
+    "analytic": -0.034979049268102434,
+    "parameter_formula": -0.03497904926810239,
+    "absolute_error": 5.439205405521896e-10,
+    "sum_full_log_gradient": 1.3877787807814457e-17,
+    "broken_mixed_instead_of_pure": -0.020407915084986763,
+    "broken_mixed_error": 0.01457113363919513
+  },
+  "FN_descent": {
+    "old_EFN": -7.6587152476287645,
+    "old_Evar": -6.87158112320986,
+    "projected_Evar": -7.994071603428598,
+    "new_EFN": -8.130799929719354,
+    "energy_drop_identity_error": 0.0,
+    "Q_at_full_amplitude_refresh": -7.994071603428593,
+    "Q_trial": -7.670750260752872,
+    "EFN_trial": -7.670900623264149,
+    "majorization_gap": 0.0001503625112775353
+  },
+  "envelope": {
+    "index": 7787,
+    "reference_probability": 2.6643981392886725e-20,
+    "envelope_probability": 0.0012484427810147839,
+    "squared_error": 0.0025000000000000005,
+    "Born_single_sample_variance": 234574552047562.8,
+    "envelope_single_sample_variance": 0.0049999866453989605,
+    "variance_ratio": 4.691503571582951e+16,
+    "max_error_over_envelope": 0.9999999934708153,
+    "envelope_infidelity_identity_error": 5.551115123125783e-16,
+    "expected_hits_180032_Born": 4.796769258124183e-15,
+    "expected_hits_180032_envelope": 224.75965075165357
+  },
+  "projected_VMC": {
+    "analytic_initial_energy_slope": -5.565283143813873,
+    "finite_difference_slope": -5.565277183094963,
+    "tangent_residual_at_Ritz_optimum": 1.1482696334876886e-15
+  },
+  "cost_tree_counts": {
+    "64": {
+      "d_assumed": 128,
+      "d_bound": 256,
+      "p1_amp": 129,
+      "p1_walker": 16512,
+      "p2_amp": 16513,
+      "p2_walker": 2113664
+    },
+    "100": {
+      "d_assumed": 200,
+      "d_bound": 400,
+      "p1_amp": 201,
+      "p1_walker": 40200,
+      "p2_amp": 40201,
+      "p2_walker": 8040200
+    }
+  }
+}

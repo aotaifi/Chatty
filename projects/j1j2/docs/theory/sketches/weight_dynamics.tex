@@ -1,0 +1,25 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=17cm,paperheight=11.6cm,margin=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\pagestyle{empty}\setlength{\parindent}{0pt}
+\begin{document}
+\textbf{One stored round, written in the weights} (small step)
+\[
+\Delta\theta \;=\; S^{-1}F,\qquad F_k=\bigl\langle O_k^{*}(x)\,w(x)\bigr\rangle,\qquad S_{kl}=\langle O_k^{*}O_l\rangle
+\]
+\textbf{How much of the round the weights can hold}
+\[
+\boxed{\,q\;=\;\frac{F^{\dagger}S^{-1}F}{\bigl\langle |w-\langle w\rangle|^{2}\bigr\rangle}\,}
+\]
+\textbf{Where the stored loop rests} (exact)
+\[
+\boxed{\,\bigl\langle O_k^{*}(x)\,w(x)\bigr\rangle=0\ \ \text{for all }k\,}
+\]
+{\small Lanczos factor alone: this is the energy minimum of the form, the same point training reaches.\\
+With the fixed-node factor: a different point.}
+
+\vspace{0.3cm}\hrule\vspace{0.25cm}
+{\footnotesize $\theta$: the weights.\quad $O_k=\partial\ln\psi/\partial\theta_k$ (mean removed): how weight $k$ changes the state.\quad
+$w(x)$: the round's correction factor (Lanczos factor $\times$ fixed-node factor).\quad
+$\langle\cdot\rangle$: average over configurations with weight $|\psi|^2$.}
+\end{document}

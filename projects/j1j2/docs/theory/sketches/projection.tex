@@ -1,0 +1,24 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=18cm,paperheight=8.6cm,margin=0.5cm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\pagestyle{empty}\setlength{\parindent}{0pt}
+\begin{document}
+\begin{tikzpicture}[>=Stealth,font=\small]
+\node[font=\bfseries] at (3.6,7.0) {A round that works};
+\draw[gray!70,line width=1.2pt] (0.3,1.6)--(7.2,3.1);
+\node[gray!30!black] at (3.9,0.9) {grey line: the changes the weights can make};
+\fill (1.2,1.796) circle (2pt) node[above left]{current state};
+\draw[->,line width=1.4pt,blue!70!black] (1.2,1.796)--(4.9,5.6) node[above,align=center,black]{what the round\\asks for};
+\draw[->,line width=1.4pt,green!45!black] (1.2,1.796)--(5.5,2.73) node[pos=0.6,below,black]{stored};
+\draw[->,line width=1.2pt,red!75!black,dashed] (5.5,2.73)--(4.9,5.6) node[pos=0.5,right,black]{lost};
+\begin{scope}[xshift=9.2cm]
+\node[font=\bfseries] at (3.6,7.0) {The loop at rest};
+\draw[gray!70,line width=1.2pt] (0.3,1.6)--(7.2,3.1);
+\node[gray!30!black] at (3.9,0.9) {grey line: the changes the weights can make};
+\fill (2.6,2.1) circle (2pt) node[below right]{current state};
+\draw[->,line width=1.4pt,blue!70!black] (2.6,2.1)--(1.93,5.2) node[above,align=center,black]{what the round\\asks for};
+\node[align=left] at (5.3,4.7) {stored: nothing\\lost: everything};
+\end{scope}
+\end{tikzpicture}
+\end{document}

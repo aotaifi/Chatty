@@ -1,0 +1,11 @@
+E0 -8.45792335  Evar-E0 9.0586e-02  eps 2.4147e-03  hW-E0 5.449  bound 1.3189e-02  trial 1.3189e-02
+ constrained min from |psi| : E*-E0 9.840369e-03  zeros 2624  nit 26
+ constrained min from |psi0|: E*-E0 9.840369e-03  zeros 2624  nit 23
+ constrained min from flat  : E*-E0 9.840369e-03  zeros 2624  nit 30
+ it   0 E_FN-E0 6.665725e-02  Evar[phi]-E0 5.809717e-02  monotone 
+ it   1 E_FN-E0 5.201828e-02  Evar[phi]-E0 4.705251e-02  monotone True
+ it   2 E_FN-E0 4.309584e-02  Evar[phi]-E0 3.969908e-02  monotone True
+ it   3 E_FN-E0 3.685170e-02  Evar[phi]-E0 3.434485e-02  monotone True
+ it  10 E_FN-E0 1.617984e-02  Evar[phi]-E0 1.548746e-02  monotone True
+ it  20 E_FN-E0 1.095079e-02  Evar[phi]-E0 1.088062e-02  monotone True
+exit 124

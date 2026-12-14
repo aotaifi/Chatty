@@ -1,0 +1,31 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=17cm,paperheight=13.4cm,margin=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\pagestyle{empty}\setlength{\parindent}{0pt}
+\begin{document}
+\textbf{1. On the current state the two Hamiltonians act identically} (exact)
+\[
+\boxed{\,(H_{\mathrm{FN}}\,\psi)(x)=(H\,\psi)(x)\,}
+\]
+{\small So the first projection step is the same. They differ from the second step on.}
+
+\vspace{0.35cm}
+\textbf{2. Both factors are functions of the same quantity, the local energy $E_L(x)$}
+\[
+\text{Lanczos:}\qquad 1-|\alpha|\,\bigl(E_L(x)-E\bigr)
+\]
+\[
+\text{fixed-node factor:}\qquad e^{f(x)}=\frac{1}{1+\dfrac{E_L(x)-E_{\mathrm{FN}}}{K(x)}}\;\approx\;1-\frac{1}{K(x)}\bigl(E_L(x)-E_{\mathrm{FN}}\bigr)
+\]
+\[
+K(x)=\sum_{z\ \mathrm{kept}}|H_{xz}|\,\frac{A(z)}{A(x)}
+\]
+
+\textbf{3. So the product is one correction with a larger, position-dependent step}
+\[
+\boxed{\,\text{combined}\;\approx\;1-\Bigl(|\alpha|+\frac{c}{K(x)}\Bigr)\bigl(E_L(x)-E\bigr)\,}
+\]
+\vspace{0.1cm}\hrule\vspace{0.25cm}
+{\footnotesize $\psi$: current state, $A=|\psi|$.\quad $K(x)$: how strongly $x$ is connected to its sign-keeping neighbours.\\
+$|\alpha|$: one step size for all configurations.\quad $c/K(x)$: a step size per configuration.}
+\end{document}

@@ -1,0 +1,7 @@
+guide = GS(J2=0.4): Evar-E0 9.059e-02  Efn-E0 6.666e-02  <phi|H|phi>-E0 5.810e-02
+  cosine true gradient vs short-projection surrogate: amplitude coords 0.358, log coords 0.918
+  best sign-preserving line step: natural-gradient -4.605e-02 (eta 0.3), surrogate -1.249e-02 (eta 0.3), log-gradient +0.000e+00 (eta 0)
+  guide = FN state itself (same signs): Efn-E0 5.202e-02
+  Lanczos p=1: Evar-E0 1.962e-02 Efn-E0 1.272e-02 | signs changed: 4.09e-04 of FN weight | then natural-gradient line step -6.588e-03
+  Lanczos p=2: Evar-E0 3.068e-03 Efn-E0 1.757e-03 | signs changed: 4.81e-03 of FN weight | then natural-gradient line step -1.242e-03
+time 8.7

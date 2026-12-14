@@ -20,6 +20,13 @@ try:
         out(okI and okE, f'S1: held-out infidelity {I["infidelity"]:.3e} (<=1e-2) ESS frac {I["frac_ess_min"]:.3f} (>=0.02); D_1 mixture {r["D_1_mixture"]["infidelity"]:.3e} analytic {r["D_1_analytic"]:.3e}')
     if kind == 'vmc':
         v = J('vmc_psi1.json'); out(v['rc'] == 0, v['verdict'])
+    if kind == 'rloop':
+        tg = sys.argv[3]; r = J(f'loop_{tg}.json'); I = r['I_held_out']; ch = r['choice']; known = r.get('known', '')
+        okS1 = I['infidelity'] <= 1e-2 and I['frac_ess_min'] >= 0.02
+        msg = f'{tg} S1: held-out I {I["infidelity"]:.3e} (<=1e-2) ESS frac {I["frac_ess_min"]:.3f} (>=0.02); D mixture {r["D_mixture"]["infidelity"]:.3e} analytic {r["D_analytic"]:.3e}; E_own {r["E_own"]:.5f} +- {r["E_own_err"]:.1e}, E_start {r["E_start_fresh"]:.5f}; alpha {r["alpha_used"]:.5f} c {r["c_used"]}'
+        if known == 'k0': out(I['infidelity'] <= 2e-3 and abs(r['E_own'] - r['E_start_fresh']) < 0.03, 'KNOWN alpha=0 refit: ' + msg)
+        if known == 'brk': out(r['E_own'] > r['E_start_fresh'] + 3 * r['E_own_err'], 'KNOWN alpha flipped (E_own must be higher than E_start): ' + msg)
+        out(okS1, msg)
     if kind == 'fn':
         import glob, argparse, numpy as np
         sys.path.insert(0, '/project/theorie/a/A.Otaifi/tools'); import quotable as Q

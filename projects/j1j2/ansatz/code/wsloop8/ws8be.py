@@ -20,6 +20,7 @@ class Local:
         for a, b in chunks(len(codes), chunk):
             vv, J, _ = S.valjac(f, codes[a:b]); v[a:b] = vv; r = vv * c - tt[a:b]; Jm = np.concatenate([sw[a:b, None] * (c * J), (sw[a:b] * vv)[:, None]], 1); JTJ += Jm.T @ Jm; g += Jm.T @ (sw[a:b] * r)
         return v, JTJ, g
+    def quantF(self, f, codes): return W.quant(codes, f, W.IMF)
     def logder(self, f, c, codes, full=True):
         import ws8r2 as R2
         return R2.logder(f, c, codes, W.IMF if full else W.IM1)
@@ -39,6 +40,8 @@ class PoolBE(Local):
     def tsamp(self, st, codes, nsweep, rng, per=32):
         r = self.P.map('tsamp', [(dict(alpha=st.alpha, c=st.c, EP=st.EP, nsweep=int(nsweep), seed=int(rng.integers(1, 2 ** 31))), dict(codes=codes[a:b])) for a, b in chunks(len(codes), per)], tag=' tsamp')
         return np.concatenate([x['codes'] for x in r]), float(np.mean([float(x['acc']) for x in r]))
+    def quantF(self, f, codes, chunk=400):
+        r = self.P.map('quantF', [({}, dict(f=f, codes=codes[a:b])) for a, b in chunks(len(codes), chunk)], tag=' quantF'); return {k: np.concatenate([x[k] for x in r]) for k in ('psi', 'h', 'SK', 'VA', 'hxx')}
     def jtj(self, f, codes, tt, w, c, chunk=3000):
         r = self.P.map('jtj', [({}, dict(f=f, codes=codes[a:b], tt=tt[a:b], w=w[a:b], c=np.array(c))) for a, b in chunks(len(codes), chunk)], tag=' jtj')
         return np.concatenate([x['v'] for x in r]), sum(x['JTJ'] for x in r), sum(x['g'] for x in r)

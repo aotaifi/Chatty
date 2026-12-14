@@ -89,6 +89,12 @@ class Start:
         return q['psi'], q['h'], ht
 
 
+class StateF:
+    """any 1024-image state (f, scale-free) for the round-2+ joint table: quant() at all 1024 images; alpha, E are the Lanczos constants of the target."""
+    def __init__(self, f, alpha, E): self.f = np.ascontiguousarray(f, float); self.alpha = float(alpha); self.E = float(E)
+    def quant(self, codes): return quant(codes, self.f, IMF)
+
+
 def pool_rows():
     z = np.load(POOL); return z['words'].astype(np.uint64), z['chain'].astype(np.int64)
 

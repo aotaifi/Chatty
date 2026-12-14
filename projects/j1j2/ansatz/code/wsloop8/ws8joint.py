@@ -50,19 +50,24 @@ def main():
     else:
         T, M = table(st, codes); log(f'table of {len(codes)} rows done {time.time() - t0:.0f}s'); cur = energy_curves(st, T, M, scales, cs, W.EP_FN_PSI0)
     log(f'curves done {time.time() - t0:.0f}s')
-    u = np.unique(ch); grp = [np.where(ch == q)[0] for q in u]; rng = np.random.default_rng(3); bidx = [np.concatenate([grp[i] for i in rng.integers(0, len(u), len(u))]) for _ in range(100)]
+    u = np.unique(ch); grp = [np.where(ch == q)[0] for q in u]; rng = np.random.default_rng(3); bidx = [np.concatenate([grp[i] for i in rng.integers(0, len(u), len(u))]) for _ in range(int(os.environ.get('NBOOT', '60')))]
     def E_of(key, idx=None):
         a, b = cur[key]; return a.sum() / b.sum() if idx is None else a[idx].sum() / b[idx].sum()
     ref = (0.0, 1.0); Eref = E_of(ref); Eb_ref = np.array([E_of(ref, bi) for bi in bidx])
     tab = {}
-    for key in cur:
+    cur_keys = cur if os.environ.get('FULLGRID') else {k: v for k, v in cur.items() if k[1] in (0.5, 0.75, 1.0)}
+    for key in cur_keys:
         e = E_of(key); eb = np.array([E_of(key, bi) for bi in bidx]); tab[f'c={key[0]},s={key[1]}'] = dict(E=e, rel_K_FN=(e - W.K_FN) / abs(W.K_FN), rel_err=float(eb.std() / abs(W.K_FN)),
                                                                         diff_to_lanczos_only=(e - Eref) / abs(W.K_FN), diff_err=float((eb - Eb_ref).std() / abs(W.K_FN)))
     res['grid'] = tab; best = {}
     for c in cs:
         v = np.array([E_of((c, s)) for s in scales]); i = int(np.argmin(v)); i = min(max(i, 1), len(scales) - 2); x = np.array(scales[i - 1:i + 2]); y = v[i - 1:i + 2]
         co = np.polyfit(x, y, 2); so = float(-co[1] / (2 * co[0])) if co[0] > 0 else float(scales[int(np.argmin(v))]); so = min(max(so, scales[0]), scales[-1])
-        best[str(c)] = dict(s_opt=so, alpha_opt=so * st.alpha, E_at_grid_min=float(v.min()), rel_K_FN=(float(v.min()) - W.K_FN) / abs(W.K_FN))
+        sb = []
+        for bi in bidx:
+            vb = np.array([E_of((c, s_), bi) for s_ in scales]); ib = min(max(int(np.argmin(vb)), 1), len(scales) - 2); cb = np.polyfit(scales[ib - 1:ib + 2], vb[ib - 1:ib + 2], 2)
+            sb.append(-cb[1] / (2 * cb[0]) if cb[0] > 0 else np.nan)
+        best[str(c)] = dict(s_opt_err=float(np.nanstd(sb)), s_opt=so, alpha_opt=so * st.alpha, E_at_grid_min=float(v.min()), rel_K_FN=(float(v.min()) - W.K_FN) / abs(W.K_FN))
     res['best_per_c'] = best
     a, b = cur[(0.0, 1.0)]; r2 = b / b.mean(); res['ess_t2_lanczos'] = W.ess(b); q0 = T['SK'][:, 0]; w = np.ones(len(q0))
     res['invK_mean'] = float((1 / q0).mean()); res['invK_std'] = float((1 / q0).std()); res['invK_min'] = float((1 / q0).min()); res['invK_max'] = float((1 / q0).max()); res['abs_alpha'] = abs(st.alpha)

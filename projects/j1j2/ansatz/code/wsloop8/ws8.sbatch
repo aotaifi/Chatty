@@ -15,6 +15,7 @@ cd $C; rc=0; O=$R/stdout_${MODE}_${TAG:-x}.txt
 case $MODE in
   pool) python3 ws8fit.py pool $R $DAT >> $O 2>&1 || rc=$?; python3 ws8test.py >> $O 2>&1 || rc=$?; python3 ws8joint.py $R >> $O 2>&1 || rc=$? ;;
   poolk) python3 ws8fit.py pool $R $DAT >> $O 2>&1 || rc=$? ;;
+  joint) python3 ws8joint.py $R >> $O 2>&1 || rc=$? ;;
   loop) python3 ws8fit.py loop $R $DAT $TAG ${LOOPARGS//_/ } >> $O 2>&1 || rc=$? ;;
   vmc)  python3 ws8vmc.py $R ${NPZ:?} --tag ${TAG:-psi1} >> $O 2>&1 || rc=$? ;;
   r2)   python3 ws8r2.py $R ${NPZ:?} >> $O 2>&1 || rc=$? ;;

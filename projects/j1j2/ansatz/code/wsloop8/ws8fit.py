@@ -85,7 +85,7 @@ def sample_component(kind, st, fstate, start, nburn, rng, seed):
 
 
 def loop(OUT, DAT, tag, alpha_scale=1.0, stages=4, its=10, c=0.0):
-    st = W.Start(alpha=W.consts()[0] * alpha_scale, c=c); words0, chain0 = W.pool_rows(); rng = np.random.default_rng(1234 + (0 if tag == 'r1' else 7))
+    st = W.Start(alpha=W.consts()[0] * alpha_scale, c=c); words0, chain0 = W.pool_rows(); rng = np.random.default_rng(1234 + {'r1': 0, 'ctrl': 0, 'main': 11}.get(tag, 7))
     f = st.f.copy(); c = 1.0
     sel0 = np.where(chain0 < NCH0)[0]; w0, g0 = words0[sel0], chain0[sel0]
     wphi = start_walkers(rng, words0, chain0, NW); wt = start_walkers(rng, words0, chain0, NW)
@@ -156,7 +156,7 @@ def main():
     res, M, H = final_eval(OUT, DAT, tag, f, c, st, words0, chain0, rng)
     res.update(tag=tag, alpha_used=st.alpha, c_used=st.c, EP_used=st.EP, E_used=st.E, stages=hist, core_h=core_h())
     # K's Born rows: sign disagreement of the stored state with K (global sign by overlap), by K's Born weight
-    if tag == 'r1' or os.environ.get('SIGNK'):
+    if tag in ('r1', 'ctrl', 'main') or os.environ.get('SIGNK'):
         e = np.load(F.INP + '/eval_K.npz'); lk = e['lnB_K']; sK = np.where(np.cos(lk.imag) >= 0, 1.0, -1.0); lam = lk.real; wk = e['words'].astype(np.uint64)
         sub = np.arange(len(wk)) if not os.environ.get('SMOKE') else np.arange(0, len(wk), 50)
         P = BE.values(f, wk[sub]); ov = np.sign(np.sum(np.sign(P) * sK[sub])); dis = (np.sign(P) * ov != sK[sub])

@@ -1,6 +1,7 @@
 #!/bin/bash
 #SBATCH --no-requeue
 #SBATCH --job-name=ws8w
+#SBATCH --time=24:00:00
 # task-pool worker (ws8pool.py): claims tasks in $POOL/q until $POOL/STOP exists or idle IDLE_MIN minutes.  usage: tools/submit.sh RUN ws8worker.sbatch -p th-ws -c 6 --mem=8G --time=24:00:00 --array=0-47 --export=ALL,POOL=<dir> --output=RUN/slurm/%x-%A_%a.out
 set -uo pipefail
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl="vader,self,tcp"

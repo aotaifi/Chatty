@@ -71,8 +71,11 @@ cost does not grow, and the next round starts from that stored copy. The final e
     monotonically there, and the literature has a case where such a projected loop makes the fixed-node energy worse (Caffarel et al.).
     Guarantee we do have: if a stored state's variational energy is below the previous fixed-node energy, its fixed-node energy has dropped.
     That guarantee can never apply at training's endpoint. Beyond it, the only lever is the true gradient of the fixed-node energy inside the form;
-    how much that can give inside our forms is not known (bet: little). Evidence that the direction is right at least once: the November 8x8 refit
-    of a trained network to the fixed-node target lowered the bare fixed-node energy clearly.
+    how much that can give inside our forms is not known. Evidence both ways: the November 8x8 refit of a trained network to the fixed-node target
+    lowered the bare fixed-node energy clearly; but in an exact 4x4 check by Astra (two crude forms) every loop with the fixed-node factor ended at a
+    WORSE fixed-node energy than training, while minimising the fixed-node energy directly inside the same form went much lower (13-35% of the
+    fixed-node error). So: the fixed-node factor is not a principle for the fixed-node energy; its effect depends on the form; and the best state
+    for fixed node inside a form is a different state from the best variational one (theory doc item 67).
 
 ## Are the two knobs connected?
 Far from a good sign they separate: the sign was repaired with the amplitude held fixed (statement 7). Near a good sign they do
@@ -131,6 +134,7 @@ it. Like-for-like, the two sign thresholds were never compared at 8x8 from the s
 - 'The Lanczos step and fixed node are the same projection': too loose; they share the first step only (item 65d).
 - 'In a fixed form the loop ends where training ends': shown only for the Lanczos factor (item 66c).
 - My first prediction of the kept share used half the right cost of a fit error on a step target (item 65b).
+- 'At training's endpoint one round with the fixed-node factor lowers the fixed-node energy' (my bet, 65%): false in both forms of the exact 4x4 check; form-dependent (item 67).
 - 'No fair comparison with training exists' stands; 'invest in bad starts for the cost claim' was wrong (statement 11).
 
 ## Running (2026-12-14)

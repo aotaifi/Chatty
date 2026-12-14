@@ -2741,3 +2741,38 @@ configurations pinned on one L = 10 chain, 15 of 70 on a 4x2 strip); proved is t
 carry the wrong sign' is one disorder realisation of the L = 10 chain. (iii) convergence in the right chamber ASSUMES the iterates stay away from the
 walls. New to our notes: in the right chamber the exact map is slow (Jacobian spectral radius ~0.99 for L >= 10, read off a plot); a stored version is
 stated as open. Items 61 and 66a-66d do not use (iv) as a theorem; the 11-27 'collapse gate' hypothesis rested on it as an observation only.
+
+## Item 67 (2026-12-14 12:45): ASTRA ON ITEM 66 (blind; docs/theory/astra_loop_principle_20261214/ANSWER.md, read in full; job cj-f0cb4f998c77) AND WHAT CHANGES
+AGREES with 66a (majoriser; exact-map chain E_FN[phi] <= E_var[phi] <= E_FN[psi] <= E_var[psi]), 66c(i) (c = 0: descent of E_var, rests at its
+stationary points), 66c(iii) (c > 0 with the |psi|^2 fit: Cov(O, w) = 0 is neither variational nor FN stationarity; no descent guarantee), 66c(iv)
+(weights p/h, about p K for pure c = 1, turn it into descent of E_var resting at training's endpoint), 66d (certificate; sharper form
+E_var[stored] < E_var[phi_old]; can never fire at the class's variational minimum), 66e (Hellmann-Feynman formula on sign-violating bonds; full-guide
+stationarity = (phi/psi)^2 constant on each connected component of the sign-violating graph).
+ADDS: for E' = E the UNPROJECTED c > 0 step is exact infinitesimal descent of E_var (w - 1 = -h R, h > 0); for E' = E_FN the slack shift breaks the
+argument (explicit small counterexamples); a two-state finite-step cycle exists, so no universal Lyapunov function for undamped maps.
+REFUTES my 66e conjecture [65%] IN THE TWO CLASSES TESTED: exact 4x4, Marshall sign x one- and two-parameter Jastrow. Every c > 0 loop (c 0.5, 1, 1.3;
+tau optimal or 0) converges to a guide with HIGHER fixed-node energy than the variational optimum (A: 0.03697 -> 0.0375-0.0387 above exact per site;
+B: 0.02679 -> 0.0272-0.0278). The full-space direction of the round points downhill in E_FN (cos -0.63 to -0.87 with +grad), its projection on the
+class points uphill (cos +0.90 to +1.00). Direct minimisation of E_FN inside the class goes much lower (A: 0.03697 -> 0.02413, 35% of the FN error;
+B: 0.02679 -> 0.02319, 13%) while E_var gets far worse (A: 0.064 -> 0.223). The sign of the first-order change is class-dependent (explicit examples
+of both signs); P29/P30 (8x8, pair product + RBM, trained start, bare FN gain 6.5 sigma) is the opposite sign in a rich class. Limits of the check:
+two crude fixed-sign classes, 1-2 parameters, E' = E_FN.
+WHAT I NOW HOLD:
+ (1) The stored loop with the fixed-node factor is NOT an optimisation principle for the fixed-node energy. Whether it helps or hurts beyond
+     training's endpoint depends on the class, and in poor classes it hurts. [exact + two numerical cases + one opposite case at 8x8]
+ (2) The best guide for fixed node inside a class is a different state from the best variational state, and the gap can be large (13-35% of the
+     FN error in the toy classes). [numerical, toy classes; size in our classes unknown: the decisive number]
+ (3) The quantity to follow is the true gradient, exact Hellmann-Feynman form
+     g_k = < sum_(y sf) H_xy (psi_y/psi_x) [O_k(y) - O_k(x)] >_(phi^2); one-exchange cost, but phi^2-weighted. With rho = phi/psi it is
+     g_k = < rho(x)^2 sum_(y sf) H_xy (psi_y/psi_x)[O_k(y) - O_k(x)] >_(psi^2)/<rho^2>, and vanishes identically for rho = const.
+     Walker estimates of it failed at 8x8 on noise (C15/E3: mixed weights, SNR collapse).
+ (4) CANDIDATE (66e's D_J in parameter space, walker-free, one-exchange cost): replace rho(x) by the round's own factor w(x) (Jacobi and/or Lanczos)
+     in (3), sampled from psi^2. Prediction of 66e stands as registered (cos with the true gradient >= 0.5 at 6x6, kill < 0.3); it is the second
+     variant of S169's mechanism (resolvent truncated), changed in the named term (diagonal preconditioner instead of the identity).
+     Known case: exact rho reproduces the true gradient; rho = const gives zero.
+PREDICTION REVISED for the running 8x8 test (before any result): the main arm's STORED state has fixed-node energy below the control's with 50%
+(no basis for more; class-dependent). 65c (exact target with the factor below the Lanczos-only target, 60%) stands: Astra's full-space cosines agree
+in sign. Far from the class optimum the Lanczos part dominates both arms.
+NEXT: (a) Astra follow-up at 4x4: candidate (4) against the true gradient, and the fixed point of descent along it, in classes A, B and a richer one.
+(b) Existing-data rung at 6x6 (amp lead): in-class share of the true FN gradient and exact line steps for networks A and PA; sign of the design
+round's first-order E_FN change; cos of candidate (4) with the true gradient in function space.

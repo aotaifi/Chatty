@@ -177,7 +177,7 @@ def pool(OUT, DAT):
         p, h, ht = (np.concatenate([x[k] for x in r]) for k in ('p', 'h', 'ht'))
     else: p, h, ht = st.ht_two_hop(w)
     log(f'two-hop on {len(w)} rows {time.time() - t0:.0f}s')
-    t = st.t_of(p, h); r = t / p; hr = ht / p
+    t = p + st.alpha * (h - st.E * p); r = t / p; hr = ht / p
     E1 = float(np.sum(r * hr) / np.sum(r * r)); E1err = W.boot_chain(ch, lambda s: np.sum(r[s] * hr[s]) / np.sum(r[s] * r[s]))
     el = h / p; E0 = float(el.mean()); E0err = W.boot_chain(ch, lambda s: el[s].mean()); s2 = float(el.var()); s2e = W.boot_chain(ch, lambda s: el[s].var())
     a = st.alpha; res = dict(n=int(len(w)), E_t1=E1, E_t1_err=E1err, E_t1_rel_K_FN=(E1 - W.K_FN) / abs(W.K_FN), E_t1_rel_err=E1err / abs(W.K_FN),

@@ -1,6 +1,6 @@
 # How the sign of the stored state gets corrected in the loop (draft, 2026-12-14, read-only worker)
 
-Sources: PLAN.md (PL), PLAN_sign.md (PS), STORAGE_PROBLEM.md (SP), TRIED_IDEAS.md rows (T:<id>), DISCUSSION_sign_2026-11-08.md (D),
+Sources: PLAN.md (PL), PLAN_sign.md (PS), STORAGE_PROBLEM.md (SP), TRIED_IDEAS.md rows (T:<id>), archive/DISCUSSION_sign_2026-11-08.md (D),
 docs/theory/2026-12-08_copy_causes_map.md (CM). Paths are relative to projects/j1j2/. I did not re-open run folders.
 
 ## 1. The question

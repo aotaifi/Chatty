@@ -115,10 +115,10 @@ See docs/roadmap/ROADMAP.md (statements 1-12, contradictions, never tested, open
 - sign (PLAN_sign.md): CLOSED 2026-12-14 by the PI; results in ROADMAP statements 7-8 and TRIED_IDEAS.
 - pfaffian / network expert (PLAN_pfaffian.md): silent since 11-17, last recorded state "RUNNING: Test D"; open or closed not recorded (lead / PI to decide).
 - write-up (PLAN_writeup.md): silent since 11-17; open or closed not recorded (lead / PI to decide).
-- results audit (PLAN_results.md): report written, docs/reports/2026-12-01_what_we_can_report.md.
-- architecture (PLAN_architecture.md): CLOSED 2026-11-09; TRIED_IDEAS AR1-AR4.
-- tooling (PLAN_tooling.md): CLOSED 2026-11-03, reuse no library.
-- sign-gap (PLAN_signgap.md): CLOSED 2026-10-29, KILL at stage A.
+- results audit (archive/PLAN_results.md): report written, docs/reports/2026-12-01_what_we_can_report.md.
+- architecture (archive/PLAN_architecture.md): CLOSED 2026-11-09; TRIED_IDEAS AR1-AR4.
+- tooling (archive/PLAN_tooling.md): CLOSED 2026-11-03, reuse no library.
+- sign-gap (archive/PLAN_signgap.md): CLOSED 2026-10-29, KILL at stage A.
 - how-we-work: CLOSED; its outcome is projects/j1j2/CLAUDE.md.
 - ansatz: CLOSED 2026-10-27. conceptual: archived.
 

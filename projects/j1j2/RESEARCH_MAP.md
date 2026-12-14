@@ -1,6 +1,6 @@
 # J1-J2 FN/Krylov project: research map (living document, updated 2026-10-07)
 
-One page that holds the thread of our discussions. Details live in CLAUDE_TAKE.md (log) and results/*/README.md.
+One page that holds the thread of our discussions. Details live in archive/CLAUDE_TAKE.md (log) and results/*/README.md.
 
 ## 1. What would make this worth publishing (PI's criteria)
 1. **Scale:** new results where other methods have none. Survey (results/literature/J1J2_BENCHMARKS_COST.md):
@@ -21,7 +21,7 @@ One page that holds the thread of our discussions. Details live in CLAUDE_TAKE.m
 | FN-surrogate amplitude objective = one majorise-minimise step on fixed-sign VMC; second-order fixed-sign VMC beats it 4-10x | amp_design/DESIGN_MEMO.md |
 | 4x4 from a trained net: Krylov sign + second-order fixed-sign VMC beats the best tuned VMC (signs+amplitude) 3.3-7.2x at equal CPU-h | amp_design/vit_t1t2* |
 | 6x6 from the ViT: energy tie; near the ViT the remaining FN error is the amplitude, not the signs | learned_loop_6x6_it2, amp_design/T3 |
-| Corrections: our ViT is NOT state of the art at 6x6/8x8 (RBM+PP is better) | CLAUDE_TAKE 2026-10-07 |
+| Corrections: our ViT is NOT state of the art at 6x6/8x8 (RBM+PP is better) | archive/CLAUDE_TAKE 2026-10-07 |
 
 > CORRECTION 2026-10-27 (index): the row '4x4 ... beats the best tuned VMC 3.3-7.2x at equal CPU-h' is NOT established: the 2026-10-07 review (section 3b, 'Critical') found it unfair (exact sign table on 4x4; CPU-h implementation-dependent; 1.2-1.8x at equal step count); do not claim it.
 

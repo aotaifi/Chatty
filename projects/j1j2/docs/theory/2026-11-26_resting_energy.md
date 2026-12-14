@@ -2734,3 +2734,10 @@ d(x) = D(x) - E', E_L = D - K, slack g = E_var - E_FN >= 0, O_k = d ln psi/d the
   resolvent; S169's D used the identity and reached cos 0.17/0.26). [conj 55%] cos(D_J, true gradient) >= 0.5 on the 6x6 tables; kill < 0.3.
 NEXT ON PAPER: review of 66a-66d (Astra, blind, with a 4x4 exact check of the three points); then the existing-data rung at 6x6 (in-class share of the
 true FN gradient; exact line steps along the design direction and along the in-class FN gradient; cos(D_J, g)), predictions above.
+
+66f (2026-12-14 12:30) CORRECTION to my 11-27 reading of Kairon & Clark arXiv:2609.16308 (wiki ingest check, docs/reports/2026-12-14_wiki_ingest_kairon_clark.md;
+wiki page sources/kairon2026geometric.md). (iv) 'support collapse in a wrong chamber' is NOT proved there: it is shown numerically (49 of 252
+configurations pinned on one L = 10 chain, 15 of 70 on a 4x2 strip); proved is that excited-state fixed points have q unstable directions. '48 of 49
+carry the wrong sign' is one disorder realisation of the L = 10 chain. (iii) convergence in the right chamber ASSUMES the iterates stay away from the
+walls. New to our notes: in the right chamber the exact map is slow (Jacobian spectral radius ~0.99 for L >= 10, read off a plot); a stored version is
+stated as open. Items 61 and 66a-66d do not use (iv) as a theorem; the 11-27 'collapse gate' hypothesis rested on it as an observation only.

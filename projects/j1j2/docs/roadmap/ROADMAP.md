@@ -76,6 +76,9 @@ cost does not grow, and the next round starts from that stored copy. The final e
     WORSE fixed-node energy than training, while minimising the fixed-node energy directly inside the same form went much lower (13-35% of the
     fixed-node error). So: the fixed-node factor is not a principle for the fixed-node energy; its effect depends on the form; and the best state
     for fixed node inside a form is a different state from the best variational one (theory doc item 67).
+    Follow-up (item 68, exact 4x4, four forms): the same factor used as the WEIGHT in the true gradient of the fixed-node energy points the right
+    way at the trained point (three richer forms), where using it as the fit target pointed the wrong way; followed alone it ends at wrong states,
+    and I expect it to fade with size (same reason the December surrogate failed at 6x6). The 6x6 check on stored tables is with the amp lead.
 
 ## Are the two knobs connected?
 Far from a good sign they separate: the sign was repaired with the amplitude held fixed (statement 7). Near a good sign they do

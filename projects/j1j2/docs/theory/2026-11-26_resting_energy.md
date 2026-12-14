@@ -2776,3 +2776,36 @@ in sign. Far from the class optimum the Lanczos part dominates both arms.
 NEXT: (a) Astra follow-up at 4x4: candidate (4) against the true gradient, and the fixed point of descent along it, in classes A, B and a richer one.
 (b) Existing-data rung at 6x6 (amp lead): in-class share of the true FN gradient and exact line steps for networks A and PA; sign of the design
 round's first-order E_FN change; cos of candidate (4) with the true gradient in function space.
+
+## Item 68 (2026-12-14 17:53): ASTRA FOLLOW-UP (docs/theory/astra_loop_principle_20261214/ANSWER_followup.md, read in full; job cj-52e136451158): THE FACTOR AS A WEIGHT IN THE TRUE GRADIENT, NOT AS A FIT TARGET
+Exact sums, 4x4, four classes: A, B (item 67), C = Marshall sign x 8-parameter two-body Jastrow, D = C x (cos a + sin a P), 9 parameters, sign can move.
+(1) HOW MUCH A FORM CAN GAIN BEYOND TRAINING [numerical, 4x4]: direct minimisation of E_FN inside the class removes 35% (A), 13% (B), 14.5% (C),
+    18.3% (D) of the fixed-node error left at the variational optimum. Price along the exact-gradient flow: the variational error rises by 44% (C)
+    and 49% (D) (0.0233 -> 0.0335 and 0.0230 -> 0.0343 per site). An FN-flat direction exists in C/D, so the best-for-FN point is not unique in E_var.
+(2) ONE-SWEEP ESTIMATE (rho -> Jacobi factor, c = 1, E' = E_FN, in the Hellmann-Feynman formula): at the trained point its direction agrees with the
+    true gradient, cos 0.977 (B), 0.996 (C), 0.997 (D), size 0.4-0.8 of the true one; A: right sign, size 0.49. My 66e line (cos >= 0.5) holds AT 4x4.
+    Followed to its own rest it fails: A, B run away (E_var to -0.25/site), C rests after 23% of the gain, D reaches 90% but only by running into a node.
+    Reason [Astra, I agree]: the signal is the DIFFERENCE of rho^2 across sign-violating bonds; a small bias in rho dominates once the true gradient is small.
+(3) SAME FACTOR, TWO USES, OPPOSITE SIGNS (class B, trained point): as a fit target with |psi|^2 weights (the design round) the in-class direction is
+    UPHILL in E_FN (cos +0.90 to +0.99, item 67); as the weight in the gradient formula it is DOWNHILL (cos 0.977). So the factor does carry the
+    fixed-node information; the usual fit reads its overall profile (item 66c drift term c g <O/K>), the gradient reads only its differences on the
+    sign-violating bonds. [exact identity behind it: g_k = (1/2) sum_(x,y sf) H_xy psi_x psi_y (rho_x^2 - rho_y^2)(O_k(y) - O_k(x)) / <phi|phi>;
+    every term vanishes configuration by configuration for constant rho.]
+(4) LANCZOS FACTOR AS THE WEIGHT: unreliable (uphill in B at the trained point, cos -0.08; size 8-14 times too large in C, D). Product: no better.
+(5) MORE SWEEPS: five sweeps of the frozen fixed-node equation recover 95-96% of the gain in all four classes; each sweep is one more exchange shell.
+    Undamped sweeps keep a period-two error [exact: at Marshall signs every kept nearest-neighbour exchange flips the parity of N_A(up), so
+    T = (D - lambda)^-1 B has eigenvalue -1 with eigenvector (-1)^(N_A up) phi]; lazy sweeps (1 + T)/2 remove it. NOTE for our own factor: a
+    fractional power c < 1 is not the same as a lazy sweep; the parity mode is present in one-sweep targets at c = 1 too (not yet worked out).
+WHY 4x4 DOES NOT DECIDE (my reading, [conj 65%]): sweeps needed ~ (typical K)/(gap of the frozen fixed-node operator). K grows like the number of
+    kept bonds (~N), the gap falls with size: about 3-5 sweeps at 4x4 (observed), ~15 at 6x6, ~50 at 8x8. This is the mechanism behind S169
+    (4x4 cos 0.92 -> 6x6 cos 0.17/0.26 with the identity in place of the resolvent). PREDICTION REVISED BEFORE DATA for 'FN GRADIENT IN CLASS 6x6'
+    item (4): one-sweep cosine with the true gradient at 6x6 BELOW 0.5 (65%; was >= 0.5 at 55% in 66e); kill line unchanged (< 0.3 closes the
+    walker-free route). If it is >= 0.5 at 6x6 the K/gap argument is wrong in the named term (the diagonal preconditioner already carries the size).
+    Queued addition for the amp lead (send at the next wake, prediction above is from this turn): number of lazy sweeps at 6x6 for cosine 0.9:
+    predicted 10-25 (60%).
+WHAT I NOW HOLD FOR T2: (a) a form's best state for fixed node is not its trained state; the gain available is 13-35% of the fixed-node error in
+    small 4x4 forms [numerical]; in our forms unknown: 'FN GRADIENT IN CLASS 6x6' items (1)-(2) measure it. (b) The stored loop with the usual fit
+    does not go there, and can go the other way. (c) Going there needs the true gradient = the converged fixed-node state on the sign-violating
+    bonds; cheap one-shell stand-ins work at 4x4 for a first step only, and by the argument above should fade with size; walkers supply the
+    converged state but their estimate died on noise (C15/E3: mixed weights, signal ~ (rho - 1), noise ~ 1). (d) Not yet examined on paper: the
+    bond-difference form in (3) as a low-noise walker estimator (it needs rho at both ends of a bond; walkers give weights, not rho(x)).

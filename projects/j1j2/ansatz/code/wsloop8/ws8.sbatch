@@ -6,7 +6,7 @@
 # RUN = runs/j1j2/wsloop_8x8/r1/<SUB>; big data in /scratch/a/A.Otaifi/wsloop_8x8_data/<SUB>; resumable (loop: stage checkpoints; pool/vmc/r2 rerun).
 set -uo pipefail
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl="vader,self,tcp"
-C=/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code/wsloop8; SUB=${SUB:?}; R=/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/r1/$SUB; DAT=/scratch/a/A.Otaifi/wsloop_8x8_data/$SUB
+C=/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code/wsloop8; SUB=${SUB:?}; R=${RUNDIR:-/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/r1/$SUB}; DAT=/scratch/a/A.Otaifi/wsloop_8x8_data/$SUB
 mkdir -p $DAT $R; NT=${SLURM_CPUS_PER_TASK:-8}
 export WS_POOL=${POOL:-} ; [ -z "$WS_POOL" ] && unset WS_POOL; export OMP_NUM_THREADS=$NT OPENBLAS_NUM_THREADS=$NT MKL_NUM_THREADS=$NT NUMBA_NUM_THREADS=$NT PYTHONUNBUFFERED=1 NUMBA_CACHE_DIR=$DAT/numba_cache
 source /project/theorie/a/A.Otaifi/ai-env/bin/activate
@@ -17,6 +17,7 @@ case $MODE in
   poolk) python3 ws8fit.py pool $R $DAT >> $O 2>&1 || rc=$? ;;
   joint) python3 ws8joint.py $R >> $O 2>&1 || rc=$? ;;
   loop) python3 ws8fit.py loop $R $DAT $TAG ${LOOPARGS//_/ } >> $O 2>&1 || rc=$? ;;
+  rnd)  python3 ws8rnd.py $R $DAT $TAG ${START:?} --E ${EV:?} --EP ${EPV:?} ${RNDARGS//_/ } >> $O 2>&1 || rc=$? ;;
   vmc)  python3 ws8vmc.py $R ${NPZ:?} --tag ${TAG:-psi1} >> $O 2>&1 || rc=$? ;;
   r2)   python3 ws8r2.py $R ${NPZ:?} >> $O 2>&1 || rc=$? ;;
   r2known) python3 ws8r2.py $R x --known >> $O 2>&1 || rc=$? ;;

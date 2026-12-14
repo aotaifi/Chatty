@@ -41,7 +41,7 @@ def energy_curves(st, T, M, scales, cs, EP):
 def main():
     OUT = sys.argv[1]; npool = int(sys.argv[2]) if len(sys.argv) > 2 else 131072; st = W.Start(c=0.0); words, chain = W.pool_rows()
     sel = np.arange(0, len(words), max(1, len(words) // npool))[:npool]; codes, ch = words[sel], chain[sel]; t0 = time.time()
-    scales = [round(x, 3) for x in np.arange(0.3, 1.601, 0.05)]; cs = [0.0, 0.2, 0.4, 0.8, 1.3, 2.0]; res = dict(n=int(len(codes)), alpha_L=st.alpha, E=st.E, EP=W.EP_FN_PSI0, f0=W.F0_CAP)
+    scales = [round(x, 3) for x in np.arange(0.3, 1.601, 0.05)]; cs = [0.0, 0.2, 0.4, 0.8, 1.0, 1.3, 2.0]; res = dict(n=int(len(codes)), alpha_L=st.alpha, E=st.E, EP=W.EP_FN_PSI0, f0=W.F0_CAP)
     if os.environ.get('WS_POOL'):
         import ws8pool as PL, ws8be
         pl = PL.Pool(os.environ['WS_POOL'], log=log); r = pl.map('joint', [(dict(scales=scales, cs=cs), dict(codes=codes[a:b])) for a, b in ws8be.chunks(len(codes), 512)], tag=' joint')

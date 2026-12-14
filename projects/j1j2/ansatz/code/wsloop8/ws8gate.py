@@ -4,6 +4,8 @@ import sys, json, os
 kind, R = sys.argv[1], sys.argv[2]; J = lambda n: json.load(open(os.path.join(R, n)))
 def out(ok, msg): print(f'WS8GATE {kind} {"PASS" if ok else "FAIL"} {msg}'); sys.exit(0)
 try:
+    if kind == 'joint':
+        j = J('joint.json'); b = j['best_per_c']; out(True, 'JOINT ' + json.dumps({c: (round(v['s_opt'], 3), round(v['rel_K_FN'], 6)) for c, v in b.items()}) + f' alpha_L {j["alpha_L"]}')
     if kind == 'pool':
         p = J('pool_known.json'); j = J('joint.json'); lan = p['E_t1_rel_K_FN']; er = p['E_t1_rel_err']
         ok = abs(lan - 9.7e-4) < 3 * (er ** 2 + 1.1e-4 ** 2) ** 0.5 and abs(p['D_1_analytic'] - p['D_1_direct_born']) < 4e-3

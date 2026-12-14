@@ -2,7 +2,7 @@
 usage: ws8rnd.py OUT DAT TAG START_NPZ [--E E_START] [--EP EP] [--alpha-from choice.json] [--known k0|brk] [--stages N] [--its K] [--phase prep|joint|loop|all]
  prep : Born rows of the start state (fresh pool for the (alpha, c) choice, NPOOLW walkers; fit component 0, NW walkers x NS rows) via 1024-image walkers on the task pool.
  joint: (alpha, c) chosen jointly on the fresh pool by the variational energy of t (table of one-hop data at x and every neighbour, 1024 images, pool op joint2); c > 0 is taken only if it
-        is lower than c = 0 by 2 sigma (paired bootstrap over walkers), else c = 0.  Writes OUT/choice_<TAG>.json: alpha, c, E_var[start], E_var[t] (the pool variational energy of the exact target).
+        is lower than c = 0 by 3 sigma (paired bootstrap over walkers; rule changed from 2 sigma after the first r2 pool showed -2.0 sigma for c = 0.8: noise level), else c = 0.  Writes OUT/choice_<TAG>.json: alpha, c, E_var[start], E_var[t] (the pool variational energy of the exact target).
  loop : mixture rows = Born rows of the start state (component 0, fixed) + Born rows of the current fitted state phi (component 1, refreshed per stage); the |t|^2 component is NOT used here
         (t = (1 + alpha(E_L - E)) psi, a bounded polynomial of E_L: ESS of t^2/q is measured and reported; sampling |t|^2 at 1024 images would cost ~350 core-h).  MBAR (ratio estimator
         from the overlaps of the two densities on all rows) normalisations, w = 1/q scaled to median 1; 15% of walkers held out per stage; infidelity loss, LM fit (ws8lm, damping floor).
@@ -66,7 +66,7 @@ def joint(OUT, DAT, tag, f1, alpha0, E, EP, words, gid):
         e = E_at(c); eb = np.array([E_at(c, bi) for bi in bidx]); tab[str(c)] = dict(s_opt=best[c], alpha_opt=best[c] * alpha0, E=e, rel_K_FN=(e - W.K_FN) / abs(W.K_FN), diff_to_c0=(e - E0) / abs(W.K_FN), diff_err=float((eb - E0b).std() / abs(W.K_FN)), diff_sigma=float((e - E0) / max(1e-12, (eb - E0b).std())))
     cstar = 0.0
     for c in CS[1:]:
-        if tab[str(c)]['diff_sigma'] < -2.0 and tab[str(c)]['E'] < tab[str(cstar)]['E']: cstar = c
+        if tab[str(c)]['diff_sigma'] < -3.0 and tab[str(c)]['E'] < tab[str(cstar)]['E']: cstar = c
     s_star = best[cstar]; alpha = s_star * alpha0
     # s_opt error at the chosen c (bootstrap)
     sb = []

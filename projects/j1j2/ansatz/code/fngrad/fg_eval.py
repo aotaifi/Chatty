@@ -7,7 +7,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import fgtab as T, symk6lib as S, amplib as AL
 DAT, OUT, RUNDIR = sys.argv[1:4]; NT = int(os.environ.get('NUMBA_NUM_THREADS', '1')); BUDGET = float(os.environ.get('BUDGET_CH', '330')); T0 = time.time()
-TL = float(os.environ.get('T_LINE', '0.016')); TD = float(os.environ.get('T_DESIGN', '0.01'))
+TD = float(os.environ.get('T_DESIGN', '0.004'))
 def log(*a): print(time.strftime('%H:%M:%S'), f'{time.time() - T0:7.0f}s PROGRESS eval', *a, flush=True)
 def ch(): return (time.time() - T0) / 3600 * NT
 meta = json.load(open(f'{DAT}/meta.json')); geo = S.Geo(meta['L'], 0.5)
@@ -32,7 +32,7 @@ state_data = {}
 for st in ('A', 'PA'):
     sj = json.load(open(f'{RUNDIR}/solve_{st}.json')); tj = json.load(open(f'{RUNDIR}/tables_{st}.json'))
     state_data[st] = dict(solve=sj, tab=tj, dirs=np.load(f'{OUT}/dirs_{st}.npz'), psi0=np.load(f'{OUT}/psi_{st}.npy'), phi0=np.load(f'{OUT}/phi_{st}.npy'))
-res = dict(points=[], done=False, threads=NT, t_line=TL, t_design=TD); rp = f'{RUNDIR}/eval_results.json'
+res = dict(points=[], done=False, threads=NT, t_design=TD); rp = f'{RUNDIR}/eval_results.json'
 def dump(): res['core_h_used'] = ch(); json.dump(res, open(rp, 'w'), indent=1, default=float)
 base = {}
 def eval_point(st, label, dname, t):
@@ -46,8 +46,10 @@ for st in ('A', 'PA'):                 # base values at the same solver toleranc
     d = state_data[st]; E, phi, info = amp.solve(d['psi0'], x0phi=d['phi0']); Ev, _ = amp.evar_EL(d['psi0']); base[st] = dict(E_FN_site=site(E), E_var_site=site(Ev), start_record_E_FN_site=d['tab']['E_FN_site'], tol_diff=site(E) - d['tab']['E_FN_site'])
     log('base', st, base[st]); res['base_' + st] = base[st]
 dump()
-plan = [('A', 'line1', 'nat', TL), ('PA', 'line1', 'nat', TL), ('A', 'design_P', 'P', TD), ('PA', 'design_P', 'P', TD), ('A', 'design_J13', 'J13', TD), ('PA', 'design_J13', 'J13', TD),
-        ('A', 'design_J1', 'J1', TD), ('PA', 'design_J1', 'J1', TD), ('A', 'line2', 'nat', None), ('PA', 'line2', 'nat', None), ('A', 'design_L', 'L', TD), ('PA', 'design_L', 'L', TD)]
+TLINE = {st: float(min(0.03, 0.5 * (state_data[st]['tab']['E_FN_site'] * N) / abs(state_data[st]['solve']['dir_slopes_per_unit_Snorm']['nat']))) for st in ('A', 'PA')}   # first-order drop = 50% of the FN error
+res['t_line_first'] = TLINE; log('t_line', TLINE)
+plan = [('A', 'line1', 'nat', TLINE['A']), ('PA', 'line1', 'nat', TLINE['PA']), ('A', 'design_P', 'P', TD), ('PA', 'design_P', 'P', TD), ('A', 'design_J13', 'J13', TD), ('PA', 'design_J13', 'J13', TD),
+        ('A', 'line2', 'nat', None), ('PA', 'line2', 'nat', None), ('A', 'design_J1', 'J1', TD), ('PA', 'design_J1', 'J1', TD), ('A', 'design_L', 'L', TD), ('PA', 'design_L', 'L', TD)]
 est = None; done = {}
 for st, label, dname, t in plan:
     if est is not None and ch() + est > BUDGET: res.setdefault('skipped', []).append(f'{st}/{label}'); log('budget: skip', st, label); continue

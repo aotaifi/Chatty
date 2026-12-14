@@ -10,6 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import ws8lib as W
 import ppsum8lib as S
 import fit8 as F
+import ws8be, ws8lm
+BE = ws8be.backend()
 
 NCH0 = int(os.environ.get('NCH0', '512')); NW = int(os.environ.get('NW', '1024')); NS = int(os.environ.get('NS', '32')); THIN = 4
 BURN0 = int(os.environ.get('BURN0', '100')); BURN = int(os.environ.get('BURN', '40')); NC = int(os.environ.get('NUMBA_NUM_THREADS', '1'))
@@ -25,7 +27,7 @@ class Mix:
         self.words = np.ascontiguousarray(words, np.uint64); self.comp = comp; self.gid = gid; self.st = st; self.n = len(words)
         self.p, self.h, self.t = st.tvals(self.words)
         self.fphi, self.cphi = fstate
-        self.phi = S.values([self.fphi], self.words, log=None)[:, 0] * self.cphi
+        self.phi = BE.values(self.fphi, self.words) * self.cphi
         lu = np.stack([2 * W.logabs(self.p), 2 * W.logabs(self.phi), 2 * W.logabs(self.t)], 1)
         self.shift = np.median(lu[np.isfinite(lu[:, 0])], 0); self.lz, self.lq = W.mbar(np.where(np.isfinite(lu), lu - self.shift[None], -700), comp, 3)
         self.sc = float(np.median(np.abs(self.t))); self.w = np.exp(-self.lq); self.w = self.w / np.median(self.w)   # w_i ~ 1/q_i, scaled to median 1 (tiny absolute scales stall the LM solve: dbg 12-14)
@@ -74,8 +76,8 @@ def sample_component(kind, st, fstate, start, nburn, rng, seed):
     def adv(n):
         nonlocal cur
         if kind == 'phi':
-            cur, acc, dr = W.walk_phi(np.array([fstate[0]]), np.array([fstate[1]]), cur, n, rng.integers(1, 2 ** 62, nw).astype(np.uint64)); return acc, dr
-        cur, acc = W.walk_t(st, cur, n, rng); return acc, 0.0
+            cur, acc, dr = BE.walk(fstate[0], fstate[1], cur, n, rng); return acc, dr
+        cur, acc = BE.tsamp(st, cur, n, rng); return acc, 0.0
     acc, dr = adv(nburn); log(f'sample {kind}: burn {nburn} sweeps acc {acc:.3f} drift {dr:.1e} (core-h {core_h():.1f})')
     for s in range(NS):
         acc, dr = adv(THIN); rows.append(cur.copy()); gid.append(np.arange(nw))
@@ -101,8 +103,8 @@ def loop(OUT, DAT, tag, alpha_scale=1.0, stages=4, its=10, c=0.0):
         gid = np.concatenate([g0, pg, tg]); M = Mix(words, comp, gid, st, (f, c))
         log(f'stage {r}: rows {M.n} (p0 {len(w0)}, phi {len(pr)}, t {len(tr)}), logZ {M.lz}, train {len(M.train)} held {len(M.held)}')
         m0 = metrics(M, M.phi, M.held); log(f'stage {r} start held-out ' + json.dumps({k: v for k, v in m0.items()}))
-        ft = F.fit(M, np.array([f]), 1, len(M.train), 100 + r, f'{tag}_s{r}', maxit=its)
-        f = ft['fs'][0]; cc = float(ft['c'][0]); vals = S.values([f], M.words)[:, 0]
+        ft = ws8lm.fit(BE, M, f, len(M.train), 100 + r, f'{tag}_s{r}', maxit=its, log=log)
+        f = ft['fs'][0]; cc = float(ft['c'][0]); vals = BE.values(f, M.words)
         mh = metrics(M, vals, M.held); mt = metrics(M, vals, M.train)
         log(f'stage {r} END held ' + json.dumps(mh)); log(f'stage {r} END train ' + json.dumps(mt))
         c = 1.0                                                       # the gauge: |Phi|_w = 1 inside fit; the state is Phi(f) up to scale (infidelity is scale free)
@@ -120,8 +122,8 @@ def final_eval(OUT, DAT, tag, f, c, st, words0, chain0, rng):
     words = np.concatenate([w0, pr, tr]); comp = np.concatenate([np.zeros(len(w0), int), np.ones(len(pr), int), 2 * np.ones(len(tr), int)]); gid = np.concatenate([g0 % 20 * 0 + g0, pg, tg])
     gid = gid % 1000000
     M = Mix.__new__(Mix); 
-    M.words = np.ascontiguousarray(words); M.comp = comp; M.gid = gid; M.st = st; M.n = len(words); M.p, M.h, M.t = st.tvals(M.words); M.fphi, M.cphi = f, c
-    P, H = W.hpsi_im([f], [c], M.words, W.IMF); M.phi = P
+    M.words = np.ascontiguousarray(words); M.comp = comp; M.gid = gid; M.st = st; M.n = len(words); M.p, M.h, M.t = st.tvals(M.words); M.fphi, M.cphi = f, c   # st.tvals: local numba (single image, cheap)
+    P, H = BE.hpsi(f, c, M.words); M.phi = P
     lu = np.stack([2 * W.logabs(M.p), 2 * W.logabs(M.phi), 2 * W.logabs(M.t)], 1); M.shift = np.median(lu, 0); M.lz, M.lq = W.mbar(lu - M.shift[None], comp, 3)
     M.sc = float(np.median(np.abs(M.t))); M.w = np.exp(-M.lq); M.w = M.w / np.median(M.w); M.tt = M.t / M.sc
     allr = np.arange(M.n); res = dict(n_rows=int(M.n), logZ=M.lz.tolist())
@@ -157,7 +159,7 @@ def main():
     if tag == 'r1' or os.environ.get('SIGNK'):
         e = np.load(F.INP + '/eval_K.npz'); lk = e['lnB_K']; sK = np.where(np.cos(lk.imag) >= 0, 1.0, -1.0); lam = lk.real; wk = e['words'].astype(np.uint64)
         sub = np.arange(len(wk)) if not os.environ.get('SMOKE') else np.arange(0, len(wk), 50)
-        P = S.values([f], wk[sub], log=log)[:, 0]; ov = np.sign(np.sum(np.sign(P) * sK[sub])); dis = (np.sign(P) * ov != sK[sub])
+        P = BE.values(f, wk[sub]); ov = np.sign(np.sum(np.sign(P) * sK[sub])); dis = (np.sign(P) * ov != sK[sub])
         res['sign_disagreement_K'] = float(dis.mean()); res['sign_disagreement_K_err'] = W.boot_chain(e['chain'][sub], lambda s: dis[s].mean()); res['sign_rows'] = int(len(sub))
         # K-weighted: ratio ln|phi|-ln|K|; also infidelity to K on its rows (context)
     res['core_h_total'] = core_h()
@@ -168,7 +170,13 @@ def main():
 
 def pool(OUT, DAT):
     st = W.Start(); words0, chain0 = W.pool_rows(); n = int(os.environ.get('NPOOL', len(words0))); sel = np.arange(0, len(words0), len(words0) // n)[:n] if n < len(words0) else np.arange(len(words0))
-    w, ch = words0[sel], chain0[sel]; t0 = time.time(); p, h, ht = st.ht_two_hop(w); log(f'two-hop on {len(w)} rows {time.time() - t0:.0f}s')
+    w, ch = words0[sel], chain0[sel]; t0 = time.time()
+    if os.environ.get('WS_POOL'):
+        import ws8pool as PL
+        pl = PL.Pool(os.environ['WS_POOL'], log=log); r = pl.map('ht2', [(dict(alpha=st.alpha, c=0.0, EP=st.EP), dict(codes=w[a:b])) for a, b in ws8be.chunks(len(w), 512)], tag=' ht2')
+        p, h, ht = (np.concatenate([x[k] for x in r]) for k in ('p', 'h', 'ht'))
+    else: p, h, ht = st.ht_two_hop(w)
+    log(f'two-hop on {len(w)} rows {time.time() - t0:.0f}s')
     t = st.t_of(p, h); r = t / p; hr = ht / p
     E1 = float(np.sum(r * hr) / np.sum(r * r)); E1err = W.boot_chain(ch, lambda s: np.sum(r[s] * hr[s]) / np.sum(r[s] * r[s]))
     el = h / p; E0 = float(el.mean()); E0err = W.boot_chain(ch, lambda s: el[s].mean()); s2 = float(el.var()); s2e = W.boot_chain(ch, lambda s: el[s].var())

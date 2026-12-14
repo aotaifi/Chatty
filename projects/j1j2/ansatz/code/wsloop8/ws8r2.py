@@ -6,6 +6,8 @@ import os, sys, json, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import ws8lib as W
+import ws8be
+BE = ws8be.backend()
 import ppsum8lib as S
 RIDGES = [1e-6, 1e-4, 1e-2]; log = W.log
 
@@ -38,19 +40,18 @@ def main():
     if '--known' in sys.argv:
         st = W.Start(); sel = np.where(chain0 < 400)[0]; sel = sel[: NW * NS // 1]; w = words0[sel][: NW * NS]; gid = chain0[sel][: NW * NS]
         P, H = st.psi_h(w); y_true = H / P - np.mean(H / P)
-        val, O = logder(st.f, 1.0, w, W.IM1); tr, he = groups(gid)
+        val, O = BE.logder(st.f, 1.0, w, full=False); tr, he = groups(gid)
         beta = rng.standard_normal(S.NX) * 0.01; yk = (O - O[tr].mean(0)) @ beta
         res['known_combination'] = regress(O, yk, tr, he); res['broken_permuted_EL'] = regress(O, rng.permutation(y_true), tr, he)
         res['psi0_EL_regression'] = regress(O, y_true, tr, he); res['n_rows'] = int(len(w))
     else:
         z = np.load(NPZ); f, c = np.array(z['f']), float(z['c'])
         wk = words0[rng.choice(np.where(chain0 >= 512)[0], NW, replace=False)]; rows = []; gid = []; cur = wk
-        for k in range(10):
-            cur, acc, at, dr = S.walk(np.array([f]), np.array([c]), cur, 4 * 256 if k else 100 * 256, rng.integers(1, 2 ** 62, NW).astype(np.uint64))
+        cur, acc, dr = BE.walk(f, c, cur, 100, rng)
         for s in range(NS):
-            cur, acc, at, dr = S.walk(np.array([f]), np.array([c]), cur, 4 * 256, rng.integers(1, 2 ** 62, NW).astype(np.uint64)); rows.append(cur.copy()); gid.append(np.arange(NW))
-        w = np.concatenate(rows); gid = np.concatenate(gid); P, H = W.hpsi_im([f], [c], w, W.IMF); el = H / P
-        val, O = logder(f, c, w, W.IMF); tr, he = groups(gid)
+            cur, acc, dr = BE.walk(f, c, cur, 4, rng); rows.append(cur.copy()); gid.append(np.arange(NW))
+        w = np.concatenate(rows); gid = np.concatenate(gid); P, H = BE.hpsi(f, c, w); el = H / P
+        val, O = BE.logder(f, c, w, full=True); tr, he = groups(gid)
         res['psi1_R2'] = regress(O, el, tr, he); res['n_rows'] = int(len(w)); res['n_train'] = int(len(tr)); res['n_held'] = int(len(he)); res['var_EL'] = float(el.var())
     json.dump(res, open(os.path.join(OUT, 'r2_known.json' if '--known' in sys.argv else 'r2_psi1.json'), 'w'), indent=1); log('R2 DONE ' + json.dumps(res))
 

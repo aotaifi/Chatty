@@ -12,12 +12,45 @@ TGT = float(os.environ.get('TGT_REL', '1e-4')) * abs(W.K_FN); CAP = float(os.env
 core_h = lambda: (time.time() - T0) * NC / 3600
 
 
+def main_pool(OUT, f, c, tag, rng, words0, chain0, cA, cB):
+    import ws8pool as PL
+    pl = PL.Pool(os.environ['WS_POOL'], log=log); NCH = int(os.environ.get('NCHAIN', '4')); per = int(os.environ.get('BLOCKS_PER_TASK', '40'))
+    # chains 0,2,.. start on psi_0 Born rows (pool chains >= 512), 1,3,.. from random S^z = 0; each chain is WK walkers; block = NPICK picks + walker-mean E_L
+    starts = []
+    for k in range(NCH):
+        if k % 2 == 0: starts.append(words0[rng.choice(np.where(chain0 >= 512)[0], WK, replace=False)])
+        else:
+            X = np.ones((WK, S.N)); X[:, S.N // 2:] = -1
+            for r in range(WK): rng.shuffle(X[r])
+            starts.append(S.pack(X))
+    ser = [[] for _ in range(NCH)]; rnd = 0
+    while True:
+        rnd += 1
+        r = pl.map('vmcchain', [(dict(seed=int(rng.integers(1, 2 ** 31)), nblocks=per, npick=NPICK), dict(f=f, c=np.array(c), codes=starts[k])) for k in range(NCH)], tag=' vmcchain')
+        for k in range(NCH): ser[k] += list(r[k]['series']); starts[k] = r[k]['codes']
+        n = len(ser[0])
+        if n < BURN + 50: continue
+        arrs = [np.array(x[BURN:]) for x in ser]; names = [f'c{k}' for k in range(NCH)]
+        rc, lines = Q.check_series(f'E_{tag}', arrs, names=names)
+        import argparse
+        try: val, err, fails, info = Q.run_series(argparse.Namespace(files=names, burn=0, plot=None), arrs)
+        except Exception as ex: log(f'run_series error {ex}'); continue
+        log(f'PROGRESS vmc {tag} blocks/chain {n} E {val:.5f} +- {err:.2e} rc {rc}')
+        if (rc == 0 and err <= TGT) or core_h() > CAP:
+            res = dict(tag=tag, E=val, E_err=err, verdict=lines[0], rc=int(rc), E_rel_K_FN=(val - W.K_FN) / abs(W.K_FN), E_rel_err=err / abs(W.K_FN), E_rel_K_var=(val - W.E_K_VAR) / abs(W.E_K_VAR),
+                       chain_means=[float(np.mean(a)) for a in arrs], blocks=n, burn=BURN, walkers=WK, npick=NPICK, nchains=NCH, npz=os.path.abspath(sys.argv[2]))
+            break
+    np.save(f'{OUT}/vmc_{tag}_series.npy', np.array(ser)); json.dump(res, open(f'{OUT}/vmc_{tag}.json', 'w'), indent=1, default=float)
+    log(f'VMC {tag}: E {res["E"]:.5f} +- {res["E_err"]:.5f} rel K_FN {res["E_rel_K_FN"]:.3e} +- {res["E_rel_err"]:.1e} ({res["verdict"]})')
+
+
 def main():
     OUT, NPZ = sys.argv[1], sys.argv[2]; tag = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else 'psi1'
     z = np.load(NPZ); f = np.array(z['f']); c = float(z['c']); rng = np.random.default_rng(31)
     words0, chain0 = W.pool_rows(); sel = rng.choice(np.where(chain0 >= 512)[0], WK, replace=False); cA = words0[sel]
     X = np.ones((WK, S.N)); X[:, S.N // 2:] = -1
     for r in range(WK): rng.shuffle(X[r])
+    if os.environ.get('WS_POOL'): return main_pool(OUT, f, c, tag, rng, words0, chain0, cA, S.pack(X))
     cur = {'A': cA, 'B': S.pack(X)}; ser = {'A': [], 'B': []}; acc = [0, 0]; blk = 0; dmax = 0.0
     while True:
         blk += 1

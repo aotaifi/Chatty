@@ -9,7 +9,7 @@ import ws8lib as W, ppsum8lib as S
 log = W.log
 
 
-def table(st, codes):
+def table(st, codes, quiet=False):
     NB = len(S.BI); n = len(codes); T = {k: np.zeros((n, NB + 1)) for k in ('psi', 'h', 'SK', 'VA', 'hxx')}; M = np.zeros((n, NB + 1), bool)
     q = st.quant(codes)
     for k in T: T[k][:, 0] = q[k]
@@ -20,7 +20,7 @@ def table(st, codes):
         y = codes[idx] ^ (np.uint64(1) << np.uint64(pb)) ^ (np.uint64(1) << np.uint64(qb)); qy = st.quant(y)
         for k in T: T[k][idx, b + 1] = qy[k]
         M[idx, b + 1] = True
-        if b % 32 == 0: log(f'table bond {b}/{NB}')
+        if b % 32 == 0 and not quiet: log(f'table bond {b}/{NB}')
     return T, M
 
 
@@ -41,9 +41,15 @@ def energy_curves(st, T, M, scales, cs, EP):
 def main():
     OUT = sys.argv[1]; npool = int(sys.argv[2]) if len(sys.argv) > 2 else 131072; st = W.Start(c=0.0); words, chain = W.pool_rows()
     sel = np.arange(0, len(words), max(1, len(words) // npool))[:npool]; codes, ch = words[sel], chain[sel]; t0 = time.time()
-    T, M = table(st, codes); log(f'table of {len(codes)} rows done {time.time() - t0:.0f}s')
     scales = [round(x, 3) for x in np.arange(0.3, 1.601, 0.05)]; cs = [0.0, 0.2, 0.4, 0.8, 1.3, 2.0]; res = dict(n=int(len(codes)), alpha_L=st.alpha, E=st.E, EP=W.EP_FN_PSI0, f0=W.F0_CAP)
-    cur = energy_curves(st, T, M, scales, cs, W.EP_FN_PSI0)
+    if os.environ.get('WS_POOL'):
+        import ws8pool as PL, ws8be
+        pl = PL.Pool(os.environ['WS_POOL'], log=log); r = pl.map('joint', [(dict(scales=scales, cs=cs), dict(codes=codes[a:b])) for a, b in ws8be.chunks(len(codes), 512)], tag=' joint')
+        keys = [(c, s) for c in cs for s in scales]; num = np.concatenate([x['num'] for x in r]); den = np.concatenate([x['den'] for x in r])
+        cur = {k: (num[:, i], den[:, i]) for i, k in enumerate(keys)}; T = dict(SK=np.stack([np.concatenate([x['SK'] for x in r])], 1), h=np.stack([np.concatenate([x['h'] for x in r])], 1), psi=np.stack([np.concatenate([x['psi'] for x in r])], 1))
+    else:
+        T, M = table(st, codes); log(f'table of {len(codes)} rows done {time.time() - t0:.0f}s'); cur = energy_curves(st, T, M, scales, cs, W.EP_FN_PSI0)
+    log(f'curves done {time.time() - t0:.0f}s')
     u = np.unique(ch); grp = [np.where(ch == q)[0] for q in u]; rng = np.random.default_rng(3); bidx = [np.concatenate([grp[i] for i in rng.integers(0, len(u), len(u))]) for _ in range(100)]
     def E_of(key, idx=None):
         a, b = cur[key]; return a.sum() / b.sum() if idx is None else a[idx].sum() / b[idx].sum()

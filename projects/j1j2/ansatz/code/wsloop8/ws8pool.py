@@ -9,7 +9,9 @@ STALE = float(os.environ.get('WS_STALE', '1800'))
 
 
 def _save(path, d):
-    tmp = path + '.tmp.npz'; np.savez(tmp, **d); os.replace(tmp, path)
+    tmp = path + '.tmp'
+    with open(tmp, 'wb') as fh: np.savez(fh, **d)
+    os.replace(tmp, path)
 
 
 class Pool:
@@ -36,7 +38,7 @@ class Pool:
                 if time.time() - last > 60:
                     last = time.time(); nres = sum(o is not None for o in out)
                     for r in glob.glob(f'{self.d}/run/{jid}_*'):
-                        if time.time() - os.path.getmtime(r) > STALE:
+                        if time.time() - (os.path.getmtime(r) if os.path.exists(r) else time.time()) > STALE:
                             base = os.path.basename(r).split('.npz')[0] + '.npz'
                             try: os.replace(r, f'{self.d}/q/{base}'); self.log(f'pool: requeued stale {base}')
                             except Exception: pass

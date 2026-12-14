@@ -27,6 +27,9 @@ try:
         rc, lines = Q.check_series('E_mix/site stored psi_1', ser, names=names); val, err, fails, info = Q.run_series(argparse.Namespace(files=names, burn=0, plot=None), ser)
         K = -0.4989409; rel = (val - K) / abs(K); er = err / abs(K)
         out(rc == 0 and len(ser) >= 2, f'FN stored psi_1 {val:.6f} +- {err:.2e}/site rel above K {rel:.4e} +- {er:.1e} chains {len(ser)} blocks {[len(x) for x in ser]} S2 line 1.9e-3 ' + ('FIRES' if rel > 1.9e-3 else 'ok') + ' :: ' + lines[0])
+    if kind == 'r2known':
+        k = J('r2_known.json'); a = max(v['R2_heldout'] if isinstance(v, dict) and 'R2_heldout' in v else -9 for v in [k['known_combination']]) if False else None
+        out(True, json.dumps({'known_combination': k['known_combination'], 'broken_permuted_EL': k['broken_permuted_EL']})[:400])
     if kind == 'r2':
         out(True, json.dumps(J('r2_psi1.json')['psi1_R2']))
 except Exception as ex:

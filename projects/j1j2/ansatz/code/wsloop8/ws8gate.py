@@ -8,7 +8,7 @@ try:
         p = J('pool_known.json'); j = J('joint.json'); lan = p['E_t1_rel_K_FN']; er = p['E_t1_rel_err']
         ok = abs(lan - 9.7e-4) < 3 * (er ** 2 + 1.1e-4 ** 2) ** 0.5 and abs(p['D_1_analytic'] - p['D_1_direct_born']) < 4e-3
         out(ok, f'E_var[t1] rel K_FN {lan:.3e} +- {er:.1e} (known 9.7(1.1)e-4); D_1 analytic {p["D_1_analytic"]:.4e} direct {p["D_1_direct_born"]:.4e}; joint grid n {j["n"]}')
-    r = J(f'loop_{sys.argv[3] if len(sys.argv) > 3 else kind}.json'); I = r['I_1_held_out']; e0 = r['E_psi0_fresh']
+    r = J(f'loop_{sys.argv[3] if len(sys.argv) > 3 else kind}.json') if kind in ('k0','brk','loop') else {}; I = r.get('I_1_held_out'); e0 = r.get('E_psi0_fresh')
     if kind == 'k0':
         ok = I['infidelity'] < 1e-2 and abs(r['E_own'] - (-31.782981881)) < 4 * (r['E_own_err'] ** 2 + 0.0013 ** 2) ** 0.5
         out(ok, f'alpha 0 refit: held-out infidelity {I["infidelity"]:.3e}, E_own {r["E_own"]:.5f} +- {r["E_own_err"]:.1e} vs psi_0 -31.78298(13)')
@@ -20,6 +20,13 @@ try:
         out(okI and okE, f'S1: held-out infidelity {I["infidelity"]:.3e} (<=1e-2) ESS frac {I["frac_ess_min"]:.3f} (>=0.02); D_1 mixture {r["D_1_mixture"]["infidelity"]:.3e} analytic {r["D_1_analytic"]:.3e}')
     if kind == 'vmc':
         v = J('vmc_psi1.json'); out(v['rc'] == 0, v['verdict'])
+    if kind == 'fn':
+        import glob, argparse, numpy as np
+        sys.path.insert(0, '/project/theorie/a/A.Otaifi/tools'); import quotable as Q
+        fs = sorted(glob.glob(os.path.join(R, 'grade', 'ST_*', 'E_mix.npy'))); ser = [np.load(f) for f in fs]; names = [os.path.basename(os.path.dirname(f)) for f in fs]
+        rc, lines = Q.check_series('E_mix/site stored psi_1', ser, names=names); val, err, fails, info = Q.run_series(argparse.Namespace(files=names, burn=0, plot=None), ser)
+        K = -0.4989409; rel = (val - K) / abs(K); er = err / abs(K)
+        out(rc == 0 and len(ser) >= 2, f'FN stored psi_1 {val:.6f} +- {err:.2e}/site rel above K {rel:.4e} +- {er:.1e} chains {len(ser)} blocks {[len(x) for x in ser]} S2 line 1.9e-3 ' + ('FIRES' if rel > 1.9e-3 else 'ok') + ' :: ' + lines[0])
     if kind == 'r2':
         out(True, json.dumps(J('r2_psi1.json')['psi1_R2']))
 except Exception as ex:

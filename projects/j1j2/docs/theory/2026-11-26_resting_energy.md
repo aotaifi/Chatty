@@ -2861,3 +2861,36 @@ PREDICTIONS before any data [conj]: (i) at the stored psi_3, a two-body Jastrow 
     spread over typical rows), multiplicative pieces are back in play and (i) decides.
 EXISTING-DATA RUNG (to ask in a later turn, after Astra's answer is read): on the round-3/round-4 pool rows, the three numbers in (i)-(iii).
 KILL for the route "grow by one piece per round": no candidate family holds > 0.3 of e_perp.
+
+## Item 71 (2026-12-15 13:12): ASTRA ON SATURATION, GROWTH AND THE FACTOR (blind; docs/theory/astra_saturation_20261215/ANSWER.md, read in full; job cj-553136e44e52; exact 4x4, two linear-in-state forms: a 2-vector correlator form and a sign-moving pair-product family with one active pair parameter)
+CORRECTION OF ITEM 69: "fit effort cannot help" (70%) was too strong. [exact, small step] with tangent share f = |P r|^2/|r|^2 and a fit
+    that reaches a fraction eta of the optimal tangent displacement: kept share K = eta f, while 1 - I/D = eta (2 - eta) f. So I/D alone
+    does not separate form from fit; K = 1 - I/D holds only for eta = 1. Round 3 at 8x8 (K 0.22-0.31, 1 - I/D 0.35) allows eta = 1,
+    f = 0.35 down to eta ~ 0.6, f ~ 0.42. Either way f <= ~0.42 [inferred]: at least ~60% of the round-3 step was lost to the form, and
+    a better fit can raise the kept share from ~0.25 to at most ~0.4. Round 2's K 0.85 > 1 - I/D 0.61 is the finite-step curvature term
+    (exact two-term identity in ANSWER Q1). 4x4: exact and 20%-truncated fits reach the SAME endpoint (the form's Ritz state), truncated
+    later (15 vs 102 and 47 vs 231 rounds); at the endpoint I/D = 1, f = 0 with |r| > 0. Item 69's mechanism is confirmed as a mechanism;
+    which share of the 8x8 loss it carries needs f (asked) and the fit-effort curve on a frozen target.
+GROWTH (PI question 3; compare item 70): (a) criterion A = |P_W g|^2, W = new directions with the old tangent removed, g = 2(H - E)psi for
+    E_var and g_F = gamma/psi for E_FN [exact first-order trust-region statement]; = item 70a's numerator. NO theorem that it ranks
+    re-optimised finite gains (4x4: neither order reproduced). (b) Two singular embeddings: an even RBM unit has zero first derivative at
+    the identity (score its quadratic cone, one-sided); a second pair product at lambda = 0 has an inactive seed (rank the attainable
+    cone: item 70d's second-order jet is one way). (c) [exact] nested forms keep the incumbent only for the objective used to accept:
+    E_var-accepted growth does not keep E_FN (4x4 backflow row: E_var gain, E_FN loss). (d) Size: a fixed number of global pieces
+    (K-term pair-product sum, one Lanczos parameter: total gain ~ sqrt(N)) is not size consistent; a finite density of local pieces
+    (correlators, tied RBM units, local backflow) is. 4x4 order of FN-directed gains put positive local factors first (plaquette,
+    Jastrow), second pair product and Lanczos node-limited (not stationary): does not transfer (poor base form), but it weakens my 70
+    prediction (iii) as a ranking; 70c stays exact for frozen old parameters only.
+FACTOR (PI question 2): (a) c > 0 target + ordinary fit at the c = 0 endpoint: uphill in E_FN for every c in the correlator form; in the
+    sign-moving form downhill for small c to first order but the finite round at c = 0.8 is worse; choosing c by the TARGET's variational
+    energy worsened the stored E_FN in both forms. So our 8x8 selection rule for c (pool variational energy) is not a rule for E_FN, and
+    the side arm (c = 1.0) carries no guarantee either way: my bet 50% -> 40%. (b) The form's E_FN minimum lies below its c = 0 endpoint in
+    both forms (direct descent). (c) [exact, regular points] THE COPY RULE WITH THE RIGHT FIXED POINT: target t = psi - eta gamma/psi,
+    gamma_x = psi_x sum_y C_xy phi_y^2/psi_y - phi_x^2 sum_y C_xy psi_y/psi_x (C = H on sign-violating bonds, phi = FN ground state);
+    its ordinary |psi|^2-weighted fit force is exactly -eta grad E_FN (sum gamma = 0); resting equation sum_x O_k(x) gamma_x = 0 = FN
+    stationarity of the form. Checked: fitted target and direct descent reach the same E_FN minimum. Needs the PURE density phi^2 on
+    both ends of sign-violating bonds; psi^2 in its place gives zero force; mixed walkers are not justified.
+WHAT I NOW HOLD: Q1 mostly the form, one number pending. Q2: the factor as a copy target is closed as a route to lower E_FN on paper
+    and at 4x4 in three kinds of forms (items 67, 68, 71); the route is the gamma-target, whose open term is an estimator of phi^2 ratios
+    at 8x8 (forward walking / reptation: literature step next, second brain first). Q3: grow by pieces scored with g_F, accept on E_FN,
+    prefer local pieces at finite density.

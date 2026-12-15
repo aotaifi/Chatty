@@ -147,6 +147,11 @@ control = Lanczos only; whole-state refit; fixed-node reading each round; predic
 RESULT 2026-12-15 (item 69): two stored rounds in a row lowered the fixed-node energy at 8x8 from a bad start: 3.2e-3 -> 5.6e-4 -> 2.8e-4 above
 the best network (round 2: 10.9 sigma). The share stored falls per round (0.99, 0.85, ~0.25): reading, the Lanczos-only loop is nearing the
 trained optimum of its storing form (statement 12), so more rounds in the same form add little. Round 3 graded: 1.9e-4 above the best network, a further gain of 8.1(2.4)e-5 (3.3 sigma).
+AFTER THE MILESTONE (2026-12-15, items 69-71; Astra blind, exact 4x4): the stall is mostly the form (the step leaves what the form can hold;
+fit effort explains at most a minor part; one 8x8 number pending). The fixed-node factor used as a copy target, with its strength chosen by
+variational energy, does not lower the stored fixed-node energy (worse in both 4x4 forms). A copy target built from the true fixed-node
+slope rests at the form's best fixed-node state; it needs the pure fixed-node density, not yet available at 8x8. Growth: score pieces by
+the fixed-node slope, accept on the fixed-node energy, prefer local pieces (a fixed number of global pieces does not scale).
 
 ## The lead's reading (opinion)
 The project sits in a squeeze: where the loop's gains are large (bad starts), ordinary training is cheaper at 8x8; where training

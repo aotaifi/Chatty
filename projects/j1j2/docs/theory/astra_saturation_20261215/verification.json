@@ -1,0 +1,59 @@
+{
+  "jastrow": {
+    "jacobian_error": 9.98097391891417e-11,
+    "fn_gradient_error": 5.315887730006352e-10,
+    "gap": 1.874106811376341,
+    "bound": true
+  },
+  "plaquette": {
+    "jacobian_error": 1.0376320855083999e-10,
+    "fn_gradient_error": 3.213657118195101e-10,
+    "gap": 1.8804675213368331,
+    "bound": true
+  },
+  "rbm": {
+    "jacobian_error": 6.209140608326344e-10,
+    "fn_gradient_error": 4.366912734199424e-10,
+    "gap": 1.8762448852378681,
+    "bound": true
+  },
+  "second_pp": {
+    "jacobian_error": 1.9488658238817533e-10,
+    "fn_gradient_error": 2.427812395566775e-10,
+    "gap": 1.6183307386313417,
+    "bound": true
+  },
+  "backflow": {
+    "jacobian_error": 1.2319980271931368e-10,
+    "fn_gradient_error": 5.652926833230043e-10,
+    "gap": 1.879054767245517,
+    "bound": true
+  },
+  "lanczos": {
+    "jacobian_error": 4.332078798036715e-10,
+    "fn_gradient_error": 1.6384245071776604e-09,
+    "gap": 1.6114639612180013,
+    "bound": true
+  },
+  "pp_full": {
+    "operator_error": 3.1965268524773903e-12,
+    "residual": 6.9696172249709655e-15,
+    "identity": 1.107925817829153e-15,
+    "negative_configurations": 7430
+  },
+  "flipped_full": {
+    "operator_error": 7.659408018260804e-13,
+    "residual": 5.401240593504508e-15,
+    "identity": 1.1439594070212396e-15,
+    "negative_configurations": 6674
+  },
+  "broken_frozen_graph_detected": true,
+  "broken_frozen_graph_error": -33.24097323313974,
+  "broken_guide_density_force": 2.5608502251096823e-17,
+  "correct_fn_force": 0.63027975841618,
+  "broken_density_detected": true,
+  "worst_gradient_error": 1.6384245071776604e-09,
+  "worst_identity": 8.675084181397493e-16,
+  "worst_residual": 5.101148210496675e-15,
+  "PASS": true
+}

@@ -1,0 +1,126 @@
+{
+  "scratch": "/scratch/a/A.Otaifi/astra/2026-12-15_j1j2_saturation",
+  "cpu_only": true,
+  "cluster_jobs": [],
+  "N": 16,
+  "J1": 1,
+  "J2": 0.5,
+  "numpy": "1.23.5",
+  "scipy": "1.9.3",
+  "commands": [
+    "python3 saturation_check.py --phase all --scratch /scratch/a/A.Otaifi/astra/2026-12-15_j1j2_saturation",
+    "python3 write_tables.py"
+  ],
+  "files": [
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/PROTOCOL.md",
+      "bytes": 4280,
+      "sha256": "885b4095b529acf9b5f818eeca46d3fa9713d302895f375fea37285395fa4f58"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/THEORY_BEFORE_RUN.md",
+      "bytes": 7418,
+      "sha256": "c8c0c48a45807bdf562a08b9ed88aa852bb8a29a92f0cda097297cd12d2e1972"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/saturation_check.py",
+      "bytes": 38701,
+      "sha256": "d2679006844141f5ec49e7b97c3603ba87c503a7af28f9afa34a1360846b10bf"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/write_tables.py",
+      "bytes": 10472,
+      "sha256": "c05771ea7ff52962d9936af785dd2aa9be8f07f5c8aa38d50f73853f8c574063"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_loop_principle_20261214/exact_check.py",
+      "bytes": 14875,
+      "sha256": "9d569c45d07f472cbc0222e33f725f515628aa4a7ce96e30424e9530125348a4"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/prepare.json",
+      "bytes": 843,
+      "sha256": "bbe22ea5fb5f73be13a989116bbd096e20cd85e5d7dc4a867c504fbc1c0e1b2d"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/loops.json",
+      "bytes": 248881,
+      "sha256": "2e17a1bcf1972458d42f0906c026829ea73abe52914bd16f00fcce10c222ed89"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/growth.json",
+      "bytes": 55226,
+      "sha256": "8e7e4e96f4c0e8638780272776616e95fa8410dc385311fc887c73f6baf5f27e"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/factor.json",
+      "bytes": 790697,
+      "sha256": "e7dd683ad7be9d999de023e2492d95b55a1906675836627c237fe51554ec1e3f"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/verification.json",
+      "bytes": 1717,
+      "sha256": "8fecb58f510f4e05f3cf1410ac1abd2da579513d49973a9502dc455c43ed4475"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/diagnostics.json",
+      "bytes": 10601,
+      "sha256": "0f0a526cb87293fba160515bc06e3174531b7ef4a36b4c334a5ecbcbf131d118"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/criterion_directions.tsv",
+      "bytes": 1888,
+      "sha256": "86ba0b22a0df3d8f1a73d4d02a91780e597e0d81ac4fb2c6dc3e4d762799fd6b"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/q1_endpoints.tsv",
+      "bytes": 521,
+      "sha256": "115823b6bff6461ef316cbf600018a11436a5a4c69d00909a65ec44434995db4"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/q1_local.tsv",
+      "bytes": 1535,
+      "sha256": "aae90df929788a1619e38a95112bff0f4fe1cddf5b19d9547cd651846d3e217b"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/q1_rounds.tsv",
+      "bytes": 115733,
+      "sha256": "54f1e4751e0f60e3ad69865a79cc0ae7852a79ff68a03dcfeabcb821e0191c18"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/q2_endpoint_checks.tsv",
+      "bytes": 2280,
+      "sha256": "eacb22c8c702e364b65dc4d6922370654911b1fac855431343cd48a285f1e892"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/q2_fn.tsv",
+      "bytes": 995,
+      "sha256": "2eb78b4ef30661582bc4bf62a27d0cd1a068de9268587924946adb67b2071078"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/q2_growth.tsv",
+      "bytes": 1067,
+      "sha256": "e952a9af7e8bca9b7a4dcb3e7b6e1bd64b6813bedf27f580d8dfe76b295eca00"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/q3_descent.tsv",
+      "bytes": 606,
+      "sha256": "7c57b86a366c0e84edb5d0b3c5fdb39d6c16c806c51b9769a26af49ff05fcd04"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/q3_factors.tsv",
+      "bytes": 4037,
+      "sha256": "f3f7cafdaf4859f10138adb56ae7e522c6bc515023c11fa3d03414c77af1e383"
+    },
+    {
+      "path": "/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/docs/theory/astra_saturation_20261215/ANSWER.md",
+      "bytes": 37821,
+      "sha256": "cfdf76a19202243d50d98580c1ca3955db2e84c9fd5aaa4fc2d49e4c0ec30ea6"
+    },
+    {
+      "path": "/scratch/a/A.Otaifi/astra/2026-12-15_j1j2_saturation/system.npz",
+      "bytes": 200417,
+      "sha256": "a7c11b4cf449db1734cc5f623b3a09c78602514e44662d3ebde83f7779367524"
+    }
+  ]
+}

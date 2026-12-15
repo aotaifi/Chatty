@@ -69,6 +69,9 @@ def run_op(op, meta, z):
         st = W.Start(c=0.0); T, M = J.table(st, z['codes'], quiet=True); scales = meta['scales']; cs = meta['cs']; cur = J.energy_curves(st, T, M, scales, cs, W.EP_FN_PSI0)
         keys = [(c, s) for c in cs for s in scales]; num = np.stack([cur[k][0] for k in keys], 1); den = np.stack([cur[k][1] for k in keys], 1)
         return dict(num=num, den=den, SK=T['SK'][:, 0], h=T['h'][:, 0], psi=T['psi'][:, 0])
+    if op == 'feat':
+        import ws8feat as FE
+        v, ft, nl, ns = FE.feats(z['f'], z['codes']); return dict(val=v, feat=ft, nul=nl, nsing=np.array(ns))
     if op == 'quantF':
         q = W.quant(z['codes'], z['f'], W.IMF); return dict(psi=q['psi'], h=q['h'], SK=q['SK'], VA=q['VA'], hxx=q['hxx'])
     if op == 'joint2':

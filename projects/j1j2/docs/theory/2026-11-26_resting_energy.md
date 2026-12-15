@@ -3165,3 +3165,39 @@ PREDICTION, before data (same JSONs, no new computation beyond a projection): S-
     variational natural direction: >= 0.9 for A and P A (70%); the part of the first-order fixed-node gain that survives after
     projecting out the variational natural direction: <= 20% of the total. If instead it is >= 50%, the networks have fixed-node-
     specific headroom at 6x6 and the in-form slope route moves to the front for the best network. To ask at the next exchange.
+
+## Item 80 (2026-12-15 20:05): THE BOND-SEED RULE AT 8x8, EXISTING ROWS (amp lead's verified statements, delta_today 12-15 20:02; runs/j1j2/wsloop_8x8/r3/ep/ep_bond.json); DECISION: THE ONE GROWTH ROUND IS ASKED
+RESULT [numerical, psi_2, 49152 rows, 7344 held]. Known case: the row identity of 78a holds to 4e-11, the flipped sign fails; all 256
+    seeds with the O_k give 1.000. Share of e_perp held by the best k seeds (greedy b^2/K), held / train:
+        k = 1: 0.038 / 0.024; 2: 0.085 / 0.045; 4: 0.153 / 0.090; 16: 0.490 / 0.256; 64: 0.649 / 0.536; 256: 0.718 / 0.746.
+    Ceiling 0.72-0.75, not 1: a quarter of the stored e_perp still lies in the span of the old directions (the old-direction fit is
+    overfit: train 0.75, held 0.30). Null (16 random rank-2 changes of f, three draws): held 0.005-0.039. Held above train at k = 16:
+    a few heavy rows carry it; the train column is the safer read. The first 16 picks sit around sites 9-19.
+    The stored f is far from lattice-invariant: |f - group average| / |f| = 0.92; symmetry-related J1 bonds differ by 35% in mean |z_b|.
+AGAINST MY PREDICTIONS (item 78): k = 2 >= 0.3: FAILS (0.085); k = 16 >= 0.5: MISSES (0.49 held, 0.26 train); null < 0.1: holds;
+    KILL (k = 64 < 0.2): does not fire (0.65 / 0.54). THE TERM I HAD WRONG: I expected the stored f to be close to invariant, where one
+    seed per bond type holds everything. It is not (0.92), so the 128 + 128 seeds are all different and compression is gradual:
+    roughly a third of what is reachable at 16 seeds, three quarters at 64. Against the cheap families (0.004, 0.03, <= 0) the seeds
+    are an order of magnitude better at equal count, and the null says it is the derived direction, not the count.
+    [conj, 50%] a pair function made invariant (or refitted under a penalty towards its group average) would compress far better;
+    cost: the whole-state fit then has 31-like tied classes or a soft tie; not asked now.
+(80a) THE EXACT STEP IS CHEAP TO EVALUATE, DEAR TO GRADE. Every seed is a rank-2 change of f, so its amplitude is a 2x2 determinant
+    given the inverse of the stored one: psi + sum_j c_j (seed_j) with seeds TIED to f costs about one amplitude, and only k new
+    parameters. The price is in the fixed-node grade, which needs the amplitude on all 256 neighbours of each walker: about (1 + k)
+    times the single pair product (k = 256: the known N-fold cost of grading a Lanczos-step state). Rounds stack linearly in k
+    instead of multiplying by N each time. [estimate, not measured; the amp lead sizes.]
+(80b) ENERGY VARIANCE OF psi_3: 0.045 (total units, +-7%, from block means, independence unverified). With 76d: I >= gain^2/sigma_E^2
+    = (4.3e-3)^2 / 0.045 = 4.1e-4, so sigma(phi/psi - 1) >= 0.020. No new run for a sharper number: item 78d showed the bracket does
+    not fix the slope's signal-to-noise anyway.
+DECISION (PI default 2 of 12-15: one run without a further yes once its prediction and the existing-data numbers are in; both are).
+    ROUND 4 WITH GROWTH, 8x8: start stored psi_3; target its plain step (c = 0), as in rounds 1-3; form = the stored pair product plus
+    k = 16 seeds chosen by the score on rows of psi_3, seeds tied to (or frozen at) Q_b f Q_b^T, coefficients free from zero, f free;
+    whole-state refit; fixed-node grade. Null arm: the same with 16 random rank-2 seeds.
+    PREDICTION (formula registered in item 78, 18:13; inputs now measured): stored share of the step 0.3 + 0.7 s_16 = 0.48-0.64
+    (round 3 without growth: 0.22-0.31); graded fixed-node gain over stored psi_3: 0.9-1.5e-4 relative (inside the 0.8-2.2e-4 of
+    item 78), i.e. from 1.94e-4 to 0.4-1.0e-4 above K. PASS (done-test G1, one of two rounds): gain > 3 sigma. KILL of the rule as a
+    stored growth step: held-out stored share < 0.35, or gain < 3e-5. Null arm [registered in this turn, does not gate]: its gain is
+    below half the seeded arm's (60%). If the share is as predicted and the fixed-node gain is not: the round-2/3 ratio of
+    fixed-node to variational gain (0.69, 0.78) does not carry over to a state whose zeros have moved; that ratio is the named term.
+    HOW THIS COULD BE WRONG: the score is first order and was measured at psi_2, not psi_3; heavy rows carry the held number; the sum
+    of pieces nearly cancels on the rows where the step lives, which is what broke the 8x8 two-piece refit of 11-17 (S25).

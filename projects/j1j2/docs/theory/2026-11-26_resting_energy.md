@@ -3057,3 +3057,32 @@ HOW THIS COULD BE WRONG: (1) delta is not small on the rows that carry A (near t
     first-order statements fail exactly where the signal lives; the 6x6 number 2<A_d>_mixed/<A_d>_pure tests it. (2) sigma(A_d) is
     heavy-tailed (A contains psi_y/psi_x): the sample variance may not exist; the tail exponent is |psi_x|^-2 weighted by psi_x^2,
     marginal, as for the energy variance near a node, and needs the same regularised estimator. (3) rho is a guess.
+
+## Item 77 (2026-12-15 17:53): ONE LAZY SWEEP GIVES THE DIRECTION OF THE TRUE FIXED-NODE GRADIENT AT 6x6 (amp lead's verified statement, delta_today 12-15 17:53; runs/j1j2/ampstep_6x6/fngrad/lazy_{A,PA}.json, job 18705297); CORRECTION OF 76f (ii)
+CORRECTION FIRST. The walker-free direction I proposed in 76f (ii) (resolvent replaced by a constant, g^(2)_k = -2 <(E_loc - E_var) A_k>)
+    is the surrogate D of S169, already measured at 6x6: cosine 0.17 / 0.26 with the true gradient, FAILS. I did not connect my own
+    record. The conjecture "cosine >= 0.5 (50%)" of 76f (ii) is withdrawn; nothing was asked on it.
+RESULT [numerical, 6x6 exact, networks A and P A at their trained points]: the factor from ONE lazy Jacobi sweep, rho <- (1 + T) rho / 2
+    with T = (D - lambda)^-1 B (item 68 (5)), put as the weight into the exact identity of item 68 (3),
+        g_k = (1/2) sum_(x,y sv) H_xy psi_x psi_y (rho_x^2 - rho_y^2) (O_k(y) - O_k(x)) / <phi|phi>,
+    has Born cosine 0.988 (A) / 0.986 (P A) with the true fixed-node gradient (parameter space, ridge 1e-5: 0.987 / 0.984; ridge 1e-6:
+    P A 0.957). Its length is 0.39 / 0.38 of the true one (1.000 at 40 sweeps; known case rho_40 vs exact, cosine 1 - 6e-11).
+MY PREDICTION FAILED: one-sweep cosine < 0.5 (65%), 10-25 lazy sweeps for 0.9 (60%). Measured: 0.988 at one sweep. The named term that
+    is wrong (item 68, registered there): "sweeps needed ~ K / gap". The diagonal preconditioner (D - lambda)^-1 already carries the
+    size: one sweep is not one power-method step of H_FN but one block-Jacobi solve, exact wherever the diagonal dominates, and the
+    gradient reads rho only through DIFFERENCES across sign-violating bonds, which are local. What decays slowly with sweeps is the
+    smooth part of rho, and that part cancels in rho_x^2 - rho_y^2: it costs length (0.39), not direction.
+    [conj, 60%] the cosine stays above 0.9 at 8x8 at a trained point, for the same reason (local differences).
+WHAT IT CHANGES. (1) The fixed-node slope direction is available WITHOUT walkers: Born samples of the stored state, the Jacobi factor on
+    each sample and on its sign-violating neighbours (two exchange shells of the guide), and the O_k. Item 76's noise question
+    then concerns a plain |psi|^2 average, not a mixed walker average; E3/C15 do not bind (they concern walker estimates near the
+    fixed point). (2) The same factor that FAILS as a fit target (S173 at 4x4, S175 at 8x8: 3 sigma worse) WORKS as the weight in the
+    gradient: item 68 (3) now holds at 6x6 for networks. The information was in the factor; the ordinary fit read the wrong part of it.
+    (3) A slope round at 8x8 becomes: direction from one lazy sweep on Born samples of stored psi_3, in the same pair product,
+    preconditioned by S; step size by a short line search on the graded fixed-node energy (the length bias 0.39 does not enter).
+WHAT IT DOES NOT SHOW. (i) The pair product: measured only for the networks. (ii) Away from a trained point or near the fixed-node
+    optimum: at 4x4 the one-sweep direction followed to its own rest ran away or stopped early (item 68 (2)): it is a direction for
+    the first steps, to be accepted by the grade each time, not a flow to follow blind. (iii) 8x8.
+PREDICTION, before data, for the pair-product state of the 6x6 rung ('FN SLOPE IN FORM 6x6', same tables): one lazy sweep gives the
+    in-form fixed-node slope with cosine >= 0.9 in the S metric (65%), length 0.3-0.6 of the true one. KILL of the walker-free route for
+    the pair product: cosine < 0.5. To be asked with the next exchange, not in this turn. Also to ask: sigma_E^2 of stored psi_3 (76d).

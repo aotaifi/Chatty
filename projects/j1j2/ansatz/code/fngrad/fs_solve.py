@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import fs_lib as F
 OUT, RUNDIR = sys.argv[1:3]; L = int(os.environ.get('FS_L', '6')); NPAR = L ** 4; JJ = F.Jast(L)
 files = sorted([q for q in glob.glob(f'{OUT}/moments_*_*.npz') if 'ckpt' not in q], key=lambda p: int(os.path.basename(p).split('_')[1]))
-mom = F.Moments(NPAR, JJ.ncls, JJ.npair); cover = []
+mom = F.Moments(NPAR, JJ.ncls, JJ.npair, len(np.load(f'{OUT}/lazy.npz')['ms'])); cover = []
 for p in files:
     z = np.load(p)
     for k in F.Moments.FIELDS:
@@ -30,5 +30,12 @@ for eps in (1e-4, 1e-5, 1e-6):
 # score vs the ridge of the orthogonalisation (sensitivity)
 res['score_vs_ridge'] = {f'{e:g}': dict(sym=F.scores(mom, e, 'sym')['score'], plain=F.scores(mom, e, 'plain')['score'], q_in_form=F.scores(mom, e, 'sym')['q_in_form']) for e in (1e-10, 1e-8, 1e-6, 1e-5, 1e-4, 1e-3)}
 ks = list(dirs); res['cos_between_d_Smetric'] = {f'{a}|{b}': float(dirs[a] @ S_ @ dirs[b] / np.sqrt((dirs[a] @ S_ @ dirs[a]) * (dirs[b] @ S_ @ dirs[b]))) for i, a in enumerate(ks) for b in ks[i + 1:]}
+LZ = [int(x) for x in np.load(f'{OUT}/lazy.npz')['ms']]; GX = mom.gx / nr; res['lazy'] = {}
+for eps in (1e-4, 1e-5, 1e-6):
+    Si = lambda v, e=eps: F.ridge_solve(S_, v, e)[0]; sg_ = Si(g); gg = float(g @ sg_); row = {}
+    for j, m in enumerate(LZ):
+        gt = GX[:, j]; sgt = Si(gt); gtgt = float(gt @ sgt); row[str(m)] = dict(cos_S=float(gt @ sg_ / np.sqrt(gtgt * gg)), length_ratio=float(np.sqrt(gtgt / gg)), Gamma_lazy=gtgt)
+    res['lazy'][f'{eps:g}'] = row
+print(json.dumps(res['lazy']))
 np.savez(f'{OUT}/dirs.npz', **dirs); np.savez(f'{OUT}/S_g.npz', S=S_, g=g, O=O)
 json.dump(res, open(f'{RUNDIR}/solve.json', 'w'), indent=1, default=float); print(json.dumps({k: res[k] for k in ('S_eig_max', 'n_eig_above', 'G2_centred', 'norm_g', 'g_dot_psi')}, default=float)); print(json.dumps(res['ridge'], default=float)[:3000]); print(json.dumps(res['score_vs_ridge']))

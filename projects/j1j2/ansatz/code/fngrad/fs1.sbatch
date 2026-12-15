@@ -8,7 +8,7 @@
 #SBATCH --job-name=fnslope
 #SBATCH --output=/project/theorie/a/A.Otaifi/runs/j1j2/ampstep_6x6/fnslope_pp/slurm/%x-%j.out
 # FN slope in the pair-product form, 6x6 exact tables (CPU).  One job, stages skip when their output exists (resume):
-#  1 fs_base (64 thr)  2 fs_pass 4 x 16 thr (orbit reps)  3 fs_solve  4 fs_line x3 ridges + fs_noise, 4 x 16 thr in parallel.
+#  1 fs_base (64 thr)  1b fs_lazy (one-lazy-sweep slope vectors)  2 fs_pass 4 x 16 thr (orbit reps)  3 fs_solve  4 fs_line x3 ridges + fs_noise, 4 x 16 thr in parallel.
 set -uo pipefail
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl="vader,self,tcp"
 R=/project/theorie/a/A.Otaifi/runs/j1j2/ampstep_6x6/fnslope_pp; C=/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code/fngrad
@@ -21,6 +21,7 @@ cd $C
 if ! grep -q '"reproduced": true' $R/base.json 2>/dev/null; then
   NUMBA_NUM_THREADS=64 OPENBLAS_NUM_THREADS=64 python3 fs_base.py $DAT $OUT $R >> $R/fs_base.stdout 2>&1 || { echo "FNSLOPE EXIT base failed" >> $R/fs_base.stdout; exit 4; }
 fi
+[ -f $OUT/lazy.npz ] || NUMBA_NUM_THREADS=64 python3 fs_lazy.py $DAT $OUT $R >> $R/fs_lazy.stdout 2>&1 || { echo "FNSLOPE EXIT lazy failed" >> $R/fs_lazy.stdout; exit 7; }
 pids=()
 for i in 0 1 2 3; do
   if [ ! -f $OUT/pass_done_$i ]; then

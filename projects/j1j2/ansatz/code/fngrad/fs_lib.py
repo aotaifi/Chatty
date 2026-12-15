@@ -84,13 +84,13 @@ class Jast:
 
 # ------------------------------------------------------------------------------------------------ moment accumulation over all reps
 class Moments:
-    def __init__(self, npar, nsym, npair):
-        self.npar = npar; self.nsym = nsym; self.npair = npair; z = np.zeros
+    def __init__(self, npar, nsym, npair, nx=0):
+        self.gx = np.zeros((npar, nx)); self.npar = npar; self.nsym = nsym; self.npair = npair; z = np.zeros
         self.OO = z((npar, npar)); self.O = z(npar); self.g = z(npar); self.Gm = 0.0; self.G2 = 0.0; self.nrm = 0.0
         self.OJs = z((npar, nsym)); self.OJp = z((npar, npair)); self.Js = z(nsym); self.Jp = z(npair)
         self.JsJs = z((nsym, nsym)); self.JpJp = z((npair, npair)); self.JsJp = z((nsym, npair)); self.GJs = z(nsym); self.GJp = z(npair); self.next = 0; self.wtot = 0.0
 
-    FIELDS = ('wtot', 'OO', 'O', 'g', 'Gm', 'G2', 'nrm', 'OJs', 'OJp', 'Js', 'Jp', 'JsJs', 'JpJp', 'JsJp', 'GJs', 'GJp', 'next')
+    FIELDS = ('gx', 'wtot', 'OO', 'O', 'g', 'Gm', 'G2', 'nrm', 'OJs', 'OJp', 'Js', 'Jp', 'JsJs', 'JpJp', 'JsJp', 'GJs', 'GJp', 'next')
 
     def save(self, path):
         tmp = path + '.tmp.npz'; np.savez(tmp, **{k: getattr(self, k) for k in self.FIELDS}); os.replace(tmp, path)
@@ -139,11 +139,12 @@ def orbit_info(pidx):
     ids = np.flatnonzero(is_rep); return ids, sz[ids].astype(np.float64)
 
 
-def accumulate_orb(mom, geo, jast, R, n, psi, gt, pidx, ids, osz, f, scale, sqrt_nrm):
+def accumulate_orb(mom, geo, jast, R, n, psi, gt, pidx, ids, osz, f, scale, sqrt_nrm, gx=None):
     """one chunk of orbit representatives ids (sorted rep indices), osz their point-orbit sizes.  Equivalent to accumulate() over all members of the orbits."""
     codes = np.ascontiguousarray(np.asarray(R[ids])); _, Dp = dpsi_chunk(geo, codes, f, scale); Dh = Dp / sqrt_nrm
     W = n[ids] * osz; sW = np.sqrt(W); ps = psi[ids]; g_ = gt[ids]; X = Dh * sW[:, None]
     mom.wtot += float(W.sum())
+    if gx is not None and gx.shape[1]: mom.gx += Dh.T @ (W[:, None] * gx[ids])
     mom.OO += X.T @ X; mom.O += (W * ps) @ Dh; mom.g += (W * g_) @ Dh
     mom.Gm += float(np.sum(W * ps * g_)); mom.G2 += float(np.sum(W * g_ * g_)); mom.nrm += float(np.sum(W * ps ** 2))
     Js, _ = jast.columns(codes); Ys = Js * (sW * ps)[:, None]
@@ -263,16 +264,16 @@ class Ctx:
         return mom
 
 
-def moments_orb(ctx, f, st, gtrue, ids, osz, chunk=4096, ckpt=None, every=100, lo0=0, hi0=None):
+def moments_orb(ctx, f, st, gtrue, ids, osz, chunk=4096, ckpt=None, every=100, lo0=0, hi0=None, gx=None):
     """exact moments from the orbit representatives ids[lo0:hi0] (positions in the list); resumable."""
     sec = ctx.sec; hi0 = len(ids) if hi0 is None else hi0
-    mom = Moments(ctx.N * ctx.N, ctx.jast.ncls, ctx.jast.npair); mom.next = lo0
+    mom = Moments(ctx.N * ctx.N, ctx.jast.ncls, ctx.jast.npair, 0 if gx is None else gx.shape[1]); mom.next = lo0
     if ckpt and os.path.exists(ckpt): mom.load(ckpt); ctx.log('resume moments at', mom.next)
     import time as _t
     cnt = 0; tt = _t.time(); n0 = mom.next
     for lo in range(mom.next, hi0, chunk):
         hi = min(lo + chunk, hi0)
-        accumulate_orb(mom, ctx.geo, ctx.jast, sec.R, sec.n, st['psi'], gtrue, ctx.pidx, ids[lo:hi], osz[lo:hi], f, ctx.scale, st['sqrt_nrm'])
+        accumulate_orb(mom, ctx.geo, ctx.jast, sec.R, sec.n, st['psi'], gtrue, ctx.pidx, ids[lo:hi], osz[lo:hi], f, ctx.scale, st['sqrt_nrm'], gx)
         mom.next = hi; cnt += 1
         if cnt % 50 == 0:
             el = _t.time() - tt; ctx.log(f'moments {hi}/{hi0} (range from {lo0}); wall s per 1e6 orbit reps {el / max(hi - n0, 1) * 1e6:.1f}')

@@ -3201,3 +3201,13 @@ DECISION (PI default 2 of 12-15: one run without a further yes once its predicti
     fixed-node to variational gain (0.69, 0.78) does not carry over to a state whose zeros have moved; that ratio is the named term.
     HOW THIS COULD BE WRONG: the score is first order and was measured at psi_2, not psi_3; heavy rows carry the held number; the sum
     of pieces nearly cancels on the rows where the step lives, which is what broke the 8x8 two-piece refit of 11-17 (S25).
+
+ADDENDUM to item 79 (2026-12-15 20:08; amp lead's verified statement, delta_today 12-15, heading 'GROWTH ROUND 4 8x8 (b)'): at 6x6 the fixed-node natural
+    direction and the variational natural direction nearly coincide for the trained networks: S-cosine 0.97 (A) and 0.97 (P A) at
+    ridge 1e-5, 0.93-0.94 at 1e-6; the first-order fixed-node gain left after projecting the variational direction out is 6% (1e-5)
+    and 12-13% (1e-6). Both lines of my prediction hold (>= 0.9; <= 20%). Caveat [amp lead]: the variational gradient used is the
+    stored Lanczos-factor covariance, proportional to Cov(O, E_L), so this is not independent of the 0.97 of result (3).
+    READING: at the trained points the fixed-node objective asks for almost the same step as ordinary training; about a tenth of the
+    first-order gain is special to it. For these networks the nearer gain is plain variational descent of the state actually graded
+    (the projected one), not a fixed-node-specific rule. The in-form slope route (item 75) is therefore not at the front for the
+    networks either, until a network sits at its own in-class variational optimum.

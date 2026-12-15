@@ -2809,3 +2809,24 @@ WHAT I NOW HOLD FOR T2: (a) a form's best state for fixed node is not its traine
     bonds; cheap one-shell stand-ins work at 4x4 for a first step only, and by the argument above should fade with size; walkers supply the
     converged state but their estimate died on noise (C15/E3: mixed weights, signal ~ (rho - 1), noise ~ 1). (d) Not yet examined on paper: the
     bond-difference form in (3) as a low-noise walker estimator (it needs rho at both ends of a bond; walkers give weights, not rho(x)).
+
+## Item 69 (2026-12-15 10:34): 8x8 ROUNDS 2-3 READ AGAINST ITEM 66c, AND THE PREDICTION FOR THE NEXT ROUNDS (written before the round-3 FN grade)
+DATA (amp lead's verified statements, delta_today 12-15 10:32; runs/j1j2/wsloop_8x8/{r1,r2}/grade, r2/fit/choice_r2.json, r3/{fit,vmc}):
+    FN of stored states above K: start 3.20(5)e-3, round 1 5.56(22)e-4 (8 chains), round 2 2.75(14)e-4; round 2 minus round 1 -2.81(26)e-4
+    (10.9 sigma). P3' (0.3-2.5e-4) met at its top edge; S3 does not fire. T3 (two consecutive stored rounds > 3 sigma) PASSES for rounds 1-2.
+    Per round (1, 2, 3): step size D 3.3e-2, 3.3e-3, 1.5e-3; held-out fit infidelity I 1.97e-3, 1.26e-3, 0.96e-3; I/D 0.06, 0.39, 0.65;
+    variational kept share 0.99(2), 0.85(8), 0.22-0.31. All rounds chose c = 0 (round 2: c = 0.8 lower by 2 sigma, below the bar).
+READING [conj, 70%]: this is item 66c made visible, not a fit floor. With c = 0 the stored loop is descent of E_var in the storing form; its
+    step direction is (H - E)psi, and the stored part of a small step is its projection on the form's tangent space: I/D -> 1 - R2_tan
+    [exact to first order in the step]. At the form's variational stationary point <O_k (H - E)> = 0 for all k, so R2_tan -> 0 and I/D -> 1
+    there, whatever the fit effort. The measured I/D (0.39, 0.65) and the pre-round-2 held-out tangent R2 (0.48-0.70) fit this. The loop is
+    approaching the trained optimum of the one-term symmetric pair product. The amp lead's reading (constant residual ~1e-3 against a shrinking
+    step) predicts the same stall but a different cure (more fit effort); mine says fit effort cannot help.
+WHAT DECIDES BETWEEN THEM (existing data, no new samples): the held-out tangent share of the round-3 step at stored psi_2. Mine: 0.35 +- 0.15
+    (= 1 - I_3/D_3). A share above 0.6 with kept share 0.25 would mean the fit, not the form, lost the step.
+PREDICTIONS, before data: (i) round 3 FN gain 0.4-1.0e-4, > 3 sigma at 45% (P4' was 25%; raised on the variational gain 1.0(2)e-4 and the
+    round-2 ratio FN/variational gain 0.7). (ii) A round 4 with c = 0 in this form: variational gain < 0.5e-4, FN gain not resolved at error
+    2e-5 (75%). (iii) As the Lanczos part dies the joint choice moves to c > 0 (first sign: 2 sigma at round 2); from there the loop is no
+    longer a descent of anything (66c, 67), and its sign for E_FN is open (4x4: slightly uphill in class; item 67).
+TERM TO CHANGE if accumulation is to continue: R2_tan, i.e. the storing form (more tangent directions along (H - E)psi), not the number of
+    rounds and not the fit. Second pair-product term: P23 (6x6) found it stores where one term does not; S142/S143 at 8x8 open.

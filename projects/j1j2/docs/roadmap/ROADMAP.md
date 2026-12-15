@@ -144,6 +144,9 @@ it. Like-for-like, the two sign thresholds were never compared at 8x8 from the s
 'WHOLE-STATE LOOP 8x8' (PLAN; theory doc items 65-65d): pure pair-product start; round = Lanczos factor x fixed-node factor (steps chosen jointly),
 control = Lanczos only; whole-state refit; fixed-node reading each round; predictions and stop lines registered. Astra consult on item 66 running
 (docs/theory/astra_loop_principle_20261214/). Sign angle closed by the PI 2026-12-14.
+RESULT 2026-12-15 (item 69): two stored rounds in a row lowered the fixed-node energy at 8x8 from a bad start: 3.2e-3 -> 5.6e-4 -> 2.8e-4 above
+the best network (round 2: 10.9 sigma). The share stored falls per round (0.99, 0.85, ~0.25): reading, the Lanczos-only loop is nearing the
+trained optimum of its storing form (statement 12), so more rounds in the same form add little. Round 3's fixed-node grade is running.
 
 ## The lead's reading (opinion)
 The project sits in a squeeze: where the loop's gains are large (bad starts), ordinary training is cheaper at 8x8; where training

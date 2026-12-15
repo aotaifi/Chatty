@@ -3011,3 +3011,49 @@ PREDICTIONS, before any data (existing 6x6 exact tables, pair product; to be ask
     KILL for the reformulation: (a) below 2% AND (b) below 0.05; or (c) below 1e-3.
 NEXT TEST: the three numbers above at 6x6 exact (CPU, existing tables); then, if they pass, ONE 8x8 run: a slope-target round from stored
     psi_3 in the same form, gain predicted from (a) scaled by the measured 8x8 slope.
+
+## Item 76 (2026-12-15 17:51): NOISE OF THE MIXED ESTIMATE OF THE FIXED-NODE SLOPE, ON PAPER (PI task G3; written before the 6x6 number (c) is in; not reviewed)
+SETTING. Guide psi (real, normalised), fixed-node Hamiltonian H_FN[psi] = H with sign-violating bonds removed and V_sf(x) =
+    sum_(y sv) H_xy psi_y/psi_x added on the diagonal; phi its ground state; delta = phi/psi - 1.
+(76a) [exact, away from sign changes of a ratio] A_k = d V_sf / d theta_k is a diagonal operator, and the removed bonds do not depend on
+    theta while no ratio psi_y/psi_x changes sign, so Hellmann-Feynman gives dE_FN/dtheta_k = <phi| A_k |phi> (73d). Where a ratio crosses
+    zero the term max(s_xy, 0) has a kink: E_FN is continuous, its slope jumps. Antisymmetry under x <-> y gives <A_k>_(psi^2) = 0.
+(76b) [exact] The mixed estimate is a covariance under psi^2: <A_d>_mixed = <(1 + delta) A_d>_(psi^2)/<1 + delta>_(psi^2)
+    = Cov_(psi^2)(delta, A_d)/<psi|phi>-normalisation; to first order in delta, g_d = 2 <delta A_d>_(psi^2).
+(76c) [first order in delta] Per independent sample, SNR_d = |<delta A_d>| / sigma(A_d) = rho_d * sigma(delta), with
+    rho_d = corr_(psi^2)(delta, A_d) and sigma(delta)^2 = <(phi/psi - 1)^2>_(psi^2) = 2(1 - <psi|phi>) ~ I, the infidelity of the guide
+    to its own fixed-node state. The best direction is d* = C_A^-1 g (C_A = covariance of the A_k under psi^2, NOT the overlap matrix S),
+    and SNR_tot^2 = g^T C_A^-1 g / 4 = I * (share of delta inside span{A_k}).
+(76d) [exact bracket for I from quantities a grade and a VMC run measure] <psi|H_FN|psi> = <psi|H|psi> = E_var and H_FN psi / psi = E_loc,
+    so with psi = sum c_n phi_n: gain = E_var - E_FN = sum_(n>0) c_n^2 (E_n - E_0), sigma_E^2 = sum_(n>0) c_n^2 (E_n - E_0)^2 +
+    (higher order) = the ordinary energy variance of psi. Cauchy-Schwarz and the gap Delta_FN of H_FN in the symmetric sector give
+        gain^2 / sigma_E^2 <= I <= gain / Delta_FN.
+    For stored psi_3 at 8x8: gain = 64 * (0.498844 - 0.498777) = 4.3e-3 (E_var from r3/vmc, E_FN from r3/grade). sigma_E^2 is not in
+    my hands; GUESS 0.05-0.1 (energy error 1.4e-2 times an excitation scale of a few J), Delta_FN GUESS 0.5-1. Then I = 2e-4 .. 9e-3,
+    sigma(delta) = 0.015 .. 0.09. ASK the amp lead for sigma_E^2 of psi_3 (one number from the stored VMC run) to pin the lower end.
+(76e) [conj, 60%] rho_d for the natural-gradient direction is 0.2-0.5 (both delta and A_d are extensive sums of local terms on and around
+    the sign-violating bonds; A_d is fixed by the slope itself, so rho is not small unless C_A is very anisotropic along d). With (76d):
+    SNR_d at 8x8 = 0.003 .. 0.045 per independent mixed sample; 3 sigma along one known direction needs 4e3 .. 1e6 samples. The grade
+    of one stored state already holds more than that. Size dependence: I grows like the number of sites while delta is small, rho is
+    size independent for a size-consistent d, so SNR_d grows like sqrt(N_sites) until the weights phi/psi become broad.
+(76f) WHAT KILLED E3/C15 AND WHY THIS IS A DIFFERENT REGIME. For the whole slope vector in P directions with whitened noise,
+    cos^2(estimate, truth) = N SNR_tot^2 / (N SNR_tot^2 + P_eff). Near a fixed point of the fixed-node energy g -> 0, so SNR_tot -> 0
+    at fixed noise: the walker count for a given cosine diverges (8e4 -> 2.5e8 in C15). At the variational optimum of a form the
+    fixed-node slope is finite [conj; number (a) of item 75 measures it]. The cost of a full vector in the pair product's 2016
+    directions at cosine 0.9: N = 4.3 * P_eff / SNR_tot^2 = 4e6 .. 1e9 samples for SNR_tot 0.003 .. 0.045: marginal at the low end
+    of SNR. So a round should NOT need the vector from walkers. Two routes that need only one-direction measurements:
+    (i) the slope-target copy of item 71 (c): the walkers supply the target psi - eta gamma/psi row by row, and the fit does the
+        projection; the noise enters as per-row noise of the target, averaged by the fit over 5e4 rows;
+    (ii) a line search along a direction known without walkers, graded by the fixed-node energy itself. Candidate direction:
+        the pair product's tangent projection of sum_(y sv) terms evaluated under psi^2 at second order (the first order vanishes,
+        76a): d_k^(2) = <A_k E_loc>_(psi^2)-type covariance, since delta = -(H_FN - E_FN)^-1 Q E_loc psi / psi to first order and the
+        leading term of the resolvent is a constant times (E_loc - E_var). [conj, 50%] cosine of this VMC-only direction with the true
+        slope >= 0.5 at the 6x6 rung.
+    Number (ii) can be read from the same 6x6 exact tables: cosine between g and g^(2)_k = -2 <(E_loc - E_var) A_k>_(psi^2) in the
+    C_A metric. Registered here; to be asked with the next exchange, not in this turn.
+(76g) BIAS. 2 <A>_mixed carries a first-order-accurate size (51% too small/large on the deformed 4x4 guide of 73d) but cosine 0.9998
+    there; a round uses the direction and lets the graded fixed-node energy fix the step, so the size bias does not enter.
+HOW THIS COULD BE WRONG: (1) delta is not small on the rows that carry A (near the zeros of psi the ratio phi/psi is O(1)), so the
+    first-order statements fail exactly where the signal lives; the 6x6 number 2<A_d>_mixed/<A_d>_pure tests it. (2) sigma(A_d) is
+    heavy-tailed (A contains psi_y/psi_x): the sample variance may not exist; the tail exponent is |psi_x|^-2 weighted by psi_x^2,
+    marginal, as for the energy variance near a node, and needs the same regularised estimator. (3) rho is a guess.

@@ -153,6 +153,15 @@ variational energy, does not lower the stored fixed-node energy (worse in both 4
 slope rests at the form's best fixed-node state; it needs the pure fixed-node density, not yet available at 8x8. Growth: score pieces by
 the fixed-node slope, accept on the fixed-node energy, prefer local pieces (a fixed number of global pieces does not scale).
 
+AFTER THE MILESTONE, SECOND PART (2026-12-15 17:51, items 73-76; 8x8 existing data, S174-S176): (1) FORM, NOT FIT, measured: the share of
+the step the stored form can follow fell 0.70 -> 0.30 between rounds 2 and 3 while the fit was flat from half its length. (2) The
+fixed-node factor as a copy target is closed at 8x8 too: stored state 1.18(39)e-4 worse, 3.0 sigma (S175). (3) The growth rule built on
+the VARIATIONAL residual is killed: two-body Jastrow 0.004, environment-dressed pairing 0.03 (null 0.037), random products <= 0; 0.66 of
+the unstored step sits on the tenth of rows where the stored state is smallest (S176). (4) REFORMULATED: rounds and growth are to follow
+the slope of the fixed-node energy itself (a pure average of a local observable; 2 x mixed average to first order), in the same form
+first, a new piece only if it holds that slope. UNTESTED: its 6x6 exact rung (three predicted numbers, item 75) is with the amp lead;
+the reviewer's second pass is running. No fourth round has started: nothing has passed its score.
+
 ## The lead's reading (opinion)
 The project sits in a squeeze: where the loop's gains are large (bad starts), ordinary training is cheaper at 8x8; where training
 is slow (late), the loop needs a copy more accurate than any we have. The way out the PI has named is size. We have no data on it.

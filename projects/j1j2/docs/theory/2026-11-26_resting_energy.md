@@ -2973,3 +2973,41 @@ WHERE THE UNSTORED PART SITS (e_perp, in-sample residual of the best-ridge regre
 WHAT THIS FIXES FOR THE RULE (G2): the degrees of freedom to add must act where psi is small and must change the antisymmetric object
     itself (additive inside the determinant), not multiply it. Remaining candidates: configuration-dependent pair function (item 72,
     unscored) and pair-product terms seeded by Q_b f Q_b^T (73a).
+
+## Item 75 (2026-12-15 15:52): ITEM 72's RULE IS KILLED AT 8x8; STEP BACK; THE TARGET OF GROWTH CHANGES FROM THE VARIATIONAL RESIDUAL TO THE FIXED-NODE SLOPE
+DATA (amp lead's verified statement, delta_today 12-15; psi_2 rows, 49152 / 7344 held; null = random +-1 environments, same count):
+    configuration-dependent pairing, 33 displacement classes: nearest-neighbour environments (99 features) held-out R2 0.032 (null 0.037);
+    all six environments (198) -0.020 (0.033); within distance 2 (36) -0.008 (0.006); on the smallest-|psi_2|^2 tenth 0.030 / -0.119 /
+    -0.026; train <= 0.04; known case 1.000. Prediction 0.3-0.6; KILL line 0.15 fires. Item 72's conjecture (one G contraction slaved to
+    the local environment) is false at 8x8.
+THREE FAMILIES NOW FAIL ON ONE DESIGN ("a cheap family's first-order tangent holds e_perp"): two-body Jastrow 0.004, random second-order
+    products <= 0, environment-dressed pairing 0.03; the form's own 2016 directions hold 0.30. Step-back fired (CLAUDE.md point 3).
+STEP BACK. In one sentence: I am asking what kind of object the part of an improvement step is that a parametrised state cannot follow.
+    Seen as an object: r = (H - E)psi for a (projected) mean-field pair state is the residual two-site exchange, a sum of 2N pair products
+    with transposed pair functions (73a). Its single-line part is the tangent space (absorbed); what is left is the correlated
+    row-and-column replacement, and in the |psi|^2 measure its weight is |r(x)|^2 on rows where psi is nearly zero (0.66 on a tenth of
+    the rows): E_loc ~ 1/psi there. The variational residual of a state with zeros is always dominated by its zeros. A piece holds it
+    only if its directions are as singular as 1/psi AND correlated with sum_y H_xy psi_y on the zero set; nothing low-dimensional we
+    tried is. [conj, 65%] e_perp is high-dimensional on the zero set: no family of a few hundred directions holds a finite share.
+    THE PREMISE I GOT WRONG: I took the variational residual as "the correction to absorb". Our objective is the fixed-node energy. The
+    fixed-node projection itself repairs amplitudes near the zeros for the signs it is given; what it needs from the stored state is
+    (a) the signs and (b) the amplitude ratios across sign-violating bonds. Its slope g_F = gamma/psi (item 71) is a different vector
+    from 2(H - E)psi, and the form's variational optimum is not its fixed-node optimum (4x4: 13-35% of the fixed-node error available
+    inside the form; S169 at 6x6: for the networks 90% of the fixed-node error is amplitude at frozen signs).
+VERDICT: REFORMULATE. Weight dynamics and growth are both to be driven by the fixed-node slope, not by the variational residual:
+    (1) in-form rounds first: copy the target psi - eta gamma/psi (item 71 (c)) into the SAME pair product; no new piece is needed for a
+        gain as long as the in-form slope is not zero; (2) growth second: score pieces by |P_W g_F|^2 (bounded factors are back in play
+        for this slope: they were the best fixed-node-directed pieces at 4x4); accept on the graded fixed-node energy.
+    Dead ends this could collide with, and why it may escape: C15/E3 (10-01/02: 2 <F>_mixed in a neural network's tangent space died on
+    noise near the fixed-node fixed point; 8e4 -> 2.5e8 walkers for cosine 0.7): here the start is a variational optimum (slope not
+    small), the form has 2016 parameters, and a round needs the slope along its natural-gradient direction, one line search, and a grade;
+    E2 (forward walking noisy): the first-order estimate 2 <A>_mixed needs none. S169 (two-body factor holds 0.002-0.005 of the true
+    slope for network A at 6x6): A already contains its correlations; a bare pair product does not. None of this is shown yet.
+PREDICTIONS, before any data (existing 6x6 exact tables, pair product; to be asked in a later turn):
+    (a) exact line step along -S^-1 g_theta inside the pair-product form gains 5-20% of the pair product's fixed-node error (60%);
+    (b) a two-body Jastrow added to the pair product holds > 0.2 of the unstored fixed-node slope (50%);
+    (c) per-sample signal-to-noise of the mixed estimate along the natural-gradient direction, |<A_d>_mixed| / sigma_mixed(A_d): 0.01-0.05
+        (50%), i.e. 1e3-1e4 independent mixed samples for 3 sigma along one direction.
+    KILL for the reformulation: (a) below 2% AND (b) below 0.05; or (c) below 1e-3.
+NEXT TEST: the three numbers above at 6x6 exact (CPU, existing tables); then, if they pass, ONE 8x8 run: a slope-target round from stored
+    psi_3 in the same form, gain predicted from (a) scaled by the measured 8x8 slope.

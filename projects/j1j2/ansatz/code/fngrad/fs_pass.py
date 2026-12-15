@@ -12,7 +12,8 @@ n = np.load(f'{DAT}/n.npy').astype(np.float64); R = np.load(f'{DAT}/R.npy', mmap
 ids, osz = F.orbit_info(pidx); NO = len(ids); log('orbit representatives', NO, 'sum n*size', float(np.sum(n[ids] * osz)))
 PART = os.environ.get('PART')
 if PART: i_, k_ = (int(x) for x in PART.split('/')); LO, HI = i_ * NO // k_, (i_ + 1) * NO // k_
-else: LO = int(os.environ.get('START', '0')); HI = int(os.environ.get('END', str(NO))); TAG = f'{LO}_{HI}'
+else: LO = int(os.environ.get('START', '0')); HI = int(os.environ.get('END', str(NO)))
+TAG = f'{LO}_{HI}'
 class Sec: pass
 sec = Sec(); sec.R = R; sec.n = n; sec.D = len(R)
 ctx = F.Ctx.__new__(F.Ctx); ctx.geo = geo; ctx.sec = sec; ctx.N = geo.N; ctx.log = log; ctx.scale = b['scale']; ctx.jast = F.Jast(geo.L); ctx.pidx = pidx

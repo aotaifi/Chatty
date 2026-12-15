@@ -160,6 +160,8 @@ TRIED_IDEAS.md holds every tried idea with its number and pointer; plan history 
 
 - 2026-12-15 12:36 PI (not "am back"): "how owuld you proceed now wait do nothign or what". Answered: not waiting; paper step on which added piece holds the unstored part of the step (scored on existing data), blind Astra check on a tiny exact lattice, then one run with a predicted gain.
 
+- 2026-12-15 14:00 PI: "you need to takeover here do you feel like yo are will informe dof what to do nadn what queison aree opena dnwaht to answer let us discuss first what do you think you shoudl do and to thawt end before you takeover". Answered with: the end as I understand it, three open questions in order, what I would do, and two decisions with defaults (which network the loop should end on; whether one run may start without "now test it").
+
 ## Cockpit
 - STATUS (in progress, high): 8x8 stored loop from a bad start (whole-state refit, with and without the fixed-node factor): round one running, first stored results expected 2026-12-15.
 - NEXT (on paper): review of theory item 66 (does the stored loop follow an optimisation principle, where does it rest), then the exact 6x6 check of how much fixed-node energy a form can gain beyond training.

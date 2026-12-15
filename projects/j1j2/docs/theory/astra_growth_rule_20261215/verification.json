@@ -1,0 +1,43 @@
+{
+  "derivative_checks": [
+    {
+      "h": 0.0001,
+      "error": 8.548742786527217e-12
+    },
+    {
+      "h": 1e-05,
+      "error": 2.0591191266549514e-11
+    },
+    {
+      "h": 1e-06,
+      "error": 1.6551238028026591e-10
+    }
+  ],
+  "projected_dimension": 107,
+  "singlet_dimension": 31,
+  "pair_singlet_residual": 1.348256847653201e-14,
+  "exchange_identity_error": 5.2778958059988e-16,
+  "broken_exchange_plus_sign_error": 0.8375759631401739,
+  "full_E0": -8.457923351394857,
+  "full_ground_residual": 1.397582127309582e-14,
+  "full_EFN": -8.457923351394847,
+  "full_fn_residual": 3.0277244717283657e-15,
+  "full_vs_orbit_fn_gradient_error": 6.519887525775061e-16,
+  "pair_endpoint": {
+    "evar": -8.457923351394848,
+    "efn": -8.457923351394847,
+    "evar_per_site": -0.528620209462178,
+    "efn_per_site": -0.5286202094621779,
+    "gap_to_exact": -1.7763568394002505e-15,
+    "residual_norm": 4.064713847950758e-15,
+    "rperp_norm": 3.9674158478127104e-15,
+    "tangent_rank": 30,
+    "parameter_gradient_norm": 2.0811265245177822e-16,
+    "fn_parameter_gradient_norm": 6.39929343832157e-16,
+    "fn_state_distance": 1.1176706432745592e-15,
+    "exact_infidelity": 0.0,
+    "smallest_tangent_singular": 0.003882392470070379,
+    "min_abs_orbit": 0.00043246928143697696
+  },
+  "script_sha256": "f125df1d49071a3c5db7a1528e06d8be1e2ac29a9b713fef5ef6dde13120737d"
+}

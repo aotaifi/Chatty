@@ -3086,3 +3086,57 @@ WHAT IT DOES NOT SHOW. (i) The pair product: measured only for the networks. (ii
 PREDICTION, before data, for the pair-product state of the 6x6 rung ('FN SLOPE IN FORM 6x6', same tables): one lazy sweep gives the
     in-form fixed-node slope with cosine >= 0.9 in the S metric (65%), length 0.3-0.6 of the true one. KILL of the walker-free route for
     the pair product: cosine < 0.5. To be asked with the next exchange, not in this turn. Also to ask: sigma_E^2 of stored psi_3 (76d).
+
+## Item 78 (2026-12-15 18:12): ASTRA'S SECOND ANSWER (docs/theory/astra_growth_rule_20261215/ANSWER.md, read in full; job cj-6966e08b722c, resumed session 01a279da; the job ended on the usage limit during its last self-check, after ANSWER.md and manifest.json were written): AN EXACT GROWTH RULE; THE FIXED-NODE SLOPE IS NOT EASIER TO HOLD
+(78a) THE RULE [exact; I rechecked the algebra]. For a bond b = (i,j): v = e_i - e_j, Q_b = 1 - v v^T, Delta f_b = Q_b f Q_b^T - f = v w^T + w v^T,
+    w = -f v + (v^T f v) v / 2: rank <= 2. So det(M + dM) = det M [1 + tr(G dM) + ((tr G dM)^2 - tr(G dM G dM))/2] with NO remainder, and
+    with every pair entry free the part of (H - E) psi outside the state and its tangent space is
+        r_perp = -(1 / 4|Psi|) sum_b J_b (1 - Q_T) P D''_f[Delta f_b, Delta f_b].
+    The unabsorbed correction is a sum of specific second derivatives of the pairing determinant, one per Hamiltonian bond; equivalently
+    it lies in the span of the pair products with bond-transposed pairing, P D_(Q_b f Q_b^T). Selection: sequential b_k^2 / K_kk (item
+    73b), a first-order criterion with no theorem on finite refitted gains (4x4: rank correlation 0.977 with the finite gain, but the
+    top choice gained 0.010/site where another seed gained 0.029). A new seed enters with a free coefficient starting at zero: the
+    incumbent state is kept exactly; at zero coefficient only that coefficient is an ordinary new tangent.
+    WHY MY TESTS MISSED IT: products O_a O_b of projected log-derivatives (70 iii) omit the trace contraction and the signed weights of
+    the projection; first-order tangents of a dressed pairing (72) are first derivatives; the residual is a second derivative along
+    rank-2 directions read from f itself (not tied by displacement: the stored f has 2016 free entries).
+(78b) NUMBERS [numerical, exact sums]. Restricted 4x4 pair product (four free coefficients; artificial family): all 64 bond seeds hold
+    1.000 of the unstored variational residual (rank 26); two-body Jastrow 0.27; five environment pairings 0.29; a bounded factor built
+    from the residual 0.71. Three growth stages, everything refitted each time: bond seeds E_FN/site -0.4555 -> -0.4652 -> -0.4903 ->
+    -0.5138 (E_0 -0.5286; selected share 0.37, 0.42, 0.36 each stage: SUSTAINED); bounded factor -> -0.4835 (shares 0.71, 0.46, 0.25:
+    shrinking); Jastrow -> -0.4615; environment pairing -> -0.4607 (third stage WORSENS E_FN). General unoptimised 4x6 pair product
+    (276 entries, tangent rank 228, tangent share 0.937): all 96 bond seeds hold 1.000 of the rest; greedy 1 / 4 / 8 / 16 seeds hold
+    0.165 / 0.441 / 0.608 / 0.766. Broken version (exchange sign flipped) fails by 0.84.
+(78c) AGAINST MY REFORMULATION (item 75), for the pair product: at the restricted 4x4 variational optimum the old tangent holds 0.010 of
+    the fixed-node slope; the unstored fixed-node slope is MORE concentrated on the smallest-amplitude tenth than the variational
+    residual (0.88 vs 0.55); pieces hold less of it (Jastrow 0.022, environment 0.047, all bond seeds 0.48, bounded factor built from
+    the slope 0.20); exact in-form descent of E_FN recovers 4.5% of the fixed-node error and runs into a zero of the guide. At 4x6
+    (unoptimised): old tangent 0.17 of the slope, all bond seeds 0.05 of the rest. Astra: 25% that any cheap local block holds 20% of
+    the unstored slope at 8x8. These numbers put my 6x6 predictions (a) 5-20% at its lower edge and (b) > 0.2 in doubt; the rung is
+    running and decides for the real form. Forms differ: networks A / P A at 6x6 gain 40-55% along the true gradient (S169).
+(78d) ON THE NOISE (items 76, B of the protocol). Agrees with 76b-c (signal = covariance with phi/psi - 1; SNR = rho sigma) and corrects
+    76d-e: local-energy variance and sign-violating weight do NOT fix the slope's signal-to-noise (the same guide can sit in tangent
+    spaces aligned with or orthogonal to the slope), so my bracket bounds sigma only, and rho is not derivable. Measured: SNR 0.012
+    per independent sample at the restricted 4x4 optimum (7e5 samples for 10%), 1e-5..1e-4 near a fixed point (signal falls linearly
+    with distance at constant noise: the E3/C15 mechanism), 1.3e-3 at 4x6. Twice-mixed along one direction: 12% bias there; the
+    uncorrected mixed vector: cosine 0.984, size error 57%. Walkers (3.4e9 walker-generations, 4 chains, gate quotable): twice-mixed
+    -0.345(12), forward length 400 -0.387(12), exact -0.3859. Near zeros A_d can go like 1/psi^2: no finite-variance guarantee.
+WHAT I TAKE. (1) G2 has its rule: grow by pair products with bond-transposed pairing, chosen by the score, entered through a zero
+    coefficient. It is derived from the unabsorbed correction, exact, and it explains records P22-P31 (11-03..11-12, 6x6: a fresh
+    second / third pair product restored the stored share, 0.49 vs 0.05 and 0.49 vs 0.25) which had no derivation; P32's kill
+    (Hessian along the FIT displacement holds 0.02) concerns another direction and does not bind. (2) The growth of the small form
+    follows the VARIATIONAL correction after all, with the right pieces; my step-back verdict (item 75) was right that the tested
+    families cannot hold it and wrong to drop the variational residual as the target for the pair product. (3) The fixed-node
+    slope route stays for forms with real in-form headroom (the networks: S169, item 77), under its 6x6 tests.
+    RISKS: compression (exact closure needs every bond: 256 seeds at 8x8; a fixed number of global pieces is not size consistent,
+    item 71); S25 (11-17: the 8x8 two-pair-product refit failed on the log-loss gradient at rows where the pieces nearly cancel);
+    whether the stored f is close to symmetric (if it were exactly invariant, P T_(gb) D_f = P T_b D_f and TWO seeds, one per bond
+    type, would hold the whole step).
+PREDICTION, before data, for 8x8 existing rows (psi_2, e_perp of item 74; seeds P D_(Q_b f Q_b^T) evaluated on the stored 49152 rows,
+    selected on training rows, scored on the 7344 held): share of e_perp held by the best k seeds: k = 2: >= 0.3 (50%); k = 16:
+    >= 0.5 (55%); all 256: 1.00 (identity; the known case). Null: 16 seeds from random symmetric rank-2 changes of f of the same norm:
+    < 0.1. KILL of the rule as a cheap stored growth step: k = 64 below 0.2. If it passes, the ONE 8x8 growth round (G1): stored
+    psi_3 plus k seeds (coefficients and pair matrices free), whole-state refit of the step from psi_3; stored share predicted
+    0.3 + 0.7 s_k; with the round-2/3 ratio of fixed-node to variational gain (0.69, 0.78) and a full-step variational gain of
+    ~0.010 (total units, from round 3: 0.0033 at share 0.22-0.31), the fixed-node gain predicted at s_16 = 0.5 is 1.5e-4 relative
+    (range 0.8-2.2e-4): from 1.94e-4 to ~0.4e-4 above K. To be asked in a later turn.

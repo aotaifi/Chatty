@@ -1,0 +1,14 @@
+{
+  "restricted_derivative_error": 9.166393298473258e-09,
+  "restricted_rank2_quadratic_relative_error": 1.1638713659702288e-15,
+  "restricted_broken_no_hessian_relative_error": 0.4102629608985816,
+  "general_rank2_quadratic_relative_error": 6.813751619602088e-16,
+  "general_broken_no_hessian_relative_error": 0.10241075826950669,
+  "natural_direction_norm": 1.0000000000000016,
+  "fn_endpoint_eigen_residual": 5.715352154690381e-15,
+  "fn_endpoint_identity_residual": 7.877062990850498e-16,
+  "fn_endpoint_min_abs": 5.68260368532252e-13,
+  "two_state_branching_frequency_error": 0.001212504087988453,
+  "two_state_no_branching_mutation_error": 0.03512774218864756,
+  "validation_pass": true
+}

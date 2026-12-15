@@ -1,0 +1,5 @@
+family	candidates	score_selected	finite_var_best	finite_fn_best	selected_var_gain_per_site	best_var_gain_per_site	rank_correlation
+jastrow	5	shell_1	shell_5	shell_5	0.002114235904836337	0.0021918375275326585	0.8999999999999998
+bond_pp	64	J1y_12_0	J1x_10_11	J1x_10_11	0.010024765387519952	0.028958691519087032	0.9766025641025641
+environment	5	env_shell_1	env_shell_1	env_shell_1	0.0059267127561221655	0.0059267127561221655	0.9999999999999999
+bounded_variational	1	tanh_current_residual	tanh_current_residual	tanh_current_residual	0.024737320610255742	0.024737320610255742	not_applicable

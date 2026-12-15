@@ -1,0 +1,5 @@
+family	added_columns	incremental_rank	residual_squared	captured_squared	held_share	evar_per_site	efn_per_site	gain_upper_bound_total	conclusion
+bond_pair_products	64	0	1.5740388509475448e-29	0.0	undefined_zero_residual	-0.528620209462178	-0.5286202094621779	0.0	global minimum already attained; no positive resolvable gain
+local_backflow	480	48	1.5740388509475448e-29	7.11973482584592e-30	undefined_zero_residual	-0.528620209462178	-0.5286202094621779	0.0	global minimum already attained; no positive resolvable gain
+correlators	6	5	1.5740388509475448e-29	2.3127744426315222e-30	undefined_zero_residual	-0.528620209462178	-0.5286202094621779	0.0	global minimum already attained; no positive resolvable gain
+exact_residual	1	0	1.5740388509475448e-29	0.0	undefined_zero_residual	-0.528620209462178	-0.5286202094621779	0.0	global minimum already attained; no positive resolvable gain

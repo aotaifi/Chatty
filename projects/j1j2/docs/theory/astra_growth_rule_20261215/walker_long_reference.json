@@ -1,0 +1,30 @@
+[
+  {
+    "guide": "restricted",
+    "dt": 0.0055857634937686714,
+    "gap": 1.9347273614986924,
+    "evar": -6.98920152057813,
+    "efn": -7.288149020333291,
+    "exact_gradient_norm": 2.1189546144316895,
+    "mixed_gradient_norm": 0.9431696874479497,
+    "mixed_absolute_bias": 1.2022893183832914,
+    "mixed_relative_bias": 0.5673973902955677,
+    "mixed_cosine": 0.9842310868614159,
+    "full_space_gradient_error": 4.1466198311946035e-14,
+    "full_space_EFN": -7.288149020333231,
+    "full_space_residual": 6.565404501936495e-14,
+    "finite_difference_error": 4.8551980658118055e-08,
+    "guide_square_mean_A": 4.724962852145496e-15,
+    "observable_pure_total_variance": 13399.686107719082,
+    "local_energy_mixed_variance": 1.630469652022601,
+    "min_abs_guide_orbit": 0.0016234767595894957,
+    "mixed_pure_TV": 0.13389162507383592,
+    "fn_state_distance": 0.3249927202689361,
+    "natural_exact_signal": -0.38585047390098826,
+    "natural_mixed2_signal": -0.3383149752037355,
+    "natural_mixed_sd": 28.300511947036703,
+    "natural_per_sample_SNR": 0.011954376508696333,
+    "natural_mixed2_relative_bias": 0.12319668346306265,
+    "mixed_bad_bond_weight": 1.7332900764165278
+  }
+]

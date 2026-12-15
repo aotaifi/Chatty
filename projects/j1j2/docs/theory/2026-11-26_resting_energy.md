@@ -2951,3 +2951,25 @@ PREDICTION before data: at stored psi_3, backflow directions with phi = spin pro
     Noise term to derive next: Var_mixed(A_k projected on one direction) against |g|^2 along it; signal ~ Cov_(psi^2)(A, phi/psi).
 NEXT: resume the consult at 17:49 (A3 at 4x6, B2 stochastic test). On paper meanwhile: signal-to-noise of 2<A_d>_mixed for a single
     direction d at stored psi_3 from quantities the grade already measures.
+
+## Item 74 (2026-12-15 15:01): 8x8 EXISTING-DATA RESULTS AGAINST ITEMS 69-72 (amp lead's verified statements, delta_today 12-15 14:58; runs/j1j2/wsloop_8x8/r2/sideB/{grade,fit}, r3/r2psi2, r3/ep/ep.json)
+FACTOR ARM CLOSED AT 8x8: stored state with the factor at c = 1.0 (round 1 from the bad start): 6.74(32)e-4 above K against the control's
+    5.56(22)e-4: +1.18(39)e-4, 3.0 sigma WORSE; it also fits worse (held-out 3.2e-3 vs 2.0e-3) and disagrees more in sign with K (4.6e-4
+    vs 3.9e-4). Registered line: not lower -> the factor leaves the loop. Same sign as the exact 4x4 forms (items 67, 71) and as the
+    noise-free self-healing analysis (arXiv:2609.16308). My bets: 50% then 40% that it would be lower; it was higher.
+FORM, NOT FIT (item 69 confirmed; item 71's caution answered): tangent share of the round-3 step at psi_2, held-out: 0.30 at the best
+    ridge (0.14-0.30 over ridges; train 0.75-0.81; 49152 rows, 7344 held); at psi_1 it was 0.70. Prediction 0.35 +- 0.15: holds. Kept share
+    0.22-0.31 = eta f with f ~ 0.30 gives eta ~ 1: the fit took what the form allows (its train loss was flat from step 4 of 8).
+    Caveat: the regression overfits (train 0.75 vs held 0.30), so f carries a ridge uncertainty of about 0.15.
+WHERE THE UNSTORED PART SITS (e_perp, in-sample residual of the best-ridge regression):
+    (i) two-body Jastrow: held-out R2 0.004. Prediction < 0.15: holds. Bounded multiplicative two-body pieces hold nothing.
+    (ii) share of e_perp's weight on the tenth of rows with the smallest |psi_2|^2: 0.66 (0.84 held-out). Keyed, as I wrote it, on
+        |psi_2|^2/|t_3|^2: 0.32-0.34, so MY PREDICTION AS WRITTEN FAILS (> 0.5); the mechanism behind it (70c: the unstored step is the
+        part that moves the zeros) is what the |psi|^2 key shows. The lost step sits at the stored state's own near-zero rows.
+    (iii) 3000 random products O_a O_b: held-out R2 <= 0 (train 0.41). MY PREDICTION FAILS, and the test was badly designed by me: by 73a
+        the unstored step is a specific sum over bonds inside a ~2e6-dimensional second-order space; a random 3000-dimensional slice
+        of that space holds a share ~1e-3 of a generic vector. It says: no small random set of second-order moves holds it. It does
+        not test a second pair-product term seeded by the bond transpositions.
+WHAT THIS FIXES FOR THE RULE (G2): the degrees of freedom to add must act where psi is small and must change the antisymmetric object
+    itself (additive inside the determinant), not multiply it. Remaining candidates: configuration-dependent pair function (item 72,
+    unscored) and pair-product terms seeded by Q_b f Q_b^T (73a).

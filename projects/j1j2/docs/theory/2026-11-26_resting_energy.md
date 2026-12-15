@@ -2830,3 +2830,7 @@ PREDICTIONS, before data: (i) round 3 FN gain 0.4-1.0e-4, > 3 sigma at 45% (P4' 
     longer a descent of anything (66c, 67), and its sign for E_FN is open (4x4: slightly uphill in class; item 67).
 TERM TO CHANGE if accumulation is to continue: R2_tan, i.e. the storing form (more tangent directions along (H - E)psi), not the number of
     rounds and not the fit. Second pair-product term: P23 (6x6) found it stores where one term does not; S142/S143 at 8x8 open.
+ADDENDUM to item 69 (2026-12-15 12:26): round 3 FN graded (amp lead's verified statement, delta_today 12-15; runs/j1j2/wsloop_8x8/r3/grade, 5 chains x 260
+    blocks, QUOTABLE): psi_3 1.94(20)e-4 above K; psi_3 - psi_2 = -8.1(2.4)e-5 (3.3 sigma). Prediction (i) met (range 0.4-1.0e-4; the 45% event
+    happened). FN gains per round: 2.64e-3, 2.81e-4, 0.81e-4; ratio FN/variational gain in round 3: 0.8. Three consecutive stored rounds
+    above 3 sigma. Predictions (ii), (iii) and the tangent-share test stay open; no round 4 authorised.

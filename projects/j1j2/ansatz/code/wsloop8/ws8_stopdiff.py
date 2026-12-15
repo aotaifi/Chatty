@@ -7,7 +7,7 @@ sys.path.insert(0, '/project/theorie/a/A.Otaifi/tools')
 import numpy as np, quotable as Q
 ap = argparse.ArgumentParser(); ap.add_argument('ga'); ap.add_argument('gb'); ap.add_argument('stop'); ap.add_argument('--minblocks', type=int, default=260); ap.add_argument('--burn', type=int, default=30)
 ap.add_argument('--nsig', type=float, default=3.0); ap.add_argument('--floor', type=float, default=2e-5); ap.add_argument('--maxhours', type=float, default=12); ap.add_argument('--tag', default='diff'); ap.add_argument('--once', action='store_true'); ap.add_argument('--minchains', type=int, default=2); a = ap.parse_args()
-K = -0.4989409; t0 = time.time()
+K = -0.4989409; t0 = time.time(); os.makedirs(a.ga, exist_ok=True)
 
 
 def arm(g):

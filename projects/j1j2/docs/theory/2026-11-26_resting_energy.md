@@ -2922,3 +2922,32 @@ PREDICTION before data: at stored psi_3, backflow directions with phi = spin pro
     1) hold 0.3-0.6 of e_perp (55%); more than the two-body Jastrow (item 70 (i)) and less than the second-order jet (item 70 (iii)).
     KILL for the rule: < 0.15. Records under other conditions: G4/C11 (PP + 3x3 backflow by plain VMC, 6x6, no resolvable gain in 400
     noisy steps) and P10 (backflow costs ~36x per Jacobi level) do not test the tangent share; cost is secondary for now.
+
+## Item 73 (2026-12-15 14:27): ASTRA'S SECOND CONSULT, PARTIAL (cj-5c30bbe32742 stopped by the Codex usage limit after 9 min; resume armed for 17:49; docs/theory/astra_growth_rule_20261215/THEORY_BEFORE_RUN.md read in full, tables read; no ANSWER.md yet)
+(73a) [exact; identity error 5e-16, broken plus-sign version 0.84] CLOSURE OF A PAIR PRODUCT UNDER H: S_i.S_j = T_ij/2 - 1/4 and the swap
+    of two sites maps a pair product to a pair product with the transposed pair function, T_ij D_f = - D_(Q_ij f Q_ij^T). So
+        H psi = -(sum_b J_b/4) psi - (1/2) sum_b J_b P_G D_(Q_b f Q_b^T):
+    the step is a sum of one pair product per bond, each a rank-<=2 change of f. r_perp lies exactly in the span of these
+    bond-transposed seeds plus the old tangent. This replaces item 72b (quadratic in G) by a statement about f itself: THE RESIDUAL NAMES
+    ITS OWN NEW PAIR FUNCTIONS. Projection: the local energy needs the signed component weights of the projected sum, not one G (72b's
+    bookkeeping was for the unprojected product; "subtracting the old tangent does not leave just the quadratic term").
+(73b) [exact] Selection statistic: q = r_perp/psi, Z = new log-derivative columns orthogonalised against 1 and the old scores in psi^2;
+    captured share = b^T K^+ b / <q^2>, b = <Z q>, K = <Z Z^T> (single column: b_k^2/K_kk); train/held-out split required. Same as items
+    70a/71; first order only.
+(73c) [numerical, exact 4x4] THE 4x4 TEST IS EMPTY FOR THE FULL PAIR PRODUCT: all 120 pair entries optimised and projected give the exact
+    ground state (singlet symmetric sector 31, tangent rank 30; E_var = E_FN = E0 to 1e-15). Growth shares are 0/0 there. A growth test
+    needs 4x6 or larger (A4), or 6x6 tables. (4x4 does not decide, again.)
+(73d) [exact] THE FIXED-NODE SLOPE IS THE PURE AVERAGE OF A LOCAL OBSERVABLE: d E_FN/d theta_k = <A_k>_(phi^2),
+        A_k(x) = sum_(sign-violating y) H_xy (psi_y/psi_x) [O_k(y) - O_k(x)].
+    <A_k>_(psi^2) = 0 identically, so the mixed average carries half the slope to first order in (phi - psi): g ~ 2 <A_k>_mixed. Exact
+    4x4 projection on a deformed guide: mixed average has cosine 0.9998 with the true slope and 51% size bias; forward walking removes
+    the bias exponentially (30% at forward time 0.03, 3% at 0.5, 0.3% at 1.5). No stochastic walker test yet (B2 not reached).
+(73e) RECORDS UNDER OTHER CONDITIONS: E3/C15 (10-01/02): the same estimator g = 2<F>_mixed in a neural network's full tangent space had
+    walker cosine ~0.03 at M = 128 and needed 8e4 -> 2.5e8 walkers for cosine 0.7 as the fixed point was approached; E2: forward walking
+    noisy at 4x4 (cosine 0.4-0.6 at M = 2e4). What differs now [inferred, to be tested]: (1) we need the slope along a HANDFUL of
+    candidate directions (the score A_F = |P_W g_F|^2 of item 71 for a few pieces, or a line direction in a 2016-parameter form), not a
+    cosine in a 1e5-dimensional tangent space; (2) the start is the form's VARIATIONAL optimum, where the fixed-node slope is not small
+    (4x4 forms: 13-35% of the fixed-node error to gain), not the neighbourhood of the fixed-node fixed point where C15 collapsed.
+    Noise term to derive next: Var_mixed(A_k projected on one direction) against |g|^2 along it; signal ~ Cov_(psi^2)(A, phi/psi).
+NEXT: resume the consult at 17:49 (A3 at 4x6, B2 stochastic test). On paper meanwhile: signal-to-noise of 2<A_d>_mixed for a single
+    direction d at stored psi_3 from quantities the grade already measures.

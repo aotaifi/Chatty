@@ -2834,3 +2834,30 @@ ADDENDUM to item 69 (2026-12-15 12:26): round 3 FN graded (amp lead's verified s
     blocks, QUOTABLE): psi_3 1.94(20)e-4 above K; psi_3 - psi_2 = -8.1(2.4)e-5 (3.3 sigma). Prediction (i) met (range 0.4-1.0e-4; the 45% event
     happened). FN gains per round: 2.64e-3, 2.81e-4, 0.81e-4; ratio FN/variational gain in round 3: 0.8. Three consecutive stored rounds
     above 3 sigma. Predictions (ii), (iii) and the tangent-share test stay open; no round 4 authorised.
+
+## Item 70 (2026-12-15 12:48): WHICH ADDED PIECE HOLDS THE UNSTORED STEP? (PI objective of 12-15, question 3; my blind guess, written before Astra cj-553136e44e52 answers)
+SETTING: psi in form F with log-derivatives O_k; step direction r = (H - E) psi, i.e. e(x) = E_loc(x) - E in the |psi|^2 measure. Unstored
+    part: e_perp = e minus its regression on {O_k} (item 69). A new piece G_eps with G_0 = 1 (psi kept exactly) adds one direction g(x).
+(70a) [exact, second order] Gain available from one added direction g after re-optimising along it:
+        dE = - Cov(g_perp, e)^2 / <g_perp psi| H - E |g_perp psi>,   g_perp = g minus its regression on {O_k}.
+    The numerator is the energy gradient along g (the selection rule of adaptive ansatz growth in quantum chemistry, ADAPT-VQE: add the
+    operator with the largest gradient; here with the curvature in the denominator, which is one step of the linear method in the enlarged
+    tangent space). Share of the unstored step a family {g_a} can hold = R2 of the regression of e_perp on {g_a,perp}: one number per
+    family, computable on existing pool rows. Upper bound g = e (the explicit Lanczos parameter): share 1.
+(70b) [exact] Structure of e(x) for a pair product: e = [sum_bonds J_b S^z_i S^z_j - const] + sum_{antiparallel bonds} (J_b/2) Pf(x^{ij})/Pf(x)
+    (up to the sign convention). The first bracket is a two-body Jastrow direction on nearest and next-nearest bonds: a Jastrow factor
+    holds it exactly. The second is a sum of Pfaffian ratios: it is unbounded where Pf(x) -> 0.
+(70c) [exact] A multiplicative piece gives the direction g(x) psi(x), which vanishes on psi's zeros; r(x) = (H psi)(x) does not. So the part
+    of the step that moves the zeros (changes signs) is out of reach of every bounded multiplicative piece (Jastrow, positive RBM factor,
+    correlator products), whatever its size; it needs a piece that is ADDED inside the antisymmetric object: a second pair-product term,
+    orbital backflow, or F's own parameters. In the |psi|^2 measure the weight of that part is sum over small-|psi| rows of |r(x)|^2, not
+    suppressed by psi.
+(70d) [exact at coincidence] psi + lambda psi' with psi' -> psi spans the second-order jet {O_k O_l psi}: for a Pfaffian, products of two
+    inverse-matrix elements (4-point minors). The second term's reach at first order is the regression of e_perp on these products.
+PREDICTIONS before any data [conj]: (i) at the stored psi_3, a two-body Jastrow (all distances) holds < 0.15 of e_perp (70%; AR2 found
+    0.08-0.13 for local log-additive add-ons on the fixed-node round correction, a different target). (ii) More than half of the weight of
+    e_perp sits on the tenth of pool rows with the smallest |psi|^2 relative to the target (60%). (iii) The second-order jet of the pair
+    product holds > 0.4 of e_perp (55%), i.e. a second pair-product term is the first piece to add. If (ii) fails (the unstored step is
+    spread over typical rows), multiplicative pieces are back in play and (i) decides.
+EXISTING-DATA RUNG (to ask in a later turn, after Astra's answer is read): on the round-3/round-4 pool rows, the three numbers in (i)-(iii).
+KILL for the route "grow by one piece per round": no candidate family holds > 0.3 of e_perp.

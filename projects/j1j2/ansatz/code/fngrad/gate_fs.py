@@ -11,7 +11,7 @@ if b:
     parts.append(f"E_var {b['E_var_site']:.6e} E_FN {b['E_FN_site']:.6e} (dev {b['dE_var']:.1e}/{b['dE_FN']:.1e})")
 s = J('solve.json')
 if s: parts.append('q_g(1e-5) %.3g' % s['ridge']['1e-05']['q_g'] + ' score_sym %.3g plain %.3g' % (s['ridge']['1e-05']['score_sym']['score'], s['ridge']['1e-05']['score_plain']['score']))
-for r in ('1e-05', '1e-04', '1e-06'):
+for r in ('1e-05', '0.0001', '1e-06'):
     l = J(f'line_{r}.json')
     if l:
         sm = l.get('summary')

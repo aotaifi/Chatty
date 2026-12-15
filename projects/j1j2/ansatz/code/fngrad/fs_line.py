@@ -14,7 +14,7 @@ sec = S.Sector(geo, R, n, np.load(f'{DAT}/indptr.npy'), idx, np.load(f'{DAT}/d0.
 b = json.load(open(f'{RUNDIR}/base.json')); sj = json.load(open(f'{RUNDIR}/solve.json')); z = np.load(f'{OUT}/base.npz'); f0 = np.load(f'{OUT}/f_base.npy')
 d = SIGN * np.load(f'{OUT}/dirs.npz')['d_' + RIDGE].reshape(N, N); Gam = sj['ridge'][RIDGE]['Gamma']
 ctx = F.Ctx(geo, sec, pidx, tol=1e-7, log=log, scale=b['scale']); psi0 = z['psi']; s0sign = np.where(psi0 >= 0, 1, -1); pw = sec.n * psi0 ** 2
-e0 = b['E_FN_site']; slope0 = -Gam / N; rp = f'{RUNDIR}/line_{RIDGE}.json'
+e0 = b['E_FN_site']; slope0 = -Gam / N; rp = f'{RUNDIR}/line_{RIDGE}.json'; EXTRA = [float(x) for x in os.environ.get('FS_EXTRA', '').split(',') if x]
 res = json.load(open(rp)) if os.path.exists(rp) else dict(ridge=RIDGE, Gamma=Gam, slope_per_site_at_0=slope0, e0_site=e0, points=[])
 pts = {round(p['t'], 15): p for p in res['points']}
 def ev(t):
@@ -26,7 +26,9 @@ def ev(t):
     pts[k] = p; res['points'].append(p); res['core_h_used'] = p['core_h']; json.dump(res, open(rp, 'w'), indent=1, default=float); log('POINT', p); return p['E_FN_site']
 def parab(tt, ee):
     c = np.polyfit(tt, ee, 2); return (-c[1] / (2 * c[0]), float(np.polyval(c, -c[1] / (2 * c[0])))) if c[0] > 0 else (None, None)
-t1 = 0.5 * e0 / (-slope0); ev(t1)
+t1 = 0.5 * e0 / (-slope0)
+if not pts: ev(t1)
+for te in EXTRA: ev(te)
 BUDGET = float(os.environ.get('BUDGET_CH', '1e9'))
 for it in range(MAXEV + 4):
     if len(pts) >= 1 and res.get('core_h_used', 0) + max(q['sec'] for q in pts.values()) * NT / 3600 > BUDGET: log('budget stop'); break

@@ -36,6 +36,15 @@ def groups(gid, frac=17):
 def main():
     OUT, NPZ = sys.argv[1], sys.argv[2]; rng = np.random.default_rng(5); res = {}
     NW = int(os.environ.get('NW', '1024')); NS = int(os.environ.get('NS', '48'))
+    if '--rows' in sys.argv:    # existing Born rows of the stored state (ROWS=a.npz:b.npz; keys rows, gid), no resampling
+        z = np.load(NPZ); f, c = np.array(z['f']), float(z['c']); ws, gs, off = [], [], 0
+        for fn in os.environ['ROWS'].split(':'):
+            r = np.load(fn); ws.append(r['rows']); gs.append(r['gid'] + off); off += int(r['gid'].max()) + 1
+        w = np.concatenate(ws).astype(np.uint64); gid = np.concatenate(gs); P, H = BE.hpsi(f, c, w); el = H / P; val, O = BE.logder(f, c, w, full=True); tr, he = groups(gid)
+        res = dict(psi_R2=regress(O, el, tr, he), n_rows=int(len(w)), n_train=int(len(tr)), n_held=int(len(he)), var_EL=float(el.var()), rows_files=os.environ['ROWS'])
+        beta = rng.standard_normal(S.NX) * 0.01; yk = (O - O[tr].mean(0)) @ beta
+        res['known_combination'] = regress(O, yk, tr, he); res['broken_permuted_EL'] = regress(O, rng.permutation(el), tr, he)
+        json.dump(res, open(os.path.join(OUT, 'r2_rows.json'), 'w'), indent=1); log('R2 DONE ' + json.dumps(res)); return
     words0, chain0 = W.pool_rows()
     if '--known' in sys.argv:
         st = W.Start(); sel = np.where(chain0 < 400)[0]; sel = sel[: NW * NS // 1]; w = words0[sel][: NW * NS]; gid = chain0[sel][: NW * NS]

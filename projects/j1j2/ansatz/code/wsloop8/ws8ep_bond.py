@@ -86,12 +86,6 @@ def main():
     log('KNOWN ' + json.dumps(res['known'])); log('BROKEN ' + json.dumps(res['broken'])); log('ALL256 raw+O ' + json.dumps({k: res['all256_raw_plus_O_ridge'][k] for k in ('best', 'held', 'train')}) + ' orth ' + json.dumps({k: res['all256_orthogonalised'][k] for k in ('best', 'held', 'train')}))
     log('GREEDY ' + json.dumps({k: (v['held'], v['train'], v['best']) for k, v in out.items()})); log('ORDER16 ' + json.dumps(res['greedy']['first16'])); log('NULL ' + json.dumps([{k: v for k, v in d.items() if k in ('held', 'train')} for d in nullr])); log('INV ' + json.dumps(res['invariance'])); log('SPREAD ' + json.dumps(sp)); log('EP_BOND DONE')
 
-
-if __name__ == '__main__':
-    if os.environ.get('POST'): print(json.dumps(post(sys.argv[1])['symmetry_spread'], indent=1)); print([(d['b'], d['type'], d['direction']) for d in json.load(open(os.path.join(sys.argv[1], 'ep_bond.json')))['greedy']['first16']])
-    else: main()
-
-
 def post(OUT):
     """recompute the direction labels and the symmetry-spread table from ep_bond.json (the first run labelled the J2 directions by index blocks; J2 bonds alternate d+ / d- per site)."""
     r = json.load(open(os.path.join(OUT, 'ep_bond.json'))); single = np.array(r['single_seed_held']); mabs = np.array(r['mean_abs_z']); sp = {}
@@ -101,3 +95,9 @@ def post(OUT):
     r['symmetry_spread'] = sp
     for d in r['greedy']['first16']: q = d['b']; d['direction'] = ['x', 'y'][q % 2] if q < 128 else ['d+', 'd-'][q % 2]
     json.dump(r, open(os.path.join(OUT, 'ep_bond.json'), 'w'), indent=1); return r
+
+
+if __name__ == '__main__':
+    if os.environ.get('POST'): print(json.dumps(post(sys.argv[1])['symmetry_spread'], indent=1)); print([(d['b'], d['type'], d['direction']) for d in json.load(open(os.path.join(sys.argv[1], 'ep_bond.json')))['greedy']['first16']])
+    else: main()
+

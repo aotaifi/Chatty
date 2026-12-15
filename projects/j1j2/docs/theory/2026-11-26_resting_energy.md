@@ -2894,3 +2894,31 @@ WHAT I NOW HOLD: Q1 mostly the form, one number pending. Q2: the factor as a cop
     and at 4x4 in three kinds of forms (items 67, 68, 71); the route is the gamma-target, whose open term is an estimator of phi^2 ratios
     at 8x8 (forward walking / reptation: literature step next, second brain first). Q3: grow by pieces scored with g_F, accept on E_FN,
     prefer local pieces at finite density.
+
+## Item 72 (2026-12-15 14:17): A RULE FROM THE UNABSORBED CORRECTION TO THE DEGREES OF FREEDOM TO ADD (PI task G2; my account before the review)
+OBJECT: e_perp(x) = [E_loc(x) - E] minus its regression on the form's log-derivatives {O_k} in the |psi|^2 measure; r_perp = e_perp psi is
+    the step the weight dynamics cannot take (items 69, 71: the dynamics moves psi along P r only). Growth = making r_perp a tangent vector.
+(72a) [exact] General rule (Davidson / gradient boosting in function space): the new piece must have, at its identity point, tangent
+    vectors spanning r_perp; its first-order gain is |P_W r|^2 (item 71) and with W = span(r_perp) the whole Lanczos gain is recovered. The
+    weight dynamics and growth are then the two halves of one projection: P r (move the weights) and P_W (1 - P) r (add the weights).
+(72b) [exact, bookkeeping to be checked] For a singlet pair product psi(x) = det A(x), A_kl = f(up site k, down site l), G = A^-1:
+    log-derivatives are LINEAR in G: O_f(ab)(x) = sum over (k,l) with sites (a,b) of G_lk(x). An exchange on bond (i,j) replaces one row
+    and one column: det A'/det A = rho_row rho_col - (cross term), each factor a contraction of f with one row or column of G, so the
+    off-diagonal local energy is QUADRATIC in G (2x2 minors), with coefficients fixed by f; the diagonal part is sum J S^z S^z.
+    Hence e_perp = [two-body diagonal term] + [quadratic-in-G part with its linear-in-G projection removed]: a closed, known family.
+(72c) Three ways to make that family tangent, and what each can hold:
+    1. Sum of pair products near coincidence: its tangent set is the full second-order jet {O_k O_l} = all quadratics in G: holds e_perp's
+       quadratic part exactly at first order, moves zeros; a fixed number of terms is not size consistent (item 71 (d)).
+    2. Jastrow / correlators: hold the diagonal term exactly and the part of the G-quadratic that is a function of the local spins alone;
+       size consistent; cannot move zeros when the old weights are frozen (70c).
+    3. Configuration-dependent pair function (backflow) f_ab -> f_ab + sum_mu w_mu phi_mu(x near a, b): tangent vectors phi_mu(x) G_lk(x),
+       linear in G times a local function. It holds the quadratic part exactly to the extent that ONE of the two G contractions in each
+       minor is a function of the local configuration around the exchanged bond [conj]; size consistent and moves zeros.
+    THE RULE [conj, 60%]: read the new degrees of freedom off the residual-weighted pair correlation
+        M_ab[phi] = < e_perp(x) phi(x; a, b) sum_(k,l at a,b) G_lk(x) >_(|psi|^2),
+    i.e. which pair displacements (a - b) and which local environments phi carry the unabsorbed correction; add the backflow terms with
+    the largest normalised M (score = item 71's A with W = these directions), accept on the fixed-node energy.
+PREDICTION before data: at stored psi_3, backflow directions with phi = spin products on the exchanged bond's nearest environment (radius
+    1) hold 0.3-0.6 of e_perp (55%); more than the two-body Jastrow (item 70 (i)) and less than the second-order jet (item 70 (iii)).
+    KILL for the rule: < 0.15. Records under other conditions: G4/C11 (PP + 3x3 backflow by plain VMC, 6x6, no resolvable gain in 400
+    noisy steps) and P10 (backflow costs ~36x per Jacobi level) do not test the tangent share; cost is secondary for now.

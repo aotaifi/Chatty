@@ -3140,3 +3140,28 @@ PREDICTION, before data, for 8x8 existing rows (psi_2, e_perp of item 74; seeds 
     0.3 + 0.7 s_k; with the round-2/3 ratio of fixed-node to variational gain (0.69, 0.78) and a full-step variational gain of
     ~0.010 (total units, from round 3: 0.0033 at share 0.22-0.31), the fixed-node gain predicted at s_16 = 0.5 is 1.5e-4 relative
     (range 0.8-2.2e-4): from 1.94e-4 to ~0.4e-4 above K. To be asked in a later turn.
+
+## Item 79 (2026-12-15 19:22): 'FN GRADIENT IN CLASS 6x6' CLOSED (amp lead's verified statements, delta_today 12-15 19:21; runs/j1j2/ampstep_6x6/fngrad/{solve_A,solve_PA,eval_results}.json, ANALYSIS.md; job 18698612; 413 core-h)
+RESULTS [numerical, 6x6 exact tables, networks A and P A, 2480-parameter tangent]:
+    (1) in-class share of the true fixed-node gradient, ridge 1e-5: A 0.075, P A 0.33; rising as the ridge shrinks (1e-6: 0.096 / 0.44;
+        noise-limited below): quotable as lower bounds A >= 0.1, P A >= 0.4.
+    (2) exact in-class line step along -S^-1 g: removes >= 11% (A) and >= 37% (P A) of the fixed-node error (two points per line).
+        E_VAR FALLS ALONG THE SAME STEP: A 83.85 -> 78.14, P A 47.42 -> 31.75 (1e-6 per site): more than the fixed-node energy falls.
+    (3) all four design directions descend E_FN at small step; S-cosine with -S^-1 g: 0.97 (Lanczos factor), 0.83-0.85 (Jacobi factor).
+    (4) walker-free model gradient with the Jacobi factor as weight: cosine 0.97-0.99 with the true one; with the Lanczos-form factor
+        1 - tau (E_L - E): about 0 (heavy-tailed E_L at near-zero amplitudes; this is S169's surrogate and 76f (ii) again).
+MY PREDICTIONS: q_g < 0.1 (60%): holds for A at the registered ridge, fails for P A; line step < 10% (55%): fails (11%, 37%);
+    one-sweep cosine < 0.5: failed (item 77).
+THE TERM I HAD WRONG, AND WHAT THE RESULT DOES NOT SHOW. I treated the trained networks as in-class variational optima, where the
+    in-class fixed-node gradient is the fixed-node-specific part. They are not: along the fixed-node natural direction the variational
+    energy falls by as much or more, and the direction has cosine 0.97 with the Lanczos-factor (variational) direction. So most of
+    the 11% / 37% is ordinary variational descent that training left on the table (P A is A projected after training, never trained as
+    a projected state), NOT headroom special to the fixed-node objective. The fixed-node-specific in-class headroom of the networks is
+    still unmeasured; the only clean numbers are small exact forms at their variational optima: 13-35% (item 68), 4.5% (item 78).
+WHAT HOLDS: the walker-free Jacobi-weighted gradient is an accurate estimate of the true fixed-node gradient at 6x6 (0.97-0.99), where
+    the resolvent-free surrogate gives zero. A side fact worth its own line: the projected network's variational error falls by a third
+    along ONE line step in its own class.
+PREDICTION, before data (same JSONs, no new computation beyond a projection): S-cosine between the fixed-node natural direction and the
+    variational natural direction: >= 0.9 for A and P A (70%); the part of the first-order fixed-node gain that survives after
+    projecting out the variational natural direction: <= 20% of the total. If instead it is >= 50%, the networks have fixed-node-
+    specific headroom at 6x6 and the in-form slope route moves to the front for the best network. To ask at the next exchange.

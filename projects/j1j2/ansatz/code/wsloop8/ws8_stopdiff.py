@@ -6,7 +6,7 @@ import os, sys, json, time, glob, argparse
 sys.path.insert(0, '/project/theorie/a/A.Otaifi/tools')
 import numpy as np, quotable as Q
 ap = argparse.ArgumentParser(); ap.add_argument('ga'); ap.add_argument('gb'); ap.add_argument('stop'); ap.add_argument('--minblocks', type=int, default=260); ap.add_argument('--burn', type=int, default=30)
-ap.add_argument('--nsig', type=float, default=3.0); ap.add_argument('--floor', type=float, default=2e-5); ap.add_argument('--maxhours', type=float, default=12); ap.add_argument('--tag', default='diff'); ap.add_argument('--once', action='store_true'); a = ap.parse_args()
+ap.add_argument('--nsig', type=float, default=3.0); ap.add_argument('--floor', type=float, default=2e-5); ap.add_argument('--maxhours', type=float, default=12); ap.add_argument('--tag', default='diff'); ap.add_argument('--once', action='store_true'); ap.add_argument('--minchains', type=int, default=2); a = ap.parse_args()
 K = -0.4989409; t0 = time.time()
 
 
@@ -23,7 +23,7 @@ def arm(g):
 
 while True:
     A, na = arm(a.ga); B, nb = arm(a.gb); msg = f'{time.strftime("%F %T")} complete chains A {len(A)} B {len(B)}'; stop = False
-    if len(A) >= 2 and len(B) >= 2:
+    if len(A) >= a.minchains and len(B) >= a.minchains:
         try:
             rca, _ = Q.check_series('A', A, names=na); rcb, _ = Q.check_series('B', B, names=nb)
             ns = argparse.Namespace(a=na, b=nb, paired=False, burn=0, plot=None, name='D', chain_p=None)

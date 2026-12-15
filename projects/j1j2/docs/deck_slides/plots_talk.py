@@ -88,15 +88,28 @@ ax.set_xticks(range(3)); ax.set_xticklabels(["trained", "1", "2"]); ax.set_xlim(
 ax.set_xlabel("stored round"); ax.set_ylabel(r"$(E-E_K)/|E_K|$")
 ps.save(fig, f"{out}/t8_trained.pdf")
 
-# good sign, poor amplitude: cheap network; runs/j1j2/r8x8_poor/grade/{P0,X1F} quotable, X1 interim (2 of 8 chains, FN-lead 12-08)
+# good sign, poor amplitude: cheap network; runs/j1j2/r8x8_poor/grade/P0F/report.txt (8 chains each, quotable):
+# start P0 -0.498418(11), exact signed round 1 P0U -0.498796(7), stored copy P0D -0.498760(9), kept 0.905(29)
 fig, ax = plt.subplots(figsize=(3.6, 2.6))
-ps.series(ax, [0, 1], [r8(-0.498418), r8(-0.498607)], [11e-6 / K, 16e-6 / K], 0, label="amplitude only")
-ps.series(ax, [1], [r8(-0.498768)], [12e-6 / K], 1, label="amplitude and sign", open_=True)
+ch = [(-0.498418, 11e-6), (-0.498796, 7e-6), (-0.498760, 9e-6)]
+ps.series(ax, [0, 1, 2], [r8(e) for e, _ in ch], [s / K for _, s in ch], 0)
 ax.axhline(r8(P0_M1), color=ps.GRAY, ls=":", lw=0.7)
-ax.text(1.35, r8(P0_M1) * 0.93, "trained network", fontsize=7, color="0.35", va="top")
+ax.text(1.0, r8(P0_M1) * 1.06, "trained network", fontsize=7, color="0.35", va="bottom")
 ax.set_ylim(0, 1.2e-3); ax.set_yticks([0, 4e-4, 8e-4, 1.2e-3]); ax.set_yticklabels(["0", "4", "8", "12"])
 ax.set_ylabel(r"$(E-E_K)/|E_K|\;(10^{-4})$")
 ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["cheap start", "exact round 1", "stored round 1"]); ax.set_xlim(-0.3, 2.3)
-ps.legend_top(fig, ax, ncol=2)
 ps.save(fig, f"{out}/t8_cheap.pdf")
+
+# whole-state loop from a 31-parameter pair product (bad sign and amplitude), each round stored in one symmetric pair product;
+# runs/j1j2/wsloop_8x8/r{1,2,3}/grade/grade/ST_*/E_mix.npy (quotable 8, 8, 5 chains); start 3.20(5)e-3 from r1/grade/ANALYSIS_BRIEF.md
+ws = [3.20e-3, r8(-0.498663), r8(-0.498804), r8(-0.498844)]
+wse = [5e-5, 11e-6 / K, 6.8e-6 / K, 9.9e-6 / K]
+fig, ax = plt.subplots(figsize=(3.6, 2.6))
+ps.series(ax, range(4), ws, wse, 0)
+ax.axhline(r8(P0_M1), color=ps.GRAY, ls=":", lw=0.7)
+ax.text(1.6, r8(P0_M1) * 1.12, "trained network", fontsize=7, color="0.35")
+ax.set_yscale("log"); ax.set_ylim(1e-4, 6e-3)
+ax.set_xticks(range(4)); ax.set_xticklabels(["start", "1", "2", "3"])
+ax.set_xlabel("stored round"); ax.set_ylabel(r"$(E-E_K)/|E_K|$")
+ps.save(fig, f"{out}/t8_wsloop.pdf")
 print("done")

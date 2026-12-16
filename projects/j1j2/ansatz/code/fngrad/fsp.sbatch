@@ -30,7 +30,7 @@ for i in 0 1; do [ -f $MOM/pass_done_$i ] || { echo "FNSPEC EXIT pass $i failed"
 [ -f $R/vsolve.json ] || python3 fs_vsolve.py $OUT $MOM $R >> $R/fs_vsolve.stdout 2>&1 || { echo "FNSPEC EXIT vsolve failed" >> $R/fs_vsolve.stdout; exit 6; }
 pids=()
 ( FS_KNOWN=$PRE/line_1e-05.json FS_TAG=_known python3 fs_line.py $DAT $OUT $R 1e-05 4 >> $R/fs_line_known.stdout 2>&1
-  FS_DIRS=$OUT/dirs_r.npz FS_SOLVE=$R/solve_r.json FS_TAG=_r FS_T1=0.1556 BUDGET_CH=60 python3 fs_line.py $DAT $OUT $R 1e-05 4 >> $R/fs_line_1e-05_r.stdout 2>&1 ) & pids+=($!)
-( FS_DIRS=$OUT/dirs_r.npz FS_SOLVE=$R/solve_r.json FS_TAG=_r FS_T1=0.1246 BUDGET_CH=48 python3 fs_line.py $DAT $OUT $R 1e-06 4 >> $R/fs_line_1e-06_r.stdout 2>&1 ) & pids+=($!)
+  FS_DIRS=$OUT/dirs_r.npz FS_SOLVE=$R/solve_r.json FS_TAG=_r FS_T1=0.1556 BUDGET_CH=40 python3 fs_line.py $DAT $OUT $R 1e-05 4 >> $R/fs_line_1e-05_r.stdout 2>&1 ) & pids+=($!)
+( FS_DIRS=$OUT/dirs_r.npz FS_SOLVE=$R/solve_r.json FS_TAG=_r FS_T1=0.1246 BUDGET_CH=40 python3 fs_line.py $DAT $OUT $R 1e-06 4 >> $R/fs_line_1e-06_r.stdout 2>&1 ) & pids+=($!)
 rc=0; for p in "${pids[@]}"; do wait $p || rc=$?; done
 echo "FNSPEC EXIT $rc" >> $R/fs_line_known.stdout; exit $rc

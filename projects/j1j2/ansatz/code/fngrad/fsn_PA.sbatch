@@ -17,5 +17,5 @@ mkdir -p $R/slurm
 source /project/theorie/a/A.Otaifi/ai-env/bin/activate
 cd $C
 python3 fs_neteval.py PA $ON $R 1e-05 3 known >> $R/fs_net_PA.stdout 2>&1 || { echo "FNSPEC EXIT PA known failed" >> $R/fs_net_PA.stdout; exit 4; }
-BUDGET_CH=100 python3 fs_neteval.py PA $ON $R 1e-05 3 >> $R/fs_net_PA.stdout 2>&1; rc=$?
+BUDGET_CH=85 python3 fs_neteval.py PA $ON $R 1e-05 3 >> $R/fs_net_PA.stdout 2>&1; rc=$?
 echo "FNSPEC EXIT $rc" >> $R/fs_net_PA.stdout; exit $rc

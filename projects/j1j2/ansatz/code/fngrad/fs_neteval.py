@@ -30,6 +30,9 @@ def table(P):
     psi = np.exp(l - l.real.max()).real.copy(); del l
     if STATE == 'PA': psi = S.project(np.asarray(pidx), S.CHARS['A1'], psi)
     return amp.normed(psi)
+if os.environ.get('FS_DRY'):
+    l0 = S.log_psi(geo, np.asarray(R[:20000]), shifted(0.0), 'simple'); l1 = S.log_psi(geo, np.asarray(R[:20000]), shifted(0.001), 'simple'); psi_r = np.exp(l0 - l0.real.max()).real
+    print('DRY: |u|_inf', np.abs(u).max(), 'slope0', slope0, 'e0', e0, 'ev0', ev0, 'max |dlnpsi|', np.abs(l1 - l0).max(), 'table0 vs stored psi0 ratio sd', float(np.std(psi_r[:2000] / psi0[:2000] if STATE == 'A' else 0)), flush=True); sys.exit(0)
 s0 = amp.signs(psi0); pw = sec.n * psi0 ** 2
 tag = '_known' if KNOWN else ''; rp = f'{RUNDIR}/net_{STATE}_{RIDGE}{tag}.json'
 res = json.load(open(rp)) if os.path.exists(rp) else dict(state=STATE, ridge=RIDGE, e0_site=e0, E_var0_site=ev0, slope_first_order_per_unit_S_norm=slope0, points=[]); pts = {round(p['t'], 15): p for p in res['points']}

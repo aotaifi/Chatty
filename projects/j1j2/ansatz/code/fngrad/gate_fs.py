@@ -21,4 +21,6 @@ n = J('noise_1e-05.json')
 if n:
     parts.append('SNR %.3g' % n['SNR'])
     if abs(n['g_dot_dhat_moments'] - n['g_dot_dhat_tables']) > 1e-5 * abs(n['g_dot_dhat_moments']): fails.append('g.d moments vs tables disagree')
+e = f'{R}/noise_1e-05_ext.json'
+if os.path.exists(e): parts.append('ext trunc SNR ' + str({k: round(v['SNR'], 6) for k, v in json.load(open(e))['truncation'].items()}))
 print('FNSLOPE GATE ' + ('FAIL: ' + '; '.join(fails) + ' || ' if fails else 'PASS: ') + ' | '.join(parts))

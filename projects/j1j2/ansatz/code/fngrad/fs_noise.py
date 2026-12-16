@@ -22,9 +22,9 @@ c = m * A * A; cs = np.sort(c)[::-1]
 res.update(A_phi2=Aphi2, A_psi2_should_vanish=Apsi2, A_mixed=Am, sigma_mixed=sig, SNR=abs(Am) / sig, two_Am_over_Aphi2=2 * Am / Aphi2, A2_mixed=A2m, share_top_1em6_of_A2=float(cs[:max(1, int(1e-6 * len(cs)))].sum() / cs.sum()),
            share_top_1em4_of_A2=float(cs[:max(1, int(1e-4 * len(cs)))].sum() / cs.sum()), ess_mixed=float(1 / np.sum(m ** 2)), max_m=float(m.max()), core_h=(time.time() - T0) / 3600 * NT)
 # truncation: drop the K configurations that carry the largest share of <A^2>_m (heavy tail), recompute mean / sigma with the remaining mixed weights
-KK = min(200000, len(c) - 1); order = np.argpartition(-c, KK - 1)[:KK]; order = order[np.argsort(-c[order])]; res['truncation'] = {}
-for K in [k for k in (0, 1, 10, 100, 1000, 10000, 100000, 200000) if k <= KK]:
+KK = min(int(os.environ.get('FS_KK', '200000')), len(c) - 1); order = np.argpartition(-c, KK - 1)[:KK]; order = order[np.argsort(-c[order])]; res['truncation'] = {}
+for K in [k for k in (0, 1, 10, 100, 1000, 10000, 100000, 200000, 300000, 1000000, 3000000, 10000000) if k <= KK]:
     w = m.copy(); w[order[:K]] = 0.0; sw = w.sum(); mu_ = float(np.sum(w * A) / sw); v_ = float(np.sum(w * A * A) / sw - mu_ ** 2)
     res['truncation'][str(K)] = dict(A_mean=mu_, sigma=float(np.sqrt(v_)), SNR=abs(mu_) / float(np.sqrt(v_)), dropped_mixed_weight=float(m[order[:K]].sum()), dropped_born_weight=float(np.sum((nn * psi ** 2)[order[:K]])), max_abs_psi_dropped=float(a[order[:K]].max()) if K else 0.0)
 res['top10'] = [dict(i=int(i), A=float(A[i]), psi=float(psi[i]), phi=float(phi[i]), m=float(m[i]), share_A2=float(c[i] / c.sum())) for i in order[:10]]
-json.dump(res, open(f'{RUNDIR}/noise_{RIDGE}.json', 'w'), indent=1, default=float); log('DONE', res)
+json.dump(res, open(f'{RUNDIR}/noise_{RIDGE}{os.environ.get("FS_SUF", "")}.json', 'w'), indent=1, default=float); log('DONE', res)

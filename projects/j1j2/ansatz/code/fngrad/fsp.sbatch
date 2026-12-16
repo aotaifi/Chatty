@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --no-requeue
-#SBATCH --time=10:00:00
+#SBATCH --time=16:00:00
 #SBATCH -c 32
 #SBATCH --hint=nomultithread
 #SBATCH --mem=160G

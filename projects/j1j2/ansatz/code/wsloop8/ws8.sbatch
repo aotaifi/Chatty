@@ -21,6 +21,8 @@ case $MODE in
   vmc)  python3 ws8vmc.py $R ${NPZ:?} --tag ${TAG:-psi1} >> $O 2>&1 || rc=$? ;;
   r2)   python3 ws8r2.py $R ${NPZ:?} >> $O 2>&1 || rc=$? ;;
   ep)   python3 ws8ep.py $R ${NPZ:?} >> $O 2>&1 || rc=$? ;;
+  sdsel) python3 ws8sdsel.py $R $DAT ${START:?} >> $O 2>&1 || rc=$? ;;
+  sdrnd) python3 ws8sdrnd.py $R $DAT $TAG ${START:?} ${RNDARGS//_/ } >> $O 2>&1 || rc=$? ;;
   r2rows) python3 ws8r2.py $R ${NPZ:?} --rows >> $O 2>&1 || rc=$? ;;
   r2known) python3 ws8r2.py $R x --known >> $O 2>&1 || rc=$? ;;
   *) echo "unknown MODE" >> $O; rc=2 ;;

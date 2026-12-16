@@ -38,7 +38,9 @@ class Pool:
                 if time.time() - last > 60:
                     last = time.time(); nres = sum(o is not None for o in out)
                     for r in glob.glob(f'{self.d}/run/{jid}_*'):
-                        if time.time() - (os.path.getmtime(r) if os.path.exists(r) else time.time()) > STALE:
+                        try: age = time.time() - os.path.getmtime(r)
+                        except OSError: continue  # file finished (renamed) between glob and stat
+                        if age > STALE:
                             base = os.path.basename(r).split('.npz')[0] + '.npz'
                             try: os.replace(r, f'{self.d}/q/{base}'); self.log(f'pool: requeued stale {base}')
                             except Exception: pass
@@ -69,6 +71,21 @@ def run_op(op, meta, z):
         st = W.Start(c=0.0); T, M = J.table(st, z['codes'], quiet=True); scales = meta['scales']; cs = meta['cs']; cur = J.energy_curves(st, T, M, scales, cs, W.EP_FN_PSI0)
         keys = [(c, s) for c in cs for s in scales]; num = np.stack([cur[k][0] for k in keys], 1); den = np.stack([cur[k][1] for k in keys], 1)
         return dict(num=num, den=den, SK=T['SK'][:, 0], h=T['h'][:, 0], psi=T['psi'][:, 0])
+    if op in ('sdval', 'sdjtj'):
+        import ws8sdlib as SD
+        sd = SD.Seeds('bond', bonds=z['sd_bonds']) if 'sd_bonds' in z else SD.Seeds('rand', u1=z['sd_u1'], u2=z['sd_u2']); a = np.array(z['a'], float)
+        if op == 'sdval':
+            v, Sv, _, ns = SD.evaluate(z['f'], sd, a, z['codes'], jac=False); return dict(v=v, S=Sv, nsing=np.array(ns))
+        f, codes, tt, w, c = z['f'], z['codes'], z['tt'], z['w'], float(z['c'])
+        v, Sv, J, ns = SD.evaluate(f, sd, a, codes, jac=True); sw = np.sqrt(w); r = v * c - tt
+        Jm = np.concatenate([sw[:, None] * (c * J), sw[:, None] * (c * Sv), (sw * v)[:, None]], 1); return dict(v=v, S=Sv, JTJ=Jm.T @ Jm, g=Jm.T @ (sw * r), nsing=np.array(ns))
+    if op == 'walkT':
+        out, acc, att, dr = S.walk(z['fs'], z['cs'], z['codes'], int(meta['nsweep']) * len(S.BI), z['seeds']); return dict(codes=out, acc=acc, att=att, drift=dr)
+    if op == 'hpsiT':
+        im = W.IMF; P, H = W.hpsi_im(z['fs'], z['cs'], z['codes'], im); return dict(P=P, H=H)
+    if op == 'zb':
+        import ws8seed as SB
+        v, Z, _, ns = SB.seeds(z['f'], z['codes']); return dict(val=v, Z=Z, nsing=np.array(ns))
     if op == 'feat':
         import ws8feat as FE
         v, ft, nl, ns = FE.feats(z['f'], z['codes']); return dict(val=v, feat=ft, nul=nl, nsing=np.array(ns))

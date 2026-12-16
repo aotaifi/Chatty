@@ -6,6 +6,14 @@ def out(ok, msg): print(f'WS8GATE {kind} {"PASS" if ok else "FAIL"} {msg}'); sys
 try:
     if kind == 'joint':
         j = J('joint.json'); b = j['best_per_c']; out(True, 'JOINT ' + json.dumps({c: (round(v['s_opt'], 3), round(v['rel_K_FN'], 6)) for c, v in b.items()}) + f' alpha_L {j["alpha_L"]}')
+    if kind == 'sdsel':
+        r = J('sel_r4.json'); out(r['known_identity_max_rel'] < 1e-8 and len(r['chosen16']) == 16, 'SEL E_psi3 %.5f held16 %.3f train16 %.3f known %.1e chosen %s' % (r['E_mean_EL'], r['held_y']['16']['held'], r['held_y']['16']['train'], r['known_identity_max_rel'], [c['b'] for c in r['chosen16']]))
+    if kind == 'sdg':
+        r = J('sdgtest.json'); out(r['ratio_max_rel_err_vs_cpu'] < 1e-8 and r['a0_rate_max_abs_diff'] < 1e-9 and r['a0_d_max_abs_diff'] < 1e-9, 'SDG ratio err %.2e a0 rate %.2e d %.2e s/call plain %.3f seeded %.3f ratio %.2f' % (r['ratio_max_rel_err_vs_cpu'], r['a0_rate_max_abs_diff'], r['a0_d_max_abs_diff'], r['s_per_call_plain_P0'], r['s_per_call_seeded'], r['ratio_seeded_over_plain']))
+    if kind == 'sdloop':
+        tg = sys.argv[3]; r = J(f'loop_{tg}.json'); I = r['I_held_out']; ks = r['kept_share_var']
+        okS1 = I['infidelity'] <= 1e-2 and I['frac_ess_min'] >= 0.02
+        out(okS1, '%s S1: held-out I %.3e (<=1e-2) ESS frac %.3f; D mixture %.3e analytic %.3e; E_own %.5f +- %.1e E_start %.5f kept_share_var %.3f; max|a| %.3e; sign dis K %.4f (start %.4f); cancel q<0.1 rows %d loss share %.3f' % (tg, I['infidelity'], I['frac_ess_min'], r['D_mixture']['infidelity'], r['D_analytic'], r['E_own'], r['E_own_err'], r['E_start_fresh'], ks['share'], max(abs(x) for x in r['a']), r['sign_disagreement_K'], r['sign_disagreement_K_start'], r['cancel']['n_q_lt_0.1'], r['cancel']['loss_share_q_lt_0.1']))
     if kind == 'pool':
         p = J('pool_known.json'); j = J('joint.json'); lan = p['E_t1_rel_K_FN']; er = p['E_t1_rel_err']
         ok = abs(lan - 9.7e-4) < 3 * (er ** 2 + 1.1e-4 ** 2) ** 0.5 and abs(p['D_1_analytic'] - p['D_1_direct_born']) < 4e-3

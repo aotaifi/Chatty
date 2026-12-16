@@ -24,6 +24,7 @@ def guard(sec_per_cfg):
     if proj > BUD: log('ABORT: over budget'); sys.exit(3)
 ctx.rate_guard = guard
 st = dict(psi=z['psi'], sqrt_nrm=b['sqrt_nrm']); f = np.load(f'{OUT}/f_base.npy')
-lz = np.load(f'{OUT}/lazy.npz'); LZ = [int(x) for x in lz['ms']]; gx = np.ascontiguousarray(np.stack([lz[f'gm{m}'] for m in LZ], 1)); del lz
-mom = F.moments_orb(ctx, f, st, z['gtrue'], ids, osz, gx=gx, chunk=CH, ckpt=f'{OUT}/moments_ckpt_{TAG}.npz', every=int(os.environ.get('EVERY', '100')), lo0=LO, hi0=HI)
-mom.save(f'{OUT}/moments_{TAG}.npz'); log('DONE', dict(core_h=(time.time() - T0) / 3600 * NT, next=mom.next, n_orbit_reps_total=NO))
+MOM = os.environ.get('FS_MOM', OUT); os.makedirs(MOM, exist_ok=True)
+lz = np.load(os.environ.get('FS_GX', f'{OUT}/lazy.npz')); LZ = [int(x) for x in lz['ms']]; gx = np.ascontiguousarray(np.stack([lz[f'gm{m}'] for m in LZ], 1)); del lz
+mom = F.moments_orb(ctx, f, st, z['gtrue'], ids, osz, gx=gx, chunk=CH, ckpt=f'{MOM}/moments_ckpt_{TAG}.npz', every=int(os.environ.get('EVERY', '100')), lo0=LO, hi0=HI)
+mom.save(f'{MOM}/moments_{TAG}.npz'); log('DONE', dict(core_h=(time.time() - T0) / 3600 * NT, next=mom.next, n_orbit_reps_total=NO))

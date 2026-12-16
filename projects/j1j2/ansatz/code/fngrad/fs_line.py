@@ -11,10 +11,11 @@ def log(*a): print(time.strftime('%H:%M:%S'), f'{time.time() - T0:7.0f}s PROGRES
 meta = json.load(open(f'{DAT}/meta.json')); geo = S.Geo(meta['L'], 0.5); N = geo.N
 n = np.load(f'{DAT}/n.npy'); R = np.load(f'{DAT}/R.npy', mmap_mode='r'); idx = np.load(f'{DAT}/idx.npy', mmap_mode='r'); pidx = np.load(f'{DAT}/pidx.npy')
 sec = S.Sector(geo, R, n, np.load(f'{DAT}/indptr.npy'), idx, np.load(f'{DAT}/d0.npy'), meta['E0'])
-b = json.load(open(f'{RUNDIR}/base.json')); sj = json.load(open(f'{RUNDIR}/solve.json')); z = np.load(f'{OUT}/base.npz'); f0 = np.load(f'{OUT}/f_base.npy')
-d = SIGN * np.load(f'{OUT}/dirs.npz')['d_' + RIDGE].reshape(N, N); Gam = sj['ridge'][RIDGE]['Gamma']
+b = json.load(open(f'{RUNDIR}/base.json')); sj = json.load(open(os.environ.get('FS_SOLVE', f'{RUNDIR}/solve.json'))); z = np.load(f'{OUT}/base.npz'); f0 = np.load(f'{OUT}/f_base.npy')
+TAG = os.environ.get('FS_TAG', '')
+d = SIGN * np.load(os.environ.get('FS_DIRS', f'{OUT}/dirs.npz'))['d_' + RIDGE].reshape(N, N); Gam = sj['ridge'][RIDGE]['Gamma']
 ctx = F.Ctx(geo, sec, pidx, tol=1e-7, log=log, scale=b['scale']); psi0 = z['psi']; s0sign = np.where(psi0 >= 0, 1, -1); pw = sec.n * psi0 ** 2
-e0 = b['E_FN_site']; slope0 = -Gam / N; rp = f'{RUNDIR}/line_{RIDGE}.json'; EXTRA = [float(x) for x in os.environ.get('FS_EXTRA', '').split(',') if x]
+e0 = b['E_FN_site']; slope0 = -Gam / N; rp = f'{RUNDIR}/line_{RIDGE}{os.environ.get("FS_TAG", "")}.json'; EXTRA = [float(x) for x in os.environ.get('FS_EXTRA', '').split(',') if x]
 res = json.load(open(rp)) if os.path.exists(rp) else dict(ridge=RIDGE, Gamma=Gam, slope_per_site_at_0=slope0, e0_site=e0, points=[])
 pts = {round(p['t'], 15): p for p in res['points']}
 def ev(t):
@@ -26,7 +27,12 @@ def ev(t):
     pts[k] = p; res['points'].append(p); res['core_h_used'] = p['core_h']; json.dump(res, open(rp, 'w'), indent=1, default=float); log('POINT', p); return p['E_FN_site']
 def parab(tt, ee):
     c = np.polyfit(tt, ee, 2); return (-c[1] / (2 * c[0]), float(np.polyval(c, -c[1] / (2 * c[0])))) if c[0] > 0 else (None, None)
-t1 = 0.5 * e0 / (-slope0)
+KN = os.environ.get('FS_KNOWN')
+if KN:
+    kj = json.load(open(KN)); tk = kj['summary']['t_best']; Ek = kj['summary']['E_FN_best_site']; Ev = kj['summary']['E_var_at_best_site']; Eo = ev(tk)
+    res['known_case'] = dict(t=tk, E_FN_new=Eo, E_FN_previous=Ek, diff_site=Eo - Ek, E_var_new=pts[round(tk, 15)]['E_var_site'], E_var_previous=Ev, gain_fraction=(e0 - Eo) / e0)
+    json.dump(res, open(rp, 'w'), indent=1, default=float); log('KNOWN CASE', res['known_case']); sys.exit(0)
+t1 = float(os.environ['FS_T1']) if os.environ.get('FS_T1') else 0.5 * e0 / (-slope0)   # r-line: same S-metric curvature as d_F, so t* ~ the previous best t
 if not pts: ev(t1)
 for te in EXTRA: ev(te)
 BUDGET = float(os.environ.get('BUDGET_CH', '1e9'))

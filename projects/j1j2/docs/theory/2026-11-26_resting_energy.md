@@ -3304,3 +3304,30 @@ ITEM 83 (2026-12-16 06:34; CORRECTION to item 81. The amp lead withdrew its read
     graded as the plain round-4 refit (seeds dropped if that changes no amplitude by more than 1e-3; otherwise with seeds if the cap
     allows, otherwise dropped). Registered in item 80: null gain below half the seeded arm's (60%). The grade is piloted for its
     noise first; above the 50 H100-h-eq cap it comes back to me. (81d)'s direct variational minimisation stays a conjecture, not asked.
+
+ITEM 84 (2026-12-16 17:41; G3 paper step: the sampled noise of the walker-free slope. CORRECTS (82a): "no singular term in amplitude form" is WRONG,
+    because the weight rho_x itself contains 1/psi_x. Not reviewed.)
+    Notation at one configuration x: a = sum over allowed neighbours of |H_xy| |psi_y|, s = sum over sign-violating neighbours of
+    |H_xy| |psi_y|, Delta = H_xx - lambda. [exact] D_x = <x|H_FN|x> >= E_FN, so Delta + V_sf(x) > 0; V_sf(x) = s / |psi_x|.
+    (84a) [exact] one lazy sweep: (T 1)_x = a / (Delta |psi_x| + s), rho_x = (1 + (T 1)_x) / 2 >= 1/2, and the swept amplitude
+    phi_x = rho_x psi_x stays ~ psi_x at a zero of psi with s > 0 (the true fixed-node state goes like psi_x^2 / s there).
+    (84b) [exact] the contribution of x to the slope, c_x = phi_x^2 d_k V_sf(x), is BOUNDED at psi_x -> 0 for s > 0:
+    c_x -> a^2 d_k psi_x / (4 s); for s -> 0 as well, |c_x| <= a^2 |d_k psi_x| / (16 Delta |psi_x|). So the exact sum is carried
+    by finite terms; the zeros are not where the slope lives, they are where the sampler starves.
+    (84c) [cond: amplitudes have a finite density at zero] drawn from psi^2, or from ANY measure ~ psi^2 near the zero (the swept
+    state included, because rho >= 1/2), the summand goes like 1/psi_x^2 on weight psi_x^2: P(|summand| > t) ~ t^(-3/2), infinite
+    variance, finite mean. This is the tail of (82c) and it explains "no plateau under trimming". The pure fixed-node measure
+    (~ psi^4) gives t^(-5/2): finite variance, which is why forward walking worked in 78d and the mixed estimate did not.
+    (84d) [conj, 60%] the cure is the measure, not a cut: draw x from the one-hop mixture q(x) ~ psi_x^2 + kappa sum_y |H_xy| psi_y^2
+    (draw from psi^2, then hop along a bond with fixed probability), which is finite at a zero of psi with a living neighbour.
+    Then c_x / q(x) is bounded for s > 0 and goes like 1/|psi_x| only on the set where psi_x and s vanish together: P ~ t^(-2),
+    a logarithmic variance at worst. Cost: one local-energy-like sum per sample. Same mathematical form elsewhere: infinite-variance
+    force and parameter-gradient estimators at nodes in continuum QMC, cured by a guiding measure that is finite at the node or by
+    a regularised estimator (Assaraf-Caffarel forces; Attaccalite-Sorella reweighting; Pathak-Wagner regularisation) [from memory,
+    not read for this item: to check before it is used].
+    PREDICTION (existing 6x6 exact tables, pair product, NOT ASKED yet; behind the grade and 'FN-SPECIFIC STEP 6x6'): for the
+    one-sweep walker-free slope along the natural direction, under psi^2 the top 1e-6 of configurations hold > 90% of the second
+    moment and the per-sample signal-to-noise is < 1e-4; under the one-hop mixture (kappa such that half the draws hop) the top 1e-6
+    hold < 10% and the per-sample signal-to-noise is >= 1e-2. Kill of (84d): signal-to-noise under the mixture < 1e-3.
+    If (84d) holds, G3's account predicts its own noise and the 8x8 slope run becomes sizeable; whether it is worth running is
+    decided by 'FN-SPECIFIC STEP 6x6' (how much of the slope is not ordinary training).

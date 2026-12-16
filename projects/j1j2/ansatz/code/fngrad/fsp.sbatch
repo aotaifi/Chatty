@@ -21,7 +21,7 @@ cd $C
 pids=()
 for i in 0 1; do
   if [ ! -f $MOM/pass_done_$i ]; then
-    ( PART=$i/2 FS_GX=$OUT/hv.npz FS_MOM=$MOM BUDGET_CH_RANGE=30 python3 fs_pass.py $DAT $OUT $PRE >> $R/fs_pass_$i.stdout 2>&1 && touch $MOM/pass_done_$i ) &
+    ( PART=$i/2 FS_GX=$OUT/hv.npz FS_MOM=$MOM BUDGET_CH_RANGE=45 python3 fs_pass.py $DAT $OUT $PRE >> $R/fs_pass_$i.stdout 2>&1 && touch $MOM/pass_done_$i ) &
     pids+=($!)
   fi
 done

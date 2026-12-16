@@ -3249,3 +3249,35 @@ ITEM 81 (2026-12-16 01:17; ROUND 4 WITH GROWTH: the seeded fit failed in the sto
     Q3 [null reference, guess only] T's own weight with q < 0.1: 5-30%.
     [conj, 55%, NOT ASKED; to be asked only after Q1-Q3] direct variational minimisation of psi_3 + 16 tied seeds lowers the
     variational energy by 0.6-1.5e-4 relative with a variance not above 1.2x psi_3's; kill: gain < 3e-5 or variance > 3x.
+
+ITEM 82 (2026-12-16 05:49; 'FN SLOPE IN FORM 6x6' closed: the pair product at 6x6, amp lead's verified statement, delta_today 12-16, four lines under
+    that heading; start energies reproduced to 2e-15 per site; 4x4 controls pass and the broken versions fail). Against items 75, 77:
+    (a) exact in-form line step removes 42% of the pair product's fixed-node error (39-42% over ridges 1e-4..1e-6). Predicted 5-20%:
+        MISSED high, same cause as item 79: the state is not at the variational optimum of the fully projected form (variational
+        energy falls 37% along the same step), so most of the 42% is variational distance, not fixed-node-specific headroom.
+    (b) two-body Jastrow holds 0.027-0.035 of the unstored fixed-node slope. Predicted > 0.2: FAILED, below the 0.05 line. The joint
+        kill (a < 2% AND b < 0.05) does not fire because of (a). The Jastrow is closed as a growth family for both targets (S176: 0.004).
+    (c) per-sample signal-to-noise of the mixed (walker) estimate: 1.1e-6. Predicted 0.01-0.05: FAILED by four decades; KILL (< 1e-3)
+        FIRES for the walker estimate of the in-form slope. WRONG TERM: item 76 bounded the noise by sigma(delta)^2 ~ I and treated
+        A_d as O(1); A_d has 1/psi^2 terms at exact zeros of psi (78d), 99.5% of the second moment sits on 1e-6 of the configurations,
+        and trimming gives no plateau (3.7e-4 after 8e-7 of the weight, 1.3e-3 after 4.5e-4). No cut is chosen: a cut without a
+        plateau is a bias knob.
+    (d) one lazy sweep, walker-free: S-cosine 0.989 with the exact in-form slope, length 0.34 (two sweeps 0.99 / 0.56; ten 0.9995 /
+        0.97). Predicted >= 0.9, length 0.3-0.6: HOLDS. The walker-free direction of item 77 carries over from the networks to the
+        pair product.
+    READING: the fixed-node slope in a form is obtained without walkers (d), not with them (c). What it is worth is still unmeasured
+    for every state we hold, because none sits at its in-form variational optimum: in all three cases the step is mostly ordinary
+    variational descent (cosine 0.97 between the two natural directions).
+    (82a) [exact] the walker-free gradient has no singular term in amplitude form:
+        g_k = (1/2) sum_{(x,y) sign-violating} H_xy (rho_x^2 - rho_y^2) (psi_x d_k psi_y - psi_y d_k psi_x) / <phi|phi>,
+    a polynomial in amplitudes and their derivatives. [conj, 60%] its sampled noise depends on the measure: drawing x from psi_x^2
+    leaves a term psi_y^2 (d_k psi_x)^2 / psi_x^2 in the second moment (the same 1/psi^2 tail as (c)); drawing sign-violating bonds
+    from the symmetric measure |H_xy| (psi_x^2 + psi_y^2) bounds the summand by |d_k psi| / |psi| of the larger end. Deciding equation:
+    the second moment of the summand under each measure, to be derived with rho_x = (1 + (T 1)_x) / 2 written out (D contains
+    V_sf(x) ~ 1/psi_x, which enters as (D - lambda)^-1, bounded). This is the next paper step for G3; no run.
+    (82b) PREDICTION for the question the PI asked (does the fixed-node objective move a state beyond the endpoint of ordinary
+    training): the first-order share special to the fixed-node objective is 6-13% (item 79 addendum), so the exact line step along the
+    fixed-node natural direction with the variational natural direction projected out removes <= 5% of the fixed-node error for the
+    pair product and for both networks at 6x6 (70%; restricted 4x4 gave 4.5%, item 78c). Kill of the fixed-node-specific route as a
+    source of large gains: < 2% for all three. Above 10% for any: the route is alive and I was wrong about the projection.
+    Asked on existing 6x6 tables, heading 'FN-SPECIFIC STEP 6x6', after the round-4 diagnosis.

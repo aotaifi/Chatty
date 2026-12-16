@@ -3211,3 +3211,41 @@ ADDENDUM to item 79 (2026-12-15 20:08; amp lead's verified statement, delta_toda
     first-order gain is special to it. For these networks the nearer gain is plain variational descent of the state actually graded
     (the projected one), not a fixed-node-specific rule. The in-form slope route (item 75) is therefore not at the front for the
     networks either, until a network sits at its own in-class variational optimum.
+
+ITEM 81 (2026-12-16 01:17; ROUND 4 WITH GROWTH: the seeded fit failed in the storing step; amp lead's verified statement, delta_today 12-16 01:13,
+    runs/j1j2/wsloop_8x8/r4/fit_seed/loop_seed.json, job 18722231). MEASURED: own-sample local-energy variance 1.86 against 0.054 for psi_3
+    (34x); variational energy -31.913(11) against -31.923 (not lower); kept share -1.6 +- 1.7; held-out infidelity rests on 2.4 effective
+    rows; rows with q = |psi| / sum|terms| < 0.1 hold 16% of the weight and 60% of the fit loss; coefficients 0.006-0.17; sign
+    disagreement with K unchanged. My prediction (stored share 0.48-0.64) is MISSED and the registered kill (share < 0.35) fires for
+    THIS DESIGN (tied seeds, free coefficients, log-loss whole-state refit on rows drawn from the target). DECISION: no fixed-node grade
+    of this state (it would measure the fit defect at ~19 H100-h-eq and miss the 2.5e-5 resolution); the null fit finishes, ungraded.
+    The rule itself (78a) is not tested by this.
+    (81a) [exact] Q_b = 1 - v v^T with v = e_i - e_j is the transposition of sites i and j. So a seed is the incumbent read at the
+    bond-exchanged configuration, D_b(x) = +- psi_f(P_b x), and the grown form is a truncated first-order operator on the pair product:
+    psi = (1 + sum_{b in S} a_b P_b) psi_f, |S| = 16 of 256 bonds. With all bonds and a_b = alpha J_b / 2 (up to the diagonal) it is the
+    Lanczos step itself. Growth by this rule keeps a piece of the step explicit; it does not compress it.
+    (81b) THE FAILING TERM, two candidates, both read off the form. (A) [S25] log-loss gradient d ln|psi| / d a_b = D_b / psi ~ 1/q at
+    rows where the sum nearly cancels; linear region of the fit ~ q (S30). (B) the fit rows are drawn from |T|^2, the stored state is
+    judged on its own samples: where T is small the truncated sum sum_b a_b psi_f(P_b x) is unconstrained and its ratio to psi_f is
+    heavy-tailed (it is a partial local energy); "2.4 effective rows" is the signature (weight |psi/T|^2 on rows the target rarely
+    draws). (A) is an optimiser stiffness, (B) is a coverage failure of target-drawn rows; a loss change cures only (A).
+    NULL REFERENCE MISSING: T itself is a sum of 257 terms of mixed sign (that is the sign problem), so q < 0.1 on a sizeable weight may
+    be normal; q must be read against T's own q before it is called a defect.
+    (81c) WRONG TERM IN MY PREDICTION: I took the least-squares share of e_perp on target-drawn rows (item 80) as the stored share of a
+    log-loss refit judged on its own samples. The share is a statement in the target's measure; the stored state lives in its own.
+    (81d) STEP-BACK (second failure on one mechanism at 8x8: R1' of 11-17 and this; project rule 3). Without names: approximate a
+    function with prescribed zeros by a sum of functions with their own zeros, fitted on samples from the target's measure, judged in
+    the approximant's measure. Known form: covariate shift / supervised state fitting needs samples from both measures. With c = 0 the
+    round IS descent of the variational energy in the form (S174), so the fit to a target is not needed: minimise the variational
+    energy of the grown form directly on its own samples (stochastic reconfiguration from psi_3 with a = 0; the energy gradient in a_b
+    at the start is the rule's score b). This changes both (A) and (B): no log of a target ratio, own-measure rows. It collides with
+    B9 (variational descent raised E_FN) only in name: B9 moved a network at frozen signs; here signs move with the form, and rounds
+    2-3 turned 0.69-0.78 of the variational gain into fixed-node gain.
+    PREDICTIONS, existing data first (asked 12-16, heading 'GROWTH ROUND 4 8x8 DIAGNOSIS'; no new fit, no new samples):
+    Q1 own-sample rows of the failed state: share of the local-energy variance on rows with q < 0.1: >= 0.7 (65%); on those rows the
+       cancellation is among seeds and incumbent together, not seeds alone (55%).
+    Q2 frozen-linear state (f of psi_3, 16 coefficients from the closed-form amplitude least squares of ep_bond): weight with q < 0.1
+       on the pool rows <= 5% (60%). If >= 10%: cancellation is intrinsic to 16 local exchange terms and no fit rule cures it.
+    Q3 [null reference, guess only] T's own weight with q < 0.1: 5-30%.
+    [conj, 55%, NOT ASKED; to be asked only after Q1-Q3] direct variational minimisation of psi_3 + 16 tied seeds lowers the
+    variational energy by 0.6-1.5e-4 relative with a variance not above 1.2x psi_3's; kill: gain < 3e-5 or variance > 3x.

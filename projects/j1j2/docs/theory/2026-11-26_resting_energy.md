@@ -3331,3 +3331,18 @@ ITEM 84 (2026-12-16 17:41; G3 paper step: the sampled noise of the walker-free s
     hold < 10% and the per-sample signal-to-noise is >= 1e-2. Kill of (84d): signal-to-noise under the mixture < 1e-3.
     If (84d) holds, G3's account predicts its own noise and the 8x8 slope run becomes sizeable; whether it is worth running is
     decided by 'FN-SPECIFIC STEP 6x6' (how much of the slope is not ordinary training).
+
+ITEM 85 (2026-12-16 18:26; 'FN-SPECIFIC STEP 6x6' closed, amp lead's verified statement, delta_today 12-16 under that heading; known cases reproduce
+    41.9%, 10.96%, 37.12%). The fixed-node natural direction with the variational natural direction projected out (S metric), exact
+    line step: removes 1.65% (ridge 1e-5) / 2.29% (ridge 1e-6) of the pair product's fixed-node error, bracketed; network A >= 0.54%,
+    P A >= 1.17% (one point each, not bracketed; first-order scaling from the pair product puts them at 0.3-0.5% and 1-1.5%).
+    S-cosine of the two natural directions: 0.982 (pair product), 0.975 (A), 0.980 (P A).
+    AGAINST (82b): prediction <= 5% HOLDS for all three. Kill (< 2% for all three) NOT CLEAN: pair product 2.3% at ridge 1e-6.
+    The 10% line is not approached. No brackets for A and P A are wanted: they cannot change the reading.
+    READING [measured at 6x6, one line step, at states that are not at their variational optimum]: what the fixed-node objective
+    asks for beyond ordinary training is worth about 2% of the fixed-node error per step, against 42% for the full step. The PI's
+    second question (can the fixed-node objective move a state past the endpoint of ordinary training) gets: yes in sign, small in
+    size. NOT MEASURED: whether repeated steps add up at an actual variational optimum, and anything at 8x8; 6x6 alone is not a
+    verdict, and closing the line is the PI's call. CONSEQUENCE for the plan: the 8x8 slope run of G3 has no case now; the estimator
+    account (items 76-78, 82, 84) stands as paper, and the check of (84d) drops to low priority. Variational growth (items 78-83)
+    is the front.

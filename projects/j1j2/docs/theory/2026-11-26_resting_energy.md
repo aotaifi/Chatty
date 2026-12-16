@@ -3281,3 +3281,26 @@ ITEM 82 (2026-12-16 05:49; 'FN SLOPE IN FORM 6x6' closed: the pair product at 6x
     pair product and for both networks at 6x6 (70%; restricted 4x4 gave 4.5%, item 78c). Kill of the fixed-node-specific route as a
     source of large gains: < 2% for all three. Above 10% for any: the route is alive and I was wrong about the projection.
     Asked on existing 6x6 tables, heading 'FN-SPECIFIC STEP 6x6', after the round-4 diagnosis.
+
+ITEM 83 (2026-12-16 06:34; CORRECTION to item 81. The amp lead withdrew its reading, delta_today 12-16 06:33, two lines; runs/j1j2/wsloop_8x8/r4/diag/
+    {diag_seed_q3q1,diag_null}.json, fit_null/loop_null.json, commit 48802692). "Broken by near-cancelling rows" and "34x the energy
+    spread" do NOT hold: the own-sample variance 1.86 rests on rare rows and is 0.025 on 1024 walkers and 0.024 on psi_3 rows reweighted
+    to the seeded state (psi_3: 0.054); the null arm, whose seeds stay inert (|a| <= 3e-4), shows the same tail (1.35; one row 77%).
+    So item 81's verdict "the seeded fit failed in the storing step" and its decision "no grade" rested on a withdrawn statement. Both
+    are WITHDRAWN. The stored share is UNMEASURED (+-1.7), not missed; the kill has not fired.
+    MY PREDICTIONS on the diagnosis: Q1 (>= 0.7 of the variance at q < 0.1) FAILED: no such rows; rows with q < 0.3 carry 9-21%, rows
+    the target rarely draws 5-12%. Neither candidate term of (81b) is supported. Q2 (frozen-linear state, weight with q < 0.1 <= 5%)
+    HOLDS: one row of 16384. Q3 (guess 5-30%) holds: the target itself has q < 0.1 on 0.19 of its weight, median q 0.11. So q is not
+    a defect marker: near-cancellation is what the step is. The first statistic was read without its null reference (the same error
+    as two reversals on 12-15, this time passed on by me into a decision).
+    WHAT STANDS: (81a) exact. In the seeded arm the seeds are used (|a| 0.006-0.17); in the null arm they are not (<= 3e-4): the score
+    picks pieces the fit wants, random pieces are ignored. Bulk energy of the seeded state on reweighted psi_3 rows: 0.8 of the step
+    (-31.9283; start -31.9230, target -31.9295), blind to rows where the seeded state is large and psi_3 small: an indication, not a
+    variational energy. Frozen-linear held share at psi_3's rows: 0.13 (psi_2's rows: 0.49 held / 0.26 train).
+    NOT UNDERSTOOD: the rare-row tail of the local energy in both round-4 fits (seeded and null) that psi_3 does not show at this
+    sample size. It is not the seeds. Asked: the same statistic for psi_3 at equal sample size (null reference) before any reading.
+    DECISION: the fixed-node grade of the seeded state runs, as registered in item 80 (predictions unchanged, NOT adjusted by the 0.8:
+    gain 0.9-1.5e-4 relative; pass > 3 sigma; kill gain < 3e-5; needed sigma of the difference <= 2.5e-5). Control: the null state
+    graded as the plain round-4 refit (seeds dropped if that changes no amplitude by more than 1e-3; otherwise with seeds if the cap
+    allows, otherwise dropped). Registered in item 80: null gain below half the seeded arm's (60%). The grade is piloted for its
+    noise first; above the 50 H100-h-eq cap it comes back to me. (81d)'s direct variational minimisation stays a conjecture, not asked.

@@ -3608,3 +3608,45 @@ ITEM 94 (2026-12-17 19:13; CLASS B (item 93) KILLED by my own identity check, be
     CONSEQUENCE: the PI's friend's proposal (class A, selected) is the only finite one-determinant route left standing; its
     first-order score decides whether it is a route at all. If it fails, the lost part can be held at first order only by
     listing (tied factor), and size-consistency has to come from somewhere else than the pairing.
+
+ITEM 95 (2026-12-17 19:17; arXiv:2612.11302, Liu and Zhang, "Propagator Backflow", sent by the PI. READ: the letter's main text in full (HTML v1);
+    the supplement [their ref. 52] NOT read. Not reviewed. PI's point, verbatim in PLAN: they do not repackage the literature,
+    they derive the technique the problem asks for.)
+    (95a) THEIR CONSTRUCTION [their eqs. 2-6]. Hubbard model H = K + U sum n_up n_dn. For the configuration x being evaluated,
+    replace the interaction by the one-body Hartree field of x itself: h_x = K + U sum_i (n^x_i,dn n_i,up + n^x_i,up n_i,dn - ...).
+    Then <x| e^(-tau h_x) |Phi_0> is ONE determinant with x-dependent orbitals, and because H - h_x vanishes on x and on every
+    configuration one hop away, it equals the exact <x| e^(-tau H) |Phi_0> through second order in tau. Working form:
+        Psi(x) = J(x) <x| e^(-tau K/2) e^(-V[x]) e^(-tau K/2) |Phi_0>,
+    a diagonal gate conditioned on x between two x-independent hopping gates; V a learned LOCAL function of the environment,
+    shared by all sites. At tau = 0 the gate is a Jastrow factor [their statement]. Accuracy reported: 0.10-0.26% from exact at
+    half filling, 0.4-0.9% from the best variational energies at doping 1/8.
+    (95b) WHAT IT SHOWS ABOUT MY FRAMING. In electron language an exchange IS hop, weight, hop: the up electron hops onto the
+    neighbour (a doubly occupied site relative to x), the conditioned gate weights that intermediate state, the down electron hops
+    back. My "lost part = correlated double hop" (89a) is, in that form, not lost: it is the tau^2 term of one determinant. It is
+    finite at the zeros (no inverse in the dressing) and gives products for free: the third row of the table in 94b, reached
+    through a SANDWICH, not through an additive change of the projected pairing. My table's "as far as spin patterns reach" was
+    measured in the wrong place: at tau = 0 the conditioned gate is a Jastrow (their statement; our 0.004 and the reviewer's eq. 19
+    agree), and the exchange content exists only at second order in tau or at finite tau.
+    (95c) [mine, exact as algebra, unreviewed] the same form for our spin model. Gaussian gates map a pair product to a pair
+    product: with A = e^(-tau K/2), K the hopping with t_1 on J_1 bonds and t_2 on J_2 bonds, f~ = A f A^T, and weights
+    w_k = 1 if the electron sits on a site where x has the same spin, e^(-u) if x has the opposite spin there,
+        F_eff(x)[i, j] = sum_kl A_ik w_k(x) f~_kl w_l(x) A_jl      (i an up site of x, j a down site).
+    Small tau: hops between like sites are row operations (no change); hops from an unlike neighbour are exactly my row and
+    column changes R_b, C_b of 89d with t_b = s_b = -(tau/2) t_b e^(-u), and the tau^2 corner is the exchanged element f_ji. So
+    propagator backflow for spins IS the 89d form with tied coefficients, and the reviewer's objection applies to it verbatim:
+    at order tau^2 the same-bond terms (the wanted curvature, weight t_b^2) come with all pairs of different bonds (weight
+    t_b t_c). In the Hubbard propagation those pairs are physical (K^2); whether they help or hurt as a step from OUR projected
+    pair product is not known. With t_b^2 ~ J_b the same-bond part is the Lanczos curvature sum.
+    (95d) WHAT IT DOES NOT GIVE US. (i) It is a Hubbard result; for the frustrated spin model the parent is a two-hopping model
+    with t_2/t_1 = sqrt(1/2) read at one electron per site, to be derived, not assumed. (ii) Their accuracy is 1e-3 to 1e-2
+    relative; we work at 1e-4 to 1e-5. As a state of its own it is two orders away from our regime; its possible use is as the
+    container of the lost part on top of our pair product (their own outlook names the pair product with free pair function).
+    (iii) The incumbent is a first-order-blind point of the form (tau = 0): entry is at second order in tau.
+    (95e) THE TEST THAT FOLLOWS (existing rows, no training; replaces nothing, added to 'ADAPTIVE BACKFLOW SCORE'): the curvature
+    column c(x) = d^2/dtau^2 [eta(x) det F_eff(x; tau, u)] at tau = 0, all mixed terms included (the reviewer's demand), and its
+    environment-conditioned versions (the weight of the intermediate site times a local spin feature, shared over sites), old
+    tangent and Jastrow projected out jointly; share of the lost vector of psi_3 held. PREDICTION (weak, written first): the single
+    column holds below 0.10 (55%: pairs of different bonds outnumber same-bond terms); with up to 50 shared local features
+    0.10-0.30 (50%). KILL of the sandwich as an ENTRY container: below 0.10 with 50 features. A pass at or above half the bond
+    copies' share at 64 would make it the first form with all three properties of 94b. LIMIT: a low entry score does not judge
+    the fully optimised state at finite tau, which is how the paper's numbers were obtained.

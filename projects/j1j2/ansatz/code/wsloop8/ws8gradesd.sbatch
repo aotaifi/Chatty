@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --partition=cip
-#SBATCH --gres=gpu:1
+#SBATCH --gres=gpu:a40-16gb:1
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
@@ -12,7 +12,7 @@
 set -uo pipefail
 J=${SLURM_ARRAY_TASK_ID:-${CHAIN:-0}}; R=${RUN:-/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/r1/grade}; C=/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code/wsloop8
 PY=/project/theorie/a/A.Otaifi/Chatty/runs/a40slice/venv_jax_0.8.2/bin/python; SNAP=/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/code_snap
-export WS_SD=${WS_SD:?}; PP=$WS_SD/t00.npz; D=$R/grade/ST_$J; mkdir -p $D $R/jaxcache
+export WS_SD=${WS_SD:-$R/inputs/terms}; PP=$WS_SD/t00.npz; D=$R/grade/ST_$J; mkdir -p $D $R/jaxcache
 export WS_SNAP=$SNAP WS_STOPFILE=$R/STOP GFMC_M1_CODE=$SNAP/m1 G8_PROD8=$PP G8_PROD8_SHA=$(sha256sum $PP | cut -d' ' -f1) G8_CONSTS=$R/inputs/pp_consts.json VMC_DIR=$SNAP/experiments/gfmc_fn_lattice
 export XLA_FLAGS="--xla_gpu_autotune_level=0" XLA_PYTHON_CLIENT_PREALLOCATE=false XLA_PYTHON_CLIENT_MEM_FRACTION=${MEMFRAC:-0.9} OMP_NUM_THREADS=4 JAX_DEFAULT_MATMUL_PRECISION=highest NVIDIA_TF32_OVERRIDE=0
 export JAX_COMPILATION_CACHE_DIR=$R/jaxcache JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=1

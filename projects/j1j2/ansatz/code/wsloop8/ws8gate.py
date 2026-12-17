@@ -44,6 +44,22 @@ try:
         rc, lines = Q.check_series('E_mix/site stored psi_1', ser, names=names); val, err, fails, info = Q.run_series(argparse.Namespace(files=names, burn=0, plot=None), ser)
         K = -0.4989409; rel = (val - K) / abs(K); er = err / abs(K)
         out(rc == 0 and len(ser) >= 2, f'FN stored psi_1 {val:.6f} +- {err:.2e}/site rel above K {rel:.4e} +- {er:.1e} chains {len(ser)} blocks {[len(x) for x in ser]} S2 line 1.9e-3 ' + ('FIRES' if rel > 1.9e-3 else 'ok') + ' :: ' + lines[0])
+    if kind == 'sdgrade':
+        import glob, argparse, numpy as np
+        sys.path.insert(0, '/project/theorie/a/A.Otaifi/tools'); import quotable as Q
+        GB = sys.argv[3]; K = -0.4989409; MB = 260; BURN = 30
+        def arm(g):
+            ser, names = [], []
+            for d in sorted(glob.glob(os.path.join(g, 'ST_*')), key=lambda t: int(t.rsplit('_', 1)[1])):
+                p_ = os.path.join(d, 'blocks.jsonl')
+                if not os.path.exists(p_): continue
+                v = [json.loads(l)['emix'] / 64 for l in open(p_) if l.strip().endswith('}')]
+                if len(v) - BURN >= MB: ser.append(np.array(v[BURN:BURN + MB])); names.append(d.rstrip('/') + '/E_mix')
+            return ser, names
+        A, na = arm(os.path.join(R, 'grade')); B, nb = arm(GB); rca, la = Q.check_series('seeded', A, names=na); rcb, lb = Q.check_series('psi_3', B, names=nb)
+        ns = argparse.Namespace(a=na, b=nb, paired=False, burn=0, plot=None, name='D', chain_p=None); val, err, fails, info = Q.run_diff(ns, A, B); rel = val / abs(K); er = err / abs(K); gain = -rel
+        verdict = 'PASS' if (gain > 3 * er and rca == 0 and rcb == 0 and not fails) else ('KILL' if (gain < 3e-5 and er <= 2.5e-5) else 'OPEN')
+        out(rca == 0 and rcb == 0 and not fails and len(A) >= 2 and len(B) >= 2, f'SDGRADE chains seeded {len(A)} psi_3 {len(B)} D=(E_seed-E_psi3)/|K| {rel:.4e} +- {er:.2e} gain {gain:.4e} ({gain / er:.1f} sigma) verdict {verdict} (PASS gain>3sigma; KILL gain<3e-5 at sigma<=2.5e-5) fails {len(fails)} quotable seeded rc {rca} psi_3 rc {rcb}')
     if kind == 'r2rows':
         k = J('r2_rows.json'); out(True, json.dumps({'psi_R2': k['psi_R2'], 'known': {r: v['R2_held'] for r, v in k['known_combination'].items()}, 'permuted': {r: round(v['R2_held'], 3) for r, v in k['broken_permuted_EL'].items()}}))
     if kind == 'r2known':

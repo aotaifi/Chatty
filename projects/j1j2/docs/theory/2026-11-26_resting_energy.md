@@ -3346,3 +3346,34 @@ ITEM 85 (2026-12-16 18:26; 'FN-SPECIFIC STEP 6x6' closed, amp lead's verified st
     verdict, and closing the line is the PI's call. CONSEQUENCE for the plan: the 8x8 slope run of G3 has no case now; the estimator
     account (items 76-78, 82, 84) stands as paper, and the check of (84d) drops to low priority. Variational growth (items 78-83)
     is the front.
+
+ITEM 86 (2026-12-17 11:10; ROUND 4 WITH GROWTH PASSES its registered line. Amp lead's verified statement, delta_today 12-17 11:08, heading
+    'GROWTH ROUND 4 8x8 GRADE'; grade_seed/STOP_fired_20261217_0027.txt; stop rule fired at 4.8 sigma on the two complete chains.)
+    MEASURED: fixed-node energy of the stored grown state (psi_3's pair product + 16 bond-exchanged copies) minus stored psi_3:
+    -1.35(22)e-4 relative to |K| (6 sigma; chain-scatter error 2.0e-5; 4 seeded chains, 2 at full length, against 12 psi_3 chains;
+    chain means agree, chi2/dof 0.59; the 2.3 sigma split of the pilot was a half-length effect). Gap to K: 1.94e-4 -> 0.67e-4.
+    PREDICTED (item 80, registered before the round and not adjusted): 0.9-1.5e-4; pass > 3 sigma; kill < 3e-5. PASS.
+    Four stored rounds now: 3.20e-3 -> 5.56e-4 -> 2.75e-4 -> 1.94e-4 -> 0.67e-4. Round 3 (no growth) gained 0.81e-4; round 4 with
+    growth gained 1.35e-4: the gain per round rose where the form had been stalling.
+    NOT YET SHOWN: (i) that the seeds carry the gain. The control is the same refit with inert seeds (null arm), being graded; my
+    registered line: its gain is below half of 1.35e-4 (60%). Until it is in, "growth works" reads "a grown round works".
+    (ii) the variational stored share (unmeasured, +-1.7); the bulk indication was 0.8.
+    (iii) two of the four seeded chains are at 55% length.
+    WHAT THE MATCH DOES AND DOES NOT CONFIRM (project rule 1): the prediction was 0.7 x (stored share 0.48-0.64) x 1.9e-4 x (ratio
+    0.69-0.78 from rounds 2-3) with slack; the bulk share 0.8 and the gain 1.35e-4 give a ratio near 0.9 if 0.8 is right. So the
+    number landed inside the bracket with a share above and a chain I could not check: the mechanism (seeds store the part of the
+    step at the zeros) is supported, the two factors are not separately confirmed.
+    (86a) ROUND 5, on paper. By 78a applied to the grown form psi_4 = sum_j a_j D_j (D_0 the pair product, D_j = P_j D_0): the part
+    of the next step that psi_4 cannot hold lies in the span of single exchanges P_b D_0 not yet present (240) and double exchanges
+    P_b D_j built on the present seeds (16 x 256, entering with weight a_j <= 0.17). Candidates are scored as before
+    (sequential b^2 / K), entering with zero coefficient. Two designs at equal total terms: SWAP (rescore all, keep the best 16:
+    same cost per amplitude) and ADD (16 more: about twice the cost).
+    PREDICTIONS for the pre-score on rows of psi_4 (written before it is asked):
+    - held-out tangent share of the plain step in the psi_4 form: 0.25-0.45 (psi_1: 0.70, psi_2: 0.30);
+    - share of the new unstored part held by the next 16 candidates (train): 0.10-0.20 (the best 16 are spent; psi_2's rows gave
+      0.26 for the first 16 and 0.54 for 64); at least a quarter of the picks are double exchanges (40%, a guess);
+    - plain-step variational gain available from psi_4: 0.8-1.3e-4 relative (psi_3: 1.9e-4).
+    From these, round-5 fixed-node gain with ADD: 0.25-0.6e-4 relative; a 3 sigma reading then needs sigma <= 1.0e-5 on the
+    difference, about four times round 4's chain count. THIS IS THE NAMED RISK: near K the small network's rounds shrink below
+    what one grade resolves at round-4 cost. If the pre-score gives a next-16 share below 0.08 or an available step below 0.5e-4,
+    a fifth round in the small network is not the right test of "sustained", and the transfer to the best network is.

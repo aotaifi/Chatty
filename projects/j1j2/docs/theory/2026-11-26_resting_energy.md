@@ -3421,3 +3421,50 @@ ITEM 88 (2026-12-17 18:29; the PI's question, relayed by the amp lead (delta_tod
     and the grade resolves about 2e-5 per 23 H100-h-eq, so rounds below 0.5e-4 need four times the measurement; (4) the reference
     K is itself a network plus one step: within 1e-5 of it the small network would have to hold what that step holds.
     How (1)-(3) scale with the number of pieces is what the round-5 pre-score measures.
+
+ITEM 89 (2026-12-17 18:32; the PI's second question, relayed by the amp lead 12-17: more determinants are not trusted without understanding how the
+    lost part r behaves (limit is structure, not size; Westerhout et al. 2020, Bukov-Schmitt-Dupont 2021). Is r at the nodes? local?
+    a sum or a product? how does the lost share change from 6x6 to 8x8? Round 5 is HELD until this is answered. Not reviewed.)
+    (89a) [exact, matrix determinant lemma] one exchange on bond b = (i up, j down) is a rank-2 change of F: one row (the up electron
+    hops i -> j) and one column (the down electron hops j -> i). With the 2x2 matrix M_b(x) = V^T F^-1 U of the two changes,
+        det F(P_b x) / det F(x) = det(1 + M_b) = 1 + (a_b + d_b) + (a_b d_b - b_b c_b),
+    a_b = relative amplitude change if only the up electron hops, d_b = if only the down electron hops, b_b, c_b the mixed
+    contractions. The pair product holds a_b + d_b (item 88a). THE LOST PART of the step, per bond, is
+        kappa_b(x) = a_b d_b - b_b c_b:   r(x) / psi(x) = sum_b J_b kappa_b(x)   (before projecting the tangent out).
+    In words: r is a SUM over bonds; each term is the CONNECTED PRODUCT of two single hops, i.e. the correlated double hop that
+    makes the exchange. This is singles versus doubles: a determinant's tangent is its single excitations (Thouless), H psi also
+    contains doubles, and the doubles are what no orbital change holds.
+    (89b) [exact] nodes: a, b, c, d each carry one factor F^-1 ~ 1/psi, so kappa_b ~ 1/psi^2 times a 2x2 minor, r ~ minor / psi:
+    r is finite where psi vanishes and r/psi diverges there. Measured: 0.66 of the weight of e_perp on the 10% smallest-|psi|^2 rows.
+    (89c) sum or product. To first order in the step: a sum, exactly. But a sum of k doubles is linear configuration interaction, and
+    that form is NOT size-consistent: two distant regions each needing their own double need the product of the two, which a sum
+    holds only by listing it (double exchanges, 16 x 256 candidates in round 5). FOUNDATIONS F2 already holds the published
+    behaviour for sums of determinants: missing energy ~ n^-x, x 0.3-0.6, and 3-11 times larger at 8x8 than at 6x6 at fixed n.
+    So the PI's worry is the known failure mode of what round 4 did; round 4 shows the rule finds the right pieces, not that
+    listing them scales.
+    (89d) [conj, 50%] the size-consistent container is ONE determinant whose pairing depends on the configuration (a backflow):
+    F_eff(x) = F + sum over antiparallel bonds of (t_b R_b + s_b C_b + t_b s_b X_b), R_b the row change, C_b the column change,
+    X_b the corner. Its expansion is 1 + sum_b (t_b a_b + s_b d_b) + sum_b t_b s_b kappa_b + products over different bonds:
+    the kappa_b appear with coefficient t_b s_b, and all products of different bonds come for free, at the cost of one determinant.
+    The lost part enters BILINEARLY: at t = s = 0 its gradient vanishes. Two consequences for the records, both hypotheses:
+    the first-order score of the environment-dressed pairing (0.03, S176) could not see it; and "PP + 3x3 backflow, no gain in
+    400 SR steps" at 6x6 (G4, C11) is what a start at zero backflow amplitude gives at a saddle. Neither record is overturned
+    by this; both were taken under a condition (zero-amplitude start, first order) that the mechanism says is blind.
+    DECIDING EQUATIONS, on paper next: (i) with t_b s_b = alpha J_b and the linear terms returned to f, the residual of
+    F_eff against the step at second order (which inter-bond products are right, which are spurious); (ii) the sign and size of
+    kappa_b's coefficient needed, and whether one (t, s) pair per bond class (J1, J2) suffices by symmetry.
+    (89e) MEASUREMENTS on existing stored states and rows (asked, heading 'LOST PART ANATOMY', predictions written here first):
+    A. nodes: share of |r|^2 weight by decile of |psi|^2 at psi_3 and psi_4. Prediction: psi_3 as psi_2 (0.6-0.7 in the lowest
+       decile); psi_4 lower (0.4-0.6), because the copies moved the zeros.
+    B. locality: correlation of kappa_b(x) and kappa_b'(x) over rows against bond distance. Prediction: falls below 0.1 beyond
+       two lattice spacings (65%). And how much of kappa_b is explained by the spins within distance 2 of the bond: below 0.3
+       (F^-1 is not local; consistent with the failed Jastrow and product families).
+    C. sum or product: Var(sum_b J_b kappa_b) against sum_b Var(J_b kappa_b), and the same for distant halves of the lattice.
+       Prediction: the two halves are nearly independent (correlation below 0.2), which is the condition under which a product
+       form is the natural container.
+    D. size: at 6x6 (exact tables, pair product) and 8x8, the tangent share of the step and the number of bond pieces needed to
+       hold half of the lost part, as a fraction of the bonds. Prediction: tangent share intensive (equal within 0.1 at a
+       comparable stage); pieces for half scale with the number of bonds: 64 of 256 at 8x8 -> 30-45 of 144 at 6x6.
+    If D shows the fraction constant, linear growth costs a fixed fraction of the full step per round at every size: it cannot be
+    the route to 10x10 and beyond, and (89d) or its like is needed. If the needed fraction falls with size, I am wrong and growth
+    scales.

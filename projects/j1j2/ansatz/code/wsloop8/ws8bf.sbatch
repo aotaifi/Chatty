@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --no-requeue
 #SBATCH --job-name=bfscore
-#SBATCH --time=08:00:00
+#SBATCH --time=14:00:00
 #SBATCH -p cluster
 #SBATCH -c 32
 #SBATCH --hint=nomultithread
@@ -17,5 +17,9 @@ mkdir -p $DAT $R/slurm; source /project/theorie/a/A.Otaifi/ai-env/bin/activate
 { echo "job=${SLURM_JOB_ID:-x} host=$(hostname) start=$(date -Is) cpus=$NT"; lscpu | grep 'Model name'; (cd $C; git rev-parse HEAD; sha256sum ws8bf_*.py); } >> $R/run_metadata.txt
 cd $C; rc=0
 python3 ws8bf_build.py $DAT $R >> $R/stdout_build.txt 2>&1 || rc=$?
-[ $rc -eq 0 ] && { python3 ws8bf_score.py $DAT $R >> $R/stdout_score.txt 2>&1 || rc=$?; }
+if [ $rc -eq 0 ]; then
+  python3 ws8bf_score.py $DAT $R >> $R/stdout_score.txt 2>&1 || rc=$?
+  python3 ws8pb_build.py $DAT $R >> $R/stdout_pbbuild.txt 2>&1 || rc=$?
+  [ -f $DAT/pb_meta.npz ] && { python3 ws8pb_score.py $DAT $R >> $R/stdout_pbscore.txt 2>&1 || rc=$?; }
+fi
 echo "BF EXIT $rc" >> $R/stdout_score.txt; exit $rc

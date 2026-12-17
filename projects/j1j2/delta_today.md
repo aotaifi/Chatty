@@ -4695,3 +4695,5 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - Checks: worker gate (sdgrade PASS for the seeded arm; nulls OPEN). I recomputed from the raw blocks.jsonl (burn 30, 260 blocks, blocking errors): -1.30 / -0.35 / -0.46e-4, which agrees.
   - Cost ~23 H100-h-eq (<= 30), under the 50 cap.
   - Paths: runs/j1j2/wsloop_8x8/r4/{grade_seed,grade_null,grade_nullplain,psi3_arm}. Code 48802692, 0a51b08e.
+- 2026-12-17 18:23 FN-lead: round-4 control read (theory item 87, S179, ROADMAP): seeded minus null 0.98(26)e-4; registered line holds; the rule's pieces carry ~0.9e-4. Held for the 12-18 18:00 check-in.
+- 2026-12-17 18:28 amp-lead: PI (verbatim, to amp-lead): "gettting to e-5 would be great. then beating that even woudl be amazing but before that we need to understan teh difficulites and how they behave" (context: 8x8 loop gap to best network 3.2e-3 -> 0.7e-4 after round 4). PI also asked in discussion whether a continuous deformation of f alone could hold the correction; proposed existing-data check: track f across rounds 1-4 (step norm per round, convergence).

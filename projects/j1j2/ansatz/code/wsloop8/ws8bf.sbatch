@@ -1,6 +1,11 @@
 #!/bin/bash
 #SBATCH --no-requeue
 #SBATCH --job-name=bfscore
+#SBATCH --time=08:00:00
+#SBATCH -p cluster
+#SBATCH -c 32
+#SBATCH --hint=nomultithread
+#SBATCH --mem=64G
 #SBATCH --output=/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/backflow_score/slurm/%x-%j.out
 # ADAPTIVE BACKFLOW SCORE (item 92d): stage 1 build (resumable) then stage 2 score.  Existing psi_3 and rows; CPU; no training.
 set -uo pipefail

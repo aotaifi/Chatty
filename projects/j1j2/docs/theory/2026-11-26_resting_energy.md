@@ -3484,3 +3484,41 @@ ITEM 90 (2026-12-17 18:59; the PI's friend's proposal, PI message verbatim in PL
     VERDICT: sound as a programme and the same family as 89d; incomplete at step 3, where the linear-local reading is refuted by
     our own number. What is to be derived: the residual of (ii) and (iii) against the step beyond the per-bond terms (89d's
     deciding equations); sent to review with the running consult.
+
+ITEM 91 (2026-12-17 19:00; independent review of items 89-90: docs/theory/astra_lost_part_20261217/ANSWER.md, read in full; job cj-ff26da5d5f73; exact
+    3x4 and 4x4 enumerations, known cases pass, broken versions fail. CORRECTS items 89 and 90 and what I told the PI at 18:35.)
+    CORRECTIONS TO MY ITEMS:
+    - 89a: the determinant lemma is right; "r/psi = sum_b J_b kappa_b" is NOT the lost part: factor -1/2, ordering sign, symmetry
+      projection and above all the tangent projection are missing. "The pair product holds none of the cross term" is WRONG: the raw
+      curvature can be mostly tangent (96.9% in a 3x4 counterexample). The singles/doubles picture is an analogy, not a decomposition.
+    - 89b: the double pole cancels [exact: D det(M) = D''/2 is a polynomial]; r is finite at a zero, r/psi has a simple pole.
+    - 89c: the first step is a sum [exact]; a fixed truncation fails fragment factorisation [exact], and so does the truncated
+      Lanczos step itself. F2's "3-11 times" is for Hubbard Slater determinants; it is NOT a number for this problem. I quoted it
+      to the PI as if it applied: to correct.
+    - 89d: NOT established, and its simplest form is refuted. (i) with t, s ~ sqrt(alpha) the unwanted terms between different
+      bonds come at the same order as the wanted same-bond terms [exact]; (ii) the coefficients t_b s_c form a rank-one matrix,
+      the wanted ones a diagonal; (iii) the natural spin-conditioned dressing f_eff = f + sum_b theta_b A_b(x) Delta_b,
+      A_b = (1 - sigma_i sigma_j)/2, reduces EXACTLY to a Jastrow at first order (its eq. 19); (iv) my reading of G4/C11 as a
+      zero-start saddle is wrong: that implementation is linear in its backflow arrays (ansatz/code/cx_c1fit.py l.178-195). The
+      records G4, C11, S176 stand as they were.
+    - 90: reading (iii) falls with 89d. Reading (i) stays refuted. Reading (ii) (dressing that carries the partner hop) is not
+      examined by the review; it is closest to its "tied exchange sum".
+    WHAT THE REVIEW ADDS:
+    (91a) [exact] cost: all bond copies of ONE pairing share the inverse; each exchanged ratio is a 2x2 (two exchanges: 4x4)
+      determinant of precomputed contractions. A tied sum of K copies costs O(N^3 + K), not K determinants. The measured 17x is
+      the implementation's, not a law.
+    (91b) the compact family chi(f, beta) = [1 + beta (H - E_a)] D_f, f and beta refitted each round, nothing appended: holds the
+      whole lost part at entry [exact], keeps the incumbent and the singlet. Exact small cases, four stored rounds: stored share
+      1.00, 0.97, 0.87, 0.69 (4x4); fixed-node error removed after four rounds: 62% (4x4, -0.525608 -> -0.527485, ground -0.528620),
+      against 1.8% for the plain pair product and 0.8% for the dressing of (iii). It is not size-consistent and its share decays:
+      a finite-round tool. Its next-step closure needs two-exchange amplitudes.
+    (91c) individual bonds versus collective modes: greedy pieces for half the lost part 12-22 of 48-64 bonds, but one or two
+      collective modes (each using many bonds) hold half. The piece count is not the dimension of the problem.
+    (91d) [exact] on a singlet, P_(S=0) sigma^z_i sigma^z_j psi = (4/3) S_i.S_j psi: a fully spin-projected two-body Jastrow holds
+      the whole first-order step; the projection is what costs.
+    (91e) no cheap size-consistent container is established by anyone here; none is ruled out beyond the specific construction.
+    MY READING: the PI's instinct (structure, not size) is right and my one-determinant guess was the wrong structure. Two exact
+    facts now organise the question: the lost part is ONE vector that the tied Lanczos factor holds at a cost of one determinant
+    plus contractions (91a-b), and what no known cheap form supplies is its products across distant regions (89c). The next paper
+    step is not another container guess but the review's item 3: the next-step tangent share of chi(f, beta), which says how many
+    rounds one tied factor lasts at 6x6 and 8x8.

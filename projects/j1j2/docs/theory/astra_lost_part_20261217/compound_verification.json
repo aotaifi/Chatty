@@ -1,0 +1,42 @@
+{
+  "anatomy": {
+    "lattice": "3x4",
+    "state": "unoptimized_seed1201",
+    "raw_curvature_tangent_fraction": 0.9693949868846721,
+    "single_deformation_relative_normal_error": 3.255168958517847,
+    "single_deformation_cosine": -0.41261503352996903,
+    "desired_coefficient_rank": 48,
+    "single_direction_coefficient_rank": 1,
+    "normal_closure_error": 3.3637687735849374e-15,
+    "backflow_jastrow_identity_error": 1.2033282743644382e-14,
+    "broken_backflow_equals_zero_error": 5.851948251389681,
+    "singlet_projected_jastrow_identity_error": 1.1181762488481676e-14,
+    "broken_omit_spin_projection_error": 5.420676675846679
+  },
+  "ratios": [
+    {
+      "configuration": 3409,
+      "pairs": 2304,
+      "max_error": 3.219646771412954e-15,
+      "broken_corner_max_error": 7.439113049048444,
+      "seconds": 0.39786743104923517
+    },
+    {
+      "configuration": 2786,
+      "pairs": 2304,
+      "max_error": 1.7763568394002505e-15,
+      "broken_corner_max_error": 5.8970684469177375,
+      "seconds": 0.40456620999611914
+    },
+    {
+      "configuration": 1309,
+      "pairs": 2304,
+      "max_error": 2.1094237467877974e-15,
+      "broken_corner_max_error": 5.897068446917735,
+      "seconds": 0.4019401310943067
+    }
+  ],
+  "double_swap_identity": 1.0,
+  "verdict": "PASS: exact curvature and two-swap contractions; broken closure/corner rejected",
+  "script_sha256": "14d17987d2a54a2724a58c391d3a0bdce1a39ea1edb423110e59166f3b6ca761"
+}

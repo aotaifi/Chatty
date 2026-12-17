@@ -1,0 +1,91 @@
+{
+  "rank2_identity_error": 8.526512829121202e-14,
+  "broken_omit_trace_contraction_error": 14.570998770705316,
+  "node_polynomial_values": [
+    2.0000000000000018,
+    2.000000000000004,
+    2.0000000000000004
+  ],
+  "broken_double_pole_values": [
+    200.0,
+    20000.0,
+    2000000.0
+  ],
+  "singular_cofactor_error": 0.0,
+  "cross_channel_term": 1.0,
+  "fragments": [
+    {
+      "fragments": 2,
+      "local_step": 0.2,
+      "sum_product_fidelity": 0.9985207100591715,
+      "k_for_half_one_step": 1
+    },
+    {
+      "fragments": 4,
+      "local_step": 0.2,
+      "sum_product_fidelity": 0.9915728615944819,
+      "k_for_half_one_step": 2
+    },
+    {
+      "fragments": 8,
+      "local_step": 0.2,
+      "sum_product_fidelity": 0.9645110706026188,
+      "k_for_half_one_step": 4
+    },
+    {
+      "fragments": 16,
+      "local_step": 0.2,
+      "sum_product_fidelity": 0.8756094081247796,
+      "k_for_half_one_step": 8
+    },
+    {
+      "fragments": 32,
+      "local_step": 0.2,
+      "sum_product_fidelity": 0.6499321033463374,
+      "k_for_half_one_step": 16
+    },
+    {
+      "fragments": 64,
+      "local_step": 0.2,
+      "sum_product_fidelity": 0.28927858392934197,
+      "k_for_half_one_step": 32
+    }
+  ],
+  "fragment_missing_product_norm": 0.04000000000000001,
+  "known_dimer_energy": -0.7499999999999999,
+  "known_4x4_E0_per_site": -0.5286202094621768,
+  "sibling_H_error": 0.0,
+  "singlet_norm": 2.748372514476682e-15,
+  "exchange_seed_error": 1.9623310347941486e-15,
+  "exchange_identity_error": 1.9596033951358244e-15,
+  "broken_exchange_sign_error": 17.194962696417694,
+  "fn": {
+    "efn": -5.747857704151219,
+    "fn_residual": 1.8811923268631186e-09,
+    "fn_identity": 9.698135851595817e-16,
+    "min_abs_guide": 2.313759027080553e-08
+  },
+  "broken_fn_missing_diagonal_identity_error": 3.8908325580163217,
+  "gradients": [
+    {
+      "kind": "pp",
+      "gradient_error": 6.553119852314992e-11,
+      "jacobian_error": 1.02348524244012e-10,
+      "broken_zero_gradient_error": 0.044703257096045945
+    },
+    {
+      "kind": "lanczos_pp",
+      "gradient_error": 2.8094703646841523e-11,
+      "jacobian_error": 8.546039884288551e-11,
+      "broken_zero_gradient_error": 0.02076383609495025
+    },
+    {
+      "kind": "exchange_backflow",
+      "gradient_error": 2.6295257637976022e-11,
+      "jacobian_error": 1.3265915572937087e-10,
+      "broken_zero_gradient_error": 0.05806461839119592
+    }
+  ],
+  "verdict": "PASS: known cases pass; all deliberately broken controls fail",
+  "script_sha256": "98b8b273fe29d2206ba36b849936e2d110cd78a48108ad911213e6917973b6a6"
+}

@@ -1,0 +1,113 @@
+{
+  "verdict": "PASS: all saved states and energies re-derived; corrupted records rejected",
+  "checks": [
+    {
+      "case": "3x4_s1201",
+      "container": "pp",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 1.3084026232387699e-09,
+      "broken_energy_rejected": true
+    },
+    {
+      "case": "3x4_s1201",
+      "container": "lanczos_pp",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 1.3860796943780655e-09,
+      "broken_energy_rejected": true
+    },
+    {
+      "case": "3x4_s1201",
+      "container": "exchange_backflow",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 4.905849101256712e-10,
+      "broken_energy_rejected": true
+    },
+    {
+      "case": "3x4_s1202",
+      "container": "pp",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 7.905933442761847e-10,
+      "broken_energy_rejected": true
+    },
+    {
+      "case": "3x4_s1202",
+      "container": "lanczos_pp",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 1.9006666419275196e-09,
+      "broken_energy_rejected": true
+    },
+    {
+      "case": "3x4_s1202",
+      "container": "exchange_backflow",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 1.2986808767879815e-09,
+      "broken_energy_rejected": true
+    },
+    {
+      "case": "4x4_s1201",
+      "container": "pp",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 1.906623938155225e-09,
+      "broken_energy_rejected": true
+    },
+    {
+      "case": "4x4_s1201",
+      "container": "lanczos_pp",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 1.2737199175688974e-09,
+      "broken_energy_rejected": true
+    },
+    {
+      "case": "4x4_s1201",
+      "container": "exchange_backflow",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 1.861085430605981e-09,
+      "broken_energy_rejected": true
+    },
+    {
+      "case": "4x4_s1202",
+      "container": "pp",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 1.9363484609731573e-09,
+      "broken_energy_rejected": true
+    },
+    {
+      "case": "4x4_s1202",
+      "container": "lanczos_pp",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 8.251408073210929e-10,
+      "broken_energy_rejected": true
+    },
+    {
+      "case": "4x4_s1202",
+      "container": "exchange_backflow",
+      "rounds": 4,
+      "max_state_reconstruction_error": 0.0,
+      "max_energy_error": 0.0,
+      "final_fn_eigen_residual": 1.134608398236345e-09,
+      "broken_energy_rejected": true
+    }
+  ]
+}

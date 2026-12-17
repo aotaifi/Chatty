@@ -3551,3 +3551,34 @@ ITEM 92 (2026-12-17 19:07; the PI's objection to item 91, verbatim in PLAN: "but
     0.54-0.65 at 64). PREDICTION: 64 selected columns hold 0.05-0.20 held-out (55%); they stay below a third of what 64 bond
     copies hold (65%). KILL of class A as the container: below 0.10 at 256 columns. ALIVE: at or above half of the bond copies'
     share at equal count; then the adaptive backflow is the size-consistent route and gets a stored round.
+
+ITEM 93 (2026-12-17 19:10; CLASS B of item 92 derived on paper: a backflow fixed by the exchange itself. NOT REVIEWED; sent for an exact small-case
+    check before it is told to anyone as more than a derivation. Notation of the review: Delta F_b = U_b V_b^T (rank <= 2),
+    M_b = V_b^T F^-1 U_b (2x2), exchange ratio 1 + tr M_b + det M_b; the curvature term is det M_b.)
+    (93a) [exact] a dressing on the bond's own support, h_b = U_b N V_b^T with a 2x2 matrix N, gives
+        det(F + lambda h_b) / det F = det(1 + lambda N M_b) = 1 + lambda tr(N M_b) + lambda^2 det N det M_b.
+    N = adj(M_b)/2 gives (1 + lambda det M_b / 2)^2: a perfect square, it can never move a zero. USELESS, and instructive.
+    N = e_1 e_1^T adj(M_b) (rank one, det N = 0) gives EXACTLY 1 + lambda det M_b at all orders: the curvature term alone, with
+    its sign changes. This h_b is a rank-one row change, h_b = u_b vt_b(x)^T, u_b = U_b e_1, vt_b^T = e_1^T adj(M_b) V_b^T: the up
+    electron's row is shifted by the bond's pairing change weighted with the partner's contractions (M_22, -M_12). It is the
+    "background-dependent delta f" with no free function: the exchange fixes it.
+    (93b) [exact, determinant lemma] all bonds at once, each with its own coefficient:
+        psi_B(x) = det( F + sum_b lambda_b u_b vt_b^T ) = psi(x) det( delta_bc + lambda_b G_bc(x) ),  G_bc = vt_b^T F^-1 u_c,  G_bb = det M_b.
+    Expansion: 1 + sum_b lambda_b det M_b + sum_(b<c) lambda_b lambda_c (G_bb G_cc - G_bc G_cb) + ...
+    - first order: the whole curvature sum with independent coefficients; with lambda_b ~ alpha J_b it is the lost part of the
+      step (entry capture 1, as the tied factor), and the incumbent is kept at lambda = 0;
+    - two bonds sharing the moved row: the 2x2 minor vanishes identically (the same spin is not exchanged twice);
+    - independent fragments: G is block diagonal, so psi_B factorises [exact]: the property the tied factor lacks (89c);
+    - it changes sign where det(1 + Lambda G) does: zeros can move.
+    (93c) [cond: simple zero of det F; sketch] at a zero, F^-1 ~ w z^T / psi; adj(M_b) annihilates the singular part of M_b, so
+    vt_b^T w is regular, G is (rank one)/psi + regular, and psi det(1 + Lambda G) stays finite. To be checked numerically.
+    (93d) cost: one inverse, the vt_b for the antiparallel bonds, one more n x n determinant: about two determinants per amplitude.
+    A neighbour changes F by rank two but all vt_b change with F^-1: a full sweep is O(B n^3), one power of N above the plain
+    pair product.
+    (93e) what is NOT shown: that the higher-order terms are the useful ones beyond fragments; total-spin and lattice symmetry of
+    psi_B (the row choice e_1 breaks the up/down symmetry; the column version and their symmetrisation exist); stability of
+    refitting f and lambda over rounds; anything at 6x6 or 8x8.
+    PREDICTIONS for the exact small-case check (written before it is asked): (i) the three identities hold to roundoff; (ii)
+    first-order capture of the lost part 1.000 with lambda_b ~ J_b per bond class; (iii) four stored rounds at 4x4, refitting f
+    and the two lambdas: fixed-node error removed at least as much as the tied factor's 62% (50%); stored share decays more slowly
+    than 1.00 / 0.97 / 0.87 / 0.69 (45%). KILL: (iii) below the plain pair product's 2%, or (93c) fails (singular amplitudes).

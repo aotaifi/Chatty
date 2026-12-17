@@ -144,7 +144,9 @@ def kap_rows(f, codes, img, fl, bi, bj, inv, phys):
                 i = bi[q]; j = bj[q]
                 if phys:
                     i = inv[g, i]; j = inv[g, j]
-                if (posU[i] >= 0) == (posU[j] >= 0): continue          # parallel in this image <=> parallel in x
+                if (posU[i] >= 0) == (posU[j] >= 0):          # parallel in this image: det(1+M) = -1 (seed frame only; never happens in the physical frame)
+                    SA[k, q] += ed * (-2.0)
+                    continue
                 kap = -f[i, j]; vM = 0.0; vA = 0.0; vB = 0.0; vC = 0.0
                 for m in range(4):
                     if m == 0:
@@ -255,7 +257,9 @@ def kap_rows_gen(f, codes, img, fl, bi, bj, inv, phys):
                 i = bi[q]; j = bj[q]
                 if phys:
                     i = inv[g, i]; j = inv[g, j]
-                if (posU[i] >= 0) == (posU[j] >= 0): continue
+                if (posU[i] >= 0) == (posU[j] >= 0):          # parallel in this image: det(1+M) = -1 (seed frame only; never happens in the physical frame)
+                    SA[k, q] += ed * (-2.0)
+                    continue
                 if posU[i] >= 0:
                     u0 = i; d0 = j
                 else:

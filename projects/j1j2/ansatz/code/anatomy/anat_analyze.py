@@ -165,9 +165,8 @@ def part_C(P):
             return float(np.mean([np.corrcoef(qa[idx], qb[idx])[0, 1] for qa, qb in qd.values()]))
         full = stat(np.arange(len(batch))); loo = [stat(batch != b) for b in range(NJK)]
         return [full, float(jk(loo)[1]), int(len(qd))]
-    out['halves_adjacent_width4'] = {k: corr_pair(Y, 4, 0) for k, Y in (('kappa', K), ('a_plus_d', AD))}
-    out['strips_width2_separation2'] = {k: corr_pair(Y, 2, 2) for k, Y in (('kappa', K), ('a_plus_d', AD))}
-    out['strips_width2_separation4'] = {k: corr_pair(Y, 2, 4) for k, Y in (('kappa', K), ('a_plus_d', AD))}
+    out['halves_adjacent'] = {k: corr_pair(Y, L // 2, 0) for k, Y in (('kappa', K), ('a_plus_d', AD))}
+    for g_ in range(0, (L - 4) // 2 + 1): out[f'strips_width2_gap{g_}_both_sides_{(L - 4 - g_)}'] = {k: corr_pair(Y, 2, g_ + 2 - 2 + 0) for k, Y in (('kappa', K), ('a_plus_d', AD))}
     return out
 
 

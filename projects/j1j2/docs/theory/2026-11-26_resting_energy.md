@@ -3377,3 +3377,15 @@ ITEM 86 (2026-12-17 11:10; ROUND 4 WITH GROWTH PASSES its registered line. Amp l
     difference, about four times round 4's chain count. THIS IS THE NAMED RISK: near K the small network's rounds shrink below
     what one grade resolves at round-4 cost. If the pre-score gives a next-16 share below 0.08 or an available step below 0.5e-4,
     a fifth round in the small network is not the right test of "sustained", and the transfer to the best network is.
+
+ITEM 87 (2026-12-17 18:23; ROUND 4 control: the seeds carry most of the gain. Amp lead's verified statement, delta_today, heading
+    'GROWTH ROUND 4 8x8 GRADE', final with controls; recomputed from raw blocks; relative to |K|, each against 12 psi_3 chains.)
+    seeded (16 bond-exchanged copies):      -1.33(20)e-4, 6.5 sigma, four full chains, chi2/dof 1.0 (supersedes 1.35(22) of item 86)
+    null with its 16 random pieces:          -0.35(16)e-4
+    null refit with the pieces dropped:      -0.45(19)e-4
+    seeded minus null: 0.98(26)e-4 (3.8 sigma) with pieces, 0.88e-4 (3.2 sigma) against the plain refit.
+    REGISTERED LINE (item 80: null gain below half the seeded arm's, 60%): HOLDS for both nulls (0.26 and 0.34 of the seeded gain).
+    READING: of the round's 1.33e-4, about 0.9e-4 is carried by the rule's pieces and about 0.4e-4 (2.4 sigma, not resolved) by one
+    more plain refit. Round 3's plain gain was 0.81e-4; a plain round 4 gains about half of that: the plain form keeps decaying,
+    the grown one does not. Item 86's caveat (i) is closed at 3.2-3.8 sigma. Open: (ii) the variational stored share, with the
+    pre-score; a second grown round.

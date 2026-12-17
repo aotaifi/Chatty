@@ -3,7 +3,7 @@
 #SBATCH --time=06:00:00
 #SBATCH -c 64
 #SBATCH --hint=nomultithread
-#SBATCH --mem=120G
+#SBATCH --mem=40G
 #SBATCH -p cluster
 #SBATCH --job-name=anat1
 #SBATCH --output=/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/anatomy/slurm/%x-%j.out

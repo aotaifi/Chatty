@@ -3582,3 +3582,29 @@ ITEM 93 (2026-12-17 19:10; CLASS B of item 92 derived on paper: a backflow fixed
     first-order capture of the lost part 1.000 with lambda_b ~ J_b per bond class; (iii) four stored rounds at 4x4, refitting f
     and the two lambdas: fixed-node error removed at least as much as the tied factor's 62% (50%); stored share decays more slowly
     than 1.00 / 0.97 / 0.87 / 0.69 (45%). KILL: (iii) below the plain pair product's 2%, or (93c) fails (singular amplitudes).
+
+ITEM 94 (2026-12-17 19:13; CLASS B (item 93) KILLED by my own identity check, before any review. Toy: random 6x6 F, random rank-two bonds, 60-digit
+    arithmetic near a simple zero; docs/theory/astra_lost_part_20261217/classb_toy_fnlead.py, under a minute. The reviewer's job
+    cj-a74c17d99f98 stopped at its usage limit after writing only a stub (ANSWER_CLASS_B.md); not retried.)
+    HOLD [checked to 1e-15]: (93a) single bond exactly 1 + lambda det M_b; the adj/2 choice is a perfect square; (93b) the
+    determinant-over-bonds formula.
+    FAILS: (93c). As det F -> 0 (values -1.4e-1, -1.4e-3, -1.4e-5, -1.4e-7) the amplitude psi_B stays finite for ONE bond (11.25),
+    grows like 1/det F for TWO bonds (-3.5e3, -3.7e5, -3.7e7, -3.7e9) and like 1/det F^2 for THREE. My registered kill (singular
+    amplitudes) fires. WRONG TERM in my sketch: I took G to be (rank one)/psi + regular; vt_b contains adj(M_b), itself ~ 1/psi
+    off the cancelling direction, so G_bc for b != c carries 1/psi^2 and the products of simple poles are not cancelled.
+    (94a) WHY, in one line [exact]: det(F + U Lambda V^T) is a polynomial in F only if Lambda does not contain F^-1; every term
+    of its expansion is then a minor of V^T F^-1 U times det F, and minors of an inverse have simple poles only. A dressing that
+    contains F^-1 leaves the polynomial ring, and each correction brings its own pole on the SAME surface det F = 0.
+    (94b) THE STRUCTURAL OBSTACLE, as I now read it [conj, 60%, to be reviewed]: for one determinant with a configuration-dependent
+    pairing the three wishes exclude each other:
+      (1) finite at the zeros of psi          <=> the dressing is free of F^-1 (spin features only: class A);
+      (2) the lost part at FIRST order with a free coefficient per bond   <=> the dressing contains F^-1 (class B) or the
+          pieces are listed (tied factor, bond copies);
+      (3) products over distant bonds for free   <=> one determinant (or an exponential).
+    Tied factor: (1) and (2), not (3). Class B: (2) and (3), not (1). Class A: (1) and (3), and (2) only as far as spin
+    features times single-hop derivatives reach, which is what 'ADAPTIVE BACKFLOW SCORE' measures. The root: the zeros of a
+    determinant are ONE global surface, while a product form needs each local correction to carry its own zero. For independent
+    fragments the surface factorises and there is no conflict; in a connected system it does not.
+    CONSEQUENCE: the PI's friend's proposal (class A, selected) is the only finite one-determinant route left standing; its
+    first-order score decides whether it is a route at all. If it fails, the lost part can be held at first order only by
+    listing (tied factor), and size-consistency has to come from somewhere else than the pairing.

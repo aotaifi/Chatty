@@ -3650,3 +3650,15 @@ ITEM 95 (2026-12-17 19:17; arXiv:2612.11302, Liu and Zhang, "Propagator Backflow
     0.10-0.30 (50%). KILL of the sandwich as an ENTRY container: below 0.10 with 50 features. A pass at or above half the bond
     copies' share at 64 would make it the first form with all three properties of 94b. LIMIT: a low entry score does not judge
     the fully optimised state at finite tau, which is how the paper's numbers were obtained.
+
+ADDENDUM to item 95 (2026-12-17 19:23; supplement of arXiv:2612.11302, read through the wiki source page sources/liu2026propagator.md, ingest commits
+    e55054a, e3fd066 in the second-brain repo; the worker's two recomputed numbers agree with the paper; I read the page's sections
+    on the zero-time limit, cost and optimiser, not the original supplement pages):
+    - zero time [their SM II.B]: Psi = J e^(-V_x(x)) Phi_0, the onsite and quadratic levels are Jastrow factors J already contains,
+      a network gives a neural Jastrow; "any gain beyond J comes from the propagation". Confirms 95b/95d(iii).
+    - cost [SM III.A]: a local move changes the fields on a set of sites fixed by the conditioning range; the determinant update
+      has rank (replaced rows + changed fields), independent of lattice size. No timings and no cost formula are given. So the
+      neighbour sweep is not the O(B n^3) I charged class B with; it stays a low-rank update.
+    - optimisation: all parameters by stochastic reconfiguration from tau t = 0.4, u = 1, i.e. from FINITE propagation time, not
+      perturbatively from tau = 0; tau and u are independent. Their numbers therefore say nothing about entry from a stored state,
+      which is our use; and our entry score (95e) says nothing about their optimised state. The two questions are separate.

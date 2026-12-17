@@ -3522,3 +3522,32 @@ ITEM 91 (2026-12-17 19:00; independent review of items 89-90: docs/theory/astra_
     plus contractions (91a-b), and what no known cheap form supplies is its products across distant regions (89c). The next paper
     step is not another container guess but the review's item 3: the next-step tangent share of chi(f, beta), which says how many
     rounds one tied factor lasts at 6x6 and 8x8.
+
+ITEM 92 (2026-12-17 19:07; the PI's objection to item 91, verbatim in PLAN: "but this is not adaptive backflow". CONCEDED: the review tested ONE fixed
+    dressing (antiparallel indicator times the bond's own pairing change). The proposal is to CHOOSE h from the lost part. Not reviewed.)
+    (92a) [exact] the adaptive condition at first order. For f_eff(x) = f + lambda h(x):
+        delta psi(x) = lambda psi(x) sum_ij h_ij(x) (F^-1)_ji(x) = lambda sum_ij h_ij(x) dpsi/df_ij (x).
+    "h captures r" means sum_ij h_ij(x) dpsi/df_ij(x) = r(x): ONE linear equation per configuration for many unknowns h_ij(x). A
+    solution always exists (even h = (r / n psi) F, a scalar factor). So existence is not the question; the question is which
+    solutions are CHEAP functions of x. Two classes:
+    (92b) CLASS A, h from nearby spins: h_ij(x) = sum_m c_ij,m phi_m(x), phi_m products of a few spins near i and j. Its first-order
+    reach is the span of { phi_m(x) dpsi/df_ij(x) }: local feature times pairing derivative. "Lanczos determines the backflow" is
+    then literal and computable: score every (feature, pair) column against r on stored rows and add the best, exactly as the bond
+    copies were scored. What we hold on this class: one member reduces to a Jastrow [exact, review eq. 19]; one tied feature set
+    scored 0.03 at the level of its null (S176); the generic 3x3 backflow gave no gain in VMC (G4, C11). None of these is the
+    adaptive selection. UNMEASURED.
+    (92c) CLASS B, h that depends on x through the determinant's own inverse (the "background" is the state itself): h_b(x) built
+    from the partner hop's contractions. Then the equation of (92a) is solved by construction, each bond with its own coefficient
+    (no rank-one tie, unlike 89d), and at first order the form equals the tied Lanczos factor of 91b. It differs beyond first
+    order: det(F + sum_b lambda_b h_b) = psi [1 + sum_b lambda_b t_b + sum_(b<c) lambda_b lambda_c (t_b t_c - tr(F^-1 h_b F^-1 h_c))
+    + ...], i.e. the products of the corrections on different bonds come with it, which is what the tied factor lacks (89c).
+    [conj, 40%] that the connected remainder tr(F^-1 h_b F^-1 h_c) is small for distant bonds and that h can be written with
+    cofactors so that it stays finite at the zeros. Cost: a second determinant per amplitude and no cheap neighbour updates.
+    TO DERIVE: h_b in cofactor form; the second-order remainder against the reviewer's eq. 11.
+    (92d) THE PI'S HYPOTHESIS IS TESTED FIRST. Existing rows, no training, heading 'ADAPTIVE BACKFLOW SCORE': dictionary of columns
+    phi_m(x) dpsi/df_ij(x) with phi_m in {one spin, product of two spins} within distance 2 of i or j; greedy selection against
+    the lost vector (built as in the review's section 6, old tangent and Jastrow projected out jointly); held-out share for
+    16, 64, 256 columns; null: the same number of random feature-pair columns; reference: bond copies (0.26-0.49 at 16,
+    0.54-0.65 at 64). PREDICTION: 64 selected columns hold 0.05-0.20 held-out (55%); they stay below a third of what 64 bond
+    copies hold (65%). KILL of class A as the container: below 0.10 at 256 columns. ALIVE: at or above half of the bond copies'
+    share at equal count; then the adaptive backflow is the size-consistent route and gets a stored round.

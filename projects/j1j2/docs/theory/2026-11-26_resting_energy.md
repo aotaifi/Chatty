@@ -3468,3 +3468,19 @@ ITEM 89 (2026-12-17 18:32; the PI's second question, relayed by the amp lead 12-
     If D shows the fraction constant, linear growth costs a fixed fraction of the full step per round at every size: it cannot be
     the route to 10x10 and beyond, and (89d) or its like is needed. If the needed fraction falls with size, I am wrong and growth
     scales.
+
+ITEM 90 (2026-12-17 18:59; the PI's friend's proposal, PI message verbatim in PLAN: per round, v_k = -(H - E_k) psi_k, r_k = (1 - P_T) v_k, construct a
+    backflow h_k(x) to capture r_k, reoptimise; f_ij^(k)(x) = f_ij^(0) + sum_l lambda_ij^(l) h_ij^(l)(x). Not reviewed.)
+    Steps 1, 2, 4 are the loop as run (items 65-87). All the content is step 3. [exact] a configuration-dependent change of the
+    pairing enters the amplitude at first order as  delta psi / psi = sum_ij lambda_ij h_ij(x) (F^-1)_ji(x): ONE factor F^-1, one hop.
+    The lost part is kappa_b = a_b d_b - b_b c_b: TWO factors F^-1 (89a). So:
+    (i) h a function of nearby spins, entering linearly: holds only what a sum of single hops with local coefficients holds.
+        Measured: 0.03 (S176). This reading of step 3 fails.
+    (ii) h carrying the partner hop's amplitude (h ~ d_b(x) R_b, a_b(x) C_b, with the mixed terms): first order then holds kappa_b
+        exactly; cost: the inverse is already in hand. The "function" is not free: it is fixed by f and the bond.
+    (iii) h local, but row and column dressings both, entering as a product t_b s_b (89d): kappa_b at second order, and then the
+        step fixes the coefficient: t_b s_b = alpha J_b. In this sense "Lanczos determines the backflow" is literal: the first
+        dressing has no function to learn, only one amplitude per bond class.
+    VERDICT: sound as a programme and the same family as 89d; incomplete at step 3, where the linear-local reading is refuted by
+    our own number. What is to be derived: the residual of (ii) and (iii) against the step beyond the per-bond terms (89d's
+    deciding equations); sent to review with the running consult.

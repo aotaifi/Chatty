@@ -3389,3 +3389,35 @@ ITEM 87 (2026-12-17 18:23; ROUND 4 control: the seeds carry most of the gain. Am
     more plain refit. Round 3's plain gain was 0.81e-4; a plain round 4 gains about half of that: the plain form keeps decaying,
     the grown one does not. Item 86's caveat (i) is closed at 3.2-3.8 sigma. Open: (ii) the variational stored share, with the
     pre-score; a second grown round.
+
+ITEM 88 (2026-12-17 18:29; the PI's question, relayed by the amp lead (delta_today 12-17 18:28): can a continuous deformation of the pairing f alone
+    hold the correction, without added terms? And the PI's goal: reach 1e-5 of the best network, then beat it, "but before that we
+    need to understand the difficulties and how they behave".)
+    (88a) [exact] what one pair product can and cannot hold of one exchange. The amplitude is det F(x), F = f restricted to (up sites,
+    down sites). Exchanging an up site i with a down site j replaces one ROW and one COLUMN of F (parallel spins: no change). The
+    determinant is linear in a row and linear in a column, so
+        det F(P_b x) - det F(x) = [row change alone] + [column change alone] + [row and column together],
+    the first two are first derivatives of det F with respect to f (a deformation of f holds them exactly, to first order), the third
+    is a 2x2 minor times a cofactor: second order in the change of f, and not a derivative of det F in any direction of f. This is
+    78a in words: the expansion stops at second order, and the unstored part is the cross term. So: an infinitesimal deformation of
+    f holds the "one site moves" part of every exchange and none of the "both sites move at once" part.
+    (88b) [conj, 55%] a FINITE deformation is not covered by (88a) (the two-piece storage of 11-12 was a nonlinear finite move, P32).
+    What the data say so far: tangent share of the step 0.70 -> 0.30 (psi_1 -> psi_2); plain rounds gain 0.81e-4 (round 3) and
+    0.35-0.45e-4 (round 4, not resolved): a decaying series. If it is geometric with ratio ~0.5, f alone from psi_3 gains about
+    0.4-0.8e-4 in total and stops near 1.1-1.5e-4 above K; the grown round is already at 0.67e-4. So f alone does not reach where
+    16 copies reached in one round, but it is not exhausted to zero either.
+    (88c) EXISTING-DATA CHECK proposed by the amp lead, taken up: track the stored state across rounds. PREDICTIONS written first:
+    - infidelity between consecutive stored plain states on a common pool falls with the gain: I(psi_2, psi_3) / I(psi_1, psi_2) in
+      0.2-0.5, and I(psi_3, plain psi_4) / I(psi_2, psi_3) in 0.3-0.7 (60%): "converging";
+    - the raw step norm of f need not fall (f has redundant directions: the stored f is 0.92 from lattice-invariant), so a flat raw
+      norm with falling infidelity reads as drift along redundant directions, NOT as "stuck";
+    - successive steps in the S metric are not strongly aligned: cosine below 0.5 (55%). Above 0.7 with a constant gain per unit
+      step would mean a long straight valley: then f alone can do more with larger or more steps, and (88b) is wrong.
+    WHAT IT DECIDES: "form exhausted" (converging, unaligned) keeps growth as the only route to 1e-5 in this form; "long valley"
+    (aligned) asks for direct variational minimisation of the single pair product before any further growth.
+    (88d) THE DIFFICULTIES AS THEY NOW STAND, toward 1e-5 (for the PI's "understand how they behave"): (1) the missing part of
+    each step is the two-site cross term at the zeros; it is high-dimensional (16 of 256 pieces hold a quarter to a half); (2) the
+    cost per amplitude grows with the number of pieces kept (17x at 16); (3) each round's gain shrinks as the state approaches K,
+    and the grade resolves about 2e-5 per 23 H100-h-eq, so rounds below 0.5e-4 need four times the measurement; (4) the reference
+    K is itself a network plus one step: within 1e-5 of it the small network would have to hold what that step holds.
+    How (1)-(3) scale with the number of pieces is what the round-5 pre-score measures.

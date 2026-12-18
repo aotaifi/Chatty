@@ -272,7 +272,7 @@ def stage_analyze(D, small):
     kc = {}
     m3 = comp == 3; w3 = words[m3]; g3 = gid[m3]; v3 = V['v_p3'][m3]
     def I_single(vb, mask):
-        va = v3[mask]; r = vb[mask] / va; w = va * va; w = w / w.sum(); m1 = np.sum(w * r); return float(np.sum(w * (r - m1) ** 2) / np.sum(w * r * r))
+        va = v3[mask]; r = vb[mask] / va; w = np.full(len(va), 1.0 / len(va)); m1 = np.sum(w * r); return float(np.sum(w * (r - m1) ** 2) / np.sum(w * r * r))
     # self: gauge copy (amplitude = const * psi_3) through single-component pool and through two-component MBAR (even chains = A, odd chains = copy)
     vg = V['v_gauge']; ratio = vg / v3
     kc['gauge_copy_ratio_spread'] = float(np.std(ratio) / abs(np.mean(ratio))); kc['I_self_gauge_single'] = I_single(vg, np.ones(len(v3), bool))
@@ -304,6 +304,49 @@ def stage_analyze(D, small):
     json.dump(res, open(os.environ.get('TRACK_OUT', f'{D}/track_results.json'), 'w'), indent=1); log('analyze done')
 
 
+def stage_known(D, small):
+    """known-case checks only (rerun of the block of stage_analyze after the weight fix: rows of psi_3 are already Born rows, so the weights are uniform)."""
+    f, sd, a, c = load_states(); words, comp, gid = load_pool(D); V = dict(np.load(f"{D}/values.npz")); res = {}; lams = [1e-6, 1e-3]
+    def xof(fm): return np.array([fm[i, j] for i, j in zip(S.IU, S.JU)])
+    def Sfrom(n_, drop=None):
+        z = np.load(f'{D}/Ostats_{n_}.npz'); SS, SO, cnt = z['SS'], z['SO'], z['cnt']; m = np.ones(G, bool)
+        if drop is not None: m[drop] = False
+        N_ = cnt[m].sum(); mu = SO[m].sum(0) / N_; return SS[m].sum(0) / N_ - np.outer(mu, mu)
+    # ---- known cases on the psi_3 own rows (chain halves: S from the even chains, I from the odd, and swapped)
+    kc = {}
+    m3 = comp == 3; w3 = words[m3]; g3 = gid[m3]; v3 = V['v_p3'][m3]
+    def I_single(vb, mask):
+        va = v3[mask]; r = vb[mask] / va; w = np.full(len(va), 1.0 / len(va)); m1 = np.sum(w * r); return float(np.sum(w * (r - m1) ** 2) / np.sum(w * r * r))
+    # self: gauge copy (amplitude = const * psi_3) through single-component pool and through two-component MBAR (even chains = A, odd chains = copy)
+    vg = V['v_gauge']; ratio = vg / v3
+    kc['gauge_copy_ratio_spread'] = float(np.std(ratio) / abs(np.mean(ratio))); kc['I_self_gauge_single'] = I_single(vg, np.ones(len(v3), bool))
+    # two-component version: even chains of psi_3 as state A (amplitude psi_3), odd chains as state B with the gauge-copy amplitude
+    ev_m = (g3 % 2 == 0); od = ~ev_m; vA = np.concatenate([v3[ev_m], v3[od]]); vBc = np.concatenate([vg[ev_m], vg[od]])
+    cmp_ = np.concatenate([np.zeros(ev_m.sum(), int), np.ones(od.sum(), int)]); sA = np.median(np.abs(vA)); sB = np.median(np.abs(vBc))
+    lu2 = np.stack([2 * np.log(np.abs(vA) / sA), 2 * np.log(np.abs(vBc) / sB)], 1); lz2, lq2 = W.mbar(lu2, cmp_, 2, iters=5000, tol=1e-13)
+    kc['I_self_gauge_twocomp_MBAR'] = float(pooled_I(vA / sA, vBc / sB, lq2)); kc['I_self_twocomp_logZdiff_minus_ampratio'] = float(lz2[1] - lz2[0] - 2 * np.log(sB / sA) * 0 )
+    G1 = g3 % G
+    # jackknife error of the self-infidelity (single component)
+    Ij = [I_single(vg, G1 != g) for g in range(G)]; kc['I_self_gauge_single_jk_err'] = float(np.sqrt((G - 1) / G * np.sum((np.array(Ij) - np.mean(Ij)) ** 2)))
+    # perturbation: delta known; second-order prediction delta^T S delta with S from the OTHER half of the chains
+    f3 = f['p3']; nrm = np.linalg.norm(f3); dd = V['delta_dir']; kc['pert'] = {}
+    Sfull = Sfrom('p3'); z3 = np.load(f'{D}/Ostats_p3.npz')
+    for e in (0.003, 0.01):
+        vp = V[f'v_pert_{e}']; dx = xof(e * nrm * dd); Imeas = I_single(vp, np.ones(len(v3), bool))
+        Ij = np.array([I_single(vp, G1 != g) for g in range(G)]); err = float(np.sqrt((G - 1) / G * np.sum((Ij - Ij.mean()) ** 2)))
+        # S from groups disjoint from the I rows: use halves of the G groups
+        preds = []
+        for half in (0, 1):
+            mgr = (np.arange(G) % 2 == half); Iha = I_single(vp, (G1 % 2 != half)); SS, SO, cnt = z3['SS'][mgr].sum(0), z3['SO'][mgr].sum(0), z3['cnt'][mgr].sum(); mu = SO / cnt; Sh = SS / cnt - np.outer(mu, mu); preds.append((Iha, float(dx @ Sh @ dx)))
+        pred_full = float(dx @ Sfull @ dx); SS_, SO_, cnt_ = z3['SS'].sum(0), z3['SO'].sum(0), z3['cnt'].sum(); unc = float(dx @ (SS_ / cnt_) @ dx)
+        kc['pert'][str(e)] = dict(I_measured=Imeas, I_err=err, pred_delta_S_delta_fullS=pred_full, pred_halfS_vs_otherhalfI=preds, pred_uncentered_BROKEN=unc, rel_dev=float(Imeas / pred_full - 1))
+    # gauge-direction delta (scale 1.01): prediction 0 with centred S, non-zero with the uncentred one
+    vs = V['v_scale']; dx = xof(0.01 * f3); Ims = I_single(vs, np.ones(len(v3), bool))
+    kc['scale_direction'] = dict(I_measured=Ims, pred_centered=float(dx @ Sfull @ dx), pred_uncentered_BROKEN=float(dx @ (SS_ / cnt_) @ dx))
+    res['known'] = kc; log('PROGRESS known ' + json.dumps(kc))
+    json.dump(kc, open(os.environ.get('KNOWN_OUT', f'{D}/known_results.json'), 'w'), indent=1); log('known done')
+
+
 if __name__ == '__main__':
     st, D = sys.argv[1], sys.argv[2]; small = len(sys.argv) > 3 and sys.argv[3] == 'small'
-    {'sample': stage_sample, 'values': stage_values, 'jac': stage_jac, 'analyze': stage_analyze}[st](D, small)
+    {'sample': stage_sample, 'values': stage_values, 'jac': stage_jac, 'analyze': stage_analyze, 'known': stage_known}[st](D, small)

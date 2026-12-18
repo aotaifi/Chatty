@@ -3662,3 +3662,31 @@ ADDENDUM to item 95 (2026-12-17 19:23; supplement of arXiv:2612.11302, read thro
     - optimisation: all parameters by stochastic reconfiguration from tau t = 0.4, u = 1, i.e. from FINITE propagation time, not
       perturbatively from tau = 0; tau and u are independent. Their numbers therefore say nothing about entry from a stored state,
       which is our use; and our entry score (95e) says nothing about their optimised state. The two questions are separate.
+
+ITEM 96 (2026-12-18 01:19; 'LOST PART ANATOMY' read against 89e. Source: amp lead's statement and delta_today line of 12-18 01:18; runs/j1j2/wsloop_8x8/anatomy,
+    jobs 18756380 (gate PASS) and 18761368, code e980daa5; item-91 definitions, 5-fold held-out; known cases pass, broken version fails. I have not
+    opened the run folder (point 11).)
+    A. NODES. Lowest decile of |psi|^2 holds 0.79(2) of |r|^2 at 8x8, 0.86(2) at 6x6; psi_4 0.74(7) against psi_3 0.78 on the same rows.
+       MY PREDICTION FAILS twice: psi_3 is above 0.6-0.7, and growth did NOT move the share (predicted 0.4-0.6).
+    B. LOCALITY. Spin patch explains ~0 of the seed-frame pieces (predicted below 0.3: HOLDS). Correlation between bonds 0.05-0.09 out to
+       distance 3 (predicted below 0.1 beyond 2: holds, with a floor that does not decay).
+    C. SUM OR PRODUCT. Distant strips correlate 0.24-0.34 at 8x8, 0.10 at 6x6. MY PREDICTION (below 0.2, "product is the natural
+       container") FAILS at 8x8, and the correlation GROWS with size. In the physical-bond frame the single exchange amplitudes cancel to 5e-4.
+    D. SIZE. Pieces for half of r as a fraction of the bonds, 6x6 -> 8x8: collective modes 0.10 -> 0.07 (ridge 1e-2), 0.061 -> 0.048
+       (1e-8), falling at every ridge; single bonds not robust (0.20 -> 0.15, 0.14 -> 0.11, but 0.14 -> 0.18(6), 0.24 -> 0.23). MY
+       PREDICTION (constant fraction 0.25) fails for modes; for single bonds undecided. In COUNTS (144 and 256 bonds): modes 14 -> 18
+       and 9 -> 12, ratio 1.3-1.4, against 1.78 for the number of sites and 1.33 for the linear size [two sizes: a hint, not a law].
+       Tangent share at 8x8: 0.05(8) held out against 0.65 on train: UNRESOLVED (overfit); 6x6 0.30 sampled against 0.47 exact.
+    READING [mine]:
+    (96a) the lost part is a COLLECTIVE object: few modes, each spread over all bonds, long-ranged (B floor, C growing with size,
+          strong cancellation of single bonds). It is not a sum of independent local corrections, so 89e-C's premise for a product
+          form is not met at these sizes. This agrees with the reviewer's 4x4 finding (91c) and now holds at 6x6 and 8x8.
+    (96b) CAVEAT, null reference missing: with the tangent share unresolved at 8x8, "r" on held-out rows is close to the whole
+          step. Any (H - E) psi is large relative to psi where psi is small, so "0.8 at the nodes" may be generic. To be asked: the same
+          decile share and strip correlation for the full step and for the held part. PREDICTION written first: full step
+          0.6-0.8 in the lowest decile (60%: mostly generic); the node statement is specific to the lost part only if the held
+          part is below 0.5.
+    (96c) CONSEQUENCE for growth [design, not yet asked]: seed COLLECTIVE MODES, not single bonds. A mode is a fixed sum over all
+          bonds of exchanged copies; with the shared inverse (91a) it costs the same as one bond. Same pieces, 2-2.5x the share.
+    (96d) CONSEQUENCE for the PI's friend's backflow: B says nearby spins carry no information about the pieces. That is the
+          input class A selects from; my prediction of a low score (92d) is strengthened, but the score, not B, decides it.

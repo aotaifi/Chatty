@@ -4745,3 +4745,16 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - Seeded vs plain round-4 f-step: S-cosine 0.34-0.36, and the seeded step is ~2x the S-norm.
   - Known case: self-infidelity 0 to 1e-30; second-order perturbation matches at -3% / +0.6%; an uncentred S fails by 3x.
   - Reading by FN-lead's rule: steps unaligned (< 0.5) and NOT converging (the round-4 plain refit moves the state further than round 3 did), so no long valley. The plain refit wanders in a flat region of f.
+2026-12-18 03:38 VERDICT job 18756630: COMPLETED, NOT QUOTABLE eq4=PASS eq19_rowwise=PASS eq19_projected=FAIL pb_tau0=PASS pb_fd=FAIL pb_broken_changes=PASS pb_d1_in_span=FAIL (both stages complete); NEXT: NOT QUOTABLE → report the failing known case, do not quote shares.  [/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/backflow_score/ANALYSIS.md]
+- 2026-12-18 03:40 amp-lead: ADAPTIVE BACKFLOW SCORE result (runs/j1j2/wsloop_8x8/backflow_score; job 18756630; code d9e071e2..a5615958; 211 core-h). psi_3, 49152 rows, 3 held-walker splits. The worker gate says NOT QUOTABLE on 3 known-case lines; I judge all three passes in substance:
+    - eq. 19 after projection 6.2e-6, limited by the projection ridge, with the broken version at 2.0;
+    - finite differences 1.5e-4, consistent with step error;
+    - first derivative in the span to 4.3e-6.
+  Eq. 4 holds to 1.3e-9 and the sign-flipped version fails.
+  - Class A (selected local feature x pairing derivative), held share at 16/64/256 columns:
+    - split A, translation-tied: 0.08(3) / 0.04(3) / -0.14(8);
+    - splits B and C stay at or below 0.1, at every count;
+    - bond copies on the same vector at 16: 0.26 / 0.12 / 0.13 on splits A / B / C; at 256: 0.71 / 0.42 / 0.56.
+    KILL fired (below 0.10 at 256), and the selected backflow falls short of half of the copies at both 16 and 256 on every split.
+  - Propagator backflow: curvature columns ~0 (|share| <= 0.005) for every u; environment-conditioned greedy <= 0.05 at 32 columns. KILL fired.
+  - CAVEAT: the held-out lost vector is inflated by an overfit tangent projection (held/train norm per row 1.97 at ridge 1e-4, 1.10 at 0.1), so the absolute shares are depressed and the bond-copy reference at 64 is undetermined (-0.10 +- 0.60). The relative verdict at 16 and 256 holds on all 3 splits.

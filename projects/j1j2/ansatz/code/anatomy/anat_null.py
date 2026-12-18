@@ -54,7 +54,8 @@ for lam in (1e-2, 1e-4):
     for m in range(3):
         u = U[:, om[m]]; u = u * np.sign(u[np.argmax(np.abs(u))]); d = dict(rank=m + 1, eigenvalue=float(ev[om[m]]), alignment_share=float(wm[om[m]] / wm.sum()), classes={})
         tot = (u ** 2).sum()
-        for nm, sl, q0 in (('J1x', slice(0, 128, 2), 0), ('J1y', slice(1, 128, 2), 0), ('J2d+', slice(128, 256, 2), 0), ('J2d-', slice(129, 256, 2), 0)):
+        nn_ = lat.nn
+        for nm, sl, q0 in (('J1x', slice(0, nn_, 2), 0), ('J1y', slice(1, nn_, 2), 0), ('J2d+', slice(nn_, NB, 2), 0), ('J2d-', slice(nn_ + 1, NB, 2), 0)):
             w = u[sl]; grid = w.reshape(L, L)             # site = x + L y -> grid[y, x]
             Fk = np.fft.fft2(grid); pw = np.abs(Fk) ** 2; pw[0, 0] = pw[0, 0]; ip = np.unravel_index(np.argmax(pw), pw.shape); frac = pw[ip] / pw.sum()
             # counting the (q, -q) partner: share of the pair

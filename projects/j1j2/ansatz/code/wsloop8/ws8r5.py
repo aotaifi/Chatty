@@ -212,7 +212,8 @@ def main():
             if os.environ.get('WS_POOL') and os.path.exists(os.path.join(os.environ['WS_POOL'], 'STOP')): return
             if ncores and ncores * h > cap:
                 open(os.path.join(os.environ['WS_POOL'], 'STOP'), 'w').write('cap'); log(f'CAP: {ncores * h:.0f} core-h > {cap:.0f}: STOP written, exiting'); os._exit(7)
-    if ncores and os.environ.get('WS_POOL'): threading.Thread(target=capwatch, daemon=True).start(); pool = PL.Pool(os.environ['WS_POOL'], log=log) if os.environ.get('WS_POOL') else None
+    if ncores and os.environ.get('WS_POOL'): threading.Thread(target=capwatch, daemon=True).start()
+    pool = PL.Pool(os.environ['WS_POOL'], log=log) if os.environ.get('WS_POOL') else None
     rows4, gid4, rows3, gid3 = None, None, None, None
     if 'sample' in ph: rows4, gid4, rows3, gid3 = phase_sample(a_.OUT, a_.DAT, pool, f, fs, cs, f3)
     else:

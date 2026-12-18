@@ -54,9 +54,9 @@ def stats(v):
     return dict(per_fold=v.tolist(), mean=float(v[ok].mean()), err=float(v[ok].std(ddof=1) / np.sqrt(ok.sum())) if ok.sum() > 1 else None, n_reached=int(ok.sum()))
 
 
-def part_D_new(P):
-    am = A.anti_mask(P['codes'], lat); n = len(P['codes']); O = P['O'].astype(np.float64); Zs = P['Zs']; gid = P['gid']; fold = (gid % 20) // 4
-    EL = -J.sum() / 4 - 0.5 * (Zs * J).sum(1); c = -0.5 * J; out = dict(n_rows=int(n), nbonds=int(NB), nparams=int(O.shape[1]))
+def part_D_new(P, Zs, EL0):
+    am = A.anti_mask(P['codes'], lat); n = len(P['codes']); O = P['O'].astype(np.float64); gid = P['gid']; fold = (gid % 20) // 4
+    EL = EL0; c = -0.5 * J; out = dict(n_rows=int(n), nbonds=int(NB), nparams=int(O.shape[1]))
     T = np.concatenate([EL[:, None], Zs], 1); res = {f'{l:g}': dict(tangent_held=[], tangent_train=[], bond=[], bond_tr=[], mode=[], mode_tr=[], closure_err=[], rank=[], mode_weights=[]) for l in LAMS}
     rres = {f'{l:g}': np.zeros(n) for l in LAMS}; tans = None
     for f in range(NF):
@@ -93,9 +93,9 @@ def dmat():
     return old.dist_matrix()
 
 
-def part_B_new(P, lam=LAM0):
+def part_B_new(P, Zs, lam=LAM0):
     """covariance correlation of z^perp_b (projection fitted on all rows, ridge lam) and of raw centred z_b, against bond distance; jackknife over gid batches."""
-    O = P['O'].astype(np.float64); Zs = P['Zs']; n = len(Zs); batch = P['gid'] % NJK; resid, _ = eig_proj(O, Zs, np.arange(n)); Zp = resid(lam); Zraw = Zs - Zs.mean(0); out = {}
+    O = P['O'].astype(np.float64); n = len(Zs); batch = P['gid'] % NJK; resid, _ = eig_proj(O, Zs, np.arange(n)); Zp = resid(lam); Zraw = Zs - Zs.mean(0); out = {}
     D2 = dmat(); sel = ~np.eye(NB, dtype=bool); j1 = np.arange(NB) < lat.nn
     for nm, Z in (('projected', Zp), ('raw_centred', Zraw)):
         S = np.zeros((NJK, NB, NB)); N_ = np.zeros(NJK)
@@ -179,11 +179,18 @@ def psi4_part(DIR8, res3_rres):
 if __name__ == '__main__':
     P = old.load(f'{DIR}/{ {8: "pieces_psi3.npz", 6: "pieces_six.npz"}[SIZE] }'); P['gid'] = P['gid'].astype(np.int64); res = dict(size=SIZE, n_rows=int(len(P['codes'])), definition='ANSWER.md (item 91) eqs 2-6; kappa-only numbers under kappa_only_item89a')
     res['nsing_images'] = int(P['nsing']); res['nsing_images_seed_frame'] = int(P['nsing_seed'])
-    res['D'], rres, EL = part_D_new(P); print('D done', flush=True)
-    res['A'] = part_A_new(P, rres); print('A done', flush=True)
-    res['B_cov'], Zp = part_B_new(P); print('B cov done', flush=True)
-    res['C'] = part_C_new(P, Zp); print('C done', flush=True)
-    res['B_patch'] = part_patch(P, Zp); print('patch done', flush=True)
+    am_ = A.anti_mask(P['codes'], lat); Zphys = np.where(am_, 1 + P['A'] + P['D'] + P['K'], -1.0); EL0 = -J.sum() / 4 - 0.5 * (P['Zs'] * J).sum(1)
+    res['check_E_L_physical_vs_seed_frame_max_rel'] = float(np.abs((-J.sum() / 4 - 0.5 * (Zphys * J).sum(1)) - EL0).max() / np.abs(EL0).max())
+    for fr, Zf in (('seed_frame', P['Zs']), ('physical_bond_frame', Zphys)):
+        r_ = {}
+        r_['D'], rres, EL = part_D_new(P, Zf, EL0); print(fr, 'D done', flush=True)
+        if fr == 'seed_frame': res['A'] = part_A_new(P, rres); print('A done', flush=True)
+        r_['B_cov'], Zp = part_B_new(P, Zf); print(fr, 'B cov done', flush=True)
+        r_['C'] = part_C_new(P, Zp); print(fr, 'C done', flush=True)
+        r_['B_patch'] = part_patch(P, Zp); print(fr, 'patch done', flush=True)
+        res[fr] = r_
+        if fr == 'seed_frame': rres_keep = rres
+    rres = rres_keep
     json.dump(res, open(f'{DIR}/anatomy2_{SIZE}x{SIZE}.json', 'w'), indent=1, default=float)
     ko = {}; ko['A'], _ = old.part_A(P, 'psi'); ko['B1'] = old.part_B1(P); ko['B2'] = old.part_B2(P, (P['gid'] % 20) // 4); ko['C'] = old.part_C(P); res['kappa_only_item89a'] = ko; print('kappa-only done', flush=True)
     json.dump(res, open(f'{DIR}/anatomy2_{SIZE}x{SIZE}.json', 'w'), indent=1, default=float)

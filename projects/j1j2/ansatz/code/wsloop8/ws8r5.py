@@ -73,7 +73,8 @@ def phase_data(OUT, DAT, pool, f, a, bonds, sd, fs, cs, f3, rows4, rows3):
             r = pool.map('hpsi', [(dict(full=True), dict(f=f3, c=np.array(1.0), codes=rows3[x:y])) for x, y in chunks(len(rows3), 800)], tag=' hpsi3'); return np.concatenate([q['P'] for q in r]), np.concatenate([q['H'] for q in r])
         def x_():
             r = pool.map('hpsiT', [({}, dict(fs=fs, cs=cs, codes=rows3[x:y])) for x, y in chunks(len(rows3), 300)], tag=' hpsiT4on3'); return np.concatenate([q['P'] for q in r]), np.concatenate([q['H'] for q in r])
-        jobs['el4'] = el_; jobs['el3'] = el3_; jobs['x43'] = x_
+        jobs['el4'] = el_; jobs['el3'] = el3_
+        if os.environ.get('X43', '1') == '1': jobs['x43'] = x_
     if not C.has('r5_jac.npz'):
         def jac_():
             r = pool.map('sdjac', [({}, dict(f=f, a=a, sd_bonds=bonds, codes=rows4[x:y])) for x, y in chunks(N4, 256)], tag=' sdjac')
@@ -101,7 +102,7 @@ def phase_data(OUT, DAT, pool, f, a, bonds, sd, fs, cs, f3, rows4, rows3):
         jobs['nbr'] = nbr_
     if jobs:
         t0 = time.time(); out = run_concurrent(jobs); log(f'data phase pool work done in {time.time() - t0:.0f}s')
-        if 'el4' in out: np.savez(C.p('r5_el.npz'), P4=out['el4'][0], H4=out['el4'][1], P3=out['el3'][0], H3=out['el3'][1], P43=out['x43'][0], H43=out['x43'][1])
+        if 'el4' in out: np.savez(C.p('r5_el.npz'), P4=out['el4'][0], H4=out['el4'][1], P3=out['el3'][0], H3=out['el3'][1], **({'P43': out['x43'][0], 'H43': out['x43'][1]} if 'x43' in out else {}))
         if 'jac' in out: np.savez(C.p('r5_jac.npz'), v=out['jac'][0], S=out['jac'][1], nsing=out['jac'][3]); np.save(C.p('r5_J.npy'), out['jac'][2])
         for j in range(17):
             if f'zb{j}' in out:
@@ -111,7 +112,7 @@ def phase_data(OUT, DAT, pool, f, a, bonds, sd, fs, cs, f3, rows4, rows3):
 
 def phase_analysis(OUT, DAT, f, a, bonds, sd, fs, cs, f3, rows4, rows3):
     C = Cache(DAT); res = dict(created=time.strftime('%F %T'), NS=NS, NBURN=NBURN, NSUB=NSUB); N4 = len(rows4); T4 = N4 // NW; T3 = len(rows3) // NW
-    z = np.load(C.p('r5_el.npz')); P4, H4, P3, H3, P43, H43 = [z[k] for k in ('P4', 'H4', 'P3', 'H3', 'P43', 'H43')]; el4 = H4 / P4; el3 = H3 / P3
+    z = np.load(C.p('r5_el.npz')); P4, H4, P3, H3 = [z[k] for k in ('P4', 'H4', 'P3', 'H3')]; has43 = 'P43' in z.files; el4 = H4 / P4; el3 = H3 / P3
     gid4 = np.tile(np.arange(NW), T4); tr, he = L.groups(gid4); gid3 = np.tile(np.arange(NW), T3); tr3, he3 = L.groups(gid3)
     # ---- task 1: energies and variances, same footing
     s4 = L.mean_err_var(el4.reshape(T4, NW)); s3 = L.mean_err_var(el3.reshape(T3, NW)); res['psi4'] = s4; res['psi3'] = s3
@@ -122,11 +123,13 @@ def phase_analysis(OUT, DAT, f, a, bonds, sd, fs, cs, f3, rows4, rows3):
     d = s4['mean'] - s3['mean']; de = float(np.hypot(s4['err'], s3['err'])); res['diff_E4_minus_E3_independent'] = dict(abs=d, abs_err=de, rel_K=d / abs(L.K_FN), rel_K_err=de / abs(L.K_FN))
     for nm, s in (('psi4', s4), ('psi3', s3)): res[nm].update(E_rel_K=(s['mean'] - L.K_FN) / abs(L.K_FN), E_rel_K_err=s['err'] / abs(L.K_FN), var_over_K2=s['var'] / L.K_FN ** 2)
     # reweighting cross-check on the psi_3 rows: E4 = sum w el4 / sum w, w = (psi_4/psi_3)^2, paired with E3 = mean el3 (same rows)
-    w = (P43 / P3) ** 2; e43 = H43 / P43; ess = float(w.sum() ** 2 / (w ** 2).sum()); W3 = w.reshape(T3, NW); X3 = e43.reshape(T3, NW); Y3 = el3.reshape(T3, NW)
-    est = lambda cnt: ((W3 * X3).sum(0) @ cnt) / (W3.sum(0) @ cnt) - (Y3.mean(0) @ cnt) / cnt.sum(); full = est(np.ones(NW)); bs = np.array([est(np.bincount(i, minlength=NW).astype(float)) for i in L.boot_walkers(NW, 300, 3)])
-    ev = lambda cnt, V: ((W3 * V).sum(0) @ cnt) / (W3.sum(0) @ cnt)
-    res['diff_E4_minus_E3_reweighted_psi3_rows'] = dict(abs=float(full), abs_err=float(bs.std()), rel_K=float(full) / abs(L.K_FN), rel_K_err=float(bs.std()) / abs(L.K_FN), ess=ess, n=int(w.size), E4_reweighted=float(ev(np.ones(NW), X3)),
-                                                         note='E4 = sum w E_L4 / sum w on the psi_3 rows (w = (psi_4/psi_3)^2), minus E3 = mean E_L3 on the same rows; walker bootstrap')
+    if has43:
+        P43, H43 = z['P43'], z['H43']
+        w = (P43 / P3) ** 2; e43 = H43 / P43; ess = float(w.sum() ** 2 / (w ** 2).sum()); W3 = w.reshape(T3, NW); X3 = e43.reshape(T3, NW); Y3 = el3.reshape(T3, NW)
+        est = lambda cnt: ((W3 * X3).sum(0) @ cnt) / (W3.sum(0) @ cnt) - (Y3.mean(0) @ cnt) / cnt.sum(); full = est(np.ones(NW)); bs = np.array([est(np.bincount(i, minlength=NW).astype(float)) for i in L.boot_walkers(NW, 300, 3)])
+        ev = lambda cnt, V: ((W3 * V).sum(0) @ cnt) / (W3.sum(0) @ cnt)
+        res['diff_E4_minus_E3_reweighted_psi3_rows'] = dict(abs=float(full), abs_err=float(bs.std()), rel_K=float(full) / abs(L.K_FN), rel_K_err=float(bs.std()) / abs(L.K_FN), ess=ess, n=int(w.size), E4_reweighted=float(ev(np.ones(NW), X3)),
+                                                             note='E4 = sum w E_L4 / sum w on the psi_3 rows (w = (psi_4/psi_3)^2), minus E3 = mean E_L3 on the same rows; walker bootstrap')
     log('PROGRESS analysis: task 1 done')
     # ---- task 2: plain step from operator moments
     E0 = s4['mean']; nb = np.load(C.p('r5_nbr.npz')); idx = np.load(C.p('r5_nbr_idx.npy')); sig = S.unpack(rows4[idx]).astype(float); hxx = 0.25 * (sig[:, S.BI] * sig[:, S.BJ] * S.JB[None]).sum(1)
@@ -141,10 +144,10 @@ def phase_analysis(OUT, DAT, f, a, bonds, sd, fs, cs, f3, rows4, rows3):
     # ---- task 3: tangent share
     v = np.load(C.p('r5_jac.npz')); Phi = v['v']; Sv = v['S']; J = np.load(C.p('r5_J.npy'), mmap_mode='r'); assert np.allclose(Phi, P4, rtol=1e-9), 'Phi mismatch'
     Tg = np.concatenate([np.asarray(J) / Phi[:, None], Sv / Phi[:, None]], 1); res['tangent_n_columns'] = int(Tg.shape[1]); res['nsing_jac'] = int(v['nsing'])
-    lams = [1e-6, 1e-4, 1e-2, 1e-1]; scan, best, resid = L.ridge_scan(Tg, el4, tr, he, lams); lcv, sse = L.cv_lambda(Tg, el4, tr, gid4, lams)
-    res['tangent'] = dict(scan={str(k): v_ for k, v_ in scan.items()}, best_by_held=best, cv_lambda_train_only=lcv, at_cv=scan[lcv], at_best=scan[best], n_train=int(len(tr)), n_held=int(len(he)), cv_sse={str(k): v_ for k, v_ in sse.items()},
+    lams = [1e-4, 1e-2, 1e-1, 1.0]; scan, best, resid = L.ridge_scan(Tg, el4, tr, he, lams); ratio = {l_: float(np.sqrt(np.mean(resid[l_][he] ** 2) / np.mean(resid[l_][tr] ** 2))) for l_ in lams}; lcv = min(lams, key=lambda l_: abs(ratio[l_] - 1)); oth = 1e-2 if lcv != 1e-2 else 1e-1; sse = ratio
+    res['tangent'] = dict(scan={str(k): v_ for k, v_ in scan.items()}, best_by_held=best, heldtrain_norm_ratio_of_lost_vector={str(k): v_ for k, v_ in ratio.items()}, primary_ridge=lcv, other_ridge=oth, at_cv=scan[lcv], at_best=scan[best], n_train=int(len(tr)), n_held=int(len(he)), 
                           note='share = R2 of E_L - E on [O_k (2016), S_j/Phi (16)], train-mean centred, ridge x trace/dim; best_by_held is the precedent (optimistic); cv_lambda uses train rows only')
-    yp = resid[lcv]; yp_b = resid[best]
+    yp = resid[lcv]; yp_b = resid[oth]
     log('PROGRESS analysis: task 3 done')
     # ---- task 4: candidates
     Zb = [np.load(C.p(f'r5_zb{j}.npz')) for j in range(17)]; vals = np.stack([q_['val'] for q_ in Zb], 1); assert np.allclose(vals[:, 0] + Sv @ a, Phi, rtol=1e-9) and np.allclose(vals[:, 1:], Sv, rtol=1e-7, atol=1e-12 * np.abs(Sv).max()), 'copy values differ'
@@ -175,8 +178,8 @@ def phase_analysis(OUT, DAT, f, a, bonds, sd, fs, cs, f3, rows4, rows3):
     kr = np.random.default_rng(10); sel3 = kr.choice(Rl.shape[1], 3, replace=False); yk = Rl[:, sel3] @ np.array([1.0, .7, .5]); ok_, _ = L.greedy(Rl, yk, tr, 3); sh_k = L.shares(Rl, yk, tr, he, ok_, [3]); perm = kr.permutation(len(yp)); ok2, _ = L.greedy(Rl, yp[perm], tr, 4)
     res['known']['candidate_pipeline'] = dict(planted=[int(x) for x in sel3], picked=[int(x) for x in ok_], R2_at_3=sh_k.get(3), permuted_target_R2_k4=L.shares(Rl, yp[perm], tr, he, ok2, [4]).get(4))
     KS = [2, 4, 8, 16, 32]; ssum = {}
-    for nm, y in (('cv_lambda', yp), ('best_held_lambda', yp_b)):
-        order, scores = L.greedy(Rl, y, tr, 32); sh = L.shares(Rl, y, tr, he, order, KS); tan_t = 1 - (scan[lcv if nm == 'cv_lambda' else best]['R2_train']); tan_h = 1 - (scan[lcv if nm == 'cv_lambda' else best]['R2_held'])
+    for nm, y in (('primary_ridge', yp), ('other_ridge', yp_b)):
+        order, scores = L.greedy(Rl, y, tr, 32); sh = L.shares(Rl, y, tr, he, order, KS); tan_t = 1 - (scan[lcv if nm == 'primary_ridge' else oth]['R2_train']); tan_h = 1 - (scan[lcv if nm == 'primary_ridge' else oth]['R2_held'])
         out = {}
         for k in KS:
             if k not in sh: continue

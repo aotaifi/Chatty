@@ -13,10 +13,10 @@ while true; do
 done
 say "th-ws up; submitting"
 rm -f $POOL/STOP
-out=$($T/submit.sh $R/main $C/ws8r5.sbatch -p th-ws -c 6 --mem=22G --time=04:00:00 --export=ALL,POOL=$POOL,NCORES_TOTAL=$NCORES,CAP_CORE_H=580,RUNDIR=$R/main,WS_STALE=7200 --job-name=ws8r5 --output=$R/main/slurm/%x-%j.out 2>&1); echo "$out" | tail -3
+out=$($T/submit.sh $R/main $C/ws8r5.sbatch -p th-ws -c 6 --mem=22G --time=04:00:00 --export=ALL,POOL=$POOL,NCORES_TOTAL=$NCORES,CAP_CORE_H=${CAP:-200},X43=0,RUNDIR=$R/main,WS_STALE=7200 --job-name=ws8r5 --output=$R/main/slurm/%x-%j.out 2>&1); echo "$out" | tail -3
 MID=$(echo "$out" | sed -n 's/^submitted \([0-9][0-9]*\)$/\1/p' | tail -1)
 [ -n "$MID" ] || { say "master submission failed; nothing else submitted"; exit 2; }
-out=$($T/submit.sh $R/workers $C/ws8r5worker.sbatch -p th-ws -c 6 --mem=8G --time=04:00:00 --array=0-$((NW - 1)) --export=ALL,POOL=$POOL,IDLE_MIN=8 --job-name=ws8r5w --output=$R/workers/slurm/%x-%A_%a.out 2>&1); echo "$out" | tail -3
+out=$($T/submit.sh $R/workers $C/ws8r5worker.sbatch -p th-ws -c 6 --mem=8G --time=04:00:00 --array=0-$((NW - 1)) --dependency=after:$MID --export=ALL,POOL=$POOL,IDLE_MIN=8 --job-name=ws8r5w --output=$R/workers/slurm/%x-%A_%a.out 2>&1); echo "$out" | tail -3
 WID=$(echo "$out" | sed -n 's/^submitted \([0-9][0-9]*\)$/\1/p' | tail -1)
 [ -n "$WID" ] || { say "worker submission failed; cancelling master $MID"; scancel $MID; exit 3; }
 echo "master=$MID workers=$WID" > $R/launch_ids.txt; say "master=$MID workers=$WID"

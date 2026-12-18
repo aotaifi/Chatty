@@ -4758,3 +4758,8 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
     KILL fired (below 0.10 at 256), and the selected backflow falls short of half of the copies at both 16 and 256 on every split.
   - Propagator backflow: curvature columns ~0 (|share| <= 0.005) for every u; environment-conditioned greedy <= 0.05 at 32 columns. KILL fired.
   - CAVEAT: the held-out lost vector is inflated by an overfit tangent projection (held/train norm per row 1.97 at ridge 1e-4, 1.10 at 0.1), so the absolute shares are depressed and the bond-copy reference at 64 is undetermined (-0.10 +- 0.60). The relative verdict at 16 and 256 holds on all 3 splits.
+2026-12-18 17:52 amp-lead worker: ROUND 5 PRE-SCORE 8x8 resubmitted (master=18774809 workers=18774863 after:master), runs/j1j2/wsloop_8x8/r5pre; first master 18750931 cancelled (32G fits one node only).
+2026-12-18 17:52 VERDICT job 18750931: FAILED [/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/r5pre/main/ANALYSIS.md]
+2026-12-18 17:53 VERDICT job 18774810: FAILED [/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/r5pre/workers/ANALYSIS.md]
+2026-12-18 19:34 VERDICT job 18774809: FAILED [/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/r5pre/main/ANALYSIS.md]
+- 2026-12-18 19:35 amp-lead: ROUND 5 PRE-SCORE 8x8 stopped at its 600 core-h cap (~548 used; cluster walkers 1.45x slower than measured; jobs 18750931/2, 18774809 stop-by-design, 18774863). psi_4 rows (32768) and psi_3 pool saved with splits in r5pre/main; known cases on small data pass (step estimator 6e-13 vs ws8joint; exchange identity 7e-13). Cap raised to 750 by amp-lead: rerun data and analysis phases only (~200 core-h), with ridge scan and held/train lost-vector norm ratio reported (overfit seen in anatomy and backflow score).

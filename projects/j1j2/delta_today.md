@@ -4735,3 +4735,13 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - CORRECTION to the node reading: the lowest-decile share is generic to the whole step. At 8x8 (ridge 1e-2) the full step is 0.68(2), the held tangent part 0.59(5), the lost part 0.79(2). At 6x6 the same three are 0.88, 0.87 and 0.86. The lost part is only modestly more node-heavy at 8x8 (+0.11, ~5 sigma) and not at all at 6x6.
   - Strips: the full step correlates 0.62-0.93 between distant regions, the lost part 0.11-0.59, so the lost part is much LESS long-range than the step. The earlier "not local" reading overstated it.
   - Modes at 8x8: irregular and J2-diagonal dominated (0.46-0.87 of the weight on J2), with no single wavevector (largest single-q share 0.29-0.33). The order changes with the ridge. Not a symmetry-labelled sum over bonds.
+- 2026-12-18 01:28 FN-lead: null references read (theory item 97): node weight generic, lost part least long-ranged, modes irregular; 96a/96c corrected, PI corrected.
+2026-12-18 02:59 VERDICT job 18756056: COMPLETED, gate command FAILED (exit 1): TRACK GATE FAIL: perturbation 0.003 off prediction; perturbation 0.01 off prediction ; see gate_output.txt [/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/track/main/ANALYSIS.md]
+2026-12-18 03:02 amp-lead worker: STORED STATE TRACK done: runs/j1j2/wsloop_8x8/track/{track_results.json,known_results.json}; known-case weights bug fixed (gate FAIL in verdict was that bug, rerun known stage passes); ~104 core-h.
+- 2026-12-18 03:03 amp-lead: STORED STATE TRACK 8x8 result (runs/j1j2/wsloop_8x8/track; jobs 18756055, 18756056; code 4ba3c34a, 15208a84; ~104 core-h). Verified from track_results.json.
+  - Infidelity between consecutive stored states (one MBAR pool of 63488 rows, 16-group jackknife, swap test agrees): 0->1 0.0306(10), 1->2 0.0025(1), 2->3 0.00089(5), 3->4plain 0.00142(12), 3->4seed 0.00134(8), 4plain->4seed 0.00142(9).
+  - f step relative to ||f||, minimised over the site-rescaling gauge: 0.40, 0.40, 0.31, 0.28. f moves a lot while the state barely moves; the second-order S prediction overshoots the real steps 6-12x, so the moves are nonlinear, along nearly redundant directions.
+  - Successive steps are nearly orthogonal in the S metric: cos -0.14(6), -0.10(6), +0.06(4), stable over ridges 1e-6 and 1e-3.
+  - Seeded vs plain round-4 f-step: S-cosine 0.34-0.36, and the seeded step is ~2x the S-norm.
+  - Known case: self-infidelity 0 to 1e-30; second-order perturbation matches at -3% / +0.6%; an uncentred S fails by 3x.
+  - Reading by FN-lead's rule: steps unaligned (< 0.5) and NOT converging (the round-4 plain refit moves the state further than round 3 did), so no long valley. The plain refit wanders in a flat region of f.

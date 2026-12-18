@@ -3690,3 +3690,24 @@ ITEM 96 (2026-12-18 01:19; 'LOST PART ANATOMY' read against 89e. Source: amp lea
           bonds of exchanged copies; with the shared inverse (91a) it costs the same as one bond. Same pieces, 2-2.5x the share.
     (96d) CONSEQUENCE for the PI's friend's backflow: B says nearby spins carry no information about the pieces. That is the
           input class A selects from; my prediction of a low score (92d) is strengthened, but the score, not B, decides it.
+
+ITEM 97 (2026-12-18 01:28; NULL REFERENCES for item 96; amp lead's statement, null_modes_{8x8,6x6}.json in runs/j1j2/wsloop_8x8/anatomy, line in delta_today. Not opened by me.
+    CORRECTS 96a, 96c and what I told the PI at 01:3x.)
+    Lowest-decile share, full step / held tangent part / lost part: 8x8 0.68(2) / 0.59(5) / 0.79(2); 6x6 0.88 / 0.87 / 0.86.
+    Distant-strip correlation, full / tangent / lost: 8x8 halves 0.76 / 0.79 / 0.59, gap 1 0.62 / 0.62 / 0.21(10), gap 2 0.77 / 0.77 / 0.30;
+    6x6 gap 1 0.79 / 0.79 / 0.11.
+    Modes at 8x8: irregular, J2 diagonals carry 0.46-0.87 of the weight, no single wavevector (largest share 0.29-0.33), content and
+    order change with the ridge, the top 5 by alignment hold about 0.20 of |r|^2.
+    (97a) "AT THE NODES" IS GENERIC [my registered criterion: held part below 0.5 or not specific; it is 0.59 and 0.87]. Every part of
+          the step is node-heavy; the lost part exceeds the full step by 0.11 at 8x8 only. My prediction for the full step (0.6-0.8)
+          holds at 8x8, is exceeded at 6x6.
+    (97b) "COLLECTIVE, GROWING WITH SIZE" WAS READ WITHOUT ITS REFERENCE. The step itself is strongly correlated across the lattice
+          (0.6-0.8); the lost part is what remains after the tangent takes that out, and is the LEAST long-ranged of the three
+          (0.11 at 6x6; 0.21-0.30 at 8x8 gaps, 0.59 for adjacent halves). 89e-C's line (below 0.2) is met at 6x6 and marginal at 8x8,
+          where the tangent projection itself is unresolved (held-out share 0.05) and may leave some of the global part in "lost".
+    (97c) 96c WITHDRAWN: a mode is not a stable symmetry-labelled object; seeding modes is not supported. What stands from D: single
+          bonds are an inefficient basis by about 2-2.5x at both sizes; nothing about scaling.
+    (97d) WHAT THE ANATOMY LEAVES: (i) J2 diagonal bonds dominate the lost part [new, one sentence from the amp lead; consistent
+          with the frustrating coupling being what one pair product represents worst; to be quantified]; (ii) no information in
+          nearby spins (B; not null-checked); (iii) no clean signature in node weight, range or mode structure. The second time in
+          two days I read a statistic before its reference (item 83). Rule for my asks from now: the reference is part of the ask.

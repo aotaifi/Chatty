@@ -173,7 +173,8 @@ def phase_analysis(OUT, DAT, f, a, bonds, sd, fs, cs, f3, rows4, rows3):
     log('PROGRESS analysis: known cases done')
     json.dump(res, open(f'{OUT}/ws8r5_results_partial.json', 'w'), indent=1, default=float)
     R, inspan = L.orth(Zc, Tg, tr); res['n_cand_in_span'] = int(inspan.sum()); live = ~inspan; Rl = R[:, live]
-    if Rl.shape[1] < 20: log('too few live candidates (test size?)'); json.dump(res, open(f'{OUT}/ws8r5_results.json', 'w'), indent=1, default=float); return res; metal = [m for m, k_ in zip(meta, live) if k_]
+    if Rl.shape[1] < 20: log('too few live candidates (test size?)'); json.dump(res, open(f'{OUT}/ws8r5_results.json', 'w'), indent=1, default=float); return res
+    metal = [m for m, k_ in zip(meta, live) if k_]
     # candidate-pipeline known case: target = combination of 3 live candidates (-> picked first, R2 1); permuted -> 0
     kr = np.random.default_rng(10); sel3 = kr.choice(Rl.shape[1], 3, replace=False); yk = Rl[:, sel3] @ np.array([1.0, .7, .5]); ok_, _ = L.greedy(Rl, yk, tr, 3); sh_k = L.shares(Rl, yk, tr, he, ok_, [3]); perm = kr.permutation(len(yp)); ok2, _ = L.greedy(Rl, yp[perm], tr, 4)
     res['known']['candidate_pipeline'] = dict(planted=[int(x) for x in sel3], picked=[int(x) for x in ok_], R2_at_3=sh_k.get(3), permuted_target_R2_k4=L.shares(Rl, yp[perm], tr, he, ok2, [4]).get(4))

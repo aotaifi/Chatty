@@ -2,7 +2,7 @@
 #SBATCH --no-requeue
 #SBATCH --job-name=ws8r5
 #SBATCH --time=04:00:00
-# ROUND 5 PRE-SCORE 8x8 master (ws8r5.py): queues the pool tasks, collects, analyses.  usage: tools/submit.sh RUN ws8r5.sbatch -p th-ws -c 6 --mem=24G --time=04:00:00 --export=ALL,POOL=<dir>,NCORES_TOTAL=<cores of master + workers>,CAP_CORE_H=580
+# ROUND 5 PRE-SCORE 8x8 master (ws8r5.py): queues the pool tasks, collects, analyses.  usage: tools/submit.sh RUN ws8r5.sbatch -p th-ws -c 6 --mem=22G --time=04:00:00 --export=ALL,POOL=<dir>,NCORES_TOTAL=<cores of master + workers>,CAP_CORE_H=580
 set -uo pipefail
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl="vader,self,tcp"
 C=/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code/wsloop8; R=${RUNDIR:?}; DAT=/scratch/a/A.Otaifi/wsloop_8x8_data/r5pre; mkdir -p $DAT $R; NT=${SLURM_CPUS_PER_TASK:-6}

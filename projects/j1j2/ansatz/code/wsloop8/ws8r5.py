@@ -14,7 +14,7 @@ import ws8sdlib as SD
 import ws8pool as PL
 import ws8r5lib as L
 log = W.log
-NW = 1024; NS = int(os.environ.get('NS', '32')); THIN = 4; NBURN = int(os.environ.get('NBURN', '40')); NSUB = int(os.environ.get('NSUB', '800')); PER = 6
+NW = int(os.environ.get('NW4', '1024')); NS = int(os.environ.get('NS', '32')); THIN = 4; NBURN = int(os.environ.get('NBURN', '40')); NSUB = int(os.environ.get('NSUB', '800')); PER = 6
 PREV = '/scratch/a/A.Otaifi/wsloop_8x8_data/r4fit'
 SEEDNPZ = '/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/r4/fit_seed/loop_seed.npz'; PSI3NPZ = '/scratch/a/A.Otaifi/wsloop_8x8_data/psi3_ctrl.npz'
 E_CONST_R4 = -31.92169; ALPHA_R4 = -0.184232170203215

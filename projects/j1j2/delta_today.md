@@ -4911,3 +4911,9 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - Storing sign corrections alone could remove at most about 13% of the pair product's FN error at 6x6.
 - 2026-12-20 23:55 FN-lead: exact 6x6 sign/amplitude split read against the prediction (addendum 4 to theory item 102): floor falls 0.80-0.86, my 0.1-0.4 missed; my registered reading of that case corrected (gain is 13% sign, 87% amplitude); ROADMAP state page updated. Housekeeping turn; goes to the PI with the 6x6 second-round result.
 - 2026-12-20 23:59 amp-lead: PI asked to record that the FN error near a trained sign is amplitude, not sign ("realised about 10 times"). Added a SETTLED, DO NOT RE-TEST block at the top of TRIED_IDEAS.md (exact 6x6 split 13% sign / 87% amplitude; the earlier rows listed).
+- 2026-12-20 23:59 FN-lead: at the PI's request relayed by the amp lead: FOUNDATIONS F3 added (near a trained sign the fixed-node error is amplitude; 13/87 at exact 6x6) and ROADMAP statement 9 pointed to the SETTLED block in TRIED_IDEAS.
+- 2026-12-21 00:42 amp-lead: KEPT FACTOR K4 8x8 INTERIM (not quotable; job 18807406 chains 0-1, 144 / 115 post-burn blocks; my recompute from k4/grade/t/ST_*/blocks.jsonl, burn 30, bins of 10).
+  - Relative above K: K4 2.7(2.6)e-5. On the same estimator, psi_4 7.5(1.5)e-5 (r4/grade_seed) and psi_3 2.01(9)e-4 (r4/psi3_arm).
+  - K4 - psi_4 = -4.8(3.0)e-5, 1.6 sigma, inside the registered 0.2-0.8e-4.
+  - The references are not in yet: alpha = 0 not run past burn; the broken arm (18807407) pending.
+  - 6 more chains queued. About 48 s/block on A40-16Q.

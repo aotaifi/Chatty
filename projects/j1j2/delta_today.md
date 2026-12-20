@@ -4826,3 +4826,21 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - The earlier out-of-sector null understated this by 2-3x. The real shares (T 0.16-0.26 / 0.28-0.37; copies 0.35-0.44 / 1.0) stay 5-10x above it.
   - Fused 6x6 seed-frame kernel validated to 4e-13, broken corner failing (commit 1644b2e3).
   - Cost bench 18806304 is pending on the per-user job cap.
+2026-12-20 20:44 VERDICT job 18806304: COMPLETED, gate passed (exit 0): bench_M12.json and bench_M8.json both exist and are non-empty.; NEXT: none matches, lead must decide  [/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables/six_bench/ANALYSIS.md]
+- 2026-12-20 20:45 FN-lead: step-back with the PI (theory item 101): stripped question, sign-averaged-determinant identity checked on 3 sites (docs/theory/stepback_20261220/z2_average_check.py), neighbours named, PI's fixed-node idea answered from the records.
+2026-12-20 20:48 VERDICT job 18806398: COMPLETED, GATE_OK (exit 0), but only P0 produced data; X1 has 0 blocks.; NEXT: none matches, lead must decide. The brief names no branches, only "worker compares with the new k4 kernel timing", and the X1 baseline is missing.  [/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/k4/ANALYSIS.md]
+2026-12-20 20:48 VERDICT job 18806287: COMPLETED, LKFE6B PASS. Two-strength kept factor removes 0.8116 of E_var(pp)−E0; one-strength optimum 0.7691; broken H 0.1595.; NEXT: PASS -> quote e6b_two_strength.json  [/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables_kept/e6b/ANALYSIS.md]
+- 2026-12-20 20:49 amp-lead: EXACT TABLES result (item 4, first round, plus item 5 status).
+  - Sources: runs/j1j2/exact_tables_kept/{e6_first_round.json, e6b/e6b_two_strength.json, astra4}; gates LKFE6 and LKFE6B PASS (H psi to 4e-16, J1/J2 split to 4e-16); code 013e72e8, 56984089. All numbers checked.
+  - Kept Lanczos factor, first round, share of the pair product's variational energy error removed:
+    - at tau 0.08: 0.344 (4x4 unprojected) and 0.504 (6x6 projected);
+    - with the energy-optimal one strength: 0.674 and 0.769;
+    - with two strengths: 0.751 and 0.812 (6x6 strengths -0.191 / -0.195, nearly equal).
+    - Broken exchange sign: 0.30 at 4x4 and 0.16 at 6x6.
+  - So removal does not fall from 4x4 to 6x6; it rises. Caveat: the two states differ (4x4 unprojected at 4.5e-3 per site, 6x6 projected at 6.3e-5), and tau is not scaled with size.
+  - 4x4 stored share per round reproduced: 1.00 / 0.975 / 0.873 / 0.689 (0.697 with 2000-iteration fits).
+  - Not run, over the 400 cap:
+    - 6x6 rounds 2-4 (about 460 core-h per round: an exact value+gradient costs about 46 core-h, times about 10 iterations);
+    - the two-strength per-round shares and the near/far doubles;
+    - item 5 (no same-form refit pair exists; one more refit projects to about 850 core-h).
+  - Used about 16 core-h.

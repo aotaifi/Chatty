@@ -4817,3 +4817,12 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - Best-network round with the network trained under an attached step: order 10^2-10^3 H100-h-eq per round (estimate), i.e. weeks.
 - 2026-12-20 20:36 FN-lead: K4 decision: build and time the attached-step kernel (table per image), no grade until measured cost; best-network round estimate 1e2-1e3 H100-h-eq recorded (addendum to theory item 100); PI told.
 - 2026-12-20 20:37 amp-lead: KEPT FACTOR K4 8x8: worker started on the attached-step guide kernel (tables per image, 2x2 exchange ratios per item 91a; rank-2 neighbour updates), known cases plus a one-block timing against psi_3; cap 2 H100-h-eq, no grade (FN-lead decision). Run folder runs/j1j2/wsloop_8x8/k4.
+- 2026-12-20 20:38 amp-lead: EXACT TABLES result (in-sector null, 4x4; runs/j1j2/exact_tables/four_c/et4b.json, checked).
+  - The singlet sector has dim 1430 and the lost vector lies in it.
+  - A random singlet target (mean of 8, same joint projection) gives:
+    - translation-tied dictionary: 0.023 / 0.058 at 16 / 64;
+    - D4-tied dictionary: 0.012-0.013 / 0.021-0.024;
+    - bond copies: 0.031 / 0.045.
+  - The earlier out-of-sector null understated this by 2-3x. The real shares (T 0.16-0.26 / 0.28-0.37; copies 0.35-0.44 / 1.0) stay 5-10x above it.
+  - Fused 6x6 seed-frame kernel validated to 4e-13, broken corner failing (commit 1644b2e3).
+  - Cost bench 18806304 is pending on the per-user job cap.

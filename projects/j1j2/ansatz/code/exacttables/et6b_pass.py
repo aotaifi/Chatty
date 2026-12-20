@@ -14,11 +14,14 @@ f = np.load(f'{FS}/f_base.npy'); lat = A.Lat(6); T = E.build(SHIM, 100); nT = T[
 R = np.load(f'{SYM}/R.npy', mmap_mode='r'); n = np.load(f'{SYM}/n.npy'); z = np.load(f'{AD}/ids.npz'); ids, osz = z['ids'], z['osz']
 W = n[ids].astype(np.float64) * osz; NR = len(ids); psi = np.load(f'{FS}/base.npz')['psi']; hv = np.load(f'{FS}/hv.npz'); Hp = hv['gm0']; Eb = float(hv['Ebar']); psi_i = psi[ids]; Hp_i = Hp[ids]; del psi, Hp
 LAY = dict(dict=(0, nT), val=nT, jac=(nT + 1, nT + 1297), r=nT + 1297, null=(nT + 1298, nT + 1302)); log('orbit reps', NR, 'columns', NC, 'nT', nT)
-STORE = os.environ.get('ET6B_STORE_T', '1') == '1'
+LIM = int(os.environ.get('ET6B_LIMIT', '0'))
+if LIM: NR = LIM
+STORE = os.environ.get('ET6B_STORE_T', '1') == '1'; NBLK = 82   # T = (val, 1296 pairing derivatives) padded to 82 x 16 columns, stored as NBLK files T_blk_XXX.npy of shape (NR, 16) float32 (contiguous block per file, read by item D)
 TMM = None
 if STORE and not BENCH:
-    tp = f'{DAT}/T_f32.npy'
-    TMM = np.lib.format.open_memmap(tp, mode='r+' if os.path.exists(tp) else 'w+', dtype=np.float32, shape=(NR, 1297))
+    TMM = []
+    for ib in range(NBLK):
+        tp = f'{DAT}/T_blk_{ib:03d}.npy'; TMM.append(np.lib.format.open_memmap(tp, mode='r+' if os.path.exists(tp) else 'w+', dtype=np.float32, shape=(NR, 16)))
 class St: G = np.zeros((NC, NC)); kappa0 = None; kdev = 0.0; rows = 0; nsing = 0
 def run_rows(sel, st, wmul=1.0):
     for lo in range(0, len(sel), BLK):
@@ -27,7 +30,9 @@ def run_rows(sel, st, wmul=1.0):
         kap = psi_i[s_] / val; ok = np.abs(val) > 1e-300
         if st.kappa0 is None: st.kappa0 = float(np.median(kap[ok]))
         st.kdev = max(st.kdev, float(np.abs(kap[ok] / st.kappa0 - 1).max())); rv = (Hp_i[s_] - Eb * psi_i[s_]) / st.kappa0
-        if TMM is not None: TMM[s_[0]:s_[-1] + 1] = np.concatenate([val[:, None], Jac], 1).astype(np.float32)
+        if TMM is not None:
+            Tm = np.zeros((len(s_), NBLK * 16), np.float32); Tm[:, 0] = val; Tm[:, 1:1297] = Jac
+            for ib in range(NBLK): TMM[ib][s_[0]:s_[-1] + 1] = Tm[:, 16 * ib:16 * ib + 16]
         rng = np.random.default_rng(1000 + int(s_[0])); X = np.concatenate([out, val[:, None], Jac, rv[:, None], rng.standard_normal((len(s_), 4))], 1)
         X *= np.sqrt(W[s_] * wmul)[:, None]; st.G += X.T @ X; st.nsing += int(ns); st.rows += len(s_)
 if BENCH:
@@ -38,15 +43,16 @@ if BENCH:
 ck = f'{DAT}/B_ckpt.npy'; ckm = f'{DAT}/B_ckpt.json'; st = St(); nxt = 0
 if os.path.exists(ck) and os.path.exists(ckm):
     m = json.load(open(ckm)); st.G = np.load(ck); st.kappa0 = m['kappa0']; st.kdev = m['kdev']; st.rows = m['rows']; st.nsing = m['nsing']; nxt = m['nxt']; log('resume at', nxt)
-LIM = int(os.environ.get('ET6B_LIMIT', '0')); CH = BLK * 32
-if LIM: NR = LIM
+CH = BLK * 32
 for ci, lo in enumerate(range(nxt, NR, CH)):
     run_rows(np.arange(lo, min(NR, lo + CH)), st); nx = min(NR, lo + CH)
     if ci % CKEV == CKEV - 1 or nx == NR:
-        if TMM is not None: TMM.flush()
+        if TMM is not None:
+            for mm in TMM: mm.flush()
         np.save(ck + '.tmp.npy', st.G); os.replace(ck + '.tmp.npy', ck); json.dump(dict(kappa0=st.kappa0, kdev=st.kdev, rows=st.rows, nsing=st.nsing, nxt=nx), open(ckm, 'w'))
     if ci % 20 == 0: log(f'rows {nx}/{NR} kdev {st.kdev:.2e} wall {time.time() - T0:.0f}s')
 np.save(f'{DAT}/GB.npy', st.G)
-if TMM is not None: TMM.flush()
+if TMM is not None:
+    for mm in TMM: mm.flush()
 json.dump(dict(layout=LAY, nT=nT, kappa0=st.kappa0, kdev=st.kdev, rows=st.rows, nsing=st.nsing, wsum=float(W.sum()), Ebar=Eb, RANGE2=T['RANGE2'].tolist()), open(f'{DAT}/GB_meta.json', 'w'))
 json.dump(dict(rows=st.rows, nsing=st.nsing, wall_s=time.time() - T0), open(f'{RUN}/passb.json', 'w')); log('PASS B DONE')

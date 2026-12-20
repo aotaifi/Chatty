@@ -3,7 +3,15 @@ Pi = projector on span{psi, 1296 pairing derivatives}.  Greedy selection (sequen
 import json, sys, os
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from et6_post import greedy_gram
+from et6_post import greedy_gram as _gg_slow
+def greedy_gram(Gp, t, rr, kmax, tol=1e-12):
+    """same selection as et6_post.greedy_gram (max b^2/d with sequential orthogonalisation) by pivoted Cholesky: O(m k^2) instead of O(m^2 k)."""
+    m = len(t); d = np.diag(Gp).copy(); b = t.copy(); scale = d.sum() / m; L = np.zeros((m, min(kmax, m))); used = np.zeros(m, bool); order = []; share = []; rem = rr
+    for s_ in range(min(kmax, m)):
+        sc = np.where(~used & (d > tol * scale), b ** 2 / np.maximum(d, 1e-300), -1.0); j = int(np.argmax(sc))
+        if sc[j] <= 0: break
+        l = (Gp[:, j] - L[:, :s_] @ L[j, :s_]) / np.sqrt(d[j]); L[:, s_] = l; rem -= b[j] ** 2 / d[j]; b = b - l * (b[j] / np.sqrt(d[j])); d = d - l * l; used[j] = True; d[j] = 0.0; order.append(j); share.append(1 - rem / rr)
+    return order, np.array(share)
 DAT, OUT, ARES = sys.argv[1], sys.argv[2], sys.argv[3]
 G = np.load(f'{DAT}/GB.npy'); m = json.load(open(f'{DAT}/GB_meta.json')); lay = m['layout']; nT = m['nT']; R2 = np.array(m['RANGE2'])
 X = np.arange(*lay['dict']); Tt = np.r_[lay['val'], np.arange(*lay['jac'])]; r = lay['r']; N0 = np.arange(*lay['null'])

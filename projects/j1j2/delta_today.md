@@ -4900,3 +4900,12 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - 2->3: 3.29(14)e-4 against 2.75(14)e-4: FAILS, by 2.7 sigma. Yet the FN still fell, 2.75 -> 1.94e-4.
   - 3->4: empty (psi_4's E_var has a heavy tail).
   - Sources: wsloop_8x8/r{1,2,3}/vmc and the grade lines of 12-15 10:32 and 12:26.
+- 2026-12-20 22:57 FN-lead: item 106 result recorded (descent condition from the ten Haaf bound on the four 8x8 rounds: holds in rounds 1-2, fails in round 3 at 2.7 sigma, round 4 not evaluable; my prediction missed on round 2). Housekeeping turn; goes to the PI with the 6x6 second-round result.
+2026-12-20 23:53 VERDICT job 18807589: COMPLETED, FN6B PASS (exit 0): signs-only floors converged and monotone for pp and two_exact.; NEXT: PASS -> report fn6b_results.json  [/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables_kept/fn6/ANALYSIS.md]
+- 2026-12-20 23:55 amp-lead: EXACT TABLES result (exact 6x6 sign/amplitude split; job 18807589, 43.3 core-h, fn6/fn6b_results.json, gate FN6B PASS, checked; commit 7a2ab4dc).
+  - Signs-only floor after 41 solves (upper bounds; last-step ratio 0.92, still falling 0.5% and 2.7% per solve), per site above E0:
+    - pair product: floor 6.23e-6 (Aitken 5.87e-6), against its own-amplitude E_FN 4.774e-5;
+    - two-strength attached step at the exact optimum: floor 1.25e-6 (Aitken 0.84e-6), against E_FN 0.900e-5.
+  - Sign fraction of the FN error: 0.13 for the pair product and 0.14 for the two-strength guide (0.12 / 0.09 with Aitken).
+  - So about 87% of the FN error is amplitude error at fixed signs for both. The step lowers the sign floor by 0.80-0.86 and the own-amplitude FN by 0.81, i.e. it improves signs and amplitudes in the same proportion.
+  - Storing sign corrections alone could remove at most about 13% of the pair product's FN error at 6x6.

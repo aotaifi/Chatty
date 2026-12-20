@@ -3779,3 +3779,9 @@ ITEM 98 (2026-12-20 19:43; FOUR RESULTS READ AGAINST THEIR REGISTERED PREDICTION
       0.10, round 5 runs at 8x8 with doubles. If the count grows faster, listing does not scale and the next stored round goes
       to the best network with the kept-factor form, where the same rule applies unchanged (a piece is the state at an exchanged
       configuration, whatever the state is).
+
+ADDENDUM to item 98d (2026-12-20 19:45; amp lead's statement, recomputed from the grade blocks, line in delta_today): the round-4 fixed-node grade of psi_4 is
+    NOT touched by the heavy tail. Per-block variance in the grade, seeded / psi_3: median 0.024 / 0.031, p98 0.163 / 0.168, max 1.7 / 4.3;
+    dropping the top 2% blocks moves the gain by 0.9e-5 against its error 2.0e-5; guide weights ess >= 253.6/256, no phase fallbacks. The
+    tail and the 5.5e12 drift belong to the variational sampler of |psi_4|^2 (one row at 1e-6 of the median amplitude), a different code path.
+    Round 4's result (S179) stands.

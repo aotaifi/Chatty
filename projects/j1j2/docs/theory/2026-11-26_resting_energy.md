@@ -3814,3 +3814,17 @@ ITEM 99 (2026-12-20 20:22; EXACT TABLES part 1, exact 4x4; amp lead's statement,
     (99d) PREDICTIONS added (before the ask): two strengths against one in the kept factor at exact 6x6: the second strength adds
       less than 0.05 to the stored share (60%; at J2/J1 = 0.5 the two parts of the step are strongly correlated). Near double
       classes (the two bonds share a site or are neighbours) hold more than half of what all doubles hold at 6x6 (55%).
+
+ITEM 100 (2026-12-20 20:24; ROUND 5 AS THE KEPT FACTOR: design and predictions, written a turn before any ask; the ask waits for item 4 of EXACT TABLES.)
+    FORM: chi(f, b1, b2) = [1 + b1 (H_1 - E_1) + b2 (H_2 - E_2)] D_f (with the incumbent's other factors unchanged); H_1, H_2 the J1 and J2
+    parts of H. Start from psi_3 (a plain pair product; psi_4 carries 16 listed copies and a heavy variational tail).
+    STEP K4 (no fit): chi at f = f_3, b1 = b2 = -alpha IS the round-4 target, held exactly. Its graded energy is the full exact gain of
+    round 4, of which the listed-copy psi_4 kept a part. PREDICTION: K4 lies below psi_4 by 0.2-0.8e-4 relative (60%); if within
+    1 sigma of psi_4, listing 16 copies already kept everything and the kept factor buys nothing at this size.
+    STEP K5 (one stored round): target = one Lanczos step on K4; refit f, b1, b2. PREDICTION: stored share of the step 0.80-0.95
+    (4x4 exact: 0.97; the 6x6 exact number from item 4 replaces this guess when it arrives); graded gain over K4 above 3 sigma at
+    sigma 1.0e-5 only if the step's exact gain is at least 0.4e-4 (50%).
+    KILL of the kept factor as the round-5 form: K4 not below psi_4 AND exact 6x6 stored share in round 2 below 0.7.
+    COST TERM to be sized by the amp lead before anything runs: the guide chi costs one pass over the bonds per amplitude, and a
+    walker step needs it at every neighbour; without a shared-inverse update across neighbours this is ~15x the round-4 grade.
+    If the grade does not fit the remaining budget (about 27 of 50 H100-h-eq), K4 alone is graded first.

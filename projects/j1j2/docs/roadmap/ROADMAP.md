@@ -8,6 +8,44 @@ HOW TO USE (every session): read this first. Before proposing anything or report
 and the statement it would change, and check the condition (size; trained or bad start; exact or stored; storage form) matches
 the goal's. After a result, edit the statement here; do not only append a block to PLAN.md.
 
+## STATE ON ONE PAGE (2026-12-20 20:23; read this first; items = docs/theory/2026-11-26_resting_energy.md, rows = TRIED_IDEAS.md)
+
+GOAL (PI, 12-15 and 12-17): reach, then beat, the best network by successive stored rounds; a relative error of 1e-5 would be
+great; before that, understand the difficulties and how they behave.
+
+WHAT WORKS (measured, at 8x8, each with its control)
+1. The stored loop: four rounds, each lowering the graded fixed-node energy. Gap to the reference 3.2e-3 -> 0.67e-4. (S179)
+2. Growth by the derived rule: one round (the fourth), gain 6.5 sigma, of which the added pieces carry about two thirds
+   (null with random pieces, and pieces dropped: both below half). Its grade is not touched by the later-seen tail. (items 87, 98d)
+Nothing else on this page has moved the goal's number.
+
+WHAT WE UNDERSTAND (exact or reviewed)
+3. What a round loses: a Lanczos step adds, per bond, the state at the exchanged configuration; one pair product follows
+   only the single-contraction part of it; the rest depends on the whole configuration through the inverse pairing matrix. (88-91)
+4. In a symmetric state all single-exchange pieces collapse to the Lanczos step itself with two strengths (J1 and J2 part):
+   two pieces at every size. Kept as a factor it holds the step exactly at entry and costs about one determinant. (91a-b, 99c)
+5. That factor is not size-consistent, and at exact 4x4 its hold decays over rounds (1.00, 0.97, 0.87, 0.69). (91b)
+6. One dressed determinant cannot be finite at the zeros, hold the lost part with free strengths, and give products for free,
+   all three. [my conjecture, not reviewed] (94b)
+7. The fixed-node-specific training direction adds about 2% beyond ordinary training at 6x6: no shortcut there. (S181)
+
+WHAT WE DO NOT KNOW
+8. Whether keeping the Lanczos factor sustains improvement over rounds beyond 4x4, and how what remains (double exchanges)
+   grows with the lattice. THE ONE QUESTION: it decides between more rounds on the small network and the move to the best network.
+9. Whether a backflow chosen from the lost part holds it: 8x8 sampled says no (noisy), exact 4x4 says yes (but there nearby
+   spins are all spins). Exact 6x6 decides. (S185, item 99a)
+10. Whether the later plain rounds move the state or scatter around it (refit reference being measured). (98a)
+11. Anything about the best network: the transfer has not started.
+
+WHAT FAILED (do not repeat without a new term)
+Jastrow and product growth families; fixed spin-conditioned dressing (= Jastrow at first order, S182); dressing through the
+inverse (singular, S184); propagator backflow as an add-on to our state (S186; says nothing about it trained from scratch);
+walker estimate of the fixed-node slope (S180); reading shape statistics of the lost part without a reference (items 83, 97);
+sampled 8x8 regressions on 30k rows (S187).
+
+CRITICAL PATH: (a) kept-factor hold over rounds and near/far double exchanges at exact 6x6 (running) -> (b) round 5 at 8x8 as
+the two-strength kept factor on the stored state -> (c) the same on the best network. Side: (9) for the PI's hypothesis.
+
 ## The goal, as the PI states it (12-14)
 The loop starts from a bad state (bad amplitude, bad sign, or both) and improves it. Beating Lanczos is not required, because
 Lanczos becomes expensive at large sizes. The open issue is storing the amplitude so that a round does not lose as much as it gains.

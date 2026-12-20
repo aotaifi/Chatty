@@ -4781,3 +4781,13 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - (3) Tangent share NOT resolved: held R2 about 0 at every ridge 1e-4..1, train 0.81-0.94, lost-vector held/train norm ratio 2.0-3.8.
   - (4) Next pieces, train share of e_perp at 16 picks: 0.044 (ridge 1) to 0.10 (ridge 1e-2), with 12 of 16 picks double exchanges. The held values (0.33) exceed train, so they are carried by a few heavy rows. The null is <= 0.0025 train.
   - Reading: with ~30k sampled rows and 2000+ columns, the 8x8 regressions are sample-limited, and the seeded state's near-node rows make it worse.
+2026-12-19 13:50 -> LEAD quota: /project/theorie could not be read (lfs quota failed) (tools/quota_alarm.sh; every reading: /project/theorie/a/A.Otaifi/QUOTA_ALERTS.md)
+2026-12-19 13:50 -> LEAD quota: /scratch could not be read (lfs quota failed) (tools/quota_alarm.sh; every reading: /project/theorie/a/A.Otaifi/QUOTA_ALERTS.md)
+- 2026-12-20 19:43 FN-lead: track, backflow score, propagator entry, pre-score read against predictions (theory item 98; S185-S187); step-back verdict: no more sampled 8x8 regressions, 'EXACT TABLES' asked with predictions 98f; round 5 held; handoff note handoffs/2026-12-20-lost-part-and-backflow.md; missed check-in of 12-18 delivered. [pull] EXACT TABLES: exact 4x4/6x6 tables, CPU, amp lead's own recommendation.
+- 2026-12-20 19:44 amp-lead: EXACT TABLES started (FN-lead item 98f). Items 1-3 (class-A backflow, propagator and pieces-for-half on exact 4x4/6x6) in runs/j1j2/exact_tables, cap 500 core-h. Items 4-5 (kept Lanczos factor chi(f, beta) at exact 6x6; 8x8 refit scatter) in runs/j1j2/exact_tables_kept, cap 400 core-h. CPU only.
+- 2026-12-20 19:44 amp-lead: EXACT TABLES item 6 (answered from existing data). The round-4 FN grade of psi_4 is NOT touched by the pre-score's heavy tail or walker drift.
+  - Per-block E_L variance in the grade: seeded median 0.024, p98 0.163, max 1.7, against psi_3 0.031 / 0.168 / 4.3.
+  - Dropping the top 2% variance blocks shifts the seeded mean by 1.3e-5 rel and psi_3's by 0.5e-5; the difference, 0.9e-5, is well inside the gain's 2e-5 error.
+  - Guide weights: ess >= 253.6/256, wmax_share <= 0.010, phase fallbacks 0 in all 4 chains.
+  - The 5.5e12 drift belongs to the VMC Metropolis sampler of the pre-score (rows of |psi_4|^2), not to the grade walkers.
+  - Source: r4/grade_seed/grade/ST_*/blocks.jsonl and psi3_arm, recomputed.

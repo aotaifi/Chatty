@@ -4909,3 +4909,5 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - Sign fraction of the FN error: 0.13 for the pair product and 0.14 for the two-strength guide (0.12 / 0.09 with Aitken).
   - So about 87% of the FN error is amplitude error at fixed signs for both. The step lowers the sign floor by 0.80-0.86 and the own-amplitude FN by 0.81, i.e. it improves signs and amplitudes in the same proportion.
   - Storing sign corrections alone could remove at most about 13% of the pair product's FN error at 6x6.
+- 2026-12-20 23:55 FN-lead: exact 6x6 sign/amplitude split read against the prediction (addendum 4 to theory item 102): floor falls 0.80-0.86, my 0.1-0.4 missed; my registered reading of that case corrected (gain is 13% sign, 87% amplitude); ROADMAP state page updated. Housekeeping turn; goes to the PI with the 6x6 second-round result.
+- 2026-12-20 23:59 amp-lead: PI asked to record that the FN error near a trained sign is amplitude, not sign ("realised about 10 times"). Added a SETTLED, DO NOT RE-TEST block at the top of TRIED_IDEAS.md (exact 6x6 split 13% sign / 87% amplitude; the earlier rows listed).

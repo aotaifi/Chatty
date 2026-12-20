@@ -222,6 +222,7 @@ TRIED_IDEAS.md holds every tried idea with its number and pointer; plan history 
 - 2026-12-17 19:07 PI: "but this is not adaptive backflow". Conceded: the review tested one fixed dressing. Theory item 92: the adaptive condition, two classes (local features; dependence through the determinant's own inverse); the PI's hypothesis is scored first on stored rows ('ADAPTIVE BACKFLOW SCORE').
 - 2026-12-17 19:17 PI: "btw https://arxiv.org/pdf/2612.11302 no need to bias yourself i fyou hav ebabtter ide abut you see they ahve no repaked literatur they come up with a differn tequniq tha i sbest suited". Read (main text): Liu and Zhang, Propagator Backflow. Theory item 95.
 - 2026-12-20 19:43 (relayed by the amp lead, said to the amp lead, not to me) PI: "Let's continue".
+- 2026-12-20 20:19 PI: "Give me a concise report sth I can listen too without getting lost in numbers am\nNot reading this". (Answered as spoken prose: no numbers, no tables. Lesson: reports to the PI may be listened to; default to prose without numbers unless asked.)
 
 ## Cockpit
 - STATUS (in progress, high): 8x8 stored loop: four stored rounds, the fourth with growth, leave the small network 0.67e-4 above the best network's reference; three one-determinant backflow forms fail to hold what a round loses (one singular, two at entry), listing exchanged copies is the only form that works; whether listing scales is being measured on exact 4x4 and 6x6.

@@ -4844,3 +4844,5 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
     - the two-strength per-round shares and the near/far doubles;
     - item 5 (no same-form refit pair exists; one more refit projects to about 850 core-h).
   - Used about 16 core-h.
+- 2026-12-20 20:50 FN-lead: EXACT TABLES item 4 first round read (theory item 102): removal rises 4x4 -> 6x6, my prediction failed; decision option (b) for later rounds; item 5 not spent; track's plain-psi_4 statements withdrawn.
+- 2026-12-20 20:51 amp-lead: EXACT TABLES per FN-lead item 102: item D (first-order share of the second step inside chi(f,b1,b2) at exact 6x6, from item 3's saved Jacobian, with strength directions and in-sector null; near/far doubles if free) added to the item-3 worker; exact 6x6 FIXED-NODE energy of rpT1 with the attached step (no walkers: exact FN solve with fn_floor.py on sgn(chi), cap 30 core-h) started in exact_tables_kept/fn6. Item 5 not spent.

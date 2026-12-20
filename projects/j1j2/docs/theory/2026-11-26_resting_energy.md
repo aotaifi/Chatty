@@ -3838,3 +3838,55 @@ ADDENDUM to item 100 (2026-12-20 20:36; amp lead's statement, line in delta_toda
     BEST NETWORK, estimate only: training the network under an attached step needs ~128 network evaluations per training amplitude; one
     stored round ~1e2-1e3 H100-h-eq including its grade: weeks per round at our GPU share.
     CORRECTION of what I told the PI ("for our small network it costs little"): true of the algebra (91a), not of any code we have; unmeasured.
+
+ITEM 101 (2026-12-20 20:45; STEP BACK with the PI on the open theory question, PI's request verbatim in PLAN. Skills step-back and strip-jargon (alone, as the PI
+    allowed). Also: EXACT TABLES in-sector null at 4x4 (amp lead, et4b.json): singlet sector dimension 1430; random in-sector target gives 0.02-0.06
+    at 16 / 64 columns; class A stays 5-10x above it (0.16-0.26 / 0.28-0.37), copies 0.35-0.44 / 1.0. Class A is real AT 4x4, where nearby = all.)
+    (101a) THE QUESTION WITHOUT ITS NAMES. A function on a huge discrete set is given by a cheap formula (a determinant picked by the
+      point). A sparse operator is a sum of local moves. One application of "1 + small x operator" turns the cheap formula into a
+      sum of N cheap formulas; n applications into N^n. A fixed number of applications improves a system of size N by an amount
+      that does not grow with N. What grows with N is the PRODUCT over all local moves of (1 + t x move_b), which is what a short
+      imaginary-time evolution is. Expanded, it has 2^(number of bonds) terms. QUESTION: for which cheap formulas can
+      <x| prod_b (1 + t X_b) |D> be evaluated, or approximated with an error per site that does not grow, at polynomial cost?
+    (101b) ONE EXACT REFORMULATION [mine; checked numerically on 3 sites, 6 directed bonds, to 1e-15: docs/theory/stepback_20261220/
+      z2_average_check.py; third printed line uninformative; literature not checked beyond the names below]. With
+      A_b = c+_(j,up) c_(i,up) and B_b = c+_(i,dn) c_(j,dn) (nilpotent, so 1 + s a A_b is a free-fermion gate):
+          (1/2) sum over s = +-1 of (1 + s a A_b)(1 + s a B_b) = 1 + a^2 A_b B_b,
+      and A_b B_b is the spin exchange on bond b in one direction. With one independent sign per directed bond,
+          prod_b (1 + a^2 A_b B_b) |D> = average over all sign patterns s of |D(s)>,   f(s) = R(s) f C(s)^T,
+      every |D(s)> again a pair product. So the size-consistent attached form is a SIGN-AVERAGED DETERMINANT:
+          psi(x) = 2^-M sum_s det F(x; s).
+      Each single term is useless (a pair product, with unwanted single hops); the average over signs kills every term in which a
+      bond's up hop is not matched by its own down hop. This is the discrete Hubbard-Stratonovich (Hirsch) decoupling of the
+      exchange; the signs live on bonds like a Z2 gauge field with no dynamics. It explains at once: why the unconditioned
+      sandwich is only another pair product (one sign pattern); why the sandwich's cross terms polluted the score (terms that the
+      average removes); why a dressing through the inverse is singular while this is finite (a sum of polynomials); and what the
+      three-way exclusion of 94b is: one determinant cannot do what an average over 2^M determinants does.
+    (101c) WHO ELSE MEETS THIS [blind guesses, then names; papers NOT read, citations only from the reference list of arXiv:2612.11302]:
+      - auxiliary-field Monte Carlo: samples exactly this sum; for a frustrated model the terms have mixed signs (the sign problem).
+      - variational auxiliary-field states (Sorella, PRB 107, 115133 (2023); Levy, Morales, Zhang, PRR 6, 013237 (2024)): a SHORT
+        propagation with few layers, the sum over fields sampled together with x, parameters optimised. Short time keeps the sign
+        average mild. This is the nearest existing method to what we need.
+      - propagator backflow (the PI's paper): replaces the sum by one field chosen from x (a saddle point). For exchange a single
+        sign pattern cannot work (the single hops survive), which is the algebraic reason behind S186.
+      - machine learning: a model with hidden binary units summed out. Sums over hidden units are cheap only when the units
+        decouple given x (restricted Boltzmann machine) or enter a determinant through rank-one terms (hidden fermions: the sum is
+        one bigger determinant, checked in my notes). Exchange couples a row AND a column to the same hidden sign: rank two, tied.
+        That is the precise obstruction.
+    (101d) THREE DIRECTIONS FROM HERE [ideas, none tested]:
+      1. Sample the signs: psi(x) = sum_s D(x, s), Monte Carlo over (x, s). Cost per sample = one determinant. Kill test on paper
+         first: the variance of D(x,s)/D(x) over s grows like (t x number of bonds x mean square single-hop ratio); if that is
+         above ~1 at 8x8 for the step size we use, the sign average is lost.
+      2. Make the single hops vanish instead of averaging them away: a pair function that is exactly zero on configurations with a
+         doubly occupied site would leave only the matched hops. No single pair product has this; a Gutzwiller projector between
+         gates is not a free-fermion gate. Open.
+      3. Expand around the mean: psi = det(mean gate) x [1 + sum over bonds of (within-bond 2x2 minor) + ...]: first order is the
+         attached step on a dressed determinant; not size-consistent when truncated, singular when exponentiated (94b again).
+    (101e) THE PI'S SECOND IDEA (store the fixed-node amplitude correction, then Lanczos for the sign, alternate; verbatim in PLAN),
+      against the records: this is the original two-knob design (ROADMAP statements 7-9, 12). Not abandoned; what was found:
+      (i) on a lattice the fixed-node energy depends on the guide's amplitudes, not only its signs: for our networks about nine
+      tenths of the fixed-node error is amplitude error (statement 9, exact 6x6); (ii) the best amplitudes for given signs are the
+      best variational state with those signs (proved), so inside a fixed form "store the fixed-node correction" is almost what
+      training already does: the fixed-node-specific part is ~2% at 6x6 (S181); (iii) near a trained sign, sign flips gain nothing
+      at 8x8 (statement 8). So both knobs are blocked by the same thing, storage in the form. What IS right and usable in the PI's
+      picture: fixed node is the size-consistent projection, sampled; it is the same object as 101a under a sign constraint.

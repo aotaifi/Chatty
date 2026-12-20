@@ -4872,3 +4872,21 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - With the step attached at the one-strength optimum (beta -0.1936): E_FN 1.178e-5 per site above E0, E_var 1.455e-5.
   - So the fixed-node share removed is 0.753, against a variational share of 0.769: the fixed-node gain follows the variational one.
   - Still running: the two-strength and tau 0.08 guides, the signs-only floors, and the broken control.
+- 2026-12-20 22:12 FN-lead: partial exact 6x6 fixed-node result read against its prediction (addendum 2 to theory item 102): share removed 0.75, my 0.4-0.7 missed; ROADMAP state page item 5 updated; PI told in plain words. Amp lead's run status recorded there.
+2026-12-20 22:16 VERDICT job 18807301: COMPLETED, gate command FAILED (exit 1):  return ufunc.reduce(obj, axis, dtype, out, **passkwargs) ValueError: zero-size array to reduction operation maximum which has no identity ; see gate_output.txt | final ckpt not shrunk: jobs of this run still in squeue (18807407_[0-1%1],18807406_[0-7%2],18807405_0) [/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/k4/ANALYSIS.md]
+- 2026-12-20 22:18 tensor-lead: angle opened; five papers (2208.04566, 2208.04623, 2306.10457, 2308.11823, 2611.26604) read in full (arXiv HTML; 2306.10457 SM not available); deriving in angles/tensor_network/notebook_storing_2026-12-20.md.
+- 2026-12-20 22:22 tensor-lead: deliverables in angles/tensor_network/ (LITERATURE.md, PLAN_AND_TEST.md, notebook S1-S6, toy). Verdict KILL as storing: max-fidelity storing has d log F/d theta = beta dE/d theta (any family, TN at fixed bond included); toy J1-J2 chain MPS: fixed bond moves 0, growth to bond 4 keeps 0.9997 of the step's gain. Remainder = growth, decided by test T (Nambu Schmidt count of stored f; kill m(1e-3) > 32 at 8x8), design only.
+- 2026-12-20 22:26 FN-lead: tensor angle report read (theory item 104): KILL as a storing form, exact identity plus chain toy with control; my 21:5x explanation to the PI corrected; TRIED_IDEAS S188; ROADMAP parked line updated; test T not run; closing recommended to the PI.
+2026-12-20 22:27 VERDICT job 18806548: COMPLETED, FN6 PASS. pp FN_own 4.7738283e-05 (matches control 4.7738283e-05), opt share FN 0.7533, broken (beta=+0.1936) FN 1.508e-04 (worse, as required).; NEXT: PASS -> report fn6_results.json numbers.  [/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables_kept/fn6/ANALYSIS.md]
+- 2026-12-20 22:28 FN-lead: tensor angle CLOSED by the PI. PI asked what else there is; answered from items 91c, 99c, 104.
+- 2026-12-20 22:29 amp-lead: EXACT TABLES result (exact 6x6 fixed node, job 18806548, 44.7 core-h, runs/j1j2/exact_tables_kept/fn6, gate FN6 PASS, checked; commit 74aca019).
+  - Per site above E0; values are E_var / E_FN with the guide's own amplitudes / fixed-node share removed relative to the pair product:
+    - pair product: 6.302e-5 / 4.774e-5 (equals the record to 1e-14);
+    - one strength, beta -0.1936: 1.455e-5 / 1.178e-5 / 0.753 (variational share 0.769);
+    - two strengths: 1.200e-5 / 0.886e-5 / 0.814 (0.810);
+    - tau 0.08: 3.124e-5 / 2.479e-5 / 0.481 (0.504);
+    - broken (beta +0.1936): 2.08e-4 / 1.51e-4.
+  - Reading: at 6x6 the fixed-node share removed by the attached step equals the variational one to within 0.03.
+  - Signs-only floors NOT converged after 12 solves (still falling 7-8% per solve). They are upper bounds only: pp 1.16e-5, one strength 0.68e-5, two strengths 0.63e-5.
+  - Even as bounds they say that at least 76% of the pair product's own FN error is amplitude, not sign.
+  - Converged floors for pp and the two-strength guide started (cap 120 core-h).

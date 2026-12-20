@@ -3828,3 +3828,13 @@ ITEM 100 (2026-12-20 20:24; ROUND 5 AS THE KEPT FACTOR: design and predictions, 
     COST TERM to be sized by the amp lead before anything runs: the guide chi costs one pass over the bonds per amplitude, and a
     walker step needs it at every neighbour; without a shared-inverse update across neighbours this is ~15x the round-4 grade.
     If the grade does not fit the remaining budget (about 27 of 50 H100-h-eq), K4 alone is graded first.
+
+ADDENDUM to item 100 (2026-12-20 20:36; amp lead's statement, line in delta_today): the round-4 exact target was never graded; the only graded exact steps are on the
+    unprojected pure pair product (pp8_pure; r2_grades/lan2 1.22(12)e-4). Grading psi_3 with the step attached: ESTIMATE ~30 H100-h-eq (150x psi_3
+    per amplitude by linear scaling from 0.6 psi_3-costs per listed copy; not measured; no kernel exists for the 1024-image projected product).
+    Against 91a this scaling should not hold: per image one table T = f[all, D] F^-1 gives every exchanged ratio as a 2x2 determinant. DECISION:
+    build the kernel that way and time one block (~0.1 H100-h-eq, one worker day); the grade is decided on the measured cost; above the
+    remaining budget it is the PI's. Resolution caveat (amp lead): at psi_4's error 2e-5 only the upper half of my predicted range is 3 sigma.
+    BEST NETWORK, estimate only: training the network under an attached step needs ~128 network evaluations per training amplitude; one
+    stored round ~1e2-1e3 H100-h-eq including its grade: weeks per round at our GPU share.
+    CORRECTION of what I told the PI ("for our small network it costs little"): true of the algebra (91a), not of any code we have; unmeasured.

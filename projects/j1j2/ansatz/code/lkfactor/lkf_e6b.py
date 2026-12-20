@@ -33,7 +33,7 @@ def study(sign, tag):
     H = mk(sign); H1p = H(1, psi); H2p = H(2, psi)
     if sign > 0: res['known']['H1psi+H2psi_vs_stored'] = float(np.abs(H1p + H2p - hv).max() / np.abs(hv).max())
     E1 = dot(psi, H1p); E2 = dot(psi, H2p); Ea = E1 + E2; k = [H1p - E1 * psi, H2p - E2 * psi]
-    Hk = [[H(a, k[b]) for b in (1, 2)] for a in (1, 2)]   # Hk[a-1][b-1] = H_a K_b psi
+    Hk = [[H(a, k[b - 1]) for b in (1, 2)] for a in (1, 2)]   # Hk[a-1][b-1] = H_a K_b psi
     G = np.array([[dot(k[a], k[b]) for b in range(2)] for a in range(2)])
     # <K_a psi| H |K_b psi> = <K_a|H1 K_b> + <K_a|H2 K_b>
     M = np.array([[dot(k[a], Hk[0][b]) + dot(k[a], Hk[1][b]) for b in range(2)] for a in range(2)])

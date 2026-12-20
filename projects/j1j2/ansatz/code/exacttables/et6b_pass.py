@@ -10,7 +10,7 @@ BLK = int(os.environ.get('ET6B_BLK', '1024')); CKEV = int(os.environ.get('ET6B_C
 def log(*a): print(time.strftime('%H:%M:%S'), f'{time.time() - T0:7.0f}s PROGRESS et6b', *a, flush=True)
 os.makedirs(DAT, exist_ok=True); os.makedirs(RUN, exist_ok=True)
 SYM = '/scratch/a/A.Otaifi/symK_6x6_data'; FS = '/scratch/a/A.Otaifi/fnslope_pp_data'; AD = '/scratch/a/A.Otaifi/exact_tables_6x6'
-f = np.load(f'{FS}/f_base.npy'); lat = A.Lat(6); T = E.build(SHIM, 100); nT = T['nT']; NC = nT + 1297 + 1 + 4
+f = np.load(f'{FS}/f_base.npy'); lat = A.Lat(6); T = E.build(SHIM, 100); nT = T['nT']; PID, PO = E.image_structure(lat, T['SH']); NC = nT + 1297 + 1 + 4
 R = np.load(f'{SYM}/R.npy', mmap_mode='r'); n = np.load(f'{SYM}/n.npy'); z = np.load(f'{AD}/ids.npz'); ids, osz = z['ids'], z['osz']
 W = n[ids].astype(np.float64) * osz; NR = len(ids); psi = np.load(f'{FS}/base.npz')['psi']; hv = np.load(f'{FS}/hv.npz'); Hp = hv['gm0']; Eb = float(hv['Ebar']); psi_i = psi[ids]; Hp_i = Hp[ids]; del psi, Hp
 LAY = dict(dict=(0, nT), val=nT, jac=(nT + 1, nT + 1297), r=nT + 1297, null=(nT + 1298, nT + 1302)); log('orbit reps', NR, 'columns', NC, 'nT', nT)
@@ -23,7 +23,7 @@ class St: G = np.zeros((NC, NC)); kappa0 = None; kdev = 0.0; rows = 0; nsing = 0
 def run_rows(sel, st, wmul=1.0):
     for lo in range(0, len(sel), BLK):
         s_ = sel[lo:lo + BLK]; codes = np.ascontiguousarray(R[ids[s_]]).astype(np.uint64)
-        val, out, Jac, ns = E.dict2(f, codes, lat.IMG, lat.FL, T['O1'], T['O2'], T['nit'], T['itemcol'], T['SH'], T['CLSD'], nT)
+        val, out, Jac, ns = E.dict2(f, codes, lat.IMG, lat.FL, PID, PO, T['O1'], T['O2'], T['nit'], T['itemcol'], T['SH'], T['CLSD'], nT)
         kap = psi_i[s_] / val; ok = np.abs(val) > 1e-300
         if st.kappa0 is None: st.kappa0 = float(np.median(kap[ok]))
         st.kdev = max(st.kdev, float(np.abs(kap[ok] / st.kappa0 - 1).max())); rv = (Hp_i[s_] - Eb * psi_i[s_]) / st.kappa0

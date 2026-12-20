@@ -29,10 +29,23 @@ def build(shimdir, rad2=100):
     return dict(tab=tab, PIX=PIX, O1=tab['o1'], O2=tab['o2'], maxi=maxi, nit=nit, itemcol=tab['itemcol'], CLSD=tab['CLSD'], SH=SH, nT=tab['nT'], RANGE2=rng2, info=tab['info'])
 
 
+def image_structure(lat, SH):
+    """each image g: img_g(r + o) = img_g(r) + p_g(o) (affine, point part p_g, one of 8).  Returns pid (nimg,), PO (8, 36) offset-site table of p(o)."""
+    L = 6; N = 36; nimg = len(lat.IMG); pos = lambda s: (s % L, s // L); site = lambda x, y: (x % L) + L * (y % L); keys = {}; PO = []; pid = np.zeros(nimg, np.int64)
+    for g in range(nimg):
+        im = lat.IMG[g]; x0, y0 = pos(im[0]); po = tuple(site(pos(im[o])[0] - x0, pos(im[o])[1] - y0) for o in range(N))
+        for r in range(N):
+            for o in range(N): assert im[SH[r, o]] == SH[im[r], po[o]], 'image is not affine'
+        if po not in keys: keys[po] = len(PO); PO.append(po)
+        pid[g] = keys[po]
+    assert len(PO) == 8; return pid, np.array(PO, np.int64)
+
+
 @nb.njit(parallel=True, cache=True)
-def dict2(f, codes, img, fl, O1, O2, nit, itemcol, SH, CLSD, nT):
+def dict2(f, codes, img, fl, pid, PO, O1, O2, nit, itemcol, SH, CLSD, nT):
     """returns val (K,), out (K, nT) = sum_g e_g sum_(a,b) c_ab phi_m (NOT divided by val), Jac (K, N*N), nsing.
-    Hot loop: one contiguous AXPY per (a, b): acc[ds, :] += c * Zo[r, :], Zo[r] = [z_r[o1] z_r[o2] (o1<o2, 630 for N=36), z_r[o] (36)], z_r[o] = z[r+o]."""
+    Per row: 8 base tables Zo_p[r', q] (z_g[r + o] = s_g x[img_g(r) + p_g o]: the table of an image is a row of the base table of its point part, so tables are built once per row, not per image) and the
+    coefficients Cc[p, ds, r'] = sum c over (g, a, b); then acc[ds, :] = sum_(p, r') Cc[p, ds, r'] Zo_p[r', :] (one dense product, 35 x 288 x 666)."""
     K = codes.size; N = f.shape[0]; n = N // 2; NP = N * (N - 1) // 2; NQ = NP + N
     PQ = np.zeros((N, N), np.int64); q = 0
     for o1 in range(N):
@@ -41,7 +54,17 @@ def dict2(f, codes, img, fl, O1, O2, nit, itemcol, SH, CLSD, nT):
     val = np.zeros(K); out = np.zeros((K, nT)); Jac = np.zeros((K, N * N)); nsing = np.zeros(K, np.int64)
     for k in nb.prange(K):
         U = np.empty(n, np.int64); D = np.empty(n, np.int64); F = np.empty((n, n)); Fi = np.empty((n, n)); mp = np.empty(1)
-        z = np.empty(N); Zo = np.empty((N, NQ)); acc = np.zeros((N, NQ)); code = codes[k]; s = 0.0
+        x1 = np.empty(N); Zo = np.empty((8, N, NQ)); Cc = np.zeros((8, N, N)); Cs = np.zeros((8, N, N)); acc = np.zeros((N, NQ)); code = codes[k]; s = 0.0; zr = np.empty(N)
+        for t in range(N): x1[t] = 1.0 if ((code >> np.uint64(t)) & np.uint64(1)) else -1.0
+        for p in range(8):
+            for r in range(N):
+                for o in range(N): zr[o] = x1[SH[r, PO[p, o]]]
+                qq = 0
+                for o1 in range(N):
+                    z1 = zr[o1]
+                    for o2 in range(o1 + 1, N):
+                        Zo[p, r, qq] = z1 * zr[o2]; qq += 1
+                for o in range(N): Zo[p, r, NP + o] = zr[o]
         for g in range(img.shape[0]):
             e = _decode(code, img[g], fl[g], U, D); fmx = 0.0
             for a in range(n):
@@ -51,24 +74,19 @@ def dict2(f, codes, img, fl, O1, O2, nit, itemcol, SH, CLSD, nT):
             det = _gj_inv(F, Fi, mp); s += e * det
             if mp[0] <= 1e-10 * fmx:
                 nsing[k] += 1; continue
-            ed = e * det
+            ed = e * det; p = pid[g]; sg = 1.0 if x1[img[g][U[0]]] > 0 else -1.0
             for a in range(n):
-                z[U[a]] = 1.0; z[D[a]] = -1.0
-            for r in range(N):
-                zr = np.empty(N)
-                for o in range(N): zr[o] = z[SH[r, o]]
-                qq = 0
-                for o1 in range(N):
-                    z1 = zr[o1]
-                    for o2 in range(o1 + 1, N):
-                        Zo[r, qq] = z1 * zr[o2]; qq += 1
-                for o in range(N): Zo[r, NP + o] = zr[o]
-            for a in range(n):
-                ia = U[a]
+                ia = U[a]; rr_ = img[g][ia]
                 for b in range(n):
-                    c = ed * Fi[b, a]; ib = D[b]; Jac[k, ia * N + ib] += c; ds = CLSD[ia, ib]
-                    for qx in range(NQ): acc[ds, qx] += c * Zo[ia, qx]
+                    c = ed * Fi[b, a]; ib = D[b]; Jac[k, ia * N + ib] += c; ds = CLSD[ia, ib]; Cc[p, ds, rr_] += c; Cs[p, ds, rr_] += c * sg
         val[k] = s
+        for ds in range(1, N):
+            for p in range(8):
+                for r in range(N):
+                    cf = Cc[p, ds, r]; cs = Cs[p, ds, r]
+                    zp = Zo[p, r]
+                    for qx in range(NP): acc[ds, qx] += cf * zp[qx]
+                    for qx in range(NP, NQ): acc[ds, qx] += cs * zp[qx]
         for ds in range(1, N):
             for m in range(nit[ds]):
                 q2 = O2[ds, m]

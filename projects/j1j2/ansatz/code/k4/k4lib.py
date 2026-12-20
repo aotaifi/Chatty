@@ -150,6 +150,7 @@ class K4Guide(GuideBase):
         self.n_calls += 1; B = X.shape[0]; self.n_rows += B
         anti = X[:, self.BI] != X[:, self.BJ]; wi, bi = np.nonzero(anti); self.n_pairs += len(wi)
         r = self.raw(X); px = r['px']; py = r['py'][wi, bi]
+        self.last_lb = 2.0 * (r['m'] + np.log(np.abs(px)))
         if self.mode == 'p0':
             rr = py / px[wi]
         else:

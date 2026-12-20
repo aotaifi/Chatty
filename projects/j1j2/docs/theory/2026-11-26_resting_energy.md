@@ -3913,3 +3913,10 @@ ITEM 102 (2026-12-20 20:50; EXACT TABLES item 4, first round, and item 5; amp le
       psi_4" was the null fit's f with its 16 random pieces dropped (they move amplitudes by up to 0.18): not a clean plain refit.
       So in 98a the ratio 1.6 and "the plain refit moves the state more than round 3" are WITHDRAWN as statements about a plain
       round; what stands: rounds 0-3 infidelities 0.031, 0.0025, 0.0009 and the near-orthogonal steps.
+
+ADDENDUM to item 102 (2026-12-20 20:51; exact fixed-node numbers at 6x6 for the pair product with the attached step are being computed, cap 30 core-h; two
+    quantities per guide after my correction of the amp lead's "depends only on the signs": (i) lattice fixed-node energy with the guide's own
+    amplitudes, (ii) signs-only floor.) PREDICTIONS before the data: share of the pair product's fixed-node error removed by the attached step at
+    its energy-optimal strength, quantity (i): 0.4-0.7, below the variational 0.77 (60%: fixed node already repairs part of what the step
+    repairs, ROADMAP statement 10). Quantity (ii), the floor: its error falls by 0.1-0.4 only (60%: near a trained sign the step changes few
+    signs, statements 8-9). If (ii) falls as much as (i), the step's gain is mostly sign and the PI's "store only the sign corrections" is live.

@@ -1,0 +1,11 @@
+chi=2 optimum E=-3.0621253975  |grad|=2.17e-07  exact E0=-3.1715328102
+beta    move fixed-bond fit@opt  move control@random  dE SVD->chi=2 @opt   dE SVD->chi=4 (growth)  dE exact step
+-3e-02   0.000e+00               2.716e-02             +8.191e-12            -7.235e-03             -7.237e-03
+-1e-02   0.000e+00               9.069e-03             +1.084e-13            -2.452e-03             -2.452e-03
+-3e-03   0.000e+00               2.722e-03             +1.332e-15            -7.397e-04             -7.399e-04
+-1e-03   0.000e+00               9.075e-04             +0.000e+00            -2.470e-04             -2.470e-04
+slope control move: 1.00
+slope -dE growth chi=4: 0.99
+slope -dE exact step: 0.99
+dE SVD->chi=2 at the optimum must be >= 0 (chi=2 optimum is the family minimum): min over beta = 0.0
+share of the exact step's gain kept by growth chi=4 at |beta|=1e-3: 0.9997414728445861

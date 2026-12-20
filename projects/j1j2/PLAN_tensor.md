@@ -65,3 +65,10 @@ truncation (simple / full update) and its known accuracy on frustrated spin mode
 
 ## State
 - 2026-12-20: opened; nothing read in full yet.
+- 2026-12-20 (late): five papers read in full (2306.10457 without its SM). Deliverables written: angles/tensor_network/LITERATURE.md,
+  PLAN_AND_TEST.md, notebook_storing_2026-12-20.md (S1-S6), toy_fixed_bond_storing.py/.out. VERDICT: KILL as a storing route
+  [exact: d log F/d theta = beta dE/d theta, so fixed-bond truncation stalls at the family optimum like the pair product, 5c];
+  what remains is growth in bond dimension, which needs non-Gaussian tensors and approximate torus contraction (~D^6). Decided by
+  test T (designed, not run): Nambu Schmidt count of the stored f; kill if m(1e-3) > 32 at 8x8 (predicted, 60%).
+  Tensor backflow (2308.11823) = class A with distance-1 single-spin features: FN-lead's reading confirmed.
+  Waiting on: FN-lead (paths of the 6x6 and 8x8 stored pairings) and the PI's "now test it" for T. Second-brain ingestion done.

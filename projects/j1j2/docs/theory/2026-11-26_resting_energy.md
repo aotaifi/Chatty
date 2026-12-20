@@ -3890,3 +3890,26 @@ ITEM 101 (2026-12-20 20:45; STEP BACK with the PI on the open theory question, P
       training already does: the fixed-node-specific part is ~2% at 6x6 (S181); (iii) near a trained sign, sign flips gain nothing
       at 8x8 (statement 8). So both knobs are blocked by the same thing, storage in the form. What IS right and usable in the PI's
       picture: fixed node is the size-consistent projection, sampled; it is the same object as 101a under a sign constraint.
+
+ITEM 102 (2026-12-20 20:50; EXACT TABLES item 4, first round, and item 5; amp lead's statement, JSONs and gates checked by the amp lead, line in delta_today,
+    runs/j1j2/exact_tables_kept. Not opened by me.)
+    (102a) KEPT FACTOR, FIRST ROUND: share of the pair product's VARIATIONAL energy error removed, 4x4 -> 6x6: fixed tau 0.08: 0.344 -> 0.504;
+      energy-optimal one strength 0.674 -> 0.769; two strengths 0.751 -> 0.812 (6x6 strengths -0.191 and -0.195); broken exchange sign
+      0.30 and 0.16. MY PREDICTION 98f.4, second half ("falls from 4x4 to 6x6", 80%) FAILS: it rises. 99d ("second strength adds less
+      than 0.05", 60%) HOLDS at 6x6 (0.04), not at 4x4 (0.08).
+      CAVEAT (amp lead): not like for like. 4x4 state unprojected with error 4.5e-3 per site (the projected 4x4 pair product is exact);
+      6x6 state projected with error 6.3e-5; tau not scaled with size.
+      READING: "a fixed number of Lanczos steps is not size-consistent" is an asymptotic statement and stays true; at 6x6, on a good
+      projected pair product, one attached step with its own strength removes about three quarters of the variational error. I told
+      the PI twice that one step "does proportionally less on a bigger lattice" as if it bit at our sizes; at 36 sites it does not.
+      Whether it does at 64 is what K4 measures (in fixed-node terms). Variational, not fixed-node: the fixed-node share may differ.
+    (102b) 4x4 stored share per round reproduced, 1.00 / 0.975 / 0.873 / 0.689, and unchanged (0.697) with 2000-iteration fits: the decay
+      over rounds at 4x4 is the form, not the optimiser.
+    (102c) NOT RUN: 6x6 rounds 2-4 (460 core-h per round exact). DECISION: option (b), the first-order (tangent) share of the next step
+      at the kept-factor state, reusing the saved exact 6x6 Jacobian; the full fits only if (b) leaves the question open.
+      PREDICTION (before the data): tangent share of the second step inside chi(f, b1, b2) at exact 6x6 is 0.5-0.85 (55%), above the
+      reviewer's line 0.2 (85%). Below 0.2: the kept factor does not sustain a second round and K5 is not run.
+    (102d) ITEM 5 (refit scatter at 8x8): no same-form refit pair exists; one more refit ~850 core-h: NOT SPENT. And the track's "plain
+      psi_4" was the null fit's f with its 16 random pieces dropped (they move amplitudes by up to 0.18): not a clean plain refit.
+      So in 98a the ratio 1.6 and "the plain refit moves the state more than round 3" are WITHDRAWN as statements about a plain
+      round; what stands: rounds 0-3 infidelities 0.031, 0.0025, 0.0009 and the near-orthogonal steps.

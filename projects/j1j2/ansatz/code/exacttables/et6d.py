@@ -54,7 +54,7 @@ def reduce_rows(Y, ids, out):
 z = np.load(f'{AD}/ids.npz'); ids, osz = z['ids'], z['osz']; NR = len(ids); W = nn[ids] * osz
 gm = json.load(open(f'{AD}/GB_meta.json')) if os.path.exists(f'{AD}/GB_meta.json') else None
 kappa0 = gm['kappa0'] if gm else float(os.environ.get('ET6D_KAPPA', '68.44382824846107'))
-psi = np.load(f'{FS}/base.npz')['psi']; dot = lambda a, b: float(np.sum(nn * a * b)); psi = psi / np.sqrt(dot(psi, psi))
+psi = np.load(f'{FS}/base.npz')['psi']; dot = lambda a, b: float(np.sum(nn * a * b)); NRM = float(np.sqrt(dot(psi, psi))); psi = psi / NRM; KEFF = kappa0 / NRM   # T in the units of the normalised psi: psi = kappa0 val / NRM
 log('loaded; D', D, 'NR', NR, 'kappa0', kappa0)
 dB = B1 * d01 + B2 * d02; c1 = B1 * J1h * SIGN; c2 = B2 * J2h * SIGN
 if MODE == 'bench':
@@ -69,13 +69,14 @@ if MODE == 'bench':
     Tb = np.random.default_rng(1).standard_normal((NR, 16)).astype(np.float32); V = np.empty((D, 16)); Y = np.empty((D, 16))
     expand(Tb, rk, 1.0, V); hb_block(indptr, idx, c1, c2, dB, V[:1000], Y[:1000]) if False else None
     t = time.time(); hb_block(indptr, idx, c1, c2, dB, V, Y); t1 = time.time() - t; t = time.time(); hb_block(indptr, idx, c1, c2, dB, V, Y); t2 = time.time() - t
-    out = dict(first_pass_s=t1, second_pass_s=t2, threads=get_num_threads(), projected_hpass_core_h=t2 * get_num_threads() * NBLK / 3600, host=os.uname().nodename); json.dump(out, open(f'{RUN}/bench_d.json', 'w'), indent=1); log('BENCH', json.dumps(out)); sys.exit(0)
+    chk = float(np.abs(Y[:, 0] - (B1 * H(1, V[:, 0]) + B2 * H(2, V[:, 0]))).max() / np.abs(Y[:, 0]).max()); log('hb_block vs sector Hv on column 0, rel', chk)
+    out = dict(hb_vs_Hv_rel=chk, first_pass_s=t1, second_pass_s=t2, threads=get_num_threads(), projected_hpass_core_h=t2 * get_num_threads() * NBLK / 3600, host=os.uname().nodename); json.dump(out, open(f'{RUN}/bench_d.json', 'w'), indent=1); log('BENCH', json.dumps(out)); sys.exit(0)
 if MODE == 'hpass':
     rk = np.load(f'{AD}/rk.npy'); V = np.empty((D, 16)); Y = np.empty((D, 16)); Yr = np.empty((NR, 16))
     for ib in range(NBLK):
         fo = f'{AD}/Y_blk_{ib:03d}.npy'
         if os.path.exists(fo): continue
-        Tb = np.load(f'{AD}/T_blk_{ib:03d}.npy'); expand(Tb, rk, kappa0, V); hb_block(indptr, idx, c1, c2, dB, V, Y); reduce_rows(Y, ids, Yr)
+        Tb = np.load(f'{AD}/T_blk_{ib:03d}.npy'); expand(Tb, rk, KEFF, V); hb_block(indptr, idx, c1, c2, dB, V, Y); reduce_rows(Y, ids, Yr)
         np.save(fo + '.tmp.npy', Yr.astype(np.float32)); os.replace(fo + '.tmp.npy', fo); log('block', ib, 'done')
     log('HPASS DONE'); sys.exit(0)
 # ------------------------------------------------------------------ gram
@@ -84,24 +85,24 @@ Hchi = H(1, chi) + H(2, chi); Ech = dot(chi, Hchi) / dot(chi, chi); r2 = Hchi - 
 log('E1', E1, 'E2', E2, 'E_chi', Ech, 'E_chi-E0 per site', (Ech - E0) / 36, '|r2|^2', dot(r2, r2), 'Ea', E1 + E2)
 pr = lambda v: v[ids]; Pp, P1, P2, Pk1, Pk2, Pr2, PH1p, PH2p = map(pr, (psi, H1p, H2p, k1, k2, r2, H1p, H2p))
 # <T_a|psi>, <T_a|H_i psi> (psi units: T' = kappa0 T): needed for dE_i/df_a
-npsi = dot(psi, psi); NC = 1296; Tpsi = np.zeros(NC); TH1 = np.zeros(NC); TH2 = np.zeros(NC)
+f_flat = np.load(f'{FS}/f_base.npy').ravel(); npsi = dot(psi, psi); NC = 1296; Tpsi = np.zeros(NC); TH1 = np.zeros(NC); TH2 = np.zeros(NC)
 CH = 1 << 17; rng = np.random.default_rng(77); NULL = rng.standard_normal((NR, 4))
 def rows(lo, hi):
-    T = np.concatenate([np.load(f'{AD}/T_blk_{ib:03d}.npy', mmap_mode='r')[lo:hi] for ib in range(NBLK)], 1)[:, 1:1 + NC].astype(np.float64) * kappa0
+    T = np.concatenate([np.load(f'{AD}/T_blk_{ib:03d}.npy', mmap_mode='r')[lo:hi] for ib in range(NBLK)], 1)[:, 1:1 + NC].astype(np.float64) * KEFF
     return T
 for lo in range(0, NR, CH):
     hi = min(NR, lo + CH); T = rows(lo, hi); w = W[lo:hi]
     Tpsi += (w * Pp[lo:hi]) @ T; TH1 += (w * P1[lo:hi]) @ T; TH2 += (w * P2[lo:hi]) @ T
 dE1 = 2 * (TH1 - E1 * Tpsi) / npsi; dE2 = 2 * (TH2 - E2 * Tpsi) / npsi; e_a = B1 * dE1 + B2 * dE2
-log('first streaming pass done'); NX = NC + 2 + 1 + 4; G = np.zeros((NX, NX))
+log('first streaming pass done'); NX = NC + 2 + 1 + 4 + 1; Pchi = pr(chi); G = np.zeros((NX, NX))
 for lo in range(0, NR, CH):
     hi = min(NR, lo + CH); T = rows(lo, hi); Y = np.concatenate([np.load(f'{AD}/Y_blk_{ib:03d}.npy', mmap_mode='r')[lo:hi] for ib in range(NBLK)], 1)[:, 1:1 + NC].astype(np.float64)
-    X = np.concatenate([(1 - cc) * T + Y - Pp[lo:hi, None] * e_a[None], Pk1[lo:hi, None], Pk2[lo:hi, None], Pr2[lo:hi, None], NULL[lo:hi]], 1) * np.sqrt(W[lo:hi])[:, None]
+    X = np.concatenate([(1 - cc) * T + Y - Pp[lo:hi, None] * e_a[None], Pk1[lo:hi, None], Pk2[lo:hi, None], Pr2[lo:hi, None], NULL[lo:hi], Pchi[lo:hi, None]], 1) * np.sqrt(W[lo:hi])[:, None]
     G += X.T @ X
-np.save(f'{AD}/D_gram.npy', G); tg = np.arange(NC + 2); rr_i = NC + 2; nul = np.arange(NC + 3, NX)
+np.save(f'{AD}/D_gram.npy', G); tg = np.arange(NC + 2); rr_i = NC + 2; nul = np.arange(NC + 3, NC + 7); ci = NC + 7
 Gtt = G[np.ix_(tg, tg)]; sc = np.diag(Gtt).copy(); live = sc > 1e-24 * sc.max(); d = np.where(live, 1 / np.sqrt(np.where(live, sc, 1.0)), 0.0)
 ev, V_ = np.linalg.eigh(Gtt * d[:, None] * d[None]); keep = ev > 1e-10 * ev.max(); Pinv = (V_[:, keep] / ev[keep]) @ V_[:, keep].T * d[:, None] * d[None]
 def share(q): g = G[tg, q]; return float(g @ Pinv @ g / G[q, q])
-res = dict(b=[B1, B2], E1=E1, E2=E2, E_chi=Ech, sign=SIGN, r2_norm2=float(G[rr_i, rr_i]), r2_norm2_fullspace=dot(r2, r2), tangent_rank=int(keep.sum()), tangent_dim=len(tg), dead=int((~live).sum()),
+fv = np.r_[f_flat, 0.0, 0.0]; hres = float(fv @ G[np.ix_(tg, tg)] @ fv - 2 * 18 * fv @ G[tg, ci] + 324 * G[ci, ci]); res = dict(homogeneity_residual_rel=hres / (324 * G[ci, ci]), b=[B1, B2], E1=E1, E2=E2, E_chi=Ech, sign=SIGN, r2_norm2=float(G[rr_i, rr_i]), r2_norm2_fullspace=dot(r2, r2), tangent_rank=int(keep.sum()), tangent_dim=len(tg), dead=int((~live).sum()),
            tangent_share_second_step=share(rr_i), null_tangent_share=[share(q) for q in nul], sector_dim_orbit_reps=NR, host=os.uname().nodename)
 json.dump(res, open(f'{RUN}/et6d_results.json', 'w'), indent=1); log('RESULT', json.dumps(res))

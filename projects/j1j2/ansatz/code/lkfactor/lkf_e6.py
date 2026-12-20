@@ -2,7 +2,7 @@
 E_var of (1 + beta (H - Ea)) psi for beta = -tau (tau 0.04/0.08/0.16, the Lanczos step of the protocol) and the optimum over beta; share of E_var - E0 removed.
 Also Hsign=-1 broken-H control. Needs H psi and H H psi (2 matvecs; H psi is checked against the stored hv.npz).  Args: DAT OUTJSON"""
 import sys, os, json, time, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'symK6'))
 import symk6lib as S
 DAT, OUT = sys.argv[1:3]; T0 = time.time(); meta = json.load(open(f'{DAT}/meta.json')); geo = S.Geo(meta['L'], 0.5)
 n = np.load(f'{DAT}/n.npy'); R = np.load(f'{DAT}/R.npy', mmap_mode='r'); idx = np.load(f'{DAT}/idx.npy', mmap_mode='r')

@@ -4815,3 +4815,5 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - Estimate (not measured): the full step has 256 bonds, so about 150x psi_3 per amplitude, giving about 30 H100-h-eq for the grade at psi_4's precision (2e-5).
   - That is above the 10 H100-h-eq line, so it was reported to FN-lead before any build.
   - Best-network round with the network trained under an attached step: order 10^2-10^3 H100-h-eq per round (estimate), i.e. weeks.
+- 2026-12-20 20:36 FN-lead: K4 decision: build and time the attached-step kernel (table per image), no grade until measured cost; best-network round estimate 1e2-1e3 H100-h-eq recorded (addendum to theory item 100); PI told.
+- 2026-12-20 20:37 amp-lead: KEPT FACTOR K4 8x8: worker started on the attached-step guide kernel (tables per image, 2x2 exchange ratios per item 91a; rank-2 neighbour updates), known cases plus a one-block timing against psi_3; cap 2 H100-h-eq, no grade (FN-lead decision). Run folder runs/j1j2/wsloop_8x8/k4.

@@ -6,7 +6,8 @@ CUT = 1e-10
 def tidx(lay): return np.r_[0, np.arange(lay['jac'][0], lay['jac'][1])]
 class Space:
     def __init__(s, G, lay, cut=CUT):
-        s.G = G; s.lay = lay; s.T = tidx(lay); Gtt = G[np.ix_(s.T, s.T)]; sc = np.diag(Gtt).copy(); d = 1 / np.sqrt(sc); C = Gtt * d[:, None] * d[None]; ev, V = np.linalg.eigh(C); keep = ev > cut * ev.max()
+        s.G = G; s.lay = lay; s.T = tidx(lay); Gtt = G[np.ix_(s.T, s.T)]; sc = np.diag(Gtt).copy(); live = sc > 1e-24 * sc.max(); d = np.where(live, 1 / np.sqrt(np.where(live, sc, 1.0)), 0.0); s.n_dead = int((~live).sum()); C = Gtt * d[:, None] * d[None]; ev, V = np.linalg.eigh(C); keep = ev > cut * ev.max()
+        s.live = live
         s.rank = int(keep.sum()); s.Pinv = (V[:, keep] / ev[keep]) @ V[:, keep].T * d[:, None] * d[None]; s.ev = ev
     def proj(s, a, b): return s.G[np.ix_(a, b)] - s.G[np.ix_(a, s.T)] @ s.Pinv @ s.G[np.ix_(s.T, b)]
 def greedy_gram(Gp, t, rr, kmax, tol=1e-12):
@@ -30,7 +31,7 @@ def bond_perm(lat, g):
     return np.array([key[tuple(sorted((int(g[i]), int(g[j]))))] for i, j in zip(lat.BI, lat.BJ)])
 def analyze(Gfile, out, anat_dir):
     sys.path.insert(0, anat_dir); import anat_lib as A
-    z = np.load(Gfile, allow_pickle=True); G = z['G']; lay = json.loads(str(z['layout'])); lat = A.Lat(6); NB = lat.nb; J = lat.JB; sp = Space(G, lay); res = dict(tangent_rank=sp.rank, tangent_dim=len(sp.T))
+    z = np.load(Gfile, allow_pickle=True); G = z['G']; lay = json.loads(str(z['layout'])); lat = A.Lat(6); NB = lat.nb; J = lat.JB; sp = Space(G, lay); res = dict(tangent_dead_columns=sp.n_dead, tangent_rank=sp.rank, tangent_dim=len(sp.T))
     S = np.arange(*lay['S']); r = np.array([lay['r']]); Gp = sp.proj(S, S); t = sp.proj(S, r)[:, 0]; rr = float(sp.proj(r, r)[0, 0]); c = -0.5 * J
     res['r_norm2_total'] = float(G[lay['r'], lay['r']]); res['lost_norm2'] = rr; res['tangent_share_of_r'] = 1 - rr / res['r_norm2_total']
     res['closure_rel_resid'] = float((rr - 2 * c @ t + c @ Gp @ c) / rr); res['closure_rel_resid_broken_sign'] = float((rr + 2 * c @ t + c @ Gp @ c) / rr)

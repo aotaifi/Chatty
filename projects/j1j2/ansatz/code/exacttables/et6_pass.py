@@ -8,7 +8,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..', 'anatomy')); sys.path.insert(0, os.path.join(HERE, '..', 'fngrad'))
 import anat_lib as A, et6_lib as E
 DAT, RUN = sys.argv[1], sys.argv[2]; BENCH = int(sys.argv[sys.argv.index('--bench') + 1]) if '--bench' in sys.argv else 0
-M = int(os.environ.get('ET6_M', '8')); FRAC = float(os.environ.get('ET6_FRAC', '0.015')); BLK = int(os.environ.get('ET6_BLK', '2048')); T0 = time.time()
+M = int(os.environ.get('ET6_M', '12')); FRAC = float(os.environ.get('ET6_FRAC', '0.015')); BLK = int(os.environ.get('ET6_BLK', '2048')); T0 = time.time()
 def log(*a): print(time.strftime('%H:%M:%S'), f'{time.time() - T0:7.0f}s PROGRESS et6', *a, flush=True)
 os.makedirs(DAT, exist_ok=True); os.makedirs(RUN, exist_ok=True)
 SYM = '/scratch/a/A.Otaifi/symK_6x6_data'; FS = '/scratch/a/A.Otaifi/fnslope_pp_data'
@@ -50,11 +50,12 @@ if not os.path.exists(pk):
     import et6_post as P
     sel = np.sort(np.random.default_rng(11).choice(NR, int(FRAC * NR), replace=False)); a = Acc(1300 + NB); run_rows(sel, 1.0 / FRAC, [], a)
     picks = P.greedy_picks(a.G, LAY(0), 16); json.dump(dict(picks=picks, frac=FRAC, rows=len(sel)), open(pk, 'w')); log('stage0 picks', picks)
+if os.environ.get('ET6_STAGE0_ONLY'): sys.exit(0)
 picks = json.load(open(pk))['picks']; pairs = list(itertools.combinations(picks[:M], 2)); lay = LAY(len(pairs)); ncol = lay['null'][1]
 ck = f'{DAT}/G_ckpt.npz'; acc = Acc(ncol); nxt = 0
 if os.path.exists(ck):
     z = np.load(ck, allow_pickle=True); acc.G = z['G']; acc.st = json.loads(str(z['st'])); nxt = int(z['nxt']); log('resume at', nxt)
-CH = BLK * 16; allrows = np.arange(NR)
+LIM = int(os.environ.get('ET6_LIMIT', '0')); CH = BLK * 16; allrows = np.arange(LIM if LIM else NR); NR = len(allrows)
 for lo in range(nxt, NR, CH):
     run_rows(allrows[lo:lo + CH], 1.0, pairs, acc); nx = min(NR, lo + CH)
     np.savez(ck + '.tmp.npz', G=acc.G, st=json.dumps(acc.st), nxt=nx); os.replace(ck + '.tmp.npz', ck)

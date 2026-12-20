@@ -5,7 +5,8 @@
 #SBATCH -c 48
 #SBATCH --hint=nomultithread
 #SBATCH --mem=90G
-#SBATCH --output=slurm/%x-%j.out
+#SBATCH --time=09:20:00
+#SBATCH --output=/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables/six/slurm/%x-%j.out
 # EXACT TABLES item 3 at exact 6x6 (seed frame); resumable (G_ckpt in DAT).  ET6_MODE=bench: slice timing only.
 set -uo pipefail
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl="vader,self,tcp"

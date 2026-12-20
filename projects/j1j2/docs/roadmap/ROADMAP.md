@@ -24,7 +24,14 @@ WHAT WE UNDERSTAND (exact or reviewed)
    only the single-contraction part of it; the rest depends on the whole configuration through the inverse pairing matrix. (88-91)
 4. In a symmetric state all single-exchange pieces collapse to the Lanczos step itself with two strengths (J1 and J2 part):
    two pieces at every size. Kept as a factor it holds the step exactly at entry and costs about one determinant. (91a-b, 99c)
-5. That factor is not size-consistent, and at exact 4x4 its hold decays over rounds (1.00, 0.97, 0.87, 0.69). (91b)
+5. That factor is not size-consistent in the limit, and at exact 4x4 its hold decays over rounds (1.00, 0.97, 0.87, 0.69; the
+   form, not the optimiser: unchanged with 10x longer fits). But in its FIRST round it removes 0.67 -> 0.77 (one strength) and
+   0.75 -> 0.81 (two) of the pair product's VARIATIONAL error from exact 4x4 to exact 6x6 (not like for like): no loss with
+   size at the sizes we can check. Fixed-node shares at exact 6x6 are being computed. (91b, 102)
+5b. A product of local exchange steps on a pair product is exactly an average over one sign per directed bond of pair
+   products (checked on 3 sites): the size-consistent object is a sign-averaged determinant; one determinant cannot be it. (101b)
+5c. Why storage stalls [exact]: the overlap of the Lanczos step with a parameter's derivative is the energy gradient, so at a
+   trained state the step is, to first order, what the form cannot change. Not parameter count, not the optimiser. (statement 5 below)
 6. One dressed determinant cannot be finite at the zeros, hold the lost part with free strengths, and give products for free,
    all three. [my conjecture, not reviewed] (94b)
 7. The fixed-node-specific training direction adds about 2% beyond ordinary training at 6x6: no shortcut there. (S181)
@@ -32,9 +39,9 @@ WHAT WE UNDERSTAND (exact or reviewed)
 WHAT WE DO NOT KNOW
 8. Whether keeping the Lanczos factor sustains improvement over rounds beyond 4x4, and how what remains (double exchanges)
    grows with the lattice. THE ONE QUESTION: it decides between more rounds on the small network and the move to the best network.
-9. Whether a backflow chosen from the lost part holds it: 8x8 sampled says no (noisy), exact 4x4 says yes (but there nearby
-   spins are all spins). Exact 6x6 decides. (S185, item 99a)
-10. Whether the later plain rounds move the state or scatter around it (refit reference being measured). (98a)
+9. Whether a backflow chosen from the lost part holds it: 8x8 sampled says no (noisy), exact 4x4 says yes, 5-10x above the
+   in-sector null (but there nearby spins are all spins). Exact 6x6 decides; running. (S185, items 99a, 101)
+10. Whether the later plain rounds move the state or scatter around it: reference not measured (850 core-h, not spent). (98a, 102d)
 11. Anything about the best network: the transfer has not started.
 
 WHAT FAILED (do not repeat without a new term)
@@ -43,7 +50,11 @@ inverse (singular, S184); propagator backflow as an add-on to our state (S186; s
 walker estimate of the fixed-node slope (S180); reading shape statistics of the lost part without a reference (items 83, 97);
 sampled 8x8 regressions on 30k rows (S187).
 
-CRITICAL PATH: (a) kept-factor hold over rounds and near/far double exchanges at exact 6x6 (running) -> (b) round 5 at 8x8 as
+PARKED (ideas, no builds or runs until round 5 is in or the PI asks): sign-averaged determinant sampling (101d); constructs
+beyond one determinant: fermionic tensor network, coupled-cluster form, hidden fermions (103).
+
+CRITICAL PATH: (a) K4 = psi_3 with the step attached, graded at 8x8 (kernel being timed), and the kept factor's second round at
+exact 6x6 (tangent share; running) -> (b) round 5 at 8x8 as
 the two-strength kept factor on the stored state -> (c) the same on the best network. Side: (9) for the PI's hypothesis.
 
 ## The goal, as the PI states it (12-14)

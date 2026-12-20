@@ -3711,3 +3711,71 @@ ITEM 97 (2026-12-18 01:28; NULL REFERENCES for item 96; amp lead's statement, nu
           with the frustrating coupling being what one pair product represents worst; to be quantified]; (ii) no information in
           nearby spins (B; not null-checked); (iii) no clean signature in node weight, range or mode structure. The second time in
           two days I read a statistic before its reference (item 83). Rule for my asks from now: the reference is part of the ask.
+
+ITEM 98 (2026-12-20 19:43; FOUR RESULTS READ AGAINST THEIR REGISTERED PREDICTIONS. Sources: the amp lead's statements and delta_today lines of 12-18 to 12-20;
+    run folders named per result; nothing opened by me (point 11). The promised check-in of 12-18 18:00 was missed: this turn is the first since.)
+    (98a) STORED STATE TRACK 8x8 (runs/j1j2/wsloop_8x8/track, track_results.json; known case passes, uncentred metric fails 3x).
+      Infidelity of consecutive stored states: 0.0306(10), 0.0025(1), 0.00089(5), then 0.00142(12) for the plain round 4; seeded psi_4
+      against psi_3 0.00134(8), seeded against plain 0.00142(9). Ratios 0.08, 0.36, 1.6 [88c predicted 0.2-0.5 and 0.3-0.7: first
+      below, second in range; a ratio above 1 was not foreseen]. Step alignment -0.14(6), -0.10(6), +0.06(4) [predicted below 0.5:
+      HOLDS; no long valley, so direct training of one pair product along a line is not the shortcut]. Pairing step relative to
+      |f|: 0.40, 0.40, 0.31, 0.28, while the state moves at 1e-3; second-order metric prediction overshoots 6-12x.
+      READING: (i) the pairing has many nearly redundant directions; the state barely moves along them. (ii) psi_3, plain psi_4 and
+      seeded psi_4 are mutually equidistant at ~1.4e-3: three points at the same distance from each other are what refit scatter
+      looks like. REFERENCE MISSING: infidelity between two independent refits of the same target. Until it exists, "the plain
+      refit wanders" and "the form is exhausted" are both consistent; the only firm statement is that after round 2 stored states
+      stop approaching each other.
+    (98b) ADAPTIVE BACKFLOW SCORE 8x8, class A (runs/j1j2/wsloop_8x8/backflow_score; the worker's gate printed NOT QUOTABLE on three
+      known-case lines; the amp lead read the raw known cases and counts them as passes: eq. 19 to 6.2e-6 with the broken version at
+      2.0, finite differences to 1.5e-4, first derivative in the span to 4.3e-6). Held share of the lost vector, selected
+      local-feature backflow at 16 / 64 / 256 columns: 0.08(3) / 0.04(3) / -0.14(8) (two other splits at or below 0.1); bond copies
+      on the same vector and rows 0.12-0.26 at 16 and 0.42-0.71 at 256; nulls ~0. MY KILL LINE (below 0.10 at 256) FIRES and the
+      backflow is below half of the copies at 16 and 256 on every split [92d predicted 0.05-0.20 at 64: at the low edge].
+      NOT A VERDICT YET: the held-out lost vector carries overfit noise (held norm 1.97x train), copies at 64 are undetermined, the
+      gate did not print quotable, and 8x8 sampled regressions failed to resolve three times this week. Closing the PI's hypothesis
+      is the PI's call and needs the noise-free repeat on exact 6x6.
+    (98c) PROPAGATOR SANDWICH, entry at second order (same run). Curvature columns: |share| <= 0.005 at every u; with up to 32
+      environment-conditioned columns at most 0.05. MY KILL LINE (below 0.10 with 50 features) FIRES [95e predicted below 0.10 for
+      the single column: holds; 0.10-0.30 with features: fails low].
+      WHY, as an equation [mine, exact as algebra, unreviewed]: with a = e^-u and P_U, P_D the projectors on the up and down sites
+      of x, the gate is W_up = a + (1-a) P_U, W_dn = a + (1-a) P_D, so
+          F_eff(x) = a^2 (A f~ A^T)[U,D] + a(1-a) (A P_U f~ A^T + A f~ P_D A^T)[U,D] + (1-a)^2 (A_UU F~ A_DD^T).
+      At a = 1 this is exactly another pair product; all new content is proportional to (1-a) and is made of rows and columns of
+      f that the configuration does not occupy, i.e. the pair state's amplitudes on configurations with an empty and a doubly
+      occupied site. Our f was trained on one electron per site only; those amplitudes are uncontrolled. In the Hubbard model they
+      are physical and optimised. So the entry test fails for a reason that does not judge the form trained as a state at finite
+      tau (the limit registered in 95e). The last term is det A_UU det A_DD times a pair product: a non-local sign-carrying factor,
+      noted, not pursued.
+    (98d) ROUND 5 PRE-SCORE 8x8 (runs/j1j2/wsloop_8x8/..., ws8r5_results.json; ~687 core-h): NOT RESOLVED. Tangent share: held R2 ~0
+      against 0.81-0.94 on train. Next-16 pieces: train share 0.044-0.10, 12 of 16 picks are double exchanges, null <= 0.0025
+      [86a predicted 0.10-0.20: at or below the low edge; undecided]. Available step: driven by a tail, unusable. Variational
+      energy (trimmed): psi_4 1.29(74)e-4 above K, psi_3 3.11(36)e-4, difference -1.8(8)e-4 (2.2 sigma): the first, weak, sign
+      that round 4's gain is also variational. psi_4's local-energy variance is 4x psi_3's and heavy-tailed (top 10 rows 59%; one
+      row with amplitude 1e-6 of the median). Asked: whether the round-4 fixed-node grade is touched by that tail.
+    (98e) STEP BACK (third unresolved 8x8 regression; skill step-back). In one sentence: we want to know what kind of object one
+      Lanczos step adds to a pair product that the pair product cannot follow, and whether any compact form holds it at every size.
+      What the week established: the added object at a bond is 1 + tr M_b + det M_b, a function of the whole configuration through
+      the inverse of the pairing matrix; nearby spins do not predict it (anatomy B, class A score), a dressing that contains the
+      inverse is singular (94), a propagation gate enters through amplitudes our pairing never learned (98c), and no node, range
+      or mode signature singles it out (97). What works is evaluating the state at the exchanged configurations: listed copies
+      (round 4, 6.5 sigma with its control) or all of them with one strength (the kept Lanczos factor, exact at entry, decaying
+      over rounds at 4x4, not size-consistent).
+      VERDICT: SIMPLIFY. Stop sampled 8x8 regressions (no 1.5k core-h rerun). Move every scaling question to the exact 4x4 and 6x6
+      tables. Round 5 stays held until those are in.
+    (98f) PREDICTIONS for 'EXACT TABLES' (written and committed before the ask):
+      1. Class A on exact 6x6 (psi after two or three stored rounds, exact lost vector): share at 64 selected columns below 0.10
+         and below half of the bond copies at 64 (75%). If at or above half: the 8x8 kill was noise; class A reopens and gets its
+         stored round.
+      2. Propagator curvature columns on exact 6x6: below 0.02 (85%).
+      3. Pieces for half of the exact lost part, 4x4 -> 6x6 (64 and 144 bonds): single bonds 12-22 -> 22-36; modes 1-2 -> 6-12,
+         i.e. the mode count grows at least as fast as the number of sites (60%); double exchanges built on the picked singles
+         add less than 0.10 to the share at equal count at 6x6 (55%).
+      4. Kept Lanczos factor chi(f, beta) over rounds at exact 6x6 (4x4: stored share 1.00 / 0.97 / 0.87 / 0.69): round 2
+         0.85-0.95, round 3 0.60-0.85 (60%); the share of the pair product's energy error it removes in the first round falls
+         from 4x4 to 6x6 (80%: not size-consistent).
+      5. Reference for 98a: infidelity between two independent refits of one target at 8x8 is 0.5-1.5e-3 (65%), i.e. the later
+         stored steps are at the refit floor. If below 3e-4, the plain rounds really move the state and (98a ii) is wrong.
+      DECISION RULE: if the piece count for half (3) grows no faster than the number of sites AND double exchanges add at least
+      0.10, round 5 runs at 8x8 with doubles. If the count grows faster, listing does not scale and the next stored round goes
+      to the best network with the kept-factor form, where the same rule applies unchanged (a piece is the state at an exchanged
+      configuration, whatever the state is).

@@ -4890,3 +4890,13 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - Signs-only floors NOT converged after 12 solves (still falling 7-8% per solve). They are upper bounds only: pp 1.16e-5, one strength 0.68e-5, two strengths 0.63e-5.
   - Even as bounds they say that at least 76% of the pair product's own FN error is amplitude, not sign.
   - Converged floors for pp and the two-strength guide started (cap 120 core-h).
+- 2026-12-20 22:30 FN-lead: exact 6x6 fixed-node shares read against the prediction (addendum 3 to theory item 102): 0.75 / 0.81, my 0.4-0.7 missed, broken control fails as it must; floors unconverged, not read; ROADMAP state page item 5 updated. Housekeeping turn, PI not messaged (already told the partial).
+- 2026-12-20 22:32 FN-lead: theory item 105 (PI question: does the loop escape local minima of its form): no by the exact identity; exceptions named (far targets, sign); not reviewed.
+2026-12-20 22:41 VERDICT job 18807405: COMPLETED, GATE_INCOMPLETE. No complete K4, alpha0 or broken chains, so no K4−psi_4 or K4−psi_3 difference was computed.; NEXT: none matches, lead must decide  | final ckpt not shrunk: jobs of this run still in squeue (18807407_[0-1%1],18807406_[2-7%2],18807406_1,18807406_0) [/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/k4/ANALYSIS.md]
+- 2026-12-20 22:56 FN-lead: theory item 106: the ten Haaf bound as the descent condition of a stored round (PI's objection), prediction for the four 8x8 rounds registered; existing numbers asked of the amp lead, no run.
+- 2026-12-20 22:57 amp-lead: descent condition, item 106, from disk only (relative above K). Each step compares E_var of the new state (own-sample VMC, untrimmed) with E_FN of the old one:
+  - 0->1: E_var 8.40(20)e-4 against E_FN 3.20(5)e-3: holds.
+  - 1->2: 4.33(14)e-4 against 5.27(29) / 5.56(22)e-4: holds.
+  - 2->3: 3.29(14)e-4 against 2.75(14)e-4: FAILS, by 2.7 sigma. Yet the FN still fell, 2.75 -> 1.94e-4.
+  - 3->4: empty (psi_4's E_var has a heavy tail).
+  - Sources: wsloop_8x8/r{1,2,3}/vmc and the grade lines of 12-15 10:32 and 12:26.

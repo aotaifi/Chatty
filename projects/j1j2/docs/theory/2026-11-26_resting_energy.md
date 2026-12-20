@@ -3920,3 +3920,27 @@ ADDENDUM to item 102 (2026-12-20 20:51; exact fixed-node numbers at 6x6 for the 
     its energy-optimal strength, quantity (i): 0.4-0.7, below the variational 0.77 (60%: fixed node already repairs part of what the step
     repairs, ROADMAP statement 10). Quantity (ii), the floor: its error falls by 0.1-0.4 only (60%: near a trained sign the step changes few
     signs, statements 8-9). If (ii) falls as much as (i), the step's gain is mostly sign and the PI's "store only the sign corrections" is live.
+
+ITEM 103 (2026-12-20 21:12; the PI's outside-the-box question, verbatim in PLAN: a pair-product determinant is used because it carries the fermionic sign and the
+    singlets; is there another construct with these features that does not lose the second and higher order corrections? BLIND GUESSES, no literature
+    search yet, nothing tested.)
+    (103a) What "does not lose" means exactly (from 101b): a determinant is a Gaussian integral over anticommuting variables,
+      det F = int exp(eta-bar F eta). Each local exchange step is an average over a sign of Gaussian gates; summing the sign INSIDE
+      the integral gives cosh of a bilinear, i.e. a QUARTIC term. So the object that loses nothing is "a determinant with a
+      two-body term in its exponent": the same pairs and the same signs, plus an interaction between pairs. One determinant is the
+      free case. That is the construct; the question is which computable forms approximate it.
+    (103b) Candidates, in my order of belief:
+      1. FERMIONIC TENSOR NETWORK whose free limit is the pair product. Tensor networks are the one class built to absorb a local
+         step exactly (the bond grows) and then truncate optimally; our loop IS imaginary-time evolution with truncation in that
+         language, and the truncation there is a solved linear-algebra problem, not a fit. Keeps signs and singlets if built from
+         paired virtual fermions. Costs: contraction on a periodic lattice; accuracy at our level unproven. The reference list of
+         arXiv:2612.11302 has "neural Gaussian tensor networks" (Chi, Chen, Chan 2026) and Gutzwiller-projected forms: NOT READ.
+      2. EXPONENTIAL OF EXCHANGES ON THE PAIR PRODUCT (coupled-cluster form), exp(sum_b t_b X_b) |D>: all orders, scales with the
+         lattice, strengths free per bond class. Its amplitude at a configuration is the sign-averaged determinant (not cheap);
+         chemistry avoids amplitudes and solves projected equations instead. The coupled-cluster method has been applied to this
+         very model from Neel references [from memory, to verify]; on a pair-product reference it is chemistry's "correlated AGP"
+         line [from memory, to verify]. It would change our game: no guide for fixed node comes out of it directly.
+      3. DETERMINANT WITH HIDDEN FERMIONS whose couplings depend on the configuration: keeps the determinant, can hold anything in
+         principle; whether a trainable network finds the dependence is the same storage question (our local version failed at entry).
+    (103c) My view [opinion]: 1 is the only one where "apply a step, store it" has a controlled storing rule. The cheapest first look
+      is not a build: read the Gaussian-tensor-network papers and ask whether our pair product can be written in that form at 6x6.

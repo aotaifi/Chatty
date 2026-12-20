@@ -41,6 +41,19 @@ def greedy(W, r, nmax):
     return order, np.array(share)
 def share_of(Z, r):
     q = orth(Z); return float(np.linalg.norm(q.T @ r) ** 2 / (r @ r)) if q.shape[1] else 0.0
+def s2_matrix():
+    rr, cc, vv = [], [], []; dg = np.full(D, 3 * N / 4)
+    for i in range(N):
+        for j in range(i + 1, N):
+            dg += 0.5 * spin[:, i] * spin[:, j]; an = np.flatnonzero(spin[:, i] != spin[:, j]); c2 = codes[an] ^ np.uint64((1 << i) | (1 << j))
+            rr.extend(an); cc.extend(lookup[c2.astype(np.int64)]); vv.extend(np.ones(len(an)))
+    return sparse.csr_matrix((vv, (rr, cc)), shape=(D, D)) + sparse.diags(dg)
+S2 = s2_matrix()
+def singlet(v):
+    for s_ in range(1, N // 2 + 1): v = (S2 @ v - s_ * (s_ + 1) * v) / (-s_ * (s_ + 1))
+    return v
+SECTOR_DIM = D - (int(round(np.math.comb(N, N // 2 - 1))) if hasattr(np, 'math') else 0)
+import math; SECTOR_DIM = math.comb(N, N // 2) - math.comb(N, N // 2 - 1)
 KS = [1, 2, 4, 8, 16, 32, 64, 128, 256]
 tab = B.build_tables(); nT, nD4 = tab['nT'], tab['nD4']; D4of = tab['D4of']; M = sparse.csr_matrix((np.ones(nT), (np.arange(nT), D4of)), shape=(nT, nD4))
 sp = P.specs(us_plain=(0.5, 1.0, 2.0, 4.0), us_env=()); cu = sp[0]; res = dict(L=L, nT=nT, nD4=nD4)
@@ -74,6 +87,13 @@ for seed in (1201, 1202):
             for k in (16, 32):
                 if k <= Z.shape[1]: vv = [share_of(Z[:, rng.choice(Z.shape[1], k, replace=False)], rp) for _ in range(100)]; rnd[k] = [float(np.mean(vv)), float(np.std(vv))]
             out[nm + '_random_cols'] = rnd
+    # in-sector null (item C): random target in the singlet sector (dimension SECTOR_DIM), passed through the same joint projection, greedy from the REAL dictionary
+    g0 = singlet(rng.standard_normal(D)); out['sector_dim_singlet'] = SECTOR_DIM; out['check_singlet_S2_residual'] = float(np.linalg.norm(S2 @ singlet(rng.standard_normal(D))) / D ** 0.5); out['lost_vector_in_singlet_sector_resid'] = float(np.linalg.norm(S2 @ rp) / np.linalg.norm(rp))
+    for nm, Z in (('dict_T', Zt), ('dict_D4', Zd), ('bond_copies', Zbp)):
+        tg = []
+        for t in range(8):
+            g = pr(Pi_J, singlet(rng.standard_normal(D))); _, shn = greedy(Z, g, 64); tg.append(shn)
+        out[nm + '_null_in_sector_greedy'] = {k: [float(np.mean([s_[min(k, len(s_)) - 1] for s_ in tg])), float(np.std([s_[min(k, len(s_)) - 1] for s_ in tg]))] for k in (16, 64) if k <= Z.shape[1]}
     out['all_dict_T_span'] = share_of(Zt, rp); out['all_dict_D4_span'] = share_of(Zd, rp); out['all_bonds_span'] = share_of(Zbp, rp)
     R_['class_A'] = out
     # ---- propagator curvature columns

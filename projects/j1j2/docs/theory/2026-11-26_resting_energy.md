@@ -3785,3 +3785,32 @@ ADDENDUM to item 98d (2026-12-20 19:45; amp lead's statement, recomputed from th
     dropping the top 2% blocks moves the gain by 0.9e-5 against its error 2.0e-5; guide weights ess >= 253.6/256, no phase fallbacks. The
     tail and the 5.5e12 drift belong to the variational sampler of |psi_4|^2 (one row at 1e-6 of the median amplitude), a different code path.
     Round 4's result (S179) stands.
+
+ITEM 99 (2026-12-20 20:22; EXACT TABLES part 1, exact 4x4; amp lead's statement, line in delta_today, runs/j1j2/exact_tables; known cases pass and the reviewer's
+    4x4 tables are reproduced. Not opened by me.)
+    (99a) CLASS A at exact 4x4 holds 0.28 / 0.37 of the exact lost vector at 64 selected columns (two seeds), 0.16 / 0.26 at 16, 0.42 / 0.49
+      at 256; random columns 0.05-0.10; random target 0.02; at 16 columns it reaches 0.37 / 0.76 of the bond copies' share. Against
+      the 8x8 sampled 0.04 (S185). MY READING: 4x4 cannot test the hypothesis. On a 4x4 torus the spins "within distance 2" of a
+      bond are nearly ALL the spins: local features are global features there. A dictionary of 766 columns against 64 bonds adds
+      to that. And the null is not yet the right one (the random target must lie in the same symmetry sector, after the same
+      projection, with greedy selection from the real dictionary; sector dimension to be stated). 6x6 is the first size where
+      nearby and all differ. So: neither the 8x8 kill nor the 4x4 revival stands; the exact 6x6 score decides. Prediction 98f.1
+      (below 0.10 at 64, below half of the copies) STANDS, confidence lowered from 75% to 60%.
+    (99b) DOUBLES at 4x4: half of the lost part with 9-14 pieces when doubles on the picked singles are allowed, against 19-22
+      singles. Propagator curvature: 0.0006 and 0.065 (two seeds): weak, as at 8x8; dropped from the 6x6 run unless nearly free.
+    (99c) THE SYMMETRY POINT (the amp lead's, and it reorganises the question) [exact]: for a fully symmetric state the lost vector
+      is symmetric, so of all single-exchange copies only the symmetric sums can carry weight, one per bond class: sum over J1
+      bonds and sum over J2 bonds of the exchanged state. Those two sums are the J1 and J2 parts of H psi. So in the symmetric
+      frame "listing single exchanges" IS the kept Lanczos factor with two strengths,
+          chi = [1 + beta_1 (H_1 - E_1) + beta_2 (H_2 - E_2)] psi,
+      two pieces at every lattice size, each costing one pass over the bonds (one shared inverse for a pair product). The sampled
+      mode counts 14 -> 18 (item 96) were then symmetry broken by noise or by the seed frame, not a scaling law; item 3 at exact
+      6x6 in the seed frame will say which.
+      CONSEQUENCE [mine]: the scaling question "how many pieces" moves one level up. Singles: two, always. What remains after them
+      needs double exchanges, and their symmetric classes are labelled by the relative position of the two bonds: a number that
+      grows with the lattice, with the distant pairs being exactly the products a size-consistent form would give for free. So the
+      decision rule of 98f is restated: round 5 = the two-strength kept factor on the stored state (not 16 or 64 listed copies),
+      and what decides scaling is how much of the remainder the NEAR double classes hold at 4x4 against 6x6.
+    (99d) PREDICTIONS added (before the ask): two strengths against one in the kept factor at exact 6x6: the second strength adds
+      less than 0.05 to the stored share (60%; at J2/J1 = 0.5 the two parts of the step are strongly correlated). Near double
+      classes (the two bonds share a site or are neighbours) hold more than half of what all doubles hold at 6x6 (55%).

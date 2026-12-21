@@ -7,7 +7,8 @@ import numpy as np
 import s3_grade as G, s3_lib as L, k4lib as K
 def make_guide(kind, base, wchunk=64, **kw):
     mode = os.environ.get('K4_MODE', 't'); f = np.array(np.load(base.params_path)['f'], float); f = 0.5 * (f + f.T)
-    g = K.K4Guide(f, 8, 'full', alpha=base.alpha, E=base.E, mode=mode, wchunk=int(os.environ.get('K4_WCHUNK', wchunk)), gc=int(os.environ.get('K4_GC', 8)))
-    info = dict(kind='K4_' + mode, **base.info(), k4_wchunk=g.wchunk, k4_gc=g.gc); return g, info
+    al = float(os.environ['K4_ALPHA']) if 'K4_ALPHA' in os.environ else base.alpha
+    g = K.K4Guide(f, 8, 'full', alpha=al, E=base.E, mode=mode, wchunk=int(os.environ.get('K4_WCHUNK', wchunk)), gc=int(os.environ.get('K4_GC', 8)))
+    info = dict(kind='K4_' + mode, **base.info(), k4_wchunk=g.wchunk, k4_gc=g.gc, k4_alpha_used=al, k4_arm=os.environ.get('K4_ARM', '')); return g, info
 L.make_guide = make_guide
 if __name__ == '__main__': G.main()

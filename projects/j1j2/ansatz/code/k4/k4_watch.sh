@@ -7,7 +7,7 @@ say() { echo "$(date -Is) $*" >> $LOG; }
 T0=$(date +%s); last=$T0; prev=-1; fin=""
 while [ -z "$fin" ]; do
   st=$(sacct -X -n -P -j $J -o State 2>/dev/null | head -1 | sed 's/ .*//')
-  n=$(cat $R/*/*/blocks.jsonl $R/*/blocks.jsonl 2>/dev/null | wc -l); say "job $J [$st] blocks=$n"
+  n=$(cat $R/*/*/*/blocks.jsonl $R/*/*/blocks.jsonl 2>/dev/null | wc -l); say "job $J [$st] blocks=$n"
   case "$st" in
     COMPLETED) fin=COMPLETED;;
     RUNNING) [ "$n" != "$prev" ] && { prev=$n; last=$(date +%s); }

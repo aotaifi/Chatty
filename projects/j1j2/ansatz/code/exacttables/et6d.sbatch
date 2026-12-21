@@ -4,8 +4,8 @@
 #SBATCH -p cluster
 #SBATCH -c 48
 #SBATCH --hint=nomultithread
-#SBATCH --mem=300G
-#SBATCH --time=06:00:00
+#SBATCH --mem=250G
+#SBATCH --time=02:00:00
 #SBATCH --output=/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables/sixd/slurm/%x-%j.out
 # EXACT TABLES item D.  ET6D_MODE=bench|hpass|gram|all (default all: hpass then gram).
 set -uo pipefail

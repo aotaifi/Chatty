@@ -4937,3 +4937,18 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - K4 2.0(1.5)e-5 above K; K4 - psi_4 = -5.5(2.1)e-5 (2.6 sigma, same estimator).
   - Broken arm: 6.9e-4, above psi_3 (passes its purpose).
   - The alpha = 0 known case has only 30 blocks, all burn-in (3.8e-4 against psi_3's 2.0e-4), so it cannot be judged. Asked the worker to extend it to 120 blocks with priority. Not quotable until it is in.
+- 2026-12-21 03:43 FN-lead: K4 interim 2 received from the amp lead (not quotable, 4 of 8 chains): K4 2.0(1.5)e-5 above K; K4 minus psi_4 = -5.5(2.1)e-5, 2.6 sigma, inside the registered band 0.2-0.8e-4 (item 100, ADDENDUM 2); broken arm 6.9e-4, above psi_3 as required. Known case (strength zero must reproduce psi_3) not yet judgeable (30 burn-in blocks), being extended; no K4 quote and no reading of the prediction until it reproduces psi_3. Housekeeping turn, PI not messaged; next contact stays item D.
+2026-12-21 03:49 VERDICT job 18806795: COMPLETED, gate command FAILED (exit 1): ET6B GATE FAIL T-block vs A 1.3811931479284289e-15 shares@16/64/256 unrestricted {'1': 0.01399446392493131, '4': 0.029333499187457646, '16': 0.06906763559745355 [cut]; see gate_output.txt [/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables/sixb/ANALYSIS.md]
+2026-12-21 03:51 EXACT TABLES B done (job 18806795, ~138 core-h, run exact_tables/sixb); D (18808864) running.
+- 2026-12-21 03:52 amp-lead: EXACT TABLES result (class-A backflow, exact 6x6; job 18806795, about 138 core-h, runs/j1j2/exact_tables/sixb/et6b_results.json, checked).
+  - Same state and tangent as item 3 (rank 1189, lost share 0.530). The gate's FAIL is only nsing = 20, the same as A.
+  - Share of the lost part at 16 / 64 / 256 greedy columns, by feature range (squared distance):
+    - range <= 1: 0.046 / 0.088 / 0.145;
+    - range <= 2: 0.061 / 0.125 / 0.225;
+    - range <= 4 (the 8x8 dictionary, distance <= 2): 0.065 / 0.136 / 0.250;
+    - unrestricted: 0.069 / 0.145 / 0.271.
+  - Bond copies hold 0.468 / 0.853 at 16 / 64.
+  - In-sector null: 1e-5 to 1e-4.
+  - Reading: at 6x6 the backflow holds about 1/7 of what bond copies hold at 16 columns. The 4x4 values (0.28-0.37 at 64) were a small-lattice effect, where a local feature is nearly global.
+  - The 8x8 backflow kill stands in substance (0.04 sampled, 0.136 exact at 6x6). Correction of my 12-20 'reopened' reading.
+  - What it holds is not local: distance 1 gives about half of the unrestricted share at 256.

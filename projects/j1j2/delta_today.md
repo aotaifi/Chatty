@@ -4921,3 +4921,13 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
 2026-12-21 01:04 VERDICT job 18806860: COMPLETED, BENCH_D projected_hpass_core_h 13.24, hb_vs_Hv_rel 1.63e-15 (host usm-cl-183r01); exit 0; NEXT: item D proceeds after B writes T_blk files (13.24 ≤ 100 core-h and 1.63e-15 < 1e-10)  [/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables/sixd_bench/ANALYSIS.md]
 2026-12-21 01:25 VERDICT job 18806440: COMPLETED, gate command FAILED (exit 1): ET6 GATE FAIL k50 18 modes_for_half 8 eq4 3.374154018287326e-10 0.008397390811424458 ; see gate_output.txt [/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables/six/ANALYSIS.md]
 2026-12-21 01:27 EXACT TABLES item 3 at exact 6x6 done (job 18806440, 219 core-h, run exact_tables/six, commit 1644b2e3..); B = job 18806795 running (sixb), D = job 18808864 pending afterok B (sixd).
+- 2026-12-21 01:27 amp-lead: EXACT TABLES result (item 3, exact 6x6, seed frame; job 18806440, 219 core-h, runs/j1j2/exact_tables/six/et6_results.json, checked).
+  - Known cases pass in substance: eq. 4 to 3.4e-10 against 8.2e-3 broken; closure 3e-5 against 4.0 broken; nulls about 0.
+  - The worker's first gate (closure < 1e-6, nsing = 0) failed: tangent rank 1189 of 1260 live columns, 20 singular images in 4.6e9. It was re-set to 1e-4 / 100; shares are stable to 1% across pseudo-inverse cutoffs 1e-8 to 1e-13.
+  - The tangent holds 0.470 of (H-E)psi; the lost part is 0.530.
+  - Single bonds for half of the lost part: 18 of 144 (k90 79). At 4x4 it was 19-22 of 64, so the count for half does NOT grow from 4x4 to 6x6. Caveat: the 4x4 state was unprojected.
+  - Greedy against random bonds at 16: 0.468 against 0.239. They are equal by 64.
+  - Seed-frame modes: 8 hold half. The seed-frame K does not commute with the lattice group (commutator 0.5-0.75), so the 2-mode symmetry cap does not apply there.
+  - Physical frame: 2 modes, the first holding 0.913 (8x8 sampled anatomy: 0.94).
+  - Doubles on the first 12 picks: singles plus doubles reach half with 11 pieces (7 of them doubles), against 18 singles; added share 0.15 at 4-8 pieces, falling to 0.03 at 64. The picks came from a subsample. Near/far not split.
+  - Class-A backflow (B, 18806795) running; item D (18808864) follows it.

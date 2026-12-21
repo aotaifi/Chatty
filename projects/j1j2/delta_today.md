@@ -4968,3 +4968,13 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - Broken arm 6.9e-4, above psi_3.
   - K4 so far: 2.86(1.3)e-5 above K (4 chains, 260/260/205/178). K4 - psi_4 = -4.6(2.0)e-5 (2.3 sigma); K4 - psi_3 = -1.72(16)e-4.
   - Still running toward the stop (3 sigma or psi_4's error); chains 4-7 pending. Not final.
+- 2026-12-21 05:13 FN-lead: K4 interim 3 received (not final): strength-zero known case reproduces psi_3 (1.75(55)e-4 against 2.01(9)e-4, one chain, loose; second chain running). K4 2.86(1.3)e-5 above K; K4 minus psi_4 = -4.6(2.0)e-5, 2.3 sigma, inside the registered band 0.2-0.8e-4 (item 100 ADDENDUM 2); K4 minus psi_3 = -1.72(16)e-4; broken arm 6.9e-4. Below my 3 sigma stop, 4 chains to come: no reading of the prediction and no PI message until the result line. Housekeeping turn.
+- 2026-12-21 06:20 amp-lead: KEPT FACTOR K4 8x8 result.
+  - Source: job 18807406 chains 0-3, runs/j1j2/wsloop_8x8/k4/grade/t, table kernel; gate GATE_OK; commit 6c2f0094; about 0.6 H100-h-eq of 9.
+  - Per site: K4 -0.4989269(40), psi_4 -0.4989024(80), psi_3 -0.4988399(63).
+  - Relative above K: K4 2.8(0.8)e-5, psi_4 7.7(1.6)e-5, psi_3 2.02(13)e-4.
+  - K4 - psi_4 = -4.0(1.9)e-5 (2.1 sigma, short of 3); K4 - psi_3 = -1.73(16)e-4 (10.5 sigma). The stop fired on psi_4's error.
+  - Known case: alpha = 0 reproduces psi_3's chains block by block to 5e-14 (deterministic; same seed and start). Broken arm above psi_3, burn-in only.
+  - Reading against item 100: inside the registered 0.2-0.8e-4 band, at 2.1 sigma.
+  - Table kernel: 42-48 s/block, 9.7x faster than X1; t costs 4.1x psi_3's P0 per block.
+  - Takeover GPU budget left: about 26 of 50.

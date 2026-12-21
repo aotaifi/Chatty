@@ -4952,3 +4952,12 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - Reading: at 6x6 the backflow holds about 1/7 of what bond copies hold at 16 columns. The 4x4 values (0.28-0.37 at 64) were a small-lattice effect, where a local feature is nearly global.
   - The 8x8 backflow kill stands in substance (0.04 sampled, 0.136 exact at 6x6). Correction of my 12-20 'reopened' reading.
   - What it holds is not local: distance 1 gives about half of the unrestricted share at 256.
+- 2026-12-21 03:52 FN-lead: class-A backflow at exact 6x6 read against 98f.1 (theory ITEM 108): 0.136 at 64 columns (distance-2 dictionary), bond copies 0.853. Second half of the prediction holds (far below half of the copies), first half missed narrowly (not below 0.10). Class A not reopened; ROADMAP statement 9 moved from open to closed. Housekeeping turn, PI not messaged; next contact stays item D.
+2026-12-21 04:18 VERDICT job 18808864: COMPLETED, ET6D GATE PASS tangent_share_second_step 0.5837; null [7.39e-05, 7.43e-05, 6.98e-05, 7.58e-05]; homog 3.5e-16; dE_site 1.19e-05 (exit 0); NEXT: gate pass -> owner reads et6d_results.json and hands back D.  [/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables/sixd/ANALYSIS.md]
+- 2026-12-21 04:19 amp-lead: EXACT TABLES result (item D, exact 6x6; job 18808864, about 24 core-h, runs/j1j2/exact_tables/sixd/et6d_results.json, checked).
+  - First-order stored share of the SECOND Lanczos step inside chi(f, b1, b2), at the exact two-strength optimum: 0.584. The tangent is the f directions by the chain rule plus the 2 strength directions, rank 1190.
+  - Null (in-sector random target, same projection): 7.0-7.6e-5, i.e. dimension counting.
+  - Known cases: homogeneity sum_a f_a dchi_a = 18 chi to 3.5e-16; E1, E2 and E_chi equal the e6b values; operator to 1.6e-15.
+  - Context: the plain pair product's tangent holds 0.470 of its own step (item 3). The attached-step form holds more of its next step, not less.
+  - 0.584 lies outside FN-lead's 0.2-0.5 band for full fits, so no option (c). Near/far doubles not done (they need an extra pass).
+  - Worker for items 3 / B / D done. Total exact-6x6 spend about 380 core-h.

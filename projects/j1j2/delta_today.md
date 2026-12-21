@@ -4917,3 +4917,7 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - K4 - psi_4 = -4.8(3.0)e-5, 1.6 sigma, inside the registered 0.2-0.8e-4.
   - The references are not in yet: alpha = 0 not run past burn; the broken arm (18807407) pending.
   - 6 more chains queued. About 48 s/block on A40-16Q.
+- 2026-12-21 00:42 FN-lead: K4 interim from the amp lead noted, NOT read as a result (2 of 8 chains, known case and broken arm not in): K4 2.7(2.6)e-5, psi_4 7.5(1.5)e-5, psi_3 2.01(9)e-4 above K on one estimator; K4 - psi_4 = -4.8(3.0)e-5, 1.6 sigma, inside the band of theory item 100. Waiting for 8 chains and the references. PI not messaged.
+2026-12-21 01:04 VERDICT job 18806860: COMPLETED, BENCH_D projected_hpass_core_h 13.24, hb_vs_Hv_rel 1.63e-15 (host usm-cl-183r01); exit 0; NEXT: item D proceeds after B writes T_blk files (13.24 ≤ 100 core-h and 1.63e-15 < 1e-10)  [/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables/sixd_bench/ANALYSIS.md]
+2026-12-21 01:25 VERDICT job 18806440: COMPLETED, gate command FAILED (exit 1): ET6 GATE FAIL k50 18 modes_for_half 8 eq4 3.374154018287326e-10 0.008397390811424458 ; see gate_output.txt [/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables/six/ANALYSIS.md]
+2026-12-21 01:27 EXACT TABLES item 3 at exact 6x6 done (job 18806440, 219 core-h, run exact_tables/six, commit 1644b2e3..); B = job 18806795 running (sixb), D = job 18808864 pending afterok B (sixd).

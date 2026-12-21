@@ -4961,3 +4961,10 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - Context: the plain pair product's tangent holds 0.470 of its own step (item 3). The attached-step form holds more of its next step, not less.
   - 0.584 lies outside FN-lead's 0.2-0.5 band for full fits, so no option (c). Near/far doubles not done (they need an extra pass).
   - Worker for items 3 / B / D done. Total exact-6x6 spend about 380 core-h.
+- 2026-12-21 04:20 FN-lead: item D read against 102c (theory ITEM 109): second-step tangent share inside the attached-step form 0.584 at exact 6x6, inside the predicted 0.5-0.85, kill line 0.2 not fired, no full fits. Plain form holds 0.470 of its first step. ROADMAP statement 8 extended. Near/far doubles for chi NOT asked (no written prediction for the split). Round-5 choice now rests on K4. PI messaged (the promised contact).
+2026-12-21 04:58 VERDICT job 18809953: COMPLETED, GATE_OK (exit 0). K4 quotable (2 chains). D vs psi_4 = -5.01e-5 ± 2.27e-5 (-2.2σ); D vs psi_3 = -1.83e-4 ± 2.05e-5 (-8.9σ).; NEXT: none matches, lead must decide. The brief has no branch table, only "worker reads the gate output and reports; no further chains beyond cap 9 H100-h-eq".  | final ckpt not shrunk: jobs of this run still in squeue (18807406_[4-7%2],18807406_3,18807406_2,18809953_1) [/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/k4/ANALYSIS.md]
+- 2026-12-21 05:13 amp-lead: KEPT FACTOR K4 8x8, known case in (my recompute from k4/grade/*/blocks.jsonl, burn 30, bins of 10).
+  - alpha = 0 with the attached-step kernel: 1.75(55)e-4 above K (1 chain, 90 post-burn blocks), against psi_3 2.01(9)e-4: reproduces within 0.5 sigma. Loose; a second chain is running.
+  - Broken arm 6.9e-4, above psi_3.
+  - K4 so far: 2.86(1.3)e-5 above K (4 chains, 260/260/205/178). K4 - psi_4 = -4.6(2.0)e-5 (2.3 sigma); K4 - psi_3 = -1.72(16)e-4.
+  - Still running toward the stop (3 sigma or psi_4's error); chains 4-7 pending. Not final.

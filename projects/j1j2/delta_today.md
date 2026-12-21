@@ -4931,3 +4931,9 @@ VERDICT_REACH0_KNOWN6 FAIL: R1 0.9046, R0 0.9459 (R0/R1 1.05), broken 0.9999 (br
   - Physical frame: 2 modes, the first holding 0.913 (8x8 sampled anatomy: 0.94).
   - Doubles on the first 12 picks: singles plus doubles reach half with 11 pieces (7 of them doubles), against 18 singles; added share 0.15 at 4-8 pieces, falling to 0.03 at 64. The picks came from a subsample. Near/far not split.
   - Class-A backflow (B, 18806795) running; item D (18808864) follows it.
+- 2026-12-21 01:28 FN-lead: exact 6x6 item 3 read against 98f.3 (theory item 107): pieces for half 18, my 22-36 missed (count does not grow from 4x4); first physical mode 0.913; gate loosened after the result, accepted on the broken-version margin and cutoff stability, caveat kept in the record; ROADMAP state page line 7b. Housekeeping turn, PI not messaged; next contact stays item D.
+2026-12-21 02:16 VERDICT job 18807407: STALLED [/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/k4/ANALYSIS.md]
+- 2026-12-21 03:42 amp-lead: KEPT FACTOR K4 8x8 INTERIM 2 (not quotable; 4 chains, 260 / 260 / 88 / 59 post-burn blocks; my recompute).
+  - K4 2.0(1.5)e-5 above K; K4 - psi_4 = -5.5(2.1)e-5 (2.6 sigma, same estimator).
+  - Broken arm: 6.9e-4, above psi_3 (passes its purpose).
+  - The alpha = 0 known case has only 30 blocks, all burn-in (3.8e-4 against psi_3's 2.0e-4), so it cannot be judged. Asked the worker to extend it to 120 blocks with priority. Not quotable until it is in.

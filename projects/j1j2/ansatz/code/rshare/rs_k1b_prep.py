@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""rs_k1b_prep.py OUTDIR NPOOL: known case K1 state 2 (item 109).  chi(f, b1, b2) = [1 + b1 (H1 - E1) + b2 (H2 - E2)] psi(f) at exact 6x6, b = et6d's B1, B2, parameters f[u,d] (1296) + b1 + b2 (1298).
+"""rs_k1b_prep.py OUTDIR NPAIR NC NAB: known case K1 state 2 (item 109).  chi(f, b1, b2) = [1 + b1 (H1 - E1) + b2 (H2 - E2)] psi(f) at exact 6x6, b = et6d's B1, B2, parameters f[u,d] (1296) + b1 + b2 (1298).
 Uses the stored exact tables of exacttables/et6d.py unchanged (T_blk = tangent columns of psi, Y_blk = (b1 H1 + b2 H2) T), the same vectors (psi, H_i psi, k_i, chi, H chi) and the same tangent of chi:
 dchi/df_a = (1 - c) T_a + Y_a - e_a psi, e_a = sum_i b_i dE_i/df_a, dE_i/df_a = 2 (<T_a|H_i psi> - E_i <T_a|psi>)/<psi|psi>;  dchi/db_i = k_i = (H_i - E_i) psi.
-Draws NPOOL iid orbit representatives with probability W chi^2 (Born of chi) and writes OUTDIR/pool.npz: O = dchi/chi (NPOOL, 1298) float32, El = (H chi)/chi, idx; the sets are disjoint slices of this iid pool.
+Draws NPAIR*(NC+2 NAB) iid orbit representatives with probability W chi^2 (Born of chi) and writes OUTDIR/pool.npz: O = dchi/chi (NPOOL, 1298) float32, El = (H chi)/chi, idx; the sets are disjoint slices of this iid pool.
 Also writes the exact g, S, sigma2 of chi from D_gram.npy (same convention as the sampled rows) to OUTDIR/exact_k1b.npz."""
 import os, sys, json, time
 import numpy as np
@@ -10,7 +10,7 @@ C = '/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code/'
 sys.path.insert(0, C + 'exacttables'); sys.path.insert(0, C + 'symK6')
 import symk6lib as S
 from numba import njit, prange
-OUT = sys.argv[1]; NPOOL = int(sys.argv[2]); T0 = time.time(); os.makedirs(OUT, exist_ok=True); NBLK = 82; NC = 1296
+OUT = sys.argv[1]; NPAIR, NC_, NAB_ = int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]); NPOOL = NPAIR * (NC_ + 2 * NAB_); T0 = time.time(); os.makedirs(OUT, exist_ok=True); NBLK = 82; NC = 1296
 def log(*a): print(time.strftime('%H:%M:%S'), f'{time.time() - T0:7.0f}s PROGRESS k1b_prep', *a, flush=True)
 SYM = '/scratch/a/A.Otaifi/symK_6x6_data'; FS = '/scratch/a/A.Otaifi/fnslope_pp_data'; AD = '/scratch/a/A.Otaifi/exact_tables_6x6'
 B1, B2 = -0.1912809966050037, -0.19457077472113452; SIGN = 1.0
@@ -51,7 +51,7 @@ Tsel = np.concatenate([np.load(f'{AD}/T_blk_{ib:03d}.npy', mmap_mode='r')[u_] fo
 Ysel = np.concatenate([np.load(f'{AD}/Y_blk_{ib:03d}.npy', mmap_mode='r')[u_] for ib in range(NBLK)], 1)[:, 1:1 + NC].astype(np.float64); log('rows extracted', len(u_))
 X = (1 - cc) * Tsel[inv] + Ysel[inv] - Pp[ps, None] * e_a[None]; Ob = np.concatenate([X, Pk1[ps, None], Pk2[ps, None]], 1) / Pchi[ps, None]; El = PHchi[ps] / Pchi[ps]
 back = np.empty(NPOOL, np.int64); back[order] = np.arange(NPOOL); Ob = Ob[back]; El = El[back]   # undo the sort: rows are iid in draw order
-np.savez(f'{OUT}/pool.npz', O=Ob.astype(np.float32), El=El, idx=pick, E_chi=Ech, B=np.array([B1, B2]), E=np.array([E1, E2]))
+np.savez(f'{OUT}/pool.npz', O=Ob.astype(np.float32), El=El, idx=pick, layout=np.array([NPAIR, NC_, NAB_]), E_chi=Ech, B=np.array([B1, B2]), E=np.array([E1, E2]))
 # exact g, S, sigma2 of chi from D_gram: columns [tangent (1296 f + 2 b?)...]: layout of et6d: NX = NC + 2 + 1 + 4 + 1 ; tangent cols = X(1296) + k1 + k2, then r2, null(4), chi
 G = np.load(f'{AD}/D_gram.npy'); tg = np.arange(NC + 2); ci = NC + 7; rr = NC + 2
 gchi = G[ci, ci]; mO = G[tg, ci] / gchi; Hc = float(np.sum(W * Pchi * PHchi)) / gchi

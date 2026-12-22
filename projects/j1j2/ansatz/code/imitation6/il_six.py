@@ -107,7 +107,7 @@ if len(Vrows) >= NV and not res.get('G_done'):
         hist = []
         for it in range(1, NG_INNER + 1):
             tk = time.time(); a = amp_of(raw_c); gt = amp.g_true(s0 * a, b); sth = np.where(raw_c >= 0, 1.0, -1.0)
-            tcol = gt * s0 * sth / stc['sqrt_nrm']                      # (n g sign) J / nrm = sum W tcol Dh
+            tcol = gt * s0 * sth                      # dM/df = sum n (g s0) sth Dp / nrm = sum W tcol Dh (Dh = Dp / sqrt_nrm)
             P = run_pass(f'g{r}_{it}', fc, stc['psi'], stc['sqrt_nrm'], [tcol]); S_, _, Ov, nr = I.analyse(P); gM = P['G'][0] / float(P['nr'])
             t_pass = time.time() - tk
             x, mu, ev = F.ridge_solve(S_, gM, RIDGE); dd = -x; slope = float(gM @ dd); cache = {}

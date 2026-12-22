@@ -14,14 +14,14 @@ STORAGE: ${STORGB:-3} GB, $((3*NPAIR+10)) files
 RESUME: planned
 NEXT: gate PASS -> owner reads result.txt and writes the table. FAIL -> owner checks the logs in $OUT/logs, resubmits missing sets (finished sets are skipped).
 B
-TC=$WT; TA=$WT; PART=${PART:-small}
+TC=$WT; TA=$WT; PART=${PART:-th-ws}; PARTZ=${PARTZ:-th-ws}
 cd $T
 EXP="MODE=%s,STATE=$STATE,OUT=$OUT,NPAIR=$NPAIR,NC=$NC,NAB=$NAB,EXTRA=${EXTRA:-},SAMPLE=${SAMPLE:-},BLOCKS=${BLOCKS:-}"
 sub() { tools/submit.sh $RUN $C/rs_job.sbatch "$@" 2>&1 | tee -a $RUN/submit_log.txt | grep -E "submitted|FAIL|not submitted" ; awk '{print $3}' $RUN/JOB_IDS.txt | tail -1; }
 DEP1=""; [ -n "$AFTER" ] && DEP1="--dependency=afterok:$AFTER --kill-on-invalid-dep=yes"
 JC=$(sub --partition=$PART -c 1 --mem=$CMEM --time=$TC --array=0-$((NPAIR-1)) $DEP1 --job-name=rs_${STATE}_C --output=$RUN/slurm/%x-%A_%a.out --export=ALL,$(printf "$EXP" C) | tail -1)
-JD=$(sub --partition=cluster -c 8 --hint=nomultithread --mem=64G --time=$WT --dependency=afterok:$JC --kill-on-invalid-dep=yes --job-name=rs_${STATE}_D --output=$RUN/slurm/%x-%j.out --export=ALL,$(printf "$EXP" DIRS) | tail -1)
+JD=$(sub --partition=$PARTZ -c ${DCPU:-4} --mem=${DMEM:-12G} --time=$WT --dependency=afterok:$JC --kill-on-invalid-dep=yes --job-name=rs_${STATE}_D --output=$RUN/slurm/%x-%j.out --export=ALL,$(printf "$EXP" DIRS) | tail -1)
 JA=$(sub --partition=$PART -c 1 --mem=$ABMEM --time=$TA --array=0-$((2*NPAIR-1)) --dependency=afterok:$JD --kill-on-invalid-dep=yes --job-name=rs_${STATE}_AB --output=$RUN/slurm/%x-%A_%a.out --export=ALL,$(printf "$EXP" AB) | tail -1)
-JZ=$(sub --partition=cluster -c 16 --hint=nomultithread --mem=${ANMEM:-64G} --time=$WT --dependency=afterok:$JA --kill-on-invalid-dep=yes --job-name=rs_${STATE}_Z --output=$RUN/slurm/%x-%j.out --export=ALL,$(printf "$EXP" ANALYZE) | tail -1)
+JZ=$(sub --partition=$PARTZ -c ${ACPU:-6} --mem=${ANMEM:-12G} --time=$WT --dependency=afterok:$JA --kill-on-invalid-dep=yes --job-name=rs_${STATE}_Z --output=$RUN/slurm/%x-%j.out --export=ALL,$(printf "$EXP" ANALYZE) | tail -1)
 echo "jobs C=$JC DIRS=$JD AB=$JA ANALYZE=$JZ" | tee -a $RUN/JOBCHAIN.txt
 (setsid nohup bash $T/Chatty/organize/projects/j1j2/ansatz/code/k5/k5_watch.sh $RUN $JZ "$OUT/run_metadata.txt" ${STALL:-14400} > $RUN/watcher.out 2>&1 < /dev/null & echo $! > $RUN/watcher_pid.txt)

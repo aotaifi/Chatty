@@ -19,5 +19,6 @@ if [ $MODE = C ]; then role=C; j=$t; n=$NC; else n=$NAB; if [ $t -lt $NPAIR ]; t
 case $STATE in
   p1k4|p1k5) [ -f $OUT/codes/${role}_$j.npz ] || $PYAI $C/rs_p1_sample.py $STATE $role $j $OUT $n $SAMPLE > $OUT/logs/sample_${role}_$j.log 2>&1 || exit 1 ;;
 esac
-$PYJX $C/rs_run.py $STATE $role $j $OUT $n $EXTRA > $OUT/logs/${role}_$j.log 2>&1; rc=$?
+PYR=$PYJX; case $STATE in k1a|k1b) PYR=$PYAI;; esac
+$PYR $C/rs_run.py $STATE $role $j $OUT $n $EXTRA > $OUT/logs/${role}_$j.log 2>&1; rc=$?
 echo "SET ${role}_$j EXIT $rc" >> $OUT/logs/${role}_$j.log; exit $rc

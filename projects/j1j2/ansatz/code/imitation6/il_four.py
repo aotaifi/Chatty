@@ -28,9 +28,17 @@ def make_M(form):
         for j in range(N):
             dx, dy = (j % L) - (i % L), (j // L) - (i // L); key = (dx % L, dy % L) if form == 'ti' else canon(dx, dy); col[i * N + j] = cls.setdefault(key, len(cls))
     M = np.zeros((N * N, len(cls))); M[np.arange(N * N), col] = 1.0; return M
-M = make_M(FORM); NP = M.shape[1]
-rng = np.random.default_rng(7); th_init = 0.35 * rng.standard_normal(NP)
-def fof(th): return (M @ th).reshape(N, N)
+rng = np.random.default_rng(7)
+if FORM.startswith('rank'):
+    RK = int(FORM[4:]); NP = 2 * N * RK; th_init = (0.35 ** 2 / RK) ** 0.25 * rng.standard_normal(NP)        # f = U V^T, rank RK: f entries ~0.35 like the full form's start
+    def fof(th): return th[:N * RK].reshape(N, RK) @ th[N * RK:].reshape(N, RK).T
+    def jac(th):
+        U = th[:N * RK].reshape(N, RK); V = th[N * RK:].reshape(N, RK); J = np.zeros((N * N, NP)); ii, jj, aa = np.meshgrid(np.arange(N), np.arange(N), np.arange(RK), indexing='ij')
+        J[(ii * N + jj).ravel(), (ii * RK + aa).ravel()] = V[jj, aa].ravel(); J[(ii * N + jj).ravel(), (N * RK + jj * RK + aa).ravel()] = U[ii, aa].ravel(); return J
+else:
+    M = make_M(FORM); NP = M.shape[1]; th_init = 0.35 * rng.standard_normal(NP)
+    def fof(th): return (M @ th).reshape(N, N)
+    def jac(th): return M
 ctx.psi_raw(fof(th_init))        # fixes ctx.scale
 res = dict(form=FORM, n_params=NP, L=4, n_reps=int(sec.D), n_orbits=int(len(ids)), E0_total=sec.E0, init_seed=7)
 def save(): json.dump(res, open(RUN + f'/results_{TASK}.json', 'w'), indent=1, default=float)
@@ -42,7 +50,7 @@ def lite(f, raw=None):
     raw = raw_of(f) if raw is None else raw; sq = float(np.sqrt(np.sum(n * raw * raw))); return dict(psi=raw / sq, sqrt_nrm=sq, raw=raw)
 def moments(th, stt, tcols):
     P = I.pass_orb(geo, sec.R, n, ids, osz, fof(th), ctx.scale, stt['sqrt_nrm'], stt['psi'][ids], np.stack([t[ids] for t in tcols], 1)); S_, c, Ov, nr = I.analyse(P)
-    return M.T @ S_ @ M, c @ M, Ov, nr          # derivatives w.r.t. theta: chain rule through the linear map
+    J = jac(th); return J.T @ S_ @ J, c @ J, Ov, nr          # derivatives w.r.t. theta: chain rule through the linear map
 def Sinv_norm(S_, c, eps=1e-8): return float(np.sqrt(max(c @ F.ridge_solve(S_, c, eps)[0], 0.0)))
 
 # ----------------------------------------------------------------------- variational descent (s1, s2)
@@ -53,10 +61,10 @@ def vdescent(f, maxit=4000, tol_c=1e-11):
         traj.append((it, site(E), float(np.linalg.norm(c)), f.copy()))
         if it % 25 == 0: log('vdescent', it, site(E), float(np.linalg.norm(c)))
         if np.linalg.norm(c) < tol_c: break
-        x, mu, _ = F.ridge_solve(S_, c, 1e-9); dd = -x
+        x, mu, _ = F.ridge_solve(S_, c, float(os.environ.get('VRIDGE', '1e-9'))); dd = -x
         fun = lambda t: evar_of(raw_of(f + t * dd))
-        ts = [0.0]; Es = [E]; t = 1e-3
-        for k in range(40):
+        ts = [0.0]; Es = [E]; t = float(os.environ.get('VT0', '1e-3'))
+        for k in range(60):
             ts.append(t); Es.append(fun(t))
             if len(Es) > 2 and Es[-1] > Es[-2]: break
             t *= 2
@@ -136,7 +144,7 @@ def run_arm(arm, f, nrounds=NR):
         row = dict(round=k, E_var_site=site(st_['E_var']), E_FN_site=efn_above(st_), E_FN_over_start=efn_above(st_) / fn0, cov_phi_norm2=float(np.linalg.norm(cF)), cov_phi_S_norm=Sinv_norm(S_, cF), ov_state_with_phi=float(Ov[0]), ov_state_with_target=float(Ov[1]))
         if rows: row['dE_FN_over_start'] = (row['E_FN_site'] - rows[-1]['E_FN_site']) / fn0
         if k > 0 and rest is None and abs(row['dE_FN_over_start']) < 1e-3: rest = k
-        if k == nrounds or (rest is not None and k >= rest + 3): rows.append(row); break
+        if k == nrounds or (rest is not None and k >= rest + 3 and os.environ.get('STOP_AT_REST', '1') == '1'): rows.append(row); break
         fnew, info = refit(f, t); row.update(refit_overlap=info['overlap'], refit_c_norm2=info['c_norm2'], refit_iters=info['iters'], refit_ridge_end=info['ridge_end']); rows.append(row)
         f = fnew; st_ = full_state(f, st_['phi'])
     return dict(rows=rows, rest_round=rest, fn_start=fn0)

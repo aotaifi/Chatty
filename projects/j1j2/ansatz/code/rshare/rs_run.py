@@ -6,7 +6,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import rs_core
 ap = argparse.ArgumentParser(); ap.add_argument('state'); ap.add_argument('role'); ap.add_argument('j', type=int); ap.add_argument('out'); ap.add_argument('n', type=int)
-ap.add_argument('--nchain', type=int, default=64); ap.add_argument('--space', type=int, default=4); ap.add_argument('--burn', type=int, default=200); a = ap.parse_args()
+ap.add_argument('--nchain', type=int, default=64); ap.add_argument('--space', type=int, default=4); ap.add_argument('--burn', type=int, default=200); ap.add_argument('--chunk', type=int, default=64); a = ap.parse_args()
 seed = {'C': 1000, 'A': 2000, 'B': 3000}[a.role] + a.j; os.makedirs(a.out + '/sets', exist_ok=True)
 dirs = None
 if a.role != 'C' and os.path.exists(a.out + '/dirs.npz'): dirs = np.load(a.out + '/dirs.npz', allow_pickle=True)['W']
@@ -14,7 +14,7 @@ T0 = time.time()
 def log(*x): print(time.strftime('%H:%M:%S'), f'{time.time() - T0:7.0f}s PROGRESS rs {a.state} {a.role}{a.j}', *x, flush=True)
 if a.state == 'p2':
     from rs_p2 import P2Source
-    src = P2Source(seed, nchain=a.nchain, burn=a.burn, space=a.space); P = src.P; gen = src.rows
+    src = P2Source(seed, nchain=a.nchain, burn=a.burn, space=a.space, chunk=a.chunk); P = src.P; gen = src.rows
 elif a.state in ('p1k4', 'p1k5'):
     from rs_p1 import P1Source
     src = P1Source(a.state, seed, out=a.out, role=a.role, j=a.j); P = src.P; gen = src.rows

@@ -2,12 +2,12 @@
 Uses the production library experiments/rbmpp_6x6/rbmpp_lib.py unchanged (sampler, eloc, logpsi_ri).  Rows: O = dlogpsi (complex, P = 6176 real params, ravel_pytree order Wim, Wre, bim, bre, f),
 E_L complex.  chains: `nchain` independent walkers started from random configs (own seed), burn `burn` sweeps, then one row per walker every `space` sweeps."""
 import os, sys, time, numpy as np
-sys.path.insert(0, '/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/experiments/rbmpp_6x6')
+sys.path.insert(0, os.environ.get('RS_RBMPP', '/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/experiments/rbmpp_6x6'))
 import jax, jax.numpy as jnp
 jax.config.update("jax_enable_x64", True)
 from jax.flatten_util import ravel_pytree
 from rbmpp_lib import Lattice, make_fns, make_sampler, random_configs, to32
-PARAMS = '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/K_theorie/inputs/params_final.npz'
+PARAMS = os.environ.get('RS_P2PARAMS', '/project/theorie/a/A.Otaifi/runs/j1j2/r8x8_stage1/K_theorie/inputs/params_final.npz')
 
 
 class P2Source:

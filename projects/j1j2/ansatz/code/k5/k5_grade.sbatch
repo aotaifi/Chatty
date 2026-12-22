@@ -11,7 +11,7 @@
 set -uo pipefail
 export OMPI_MCA_pml=ob1 OMPI_MCA_btl="vader,self,tcp"
 J=${SLURM_ARRAY_TASK_ID:?}; ARM=${ARM:?}; CFG=${CFG:?}; R=${RUN:-/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/k5}; K4I=/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/k4/inputs; C=/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code/k5
-SNAP=/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/code_snap; PY=/project/theorie/a/A.Otaifi/Chatty/runs/a40slice/venv_jax_0.8.2/bin/python; X0=/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/r4/grade_seed/inputs/X0_pair_$J.npy
+SNAP=/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/code_snap; PY=/project/theorie/a/A.Otaifi/Chatty/runs/a40slice/venv_jax_0.8.2/bin/python; X0=/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/r4/grade_seed/inputs/X0_pair_$((J % 12)).npy
 D=$R/grade/$ARM/ST_$J; mkdir -p $D $R/jaxcache; export K5_ARM=$ARM
 eval $($PY -c "import json;c=json.load(open('$CFG'));print('export K5_B1=%r K5_B2=%r K5_E1=%r K5_E2=%r K5_F=%s'%(c['b1'],c['b2'],c['E1'],c['E2'],c['f_npz']))")
 export GFMC_M1_CODE=$SNAP/m1 WS_SNAP=$SNAP G8_PROD8=$K4I/psi3_params.npz G8_PROD8_SHA=$(sha256sum $K4I/psi3_params.npz | cut -d' ' -f1) G8_CONSTS=$K4I/consts_k4.json VMC_DIR=$SNAP/experiments/gfmc_fn_lattice

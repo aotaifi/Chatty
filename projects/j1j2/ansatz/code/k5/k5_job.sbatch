@@ -4,7 +4,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=24G
 #SBATCH --no-requeue
-#SBATCH --time=05:00:00
+#SBATCH --time=10:00:00
 # generic K5 python step on one GPU: env STEP = a shell string run after the environment setup (python is $PY, code dir $C, run dir $R, snapshot dir $SNAP); output goes to the log named in the string.
 # usage: tools/submit.sh RUN k5_job.sbatch --partition=cip --gres=gpu:a40-16gb:1 --export=ALL,STEP='...' --time=HH:MM:SS --job-name=NAME --output=RUN/slurm/%x-%j.out
 set -uo pipefail

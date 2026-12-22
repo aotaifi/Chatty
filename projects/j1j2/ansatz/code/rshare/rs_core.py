@@ -32,7 +32,7 @@ class SetStats:
             for k, pm in enumerate(perms): d['sOEp'][k] += wO.T @ Ec[pm]; d['sEp'][k] += float((w * Ec[pm]).sum())
             if self.keepS: d['sOO'] += wO.T @ Oc
             if self.dirs is not None:
-                OD = Oc @ self.dirs; d['sOD'] += wO.T @ OD; d['sDO'] += (w[:, None] * OD).sum(0)
+                OD = Oc[:, :self.dirs.shape[0]] @ self.dirs; d['sOD'] += wO.T @ OD; d['sDO'] += (w[:, None] * OD).sum(0)
 
     def finish(self):
         """centred statistics: g (P), gp (nperm,P), var, S (P,P) or None, SD = S @ dirs (P,k), sdd = dirs^T S dirs diag"""

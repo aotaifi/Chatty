@@ -11,7 +11,13 @@ D = a.dir; LOAD = lambda k, j: dict(np.load(f'{D}/sets/{k}_{j}.npz', allow_pickl
 npair = a.npair or len(glob.glob(f'{D}/sets/A_*.npz'))
 IS = [0.0] ; ISO = [10., 3., 1., .3, .1, .03, .01, 3e-3, 1e-3, 1e-4, 1e-5]; REL = [1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 1e-4, 1e-5]
 Cs = [LOAD('C', j) for j in range(npair)]; As = [LOAD('A', j) for j in range(npair)]; Bs = [LOAD('B', j) for j in range(npair)]
-P = len(Cs[0]['g']); dirs = np.load(f'{D}/dirs.npz', allow_pickle=True)
+P0 = int(Cs[0]['P0']) if 'P0' in Cs[0] else len(Cs[0]['g'])   # extra (item 117) columns beyond P0 are used only by rs_extra.py
+for _l in (Cs, As, Bs):
+    for _s in _l:
+        _s['g'] = _s['g'][:P0]; _s['gp'] = _s['gp'][:, :P0]
+        if 'S' in _s and _s['S'].ndim == 2: _s['S'] = _s['S'][:P0, :P0]
+        if 'SD' in _s and _s['SD'].ndim == 2: _s['SD'] = _s['SD'][:P0]
+P = P0; dirs = np.load(f'{D}/dirs.npz', allow_pickle=True)
 Sp = sum(c['S'] * c['n'] for c in Cs) / sum(c['n'] for c in Cs); nCp = int(sum(c['n'] for c in Cs))
 allsets = As + Bs + Cs; var = float(sum(s['var'] * s['n'] for s in allsets) / sum(s['n'] for s in allsets)); trS = float(np.trace(Sp)); unit = trS / P
 dg = np.maximum(np.diag(Sp), 1e-12); sq = np.sqrt(dg)

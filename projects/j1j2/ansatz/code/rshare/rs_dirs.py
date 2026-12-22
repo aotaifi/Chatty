@@ -3,7 +3,7 @@
 nearest to a ladder of target eigenvalues; w = D^-1/2 u.  Writes OUTDIR/dirs.npz (W (P,k), names, eig_rel)."""
 import sys, glob, numpy as np
 D = sys.argv[1]; Cs = [np.load(f) for f in sorted(glob.glob(D + '/sets/C_*.npz'))]
-Sp = sum(c['S'] * c['n'] for c in Cs) / sum(c['n'] for c in Cs); d = np.maximum(np.diag(Sp), 1e-12); sq = np.sqrt(d); C = Sp / sq[:, None] / sq[None, :]; ev, U = np.linalg.eigh(C)
+P0 = int(Cs[0]['P0']) if 'P0' in Cs[0] else len(Cs[0]['g']); Sp = (sum(c['S'] * c['n'] for c in Cs) / sum(c['n'] for c in Cs))[:P0, :P0]; d = np.maximum(np.diag(Sp), 1e-12); sq = np.sqrt(d); C = Sp / sq[:, None] / sq[None, :]; ev, U = np.linalg.eigh(C)
 live = ev > 1e-10 * ev.max(); targets = [('stiff', ev.max())] + [(f'soft{t:g}', t) for t in (3.0, 1.0, 0.3, 0.1, 0.03, 0.01, 3e-3, 1e-3, 3e-4, 1e-4, 1e-5)]
 idx = []; names = []
 for nm, t in targets:

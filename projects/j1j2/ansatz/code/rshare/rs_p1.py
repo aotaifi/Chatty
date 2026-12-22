@@ -3,10 +3,10 @@ chi_rows_grad for d chi/d(f upper triangle 2016, b1, b2)).  Rows are Born(|D_f|^
 E_L = d(x) + sum_a K_a chi(y_a)/chi(x).  E1, E2 fixed constants as in the K5 fit (k5/prep/choice_k5.json)."""
 import os, sys, json
 import numpy as np
-K5DIR = '/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code/k5'; sys.path.insert(0, K5DIR)
+K5DIR = os.environ.get('RS_CODE', '/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code') + '/k5'; sys.path.insert(0, K5DIR)
 os.environ.setdefault('GFMC_M1_CODE', '/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/code_snap/m1'); sys.path.insert(1, os.environ['GFMC_M1_CODE'])
 import k5lib as K5, jax
-R0 = '/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/'
+R0 = os.environ.get('RS_R0', '/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/')
 CH = json.load(open(R0 + 'k5/prep/choice_k5.json'))
 
 

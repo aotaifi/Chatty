@@ -17,7 +17,7 @@ if a.state == 'p2':
     src = P2Source(seed, nchain=a.nchain, burn=a.burn, space=a.space, chunk=a.chunk); P = src.P; gen = src.rows
 elif a.state in ('p1k4', 'p1k5'):
     from rs_p1 import P1Source
-    src = P1Source(a.state, seed, out=a.out, role=a.role, j=a.j); P = src.P; gen = src.rows
+    src = P1Source(a.state, seed, out=a.out, role=a.role, j=a.j, chunk=min(a.chunk, 32)); P = src.P; gen = src.rows
 elif a.state in ('k1a', 'k1b'):
     from rs_k1 import K1Source
     src = K1Source(a.state, seed, role=a.role, j=a.j, n=a.n, out=a.out); P = src.P; gen = src.rows

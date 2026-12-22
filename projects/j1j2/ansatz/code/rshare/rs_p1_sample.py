@@ -4,9 +4,9 @@ own seed per set, nchain independent walkers, burn sweeps (1 sweep = 256 bond pi
 STATE p1k4: f = k4/inputs/psi3_params.npz (f_3);  p1k5: f = k5/fit/fit_T.npz."""
 import os, sys, time, argparse
 import numpy as np
-C = '/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code/'; sys.path.insert(0, C + 'wsloop8'); sys.path.insert(0, C + 'ppsum8')
+C = os.environ.get('RS_CODE', '/project/theorie/a/A.Otaifi/Chatty/organize/projects/j1j2/ansatz/code') + '/'; sys.path.insert(0, C + 'wsloop8'); sys.path.insert(0, C + 'ppsum8')
 import ws8lib as W, ppsum8lib as S
-R0 = '/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/'
+R0 = os.environ.get('RS_R0', '/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/')
 def getf(state):
     if state == 'p1k4': f = np.array(np.load(R0 + 'k4/inputs/psi3_params.npz')['f'], float)
     else: f = np.array(np.load(R0 + 'k5/fit/fit_T.npz')['f'], float)

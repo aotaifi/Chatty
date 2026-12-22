@@ -4,7 +4,7 @@
 #SBATCH -p cluster
 #SBATCH -c 48
 #SBATCH --hint=nomultithread
-#SBATCH --mem=250G
+#SBATCH --mem=120G
 #SBATCH --time=02:00:00
 #SBATCH --output=/project/theorie/a/A.Otaifi/runs/j1j2/exact_tables/sixd_classes/slurm/%x-%j.out
 # sixd_classes: modes classes (pair class vectors at the A1 reps, resumable per chunk), moments, gram.

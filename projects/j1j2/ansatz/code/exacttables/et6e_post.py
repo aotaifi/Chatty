@@ -4,7 +4,7 @@ import sys, json, numpy as np
 RUN = sys.argv[1]; z = np.load(f'{RUN}/E_gram.npz'); G = z['G']; NC = int(z['NC']); NCL = int(z['NCL']); info = json.loads(str(z['info'])); NT = NC + 2
 tg = np.arange(NT); rr, ci, iS1, iS2, iDG = NT, NT + 1, NT + 2, NT + 3, NT + 4; iw = NT + 5 + np.arange(NCL); iwB = NT + 5 + NCL + np.arange(NCL)
 Gtt = G[np.ix_(tg, tg)]; sc = np.diag(Gtt).copy(); live = sc > 1e-24 * sc.max(); d = np.where(live, 1 / np.sqrt(np.where(live, sc, 1.0)), 0.0)
-ev, V_ = np.linalg.eigh(Gtt * d[:, None] * d[None]); keep = ev > 1e-10 * ev.max(); Pinv = (V_[:, keep] / ev[keep]) @ V_[:, keep].T * d[:, None] * d[None]
+ev, V_ = np.linalg.eigh(Gtt * d[:, None] * d[None]); import os; CUT = float(os.environ.get("ET6E_CUT", "1e-10")); keep = ev > CUT * ev.max(); Pinv = (V_[:, keep] / ev[keep]) @ V_[:, keep].T * d[:, None] * d[None]
 def Lg(P, Q): return G[np.ix_(P, Q)] - G[np.ix_(P, tg)] @ Pinv @ G[np.ix_(tg, Q)]
 Lrr = float(Lg([rr], [rr])[0, 0]); Grr = G[rr, rr]; res = dict(tangent_share_second_step=1 - Lrr / Grr, rank=int(keep.sum()), r2_norm2=Grr, recon_rel2=float(z['recon_rel2']))
 sing = [iS1, iS2, iDG]; allp = sing + list(iw); Lall = Lg(allp, allp); Lr = Lg(allp, [rr])[:, 0]
@@ -33,7 +33,7 @@ LB = Lg(list(iwB), list(iwB)); LBr = Lg(list(iwB), [rr])[:, 0]; LSr = Lg(sing, [
 res['broken_swapsign_share_of_lost'] = float((LBr.sum() + LSr.sum()) / Lrr)
 vv = LB.sum() + Lg(sing, sing).sum() + 2 * LSB.sum(); res['broken_swapsign_norm2_ratio'] = float(vv / Lrr)
 res['broken_flipall_share_of_lost'] = float((-Lwr.sum() + LSr.sum()) / Lrr)
-json.dump(res, open(f'{RUN}/et6e_results.json', 'w'), indent=1)
+json.dump(res, open(f'{RUN}/et6e_results' + os.environ.get('ET6E_TAG', '') + '.json', 'w'), indent=1)
 print('tangent share', res['tangent_share_second_step']); print('containment: all pieces share of lost', res['all_pieces_share_of_lost'], 'err', res['containment_error'])
 print('singles+diag lost share', res['singles_diag_lost_share'], res['singles_diag_inside_tangent_check'])
 for k, v in res['split_by_threshold'].items(): print(k, {a: (round(b, 5) if isinstance(b, float) else b) for a, b in v.items()})

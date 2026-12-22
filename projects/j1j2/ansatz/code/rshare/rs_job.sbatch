@@ -1,5 +1,6 @@
 #!/bin/bash
 #SBATCH --no-requeue
+#SBATCH --time=12:00:00
 # Generic reachable-share job.  usage: tools/submit.sh RUN rs_job.sbatch --partition=.. -c N --mem=.. --time=.. --array=.. --job-name=.. --output=RUN/slurm/%x-%A_%a.out --export=ALL,MODE=C|AB|DIRS|ANALYZE,STATE=..,OUT=..,NPAIR=..,N=..,EXTRA=..,SAMPLE=..,BLOCKS=..
 # MODE C: array task j = C set j;  AB: array task t < NPAIR -> A_t, else B_(t-NPAIR);  DIRS: rs_dirs.py;  ANALYZE: rs_analyze.py.  Finished sets are skipped (resumable).
 set -uo pipefail

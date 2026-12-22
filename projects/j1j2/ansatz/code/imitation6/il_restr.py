@@ -60,7 +60,7 @@ else:
     def fof(th): return (M @ th).reshape(N, N)
     def jac(th): return M
 ctx.psi_raw(fof(th_init))        # fixes ctx.scale
-res = dict(form=FORM, n_params=NP, L=4, n_reps=int(sec.D), n_orbits=int(len(ids)), E0_total=sec.E0, init_seed=7)
+res = dict(form=FORM, n_params=NP, L=4, n_reps=int(sec.D), n_orbits=int(len(ids)), E0_total=sec.E0, init_seed=int(os.environ.get('SEED', '7')))
 def save(): json.dump(res, open(RUN + f'/results_{TASK}.json', 'w'), indent=1, default=float)
 
 def raw_of(th): return ctx.psi_raw(fof(th))

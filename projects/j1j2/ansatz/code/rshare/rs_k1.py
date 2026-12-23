@@ -23,7 +23,7 @@ class K1Source:
     def __init__(self, state, seed, chunk=1024, role='C', j=0, n=0, out=None):
         self.state = state; self.rng = np.random.default_rng(seed); self.chunk = chunk
         if state == 'k1b':   # disjoint slices of the iid pool written by rs_k1b_prep.py (C_j: [j*15000, ..), then A_j, B_j)
-            pool = np.load(f'{out}/pool.npz', mmap_mode='r'); self.pO = np.load(f'{out}/O.npy', mmap_mode='r') if os.path.exists(f'{out}/O.npy') else pool['O']   # O.npy = pool['O'] extracted (npz cannot be memory-mapped); self.pE = pool['El']; self.P = self.pO.shape[1]; npair, nC, nAB = [int(v) for v in pool['layout']]
+            pool = np.load(f'{out}/pool.npz', mmap_mode='r'); self.pO = np.load(f'{out}/O.npy', mmap_mode='r') if os.path.exists(f'{out}/O.npy') else pool['O']; self.pE = pool['El']; self.P = self.pO.shape[1]; npair, nC, nAB = [int(v) for v in pool['layout']]
             self.lo = {'C': j * nC, 'A': npair * nC + j * nAB, 'B': npair * nC + npair * nAB + j * nAB}[role]; self.pos = 0; self.n = n
             assert self.lo + n <= len(self.pO), 'pool too small'; return
         import anat_lib as A, et6_lib as E

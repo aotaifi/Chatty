@@ -8,11 +8,11 @@
 import os, sys, json, time, argparse
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..', 'k5'))
-R0 = '/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/'
+R0 = os.environ.get('AUDIT_R0', '/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/')     # data root (Paderborn: a copy with the same layout)
 
 
 def cfg():
-    c = json.load(open(R0 + 'k5/inputs/cfg_T.json')); return c
+    c = json.load(open(R0 + 'k5/inputs/cfg_T.json')); c['f_npz'] = c['f_npz'].replace('/project/theorie/a/A.Otaifi/runs/j1j2/wsloop_8x8/', R0); return c
 
 
 def micro(a):
@@ -55,7 +55,7 @@ def chain(a):
     L.make_guide = make_guide
     K4I = R0 + 'k4/inputs/'; X0 = R0 + 'r4/grade_seed/inputs/X0_pair_0.npy'
     t0 = time.perf_counter()
-    G.main([a.outdir, '--kind', 'P0', '--params', K4I + 'psi3_params.npz', '--consts', K4I + 'consts_k4.json', '--X0', X0, '--M', '256', '--blocks', str(a.blocks), '--burn', '0', '--seed', '3101', '--wchunk', '64'])
+    G.main([a.outdir, '--kind', 'P0', '--params', K4I + 'psi3_params.npz', '--consts', K4I + 'consts_k4.json', '--X0', X0, '--M', str(a.M), '--blocks', str(a.blocks), '--burn', '0', '--seed', '3101', '--wchunk', '64'])
     g = box['g']; calls = np.array(g.calls)
     json.dump(dict(wall=time.perf_counter() - t0, stats=g.stats(), calls=calls.tolist()), open(os.path.join(a.outdir, 'calls.json'), 'w'))
     print('CALLS rows', int(calls[:, 0].sum()), 'padded', int(calls[:, 1].sum()), 'core_s', float(calls[:, 3].sum()), 'dmax', np.unique(calls[:, 2], return_counts=True), flush=True)
@@ -64,6 +64,6 @@ def chain(a):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest='cmd')
     m = sp.add_parser('micro'); m.add_argument('out'); m.add_argument('--chunks', default='8,16,32,64,128'); m.add_argument('--dmax', type=int, default=160); m.add_argument('--reps', type=int, default=3); m.add_argument('--gc32', action='store_true')
-    c_ = sp.add_parser('chain'); c_.add_argument('outdir'); c_.add_argument('--blocks', type=int, default=4); c_.add_argument('--sym', action='store_true'); c_.add_argument('--bucket', action='store_true')
+    c_ = sp.add_parser('chain'); c_.add_argument('outdir'); c_.add_argument('--blocks', type=int, default=4); c_.add_argument('--sym', action='store_true'); c_.add_argument('--bucket', action='store_true'); c_.add_argument('--M', type=int, default=256)
     a = ap.parse_args()
     micro(a) if a.cmd == 'micro' else chain(a)

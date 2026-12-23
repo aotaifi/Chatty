@@ -11,10 +11,12 @@ sec = S.Sector(geo, R, n, np.load(f'{DAT}/indptr.npy'), idx, np.load(f'{DAT}/d0.
 b = json.load(open('/project/theorie/a/A.Otaifi/runs/j1j2/ampstep_6x6/fnslope_pp/base.json')); z = np.load(f'{BOUT}/base.npz'); f0 = np.load(f'{BOUT}/f_base.npy')
 ctx = F.Ctx(geo, sec, pidx, tol=1e-7, log=lambda *a: None, scale=b['scale']); st0 = dict(psi=z['psi'], phi=z['phi']); tF0 = I.target_F(sec, st0)
 zz = np.load(f'{OUT}/pass_s2_merged.npz'); S0, c0, Ov0, _ = I.analyse({k: zz[k] for k in zz.files}); c0 = c0[0]
+log('setup done')
 rng = np.random.default_rng(11); u1 = c0 / np.linalg.norm(c0); u2 = rng.standard_normal(N * N); u2 /= np.linalg.norm(u2); out = []
 for e in [float(x) for x in os.environ.get('EPS_FD', '2e-5').split(',')]:
     for lab, u in (('along_c', u1), ('random', u2)):
-        ov = {sg: I.overlap(sec, tF0, ctx.psi_raw(f0 + sg * e * u.reshape(N, N))) for sg in (1, -1)}
+        ov = {}
+        for sg in (1, -1): ov[sg] = I.overlap(sec, tF0, ctx.psi_raw(f0 + sg * e * u.reshape(N, N))); log('table', lab, sg, ov[sg])
         fd = (ov[1] - ov[-1]) / (2 * e); an = float(c0 @ u); out.append(dict(dir=lab, eps=e, fd=fd, c_dot_u=an, rel_err=abs(fd - an) / abs(an), core_h=(time.time() - T0) / 3600 * NT)); log(out[-1])
         json.dump(out, open(f'{RUN}/fd_extra.json', 'w'), indent=1)
 log('FD6 DONE')

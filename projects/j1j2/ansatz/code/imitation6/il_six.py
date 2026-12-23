@@ -32,7 +32,7 @@ def run_pass(tag, f, psi, sqrt_nrm, tcols):
     if os.path.exists(mp): z_ = np.load(mp); return {k: z_[k] for k in z_.files}
     inp = f'{OUT}/pass_{tag}_in.npz'
     np.savez(inp, f=f, scale=ctx.scale, sqrt_nrm=sqrt_nrm, psi_ids=psi[ids], T_ids=np.stack([t[ids] for t in tcols], 1))
-    env = dict(os.environ, NUMBA_NUM_THREADS='16', OPENBLAS_NUM_THREADS='16', OMP_NUM_THREADS='16'); procs = []
+    env = dict(os.environ, NUMBA_NUM_THREADS=os.environ.get('PASS_NT', '16'), OPENBLAS_NUM_THREADS=os.environ.get('PASS_NT', '16'), OMP_NUM_THREADS=os.environ.get('PASS_NT', '16')); procs = []
     for i in range(4):
         if not os.path.exists(f'{OUT}/pass_{tag}_part{i}.npz'):
             procs.append(subprocess.Popen([sys.executable, f'{HERE}/il_pass.py', DAT, OUT, tag, f'{i}/4'], env=env, stdout=open(f'{RUN}/il_pass_{tag}_{i}.stdout', 'a'), stderr=subprocess.STDOUT))

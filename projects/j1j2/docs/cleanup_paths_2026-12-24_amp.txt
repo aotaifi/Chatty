@@ -1,0 +1,7 @@
+/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/cycle6c2s2_store
+/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6k_m1_s0
+/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6k_m1_s1
+/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6k_xn_check
+/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6_sh
+/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6k_all_s0
+/scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6k_all_s1

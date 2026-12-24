@@ -19,7 +19,7 @@ maskA = sum(1 << i for i in range(N) if ((i % 4) + (i // 4)) % 2 == 0); pc = np.
 amax = np.abs(P['a']).max(); w = n * P['a'] ** 2; w = w / w.sum(); out = dict(form=FORM, sdir=SDIR, regenerated_F=regen, F_E_FN_stored=stored['F_from_s1']['E_FN_site'], F_E_FN_now=efn_above(full_state(th_F)), n_reps=int(sec.D), zero_threshold_rel=ZTHR)
 def zero(psi): return np.abs(psi) < ZTHR * np.abs(psi).max()
 def cmp(x, y, key):
-    ok = ~(zero(P[x]) | zero(P[y])); sx = np.sign(P[x]); sy = np.sign(P[y]); diff = ok & (sx != sy); r = dict(n_compared=int(ok.sum()), n_zero_excluded=int((~ok).sum()), n_diff=int(diff.sum()), frac_diff=float(diff.sum() / max(ok.sum(), 1)), weighted_diff=float(w[diff].sum()),
+    ok = ~(zero(P[x]) | zero(P[y])); sx = np.sign(P[x]); sy = np.sign(P[y]); diff = ok & (sx != sy); r = dict(n_compared=int(ok.sum()), n_zero_excluded=int((~ok).sum()), n_diff=int(diff.sum()), frac_diff=float(diff.sum() / max(ok.sum(), 1)), weighted_diff=float(w[diff].sum()), nweighted_count_diff=float(n[diff].sum() / max(n[ok].sum(), 1e-300)),
         weighted_diff_nonzero=float(w[diff].sum() / max(w[ok].sum(), 1e-300)))
     if diff.any():
         pa = np.abs(P['a']); r['diff_abs_psi_a_max_over_max'] = float(pa[diff].max() / amax); r['diff_abs_psi_a_median_over_max'] = float(np.median(pa[diff]) / amax); r['all_abs_psi_a_median_over_max'] = float(np.median(pa[ok]) / amax)
@@ -28,5 +28,5 @@ def cmp(x, y, key):
 cmp('a', 'b', 'a_vs_b'); cmp('a', 'c', 'a_vs_c'); cmp('b', 'c', 'b_vs_c'); cmp('init', 'a', 'init_vs_a')
 for k in ('init', 'a', 'b', 'c'):
     ok = ~zero(P[k]); agree = float((np.sign(P[k][ok]) == marsh[ok]).mean()); wk = n * P[k] ** 2; wk = wk / wk.sum(); agw = float(wk[ok & (np.sign(P[k]) == marsh)].sum() / wk[ok].sum())
-    out['marshall_' + k] = dict(frac_agree=agree, frac_agree_up_to_global=max(agree, 1 - agree), weighted_agree_up_to_global=max(agw, 1 - agw), n_zero=int((~ok).sum()))
+    agn = float(n[ok & (np.sign(P[k]) == marsh)].sum() / n[ok].sum()); out['marshall_' + k] = dict(frac_agree=agree, frac_agree_up_to_global=max(agree, 1 - agree), nweighted_count_agree_up_to_global=max(agn, 1 - agn), weighted_agree_up_to_global=max(agw, 1 - agw), n_zero=int((~ok).sum()))
 json.dump(out, open(f'{OUT}/signid_{SDIR}.json', 'w'), indent=1, default=float); print(json.dumps({k: v for k, v in out.items() if k.startswith(('a_vs', 'b_vs', 'init', 'marshall'))}, default=float)[:2500]); print('SIGNID DONE')

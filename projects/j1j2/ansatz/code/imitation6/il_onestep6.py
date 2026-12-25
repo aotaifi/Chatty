@@ -117,7 +117,7 @@ tc = json.load(open(TARGETCOS)); tcf = tc['projected']['targetcos']['full']
 var_EL = float(COV[1, 1] / 4); gE_LB_gE = float(M2[1, 3])                              # <g_E, L_B g_E>_p (uncentred; L_B 1 = 0)
 checks = dict(
     mean_h=dict(value=float(mean[3]), rel_to_sd=float(abs(mean[3]) / np.sqrt(COV[3, 3])), pass_=None),
-    gE_h_nonneg=dict(value=gE_LB_gE, pass=bool(gE_LB_gE >= 0)),
+    gE_h_nonneg={'value': gE_LB_gE, 'pass': bool(gE_LB_gE >= 0)},
     known_case_cos2_proj=dict(value=P0['share_gF_by_gE'], ref=tcf['cos2'], rel=abs(P0['share_gF_by_gE'] / tcf['cos2'] - 1)),
     known_var_w=dict(value=float(COV[2, 2]), ref=tcf['var_w'], rel=abs(COV[2, 2] / tcf['var_w'] - 1)),
     known_var_EL=dict(value=var_EL, ref=tc['F_L_raw']['var'], rel=abs(var_EL / tc['F_L_raw']['var'] - 1)),

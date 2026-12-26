@@ -19,7 +19,6 @@
 /scratch/a/A.Otaifi/ansatz_runs/consol_6x6/c6_trunc
 /scratch/a/A.Otaifi/ansatz_runs/consol_6x6/flipcurve
 /scratch/a/A.Otaifi/ansatz_runs/consol_6x6/cycle2_samp
-/project/theorie/a/A.Otaifi/runs/j1j2/consol_6x6/moments4/data
 /project/theorie/a/A.Otaifi/runs/j1j2/speed/grade6/cache
 /project/theorie/a/A.Otaifi/runs/j1j2/speed/pool_mixed/stage2/targets_mixed
 # --- go_young
